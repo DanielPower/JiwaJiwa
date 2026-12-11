@@ -103,7 +103,7 @@ class DayEndScreenTest {
 
     @Test
     fun `the done screen a sitting of a hundred answers ended on before`() {
-        draw { DoneScreen(summary(110, 93), moreProduction = false, later = 0, firstKnown = null, onStudyMore = {}, onHome = {}) }
+        draw { DoneScreen(summary(110, 93), moreProduction = false, firstKnown = null, onStudyMore = {}, onHome = {}) }
         assertTrue(read(compose.onRoot().fetchSemanticsNode()).contains("Done for today"))
         save("before-1.0")
     }

@@ -90,12 +90,24 @@ class ReviewTabTest {
     }
 
     @Test
-    fun `a sitting that left its last learning card for later is done for now and says it comes back`() {
+    fun `a sitting that left its last learning card for later is done for now and says when it comes back`() {
         val answered = dayOne.copy(started = true, kana = null, reviewedToday = 3)
-        assertEquals("Done for now", reviewDoneTitle(answered, later = 1))
-        assertEquals("1 card you're learning comes back for another look later.", laterLine(1))
-        assertEquals("2 cards you're learning come back for another look later.", laterLine(2))
-        assertEquals(null, laterLine(0))
+        val one = answered.copy(learningAhead = StudySession.ComingDue(1, 0))
+        assertEquals("Done for now", reviewDoneTitle(one))
+        assertEquals("1 card you're learning comes back in the next few minutes.", StudySession.comingBackLine(one.learningAhead))
+        // One due past the next few minutes isn't promised in minutes.
+        assertEquals("2 cards you're learning come back later today.", StudySession.comingBackLine(StudySession.ComingDue(1, 1)))
+        assertEquals(null, StudySession.comingBackLine(answered.learningAhead))
+    }
+
+    @Test
+    fun `every screen says when a learning card comes back in the same words (#1725)`() {
+        for ((coming, phrase) in listOf(StudySession.ComingDue(2, 0) to "in the next few minutes", StudySession.ComingDue(1, 1) to "later today")) {
+            val pace = Pace(newToday = 12, limit = 20, reviewsDue = 0, dayMinutes = 20, minutesToday = 5.0, readToday = true, reviewsAhead = coming.total, aheadLater = coming.later)
+            assertEquals("2 cards come back $phrase", pace.leftLine)
+            assertEquals("2 cards you're learning come back $phrase.", StudySession.comingBackLine(coming))
+            assertEquals("These 2 come due $phrase.", StudySession.comingDueLine(2, coming))
+        }
     }
 
     @Test

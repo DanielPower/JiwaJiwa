@@ -447,7 +447,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             _screen.value = if (due != null) {
                 Screen.Waiting(due, counts, repo.summary(now()), canUndo = undo != null)
             } else {
-                Screen.Done(repo.summary(now()), repo.studyMoreAddsProduction(now()), s.leftForLater, repo.takeFirstKnownLine(now()))
+                Screen.Done(repo.summary(now()), repo.studyMoreAddsProduction(now()), s.leftForLater, repo.takeFirstKnownLine(now()), pace.sittingEnds)
             }
             return
         }

@@ -166,7 +166,7 @@ fun App(vm: AppViewModel, screen: Screen) {
                         ReviewActions(vm::reveal, vm::toggleFurigana, vm::answer, vm::sayWord, vm::openWord, vm::closeReview, vm::undoLast),
                     )
                     is Screen.Waiting -> WaitingScreen(screen, vm)
-                    is Screen.Done -> DoneScreen(screen.summary, screen.moreProduction, screen.later, screen.firstKnown, vm::studyMore, vm::goHome)
+                    is Screen.Done -> DoneScreen(screen.summary, screen.moreProduction, screen.firstKnown, vm::studyMore, vm::goHome, screen.carriedOver)
                     is Screen.DayEnd -> DayEndScreen(screen, vm::keepReviewing, vm::goHome, if (screen.canUndo) vm::undoLast else null)
                     is Screen.Settings -> SettingsScreen(
                         screen,
@@ -271,7 +271,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: S
                     if (!summary.nothingDueYet) DoneSeal()
                     // Past the day's time ([keepReviewing] set) they keep for tomorrow, as Home says (#1720).
                     val carriedOver = keepReviewing != null
-                    Text(reviewDoneTitle(summary, carriedOver = carriedOver), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(reviewDoneTitle(summary, carriedOver), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     // Learning cards due later today are today's: they come back here then (#1717).
                     StudySession.comingBackLine(summary.learningAhead, carriedOver)?.let {
                         Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
@@ -1124,19 +1124,12 @@ private val SpeakerRoom = 44.dp
 internal fun doneTitle(kana: KanaCounts?): String = if ((kana?.later ?: 0) > 0) "Done for now" else "Done for today"
 
 /** [doneTitle], but "Nothing due yet" on a day with nothing answered: there's nothing to have finished (#1188). */
-internal fun reviewDoneTitle(summary: Summary, later: Int = 0, carriedOver: Boolean = false): String = when {
+internal fun reviewDoneTitle(summary: Summary, carriedOver: Boolean = false): String = when {
     summary.nothingDueYet -> "Nothing due yet"
-    // A card still to come back today: the day isn't done, as with a kana check to come (#1291), nor while learning
-    // cards come due later today (#1717). Past the day's time they keep for tomorrow ([carriedOver], #1720).
-    later > 0 || summary.learningAhead.total > 0 && !carriedOver -> "Done for now"
+    // Learning cards still to come back today, as one a sitting left for later does (#1291, #1717): the day isn't done,
+    // as with a kana check to come. Past the day's time they keep for tomorrow ([carriedOver], #1720).
+    summary.learningAhead.total > 0 && !carriedOver -> "Done for now"
     else -> doneTitle(summary.kana)
-}
-
-/** Under the done title when the sitting left its last learning card for the next one (#1291). */
-internal fun laterLine(later: Int): String? = when {
-    later <= 0 -> null
-    later == 1 -> "1 card you're learning comes back for another look later."
-    else -> "$later cards you're learning come back for another look later."
 }
 
 /** "A quick kana check at 1:10 PM", in the phone's time format, while one is still to come today. */
@@ -1153,7 +1146,14 @@ internal fun doneAnswersLine(answers: Int, correct: Int): String =
     "${if (answers == 1) "1 answer" else "$answers answers"} today, ${100 * correct / answers}% right"
 
 @Composable
-internal fun DoneScreen(summary: Summary, moreProduction: Boolean, later: Int, firstKnown: String?, onStudyMore: () -> Unit, onHome: () -> Unit) {
+internal fun DoneScreen(
+    summary: Summary,
+    moreProduction: Boolean,
+    firstKnown: String?,
+    onStudyMore: () -> Unit,
+    onHome: () -> Unit,
+    carriedOver: Boolean = false,
+) {
     Column(
         // Scrolls where large text doesn't fit.
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -1168,7 +1168,7 @@ internal fun DoneScreen(summary: Summary, moreProduction: Boolean, later: Int, f
                 Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 52.sp, color = MaterialTheme.colorScheme.primary)
             }
         }
-        Text(reviewDoneTitle(summary, later), style = MaterialTheme.typography.headlineMedium)
+        Text(reviewDoneTitle(summary, carriedOver), style = MaterialTheme.typography.headlineMedium)
         // Right under the title, as it's the news on the one day it shows (#1637).
         firstKnown?.let { line ->
             Text(
@@ -1181,8 +1181,8 @@ internal fun DoneScreen(summary: Summary, moreProduction: Boolean, later: Int, f
             )
         }
         kanaCheckLine(summary.kana)?.let { Text(it, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center) }
-        // Else any learning cards due later today, which come back then, not tomorrow (#1717).
-        (laterLine(later) ?: StudySession.comingBackLine(summary.learningAhead))?.let {
+        // Any learning cards still to come back, a card this sitting left for later among them, in the Review tab's words (#1725).
+        StudySession.comingBackLine(summary.learningAhead, carriedOver)?.let {
             Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         if (summary.reviewedToday > 0) {
