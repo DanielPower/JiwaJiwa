@@ -151,7 +151,7 @@ class SenseNotesTest {
                 1002330L to "grandmother (also: old woman)", // おばあさん
                 1002320L to "grandfather (also: old man)", // おじいさん
                 2009460L to "granny; grandma", // おばあちゃん
-                2009465L to "gran (rougher, casual)", // ばあちゃん
+                2009465L to "gran (more casual)", // ばあちゃん
             )
             for ((id, front) in fronts) assertEquals(front, tools.cardQuestion(id), "word $id")
         }

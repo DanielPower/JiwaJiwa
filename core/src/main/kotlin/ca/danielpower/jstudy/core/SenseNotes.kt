@@ -128,7 +128,7 @@ object SenseNotes {
         1002320L to Note(0, listOf("grandfather"), "also: old man"), // おじいさん
         // The dictionary glosses these two alike; ばあちゃん drops the お.
         2009460L to Note(0, listOf("granny", "grandma"), null), // おばあちゃん
-        2009465L to Note(0, listOf("granny", "grandma", "gran"), "rougher, casual", "gran"), // ばあちゃん
+        2009465L to Note(0, listOf("granny", "grandma", "gran"), "more casual", "gran"), // ばあちゃん
         // お名前 is only ever someone else's (#1168).
         2853328L to Note(0, listOf("name"), "someone else's", "name", "(someone else's) name"), // お名前
         // The foundation card audit's pairs (#1566): cards whose English the dictionary gives alike, or nearly.
