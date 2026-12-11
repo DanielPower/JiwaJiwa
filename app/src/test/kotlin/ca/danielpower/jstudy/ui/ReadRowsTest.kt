@@ -154,6 +154,19 @@ class ReadRowsTest {
     }
 
     @Test
+    fun `the nudge counts the cards the sitting takes, as Home, the finish page and the Review tab do (#1762)`() {
+        // The first day back, after its chapter: 53 due and the 3 words just read still in their learning steps.
+        val back = Pace(newToday = 3, limit = 20, reviewsDue = 53, dayMinutes = 20, readToday = true, reviewsAhead = 3)
+        assertEquals(56, back.sittingCards)
+        assertEquals("56 reviews waiting", backlogNudge(back, overdue = true).first)
+        assertEquals("56 reviews due today", backlogNudge(back, overdue = false).first)
+        // Home's card and the finish page's Review button give the same number.
+        assertEquals("56 cards", back.reviewsLabel)
+        // With none due there's no sitting, so the cards ahead count nothing, as everywhere else.
+        assertEquals(0, back.copy(reviewsDue = 0).sittingCards)
+    }
+
+    @Test
     fun `the nudge says to catch up only when reviews are overdue, else keep reading is fine (#1697)`() {
         val today = backlogNudge(42, overdue = false)
         assertEquals("42 reviews due today", today.first)

@@ -121,8 +121,11 @@ sealed interface Screen {
     data class Home(val dashboard: Dashboard) : Screen
 
     /** The Review tab: today's cards, study days, and the way into a session. */
-    /** [keepReviewing]: past the day's time, Start studying is Keep reviewing ([ca.danielpower.jstudy.core.Pace.keepReviewingLabel], #1412). */
-    data class ReviewTab(val summary: Summary, val keepReviewing: String? = null) : Screen
+    /**
+     * [pace] counts the cards ([ca.danielpower.jstudy.core.Pace.sittingCards], #1762) and says whether the day's time is
+     * used: then they keep for tomorrow and Keep reviewing is the quieter way on ([ca.danielpower.jstudy.core.Pace.keepReviewingLabel], #1412, #1761).
+     */
+    data class ReviewTab(val summary: Summary, val pace: Pace) : Screen
     data class Review(
         val current: ReviewCard,
         val revealed: Boolean,

@@ -57,6 +57,26 @@ class ReviewTabTest {
     }
 
     @Test
+    fun `past the day's time with cards due, the tab says they keep for tomorrow, as Home and the sitting's end do (#1761)`() {
+        // The day's 20 minutes used with a chapter read: 25 due now and 3 words just read in their learning steps.
+        val pace = Pace(newToday = 12, limit = 20, reviewsDue = 25, dayMinutes = 20, minutesToday = 24.0, readToday = true, reviewsAhead = 3)
+        assertTrue(pace.sittingEnds)
+        val tab = dayOne.copy(started = true, kana = null, reviews = 25, learningAhead = StudySession.ComingDue(3, 0))
+        // Done, with a 済, though nothing was answered today: the day's full with the chapter read.
+        assertEquals("Done for today", reviewDoneTitle(tab, carriedOver = true))
+        assertEquals("28 cards keep for tomorrow.", reviewTabLeftLine(tab, pace))
+        // Keep reviewing counts the same cards, and the sitting's end says the same of them.
+        assertEquals("Keep reviewing · 28 cards", pace.keepReviewingLabel)
+        assertEquals("You've done a full day's study. 28 cards keep for tomorrow.", pace.sittingEndLine(answered = false))
+        assertEquals("1 card keeps for tomorrow.", reviewTabLeftLine(tab, pace.copy(reviewsDue = 1, reviewsAhead = 0)))
+        // Kept reviewing, they're today's again: the tab counts them as before, with Start studying.
+        assertEquals(null, pace.copy(keepReviewing = true).keepReviewingLabel)
+        // With none due, past the day's time, the learning cards keep for tomorrow in #1720's words.
+        assertEquals("3 cards you're learning keep for tomorrow.", reviewTabLeftLine(tab.copy(reviews = 0), pace.copy(reviewsDue = 0)))
+        assertEquals("Nothing due yet", reviewDoneTitle(tab.copy(reviews = 0, learningAhead = StudySession.ComingDue(0, 0))))
+    }
+
+    @Test
     fun `a kana check counts as kana waiting`() {
         assertTrue(dayOne.copy(kana = waiting.copy(new = 0, check = 3)).kanaBeforeWords)
     }
