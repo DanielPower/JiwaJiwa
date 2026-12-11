@@ -26,6 +26,14 @@ class HeldLineTest {
     }
 
     @Test
+    fun aCountOfCardsStaysWhole() {
+        // At text size 2.0 the Review tab's button and Read's nudge broke "29 / cards".
+        assertEquals("Keep reviewing\u00a0· 29\u00a0cards", heldLine("Keep reviewing · 29 cards"))
+        assertEquals("Review\u00a0· 1\u00a0card", heldLine("Review · 1 card"))
+        assertEquals("cards to go", heldLine("cards to go"))
+    }
+
+    @Test
     fun noLineCanStartWithADot() {
         assertEquals("52 today\u00a0· 512 more\u00a0· About 13 minutes", heldDots("52 today · 512 more · About 13 minutes"))
         // The reader's pane spaces its dots wider.

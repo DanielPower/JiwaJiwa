@@ -60,4 +60,19 @@ class FoldTest {
         compose.waitForIdle()
         assertEquals(0, lines.spans.size)
     }
+
+    @Test
+    fun `the study days' map waits below the foot whole, never cut to a row or two`() {
+        val lines = FoldLines()
+        var px = 0f
+        compose.setContent {
+            px = LocalDensity.current.density
+            FoldColumn(ScrollState(0), Modifier.size(320.dp), lines = lines) {
+                StudyHeatmap(mapOf(100L to 5), emptySet(), emptySet(), today = 100L)
+            }
+        }
+        compose.waitForIdle()
+        // The map starts at the top: a foot through its third row stops the page above it.
+        assertEquals(0, foldCut(lines.spans.values, (40 * px).toInt()))
+    }
 }
