@@ -1,0 +1,20 @@
+{
+  "title": "I'll be here",
+  "plot": "They all go for the manager's ramen, and Yuki tells Alex she'll be waiting here next year.",
+  "paragraphs": [
+    [["ケンタ|「じゃあ、みんなで、店長の店に行こう！」", "\"Right, let's all go to the manager's shop!\""]],
+    [["店長|「アレックス！？」", "\"Alex?!\""], ["店長|「…よく来たね。おかえり。」", "\"…You made it. Welcome back.\"", {"senses": {"よく": 3}}]],
+    [["アレックス|「ただいま、店長。」", "\"I'm home, manager.\""]],
+    [["それから、みんなで、店長のラーメンを食べた。", "Then we all ate the manager's ramen."]],
+    [["夜、遅い時間。", "Late that night."], ["店の外で、アレックスと、二人で雪を見た。", "Outside the shop, Alex and I watched the snow, just the two of us."]],
+    [["アレックスは、また、カナダに帰るだろう。", "He'll be going back to Canada again, I suppose."], ["でも、今夜は、ここにいる。", "But tonight, he's here."]],
+    [["ユキ|「…いつ、カナダに帰るの？」", "\"…When are you going back to Canada?\""], ["アレックス|「月曜日の夜。」", "\"Monday night.\""]],
+    [["アレックス|「来年も、来る。」", "\"I'll come next year too.\""], ["アレックス|「また、チケットの箱に、お金を入れる。」", "\"I'll start putting money in the ticket box again.\""]],
+    [["ユキ|「…本当に？」", "\"…Really?\""], ["アレックス|「本当に。」", "\"Really.\""]],
+    [["ユキ|「じゃあ、私は、ここで待ってる。」", "\"Then I'll be waiting here.\""]],
+    [["アレックス|「…それ、歌の言葉だね。」", "\"…That's a line from the song.\""], ["ユキ|「うん。私の言葉。」", "\"Yeah. My words.\""]],
+    [["雪が、まだ降っている。", "Snow was still falling."], ["去年の冬と、同じ雪。", "The same snow as last winter."]],
+    [["でも、今年は、一人じゃない。", "But this year, I'm not alone."]],
+    [["また、来年。", "Again, next year."]]
+  ]
+}

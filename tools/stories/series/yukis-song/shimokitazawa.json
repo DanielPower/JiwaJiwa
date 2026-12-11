@@ -1,6 +1,6 @@
 {
   "title": "Shimokitazawa",
-  "plot": "The day of the show: Sora rushes off early, the band sound-checks at the little live house, Rin remembers seeing her favorite band there as a kid, and by evening Sora, Kenta and Tanaka-san still haven't come.",
+  "plot": "The day of the show: Sora rushes off early, and at the little live house Rin remembers seeing her favorite band there as a kid.",
   "paragraphs": [
     [["ライブの日。", "The day of the show."]],
     [["朝、ソラは、すごく早く、走って家を出た。", "In the morning, Sora ran out of the house really early."]],
@@ -19,23 +19,6 @@
     [["リン|「…私、この近くで生まれた。」", "\"…I was born near here.\""]],
     [["リン|「…子供のとき、ここで、好きなバンドを見た。」", "\"…When I was a kid, I saw a band I loved here.\""]],
     [["リン|「あのバンドみたいなバンドを、やりたかった。」", "\"I wanted to be in a band like that.\""]],
-    [["ダイチ|「リン…」", "\"Rin…\""], ["リンが、ちょっと笑った。", "Rin smiled a little.", {"senses": {"笑う": 2}}], ["リン|「…今日は、私たち。」", "\"…Today, it's us.\""]],
-    [["店の人|「じゃあ、ステージで、練習しましょう。」", "\"Right, let's have you practice on the stage.\""], ["三人で、ステージに立った。", "The three of us stood on the stage."]],
-    [["私の声も、ちゃんと出た。", "My voice came out properly, too."]],
-    [["最後に、『来年』を歌った。", "Last, I sang 'Next Year'."], ["店の人は、何も言わないで、聞いていた。", "The man from the live house listened without a word."]],
-    [["店の人|「…いい曲ですね。新しい曲ですか？」", "\"…That's a good song. Is it new?\""]],
-    [["ユキ|「はい。人の前で歌うのは、今日が初めてです。」", "\"Yes. Today's the first time in front of people.\"", {"senses": {"前": 5}}]],
-    [["店の人|「チラシを見た人も、たくさん来ますよ。」", "\"Lots of people who saw your flyers are coming, too.\""], ["ダイチ|「やった！」", "\"Yes!\""]],
-    [["練習の後で、三人で、店の後ろの部屋に座って、待った。", "After the sound check, the three of us sat and waited in the room at the back."]],
-    [["ダイチは、何か食べたり、立ったり、座ったりしている。", "Daichi kept eating something, standing up, sitting down."], ["ダイチ|「田中さんの前でドラムだし…緊張する！」", "\"Drumming in front of Tanaka-san, too… I'm so nervous!\"", {"senses": {"前": 5}}]],
-    [["リン|「…ダイチも、緊張するんだ。食べすぎ。」", "\"…So even you get nervous. You're eating too much.\""]],
-    [["私は、ノートを見た。", "I looked at my notebook."], ["『来年』は、アレックスに、聞いてもらいたかった曲。", "'Next Year' is the song I wanted Alex to hear."]],
-    [["でも、アレックスは、カナダだ。", "But Alex is in Canada."], ["ソラが、動画を撮ってくれる。", "Sora's going to film it for me."]],
-    [["夜になった。", "Night fell."], ["お客さんが、来た。", "The audience started arriving."]],
-    [["ミホと、佐藤さんが来てくれた。", "Miho and Sato came."]],
-    [["でも、ソラがいない。", "But Sora wasn't there."], ["ケンタも、田中さんも、まだ来ない。", "Kenta and Tanaka-san hadn't come yet, either."]],
-    [["スマホを見た。", "I checked my phone."], ["メッセージは、ない。", "No messages."]],
-    [["ユキ|「…みんな、ちょっと遅いね。」", "\"…Everyone's a bit late.\""]],
-    [["ダイチ|「誰か、ソラから、メッセージ、来た？」", "\"Has anyone heard from Sora?\""], ["リン|「…ない。」", "\"…No.\""]]
+    [["ダイチ|「リン…」", "\"Rin…\""], ["リンが、ちょっと笑った。", "Rin smiled a little.", {"senses": {"笑う": 2}}], ["リン|「…今日は、私たち。」", "\"…Today, it's us.\""]]
   ]
 }

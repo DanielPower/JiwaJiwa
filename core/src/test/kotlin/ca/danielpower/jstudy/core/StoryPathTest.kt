@@ -549,7 +549,7 @@ class StoryPathTest {
 
     /**
      * A lesson's button marks all its topic's points seen, and nothing else does, so reading a story in order
-     * meets each lesson once: ～てくれる's before Yuki's Song 1, not again before ch. 8's first ～てあげる (#897).
+     * meets each lesson once: ～てくれる's before Yuki's Song 1, not again before ch. 13's first ～てあげる (#897).
      * Skipped where the dictionary isn't built.
      */
     @Test

@@ -1,6 +1,6 @@
 {
   "title": "Back at the studio",
-  "plot": "Back at the studio, Yuki sings the finished song softly for the band; Daichi cries, Rin names it a good name, and they set the order, with 'Next Year' last. At home, Sora is acting strange on the phone.",
+  "plot": "Back at the studio, Yuki sings the finished song softly for the band; Daichi cries, and Rin plays it with her.",
   "paragraphs": [
     [["ライブまで、あと三日。", "Three days to the show."], ["スタジオに、戻った。", "I went back to the studio."]],
     [["ダイチ|「ユキ！おかえり！」", "\"Yuki! Welcome back!\""], ["リン|「…おかえり。」", "\"…Welcome back.\""], ["ユキ|「…ただいま。」", "\"…I'm back.\""]],
@@ -21,24 +21,6 @@
     [["リン|「…曲の名前は？」", "\"…What's it called?\""], ["ユキ|「『来年』。」", "\"'Next Year'.\""], ["リン|「…いい名前。」", "\"…Good name.\""]],
     [["もう一回、最初から歌った。", "I sang it again, from the start."]],
     [["今度は、リンのギターが入った。", "This time, Rin's guitar came in."], ["ダイチのドラムも、小さい音で入った。", "Then Daichi's drums, softly."]],
-    [["一人の曲が、三人の曲になった。", "My song became a song for three."]],
-    [["練習の後で、曲の順番を決めた。", "After practice, we decided the running order."]],
-    [["ユキ|「最初は、どれ？」", "\"Which do we open with?\""], ["ダイチ|「最初は、『夏の夜』！大きい音で！」", "\"We open with 'Summer Night'! Loud!\""]],
-    [["リン|「…最初は、『雪』のほうがいい。」", "\"…'Snow' first is better.\""], ["リン|「ユキの喉。最初から、大きい声を出しすぎないほうがいい。」", "\"Yuki's throat. Better not to push it right from the start.\"", {"senses": {"出す": 6}}]],
-    [["ダイチ|「…そうだね。」", "\"…Fair enough.\""]],
-    [["『雪』、『桜』、『夏の夜』。", "'Snow', 'Cherry Blossoms', 'Summer Night'."], ["そして、最後に、『来年』。", "And last of all, 'Next Year'."]],
-    [["リン|「…最後が、いい。」", "\"…Last is right.\""]],
-    [["家に帰った。", "I went home."]],
-    [["ケンタ|「ユキ、新しい曲、できたの？」", "\"Yuki, you finished the new song?\""], ["ユキ|「…知ってるの？」", "\"…You know?\""]],
-    [["ケンタ|「ダイチさんから、メッセージ。『泣いた！』って。」", "\"Daichi messaged me. 'I cried!'\""]],
-    [["ケンタ|「俺も、聞きたい。」", "\"I want to hear it too.\""], ["ユキ|「ライブで。」", "\"At the show.\""]],
-    [["ソラが、スマホを見て、笑っている。", "Sora was looking at his phone and grinning.", {"senses": {"笑う": 2}}]],
-    [["ユキ|「ソラ、何？」", "\"Sora, what is it?\""], ["ソラ|「…秘密！」", "\"…It's a secret!\""]],
-    [["ソラは、部屋に戻った。", "Sora went back to his room."], ["ちょっと変だ。", "He's acting a bit strange."]],
-    [["夜。", "Night."], ["隣の部屋から、ソラの声が聞こえた。", "I could hear Sora's voice from the next room."]],
-    [["ソラ|「…うん、飛行機…駅で、待ってる…」", "\"…Yeah, the plane… I'll wait at the station…\""]],
-    [["飛行機？", "A plane?"], ["誰と話しているのかな。", "I wonder who he's talking to."]],
-    [["私は、ノートを見た。", "I looked at my notebook."], ["『ここで、待ってる』", "'I'll be waiting here.'"]],
-    [["今夜は、よく寝られそう。", "I think I'll sleep well tonight."]]
+    [["一人の曲が、三人の曲になった。", "My song became a song for three."]]
   ]
 }

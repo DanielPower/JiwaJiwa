@@ -282,7 +282,7 @@ Study and scheduling:
   and four the path first meets in a use the card didn't ask (#1631,
   #1625): もう "already; yet; by now (also: more, as in once more)", in
   English, as もう一回 would give the card away; 休む "to rest (also: to
-  take a day off)", pinned in Yuki's Song 8, its day-off
+  take a day off)", pinned in Yuki's Song 13, its day-off
   lines pinned to that sense; 覚える "to remember (also: to memorize)"; and
   いただきます "thank you (said before eating)".
   Family words in the library's stories say whose relative they mean too
@@ -1637,7 +1637,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   passed over; done before it, nothing) marks it once (#1486), at the
   head of the page in place of the story's (#1530): a 済 seal,
   "N5 stories done" ("Beginner stories done" without JLPT levels shown)
-  in pine and "You've read the whole N5 path: 190 chapters, 61 lessons and
+  in pine and "You've read the whole N5 path: 206 chapters, 61 lessons and
   665 words from the N5 stories.", the chapters read and the lessons and
   words they brought, counted from your own record as a story's totals are
   (the words say where they're from, as Home's Words box counts all you've
