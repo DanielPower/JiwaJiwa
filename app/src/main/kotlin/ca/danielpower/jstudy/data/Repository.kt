@@ -1765,7 +1765,7 @@ class Repository internal constructor(
             ?.takeIf { c -> chapters.firstOrNull { it.series.id == c.series.id && !it.read && (!it.atLevel || it.added) && !(it.passed && !it.ready) } === c }
 
     /** Whether a review was due before today, so it slipped past a study day. */
-    private fun overdue(now: Long): Boolean {
+    fun overdue(now: Long): Boolean {
         val clock = clock()
         return store.count(
             // The level fill's first reviews wait on the budget, so they're never overdue.
