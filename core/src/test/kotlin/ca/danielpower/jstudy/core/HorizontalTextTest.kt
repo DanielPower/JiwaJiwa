@@ -292,6 +292,17 @@ class HorizontalTextTest {
     }
 
     @Test
+    fun `puts a name wider than the whole line above its quote, set as speech`() {
+        // At the largest text a long name can be wider than the line (#1752 review): nothing fits beside it, so it
+        // goes above, and the quote starts a character in and wraps a character further, never at the margin.
+        val words = quote("「", "ここ", "が", "部屋", "だよ", "。", "」")
+        val spoken = HorizontalText.spoken(words, 6f, 7f, em = 1f)
+        assertEquals(under(words, 6f), spoken)
+        assertEquals(1f, spoken.firstStart(7f, 1f))
+        assertEquals(2f, spoken.wrapStart(7f, 1f))
+    }
+
+    @Test
     fun `never wraps a quote back to the margin`() {
         val cases = listOf(
             Triple(quote("「", "ここ", "が", "部屋", "だよ", "。", "」"), 12f, 3f),
