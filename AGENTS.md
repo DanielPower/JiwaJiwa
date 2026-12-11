@@ -1049,13 +1049,19 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   wraps carries on one character further in, on a lesson's lines too
   (#566). Same in vertical text, names at the top of the column. A name
   that would take over three eighths of the line (モモのばあちゃん) doesn't
-  widen its run and has its quote under it, from the margin; in vertical
-  text its quote starts below it and wraps near the top (core
-  `Speech.MAX_NAME`, #1184). So does any name where its quote would get
-  under 8 characters a wrapped line beside it (large text), unless the
-  name's own line makes the quote taller: at 2.0 a quote beside ソラ ran
-  six a line and its tail onto a page of its own (`HorizontalText.MIN_QUOTE`,
-  #1469). The cast speaks only once introduced; staff
+  widen its run, and its quote's wrapped lines carry on from the margin, a
+  character in, under the name; in vertical text its quote starts below it
+  and wraps near the top (core `Speech.MAX_NAME`, #1184). So do those of
+  any quote that would get under 8 characters a wrapped line beside its
+  name (large text), unless that makes the quote taller: at 2.0 a quote
+  beside ソラ ran six a line and its tail onto a page of its own
+  (`HorizontalText.MIN_QUOTE`, #1469), and those of a quote that would
+  break badly beside it. A name never sits on a line alone over its
+  quote, which read as a line with nothing said (#1724): the quote's 「
+  and first word stay beside it (`SpokenLines.hanging`), unless even they
+  can't fit there (「ありがとうございます。」 beside a name at the larger
+  text sizes), when the name goes above (`StoryLayoutTest` checks every
+  chapter at each size, at 1.0 and 2.0). The cast speaks only once introduced; staff
   and strangers go unnamed or take a description (店員, 男の人), and
   thinking aloud has no name. Names and labels aren't words: not
   tappable, not counted (Daniel, 2026-10-17: fine for now).
@@ -1643,9 +1649,15 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   reader's pane over that chapter, the first time it's read, leads with the
   longer premise ending "Alex tells this story himself.", over the usual
   help line (`PathSeries.premise`, `premiseShort`; `premise` in
-  `story.json`). At large text the pane can't hold both, so the premise is
-  alone with "How to read this →" under it, and the help takes its place
-  once that, or a word, is tapped or a page turned (`PremiseAndHelp`, #1438). Alex is met in Arrival 1 with `"premise": true`, so no end
+  `story.json`). It shows until you move on: once "How to read this →",
+  a word or a page turn does, the help takes its place, at any text size
+  (#1723: New Housemate's sat over all four pages); reopened part way, the
+  chapter shows it again on the page it opens at. Where the pane
+  can't hold both whole, always at large text and with a long premise
+  (New Housemate's) at 1.0, the premise is alone with "How to read this →"
+  under it, never the help cut off mid-line; where even that can't fit at
+  its smallest size (The Share House's and New Housemate's at 2.0), the
+  short premise Home shows takes its place (`PremiseAndHelp`, #1438, #1723). Alex is met in Arrival 1 with `"premise": true`, so no end
   page says "New face: Alex". The story page keeps the blurb. The Share
   House has one too (#1376: Alex's new home and job, Yuki, and Kenta, met in
   its first chapter, so he's no `premise` meeting); other stories have none.

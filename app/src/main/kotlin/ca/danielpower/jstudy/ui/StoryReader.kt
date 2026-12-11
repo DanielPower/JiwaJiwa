@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -103,9 +104,13 @@ import ca.danielpower.jstudy.core.inSentence
 private const val READER_SETTINGS = "Reader settings"
 private const val READING_SPEED = "Reading speed"
 private const val HOW_TO_READ = "How to read this →"
-/** What the pane keeps under the premise at large text: the link to the help, and the padding round them. */
+/** What the pane keeps under the premise when it can't hold the help too: the link to the help, and the padding round them. */
 private val PREMISE_LINK_ROOM = 56.dp
 private const val PREMISE_MIN_SIZE = 11f
+/** The slot [PremiseAndHelp] measures the premise and the help together in, before it knows if they fit. */
+private const val PROBE = "probe"
+/** The empty pane's padding over and under what it says. */
+private val PANE_PADDING_V = 4.dp
 private const val NO_VOICE = "Your phone has no Japanese voice yet. Add one in its text-to-speech settings to hear stories read aloud."
 
 /** The height of the reader's title row: [TITLE_HEIGHT], or two of its lines where large text needs more. */
@@ -139,41 +144,73 @@ internal fun ChapterTitle(title: String) {
 }
 
 /**
- * What the empty pane says: [help], with a story's [premise] over it the first time. Large text hasn't room
- * for both, and cut the colour key off mid-line (#1438), so there the premise has the pane to itself, with a
- * link under it to the help ([onMore]), until the learner has [movedOn]. A tap on a word or a page turn moves on
- * too, but a first chapter can be a single page, so the link can't be left out. On a narrow phone the premise
- * is set a little smaller, so that it and the link are whole in the pane's [height].
+ * What the empty pane says: [help], with a story's [premise] over it until the learner has [movedOn] (a word
+ * tapped, a page turned or the link below), so it's the first page's only (#1723). Where the pane's [height]
+ * can't hold both whole, as at large text, which cut the colour key off mid-line (#1438), and a long premise at
+ * normal size, which cut it at "Tap a word to look" (#1723), the premise has the pane to itself, with a link
+ * under it to the help ([onMore]): a first chapter can be a single page, so the link can't be left out. There
+ * the premise is set a little smaller where it needs to be, so that it and the link are whole in the pane, and
+ * where even its smallest size is too tall (The Share House's and New Housemate's at text size 2.0), the story's
+ * [short] premise, Home's, takes its place.
  */
 @Composable
-internal fun PremiseAndHelp(premise: String?, movedOn: Boolean, onMore: () -> Unit, height: Dp, modifier: Modifier = Modifier, help: @Composable (Modifier) -> Unit) {
-    val large = largeText()
-    if (premise == null || (large && movedOn)) {
+internal fun PremiseAndHelp(
+    premise: String?,
+    movedOn: Boolean,
+    onMore: () -> Unit,
+    height: Dp,
+    modifier: Modifier = Modifier,
+    short: String? = null,
+    help: @Composable (Modifier) -> Unit,
+) {
+    if (premise == null || movedOn) {
         help(modifier)
         return
     }
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (large) 0.dp else 8.dp)) {
-        val color = MaterialTheme.colorScheme.onSurface
-        if (!large) {
+    val large = largeText()
+    val color = MaterialTheme.colorScheme.onSurface
+    val both = @Composable { modifier: Modifier ->
+        Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(premise, style = MaterialTheme.typography.bodyMedium, color = color, textAlign = TextAlign.Center)
             help(Modifier)
-        } else {
-            BoxWithConstraints {
-                // Set closer than usual, and smaller where that's still too tall for the link to fit under it.
-                val body = MaterialTheme.typography.bodyMedium.copy(lineHeight = 1.25.em, textAlign = TextAlign.Center)
-                val measurer = rememberTextMeasurer()
-                val density = LocalDensity.current
-                val style = remember(premise, body, measurer, density, constraints.maxWidth, height) {
-                    val room = with(density) { (height - PREMISE_LINK_ROOM).roundToPx() }
-                    val sizes = generateSequence(body.fontSize.value) { it - 0.5f }.takeWhile { it >= PREMISE_MIN_SIZE }
-                    sizes.map { body.copy(fontSize = it.sp) }.firstOrNull {
-                        measurer.measure(premise, it, constraints = Constraints(maxWidth = constraints.maxWidth)).size.height <= room
-                    } ?: body.copy(fontSize = PREMISE_MIN_SIZE.sp)
+        }
+    }
+    SubcomposeLayout(modifier) { constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity)
+        val room = (height - PANE_PADDING_V * 2).roundToPx()
+        // Both, where the help fits whole under the premise; large text never has the room. Measured apart, with
+        // nothing for TalkBack to read, as a layout measured and not placed stays in the tree.
+        val fits = !large && subcompose(PROBE) { both(Modifier.clearAndSetSemantics {}) }.sumOf { it.measure(loose).height } <= room
+        val shown = if (fits) subcompose(true) { both(Modifier) }.map { it.measure(loose) } else subcompose(false) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                BoxWithConstraints {
+                    // Set closer than usual, and smaller where that's still too tall for the link to fit under it.
+                    val body = MaterialTheme.typography.bodyMedium.copy(lineHeight = 1.25.em, textAlign = TextAlign.Center)
+                    val measurer = rememberTextMeasurer()
+                    val density = LocalDensity.current
+                    val (text, style) = remember(premise, short, body, measurer, density, constraints.maxWidth, height) {
+                        val fits = with(density) { (height - PREMISE_LINK_ROOM).roundToPx() }
+                        val sizes = generateSequence(body.fontSize.value) { it - 0.5f }.takeWhile { it >= PREMISE_MIN_SIZE }.toList()
+                        listOfNotNull(premise, short).firstNotNullOfOrNull { text ->
+                            sizes.map { body.copy(fontSize = it.sp) }.firstOrNull {
+                                measurer.measure(text, it, constraints = Constraints(maxWidth = constraints.maxWidth)).size.height <= fits
+                            }?.let { text to it }
+                        } ?: ((short ?: premise) to body.copy(fontSize = PREMISE_MIN_SIZE.sp))
+                    }
+                    Text(text, style = style, color = color)
                 }
-                Text(premise, style = style, color = color)
+                PaneButton(onClick = onMore) {
+                    Text(HOW_TO_READ, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.saidPlainly(HOW_TO_READ))
+                }
             }
-            PaneButton(onClick = onMore) {
-                Text(HOW_TO_READ, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.saidPlainly(HOW_TO_READ))
+        }.map { it.measure(loose) }
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else shown.maxOf { it.width }
+        val tall = shown.sumOf { it.height }.coerceAtLeast(constraints.minHeight)
+        layout(width, tall) {
+            var y = 0
+            for (placeable in shown) {
+                placeable.placeRelative((width - placeable.width) / 2, y)
+                y += placeable.height
             }
         }
     }
@@ -211,7 +248,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     // The reader's place on the page showing, so a turn can clear the pane, and whether it's the stamp's page.
     var placeNow by remember(reading.story.id) { mutableStateOf<Pair<Int, Int>?>(null) }
     var onStamp by remember(reading.story.id) { mutableStateOf(false) }
-    // Asked for the help, looked a word up or turned the page: at large text the pane's premise then makes way for it (#1438).
+    // Asked for the help, looked a word up or turned the page: the pane's premise then makes way for it (#1438, #1723).
     var movedOn by remember(reading.story.id) { mutableStateOf(false) }
     DisposableEffect(reading.story.id) { onDispose { vm.stopPlayback() } }
     // The day's time counts a page only while it's in front of you (#1694): not with the app behind another, the
@@ -448,10 +485,11 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     val style = MaterialTheme.typography.bodyMedium
                     val color = MaterialTheme.colorScheme.onSurfaceVariant
                     // Before a story's first line, the first time: who's telling it and why (#1286), in ink over the help.
-                    val premise = state.chapter?.takeIf { reading.lesson == null && it.chapter.number == 1 && reading.story.readAt == null }?.series?.premise
+                    val opening = state.chapter?.takeIf { reading.lesson == null && it.chapter.number == 1 && reading.story.readAt == null }?.series
+                    val premise = opening?.premise
                     // At large text the premise takes the width it can, to stay inside the pane (#1438).
                     val side = if (premise != null && !movedOn && largeText()) 16.dp else 32.dp
-                    val modifier = Modifier.align(Alignment.Center).verticalScroll(rememberScrollState()).padding(horizontal = side, vertical = 4.dp)
+                    val modifier = Modifier.align(Alignment.Center).verticalScroll(rememberScrollState()).padding(horizontal = side, vertical = PANE_PADDING_V)
                     @Composable fun Help(modifier: Modifier) {
                         if (romaji) {
                             RomajiText(line, reading.unreadKana, style.copy(color = color), modifier.fillMaxWidth(), Alignment.CenterHorizontally)
@@ -459,7 +497,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                             Text(line, style = style, color = color, textAlign = TextAlign.Center, modifier = modifier)
                         }
                     }
-                    PremiseAndHelp(premise, movedOn, { movedOn = true }, paneHeight, modifier) { Help(it) }
+                    PremiseAndHelp(premise, movedOn, { movedOn = true }, paneHeight, modifier, short = opening?.premiseShort) { Help(it) }
                 }
                 o.sentence -> {
                     // Its own line of the narration, when it has something to say and something to say it with.
@@ -763,7 +801,8 @@ internal fun HorizontalStory(
                     Row(Modifier.height(lineDp).wrapContentWidth(Alignment.Start, unbounded = true), verticalAlignment = Alignment.Bottom) {
                         val column = nameColumns[line.paragraph]
                         // Set above its quote, the name has a line of its own, and the quote starts at the margin.
-                        val above = spoken[line.paragraph].above
+                        val quote = spoken[line.paragraph]
+                        val above = quote.above
                         if (column != null) {
                             val start = line.words.first == 0
                             if (line.words.isEmpty() || (start && !above)) {
@@ -772,13 +811,14 @@ internal fun HorizontalStory(
                                     if (above) Modifier else Modifier.width(with(density) { column.toDp() }),
                                 )
                             } else if (!start) {
-                                // A wrapped line carries on a character further in than the quote's start.
-                                Spacer(Modifier.width(with(density) { ((if (above) 0f else column) + charWidth).toDp() }))
+                                // A wrapped line carries on a character further in than the quote's start, or than the
+                                // margin where the quote hangs under its name (#1724).
+                                Spacer(Modifier.width(with(density) { quote.wrapStart(column, charWidth).toDp() }))
                             }
                         }
                         // How each word is drawn beside its neighbours on the line (#1170, #1217), and which of its romaji
                         // are set tight. Lines are broken without it, so it moves no line or page.
-                        val drawn = remember(boxes, flows, line, column, above, width) {
+                        val drawn = remember(boxes, flows, line, column, quote, width) {
                             val p = line.paragraph
                             val words = line.words.filter { it < boxes[p].size }
                             // A name set above its quote has a line of its own, with no words.
@@ -787,7 +827,7 @@ internal fun HorizontalStory(
                             val start = when {
                                 column == null -> 0f
                                 line.words.first == 0 -> if (above) 0f else column
-                                else -> (if (above) 0f else column) + charWidth
+                                else -> quote.wrapStart(column, charWidth)
                             }
                             val room = if (words.last() < line.words.last) 0f else width - start - line.words.sumOf { flows[p][it].width.toDouble() }.toFloat() - flows[p][line.words.last].overhang
                             val last = words.last()
@@ -988,7 +1028,7 @@ private fun lineUp(
         flows.mapIndexed { p, flow -> HorizontalText.sentenceLines(flow, all[p].map { it.words }, width, nameColumns[p] ?: 0f, em = charWidth, margin = margin) }
     }
     // A quote too narrow beside its name (large text, a narrow phone) has the name on a line above it.
-    val spoken = blocks?.map { SpokenLines(it.sentences.flatten(), it.above) } ?: flows.mapIndexed { p, flow ->
+    val spoken = blocks?.map { SpokenLines(it.sentences.flatten(), it.above, it.hanging) } ?: flows.mapIndexed { p, flow ->
         HorizontalText.spoken(flow, width, nameColumns[p] ?: 0f, em = charWidth, margin = margin)
     }
     val glossStyle = glossStyle(body, size)

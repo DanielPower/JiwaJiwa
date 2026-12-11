@@ -537,12 +537,19 @@ data class TextLine(val paragraph: Int, val words: IntRange)
 /**
  * A paragraph's lines, by word index, as [HorizontalText.spoken] breaks it.
  * With its speaker's name [above] the quote, [lines] starts with an empty
- * line, the name's own, so pages count it.
+ * line, the name's own, so pages count it. [hanging], the quote starts beside
+ * the name and its wrapped lines carry on from the margin, a character in.
  */
-data class SpokenLines(val lines: List<IntRange>, val above: Boolean)
+data class SpokenLines(val lines: List<IntRange>, val above: Boolean, val hanging: Boolean = false) {
+    /** Where a wrapped line starts, for a name [column] wide in text [em] wide a character. */
+    fun wrapStart(column: Float, em: Float): Float = (if (above || hanging) 0f else column) + em
+}
 
-/** A paragraph's lines a sentence at a time, as [HorizontalText.sentenceLines] breaks it; the first sentence's start with the name's empty line when it's [above]. */
-data class SentenceLines(val sentences: List<List<IntRange>>, val above: Boolean)
+/**
+ * A paragraph's lines a sentence at a time, as [HorizontalText.sentenceLines] breaks it; the first sentence's
+ * start with the name's empty line when it's [above], and later lines start from the margin when it's [hanging].
+ */
+data class SentenceLines(val sentences: List<List<IntRange>>, val above: Boolean, val hanging: Boolean = false)
 
 /** Line and page breaking for horizontal text, with the same rules as [VerticalText]. */
 object HorizontalText {
@@ -666,12 +673,16 @@ object HorizontalText {
      * ending in 「, a word past the margin, a note's marker alone on a
      * line, #656, or a wrapped line starting with closing punctuation, a small
      * kana or ー, as 」 does when it can't hang after a hanging ！, #972)
-     * where the full width wouldn't, the name goes on a line of
-     * its own above the quote instead ([SpokenLines.above]), and the quote
-     * starts at the margin. So does a name [Speech.nameAbove] puts there,
-     * however much room is left (#1184), and a quote that breaks badly both
-     * ways beside a sliver under [SLIVER] characters. Narration (a [column] of 0) is simply
-     * [scriptLines]. [margin] is [lines]'.
+     * where the full width wouldn't, the quote's wrapped lines carry on
+     * from the margin, a character in, under the name ([SpokenLines.hanging]),
+     * while its start stays beside the name, so the name never sits on a
+     * line alone, looking like a line with nothing said (#1724). So does a
+     * long name [Speech.nameAbove] sets apart, however much room is left
+     * (#1184), and a quote that breaks badly both ways beside a sliver under
+     * [SLIVER] characters. Only when even the quote's opening word can't
+     * start beside the name does the name go on a line of its own above
+     * the quote ([SpokenLines.above]), the quote starting at the margin.
+     * Narration (a [column] of 0) is simply [scriptLines]. [margin] is [lines]'.
      */
     fun spoken(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float, margin: Float = 0f): SpokenLines {
         if (column <= 0f || words.isEmpty()) return SpokenLines(scriptLines(words, maxWidth, 0f, em, margin), above = false)
@@ -682,12 +693,21 @@ object HorizontalText {
         if (besideOk && room >= MIN_QUOTE * em) return SpokenLines(beside!!, above = false)
         val above = lines(words, maxWidth, wrapIndent = em, hang = hang, margin = margin)
         val aboveOk = !breaksBadly(words, above, maxWidth, 0f, em, hang)
+        // The quote's start beside the name, the rest from the margin: the name never ends a line alone (#1724).
+        val hanging = lines(words, maxWidth, indent = column, wrapIndent = em, hang = hang, margin = margin)
+        // Its lines past the first break as the name's own line above would leave them, so where those break badly
+        // anyway, the name still keeps the quote's start, as long as that line itself is whole.
+        val hangingOk = !breaksBadly(words, hanging, maxWidth, column, em, hang) ||
+            (!aboveOk && !breaksBadly(words, hanging.take(1), maxWidth, column, em, hang) && (hanging.size == 1 || words[hanging[0].last].text.takeLast(1) !in Kinsoku.OPENING))
+        val under = { fallback: SpokenLines? ->
+            if (hangingOk) SpokenLines(hanging, above = false, hanging = true) else fallback ?: SpokenLines(listOf(0 until 0) + above, above = true)
+        }
         return when {
-            beside == null -> SpokenLines(listOf(0 until 0) + above, above = true)
+            beside == null -> under(null)
             // Narrow beside the name: under it, unless the name's own line makes the quote taller (#1469).
-            besideOk -> if (aboveOk && above.size + 1 <= beside.size) SpokenLines(listOf(0 until 0) + above, above = true) else SpokenLines(beside, above = false)
+            besideOk -> if (aboveOk && above.size + 1 <= beside.size) under(SpokenLines(beside, above = false)) else SpokenLines(beside, above = false)
             // Breaking badly either way, a sliver beside the name is the worse of the two.
-            aboveOk || room < SLIVER * em -> SpokenLines(listOf(0 until 0) + above, above = true)
+            aboveOk || room < SLIVER * em -> under(null)
             else -> SpokenLines(beside, above = false)
         }
     }
@@ -722,19 +742,21 @@ object HorizontalText {
      * last one. The first sentence is set as [spoken] sets it; the rest
      * start where its wrapped lines do, so a quote's later sentences stay in
      * line after its speaker's name. Each sentence's lines, by word index
-     * in [words], and whether the name is set above them.
+     * in [words], and whether the name is set above them or the lines hang from the margin.
      */
     fun sentenceLines(words: List<FlowWord>, sentences: List<IntRange>, maxWidth: Float, column: Float, em: Float, margin: Float = 0f): SentenceLines {
-        if (sentences.isEmpty()) return spoken(words, maxWidth, column, em, margin).let { SentenceLines(listOf(it.lines), it.above) }
+        if (sentences.isEmpty()) return spoken(words, maxWidth, column, em, margin).let { SentenceLines(listOf(it.lines), it.above, it.hanging) }
         val ranges = sentences.mapIndexed { k, s -> if (k == sentences.size - 1) s.first until words.size else s }
         var indent = 0f
         var above = false
+        var hanging = false
         val all = ranges.mapIndexed { k, range ->
             val part = words.subList(range.first, range.last + 1)
             val lines = if (k == 0) {
                 spoken(part, maxWidth, column, em, margin).let { first ->
                     above = first.above
-                    indent = if (column <= 0f) 0f else (if (above) 0f else column) + em
+                    hanging = first.hanging
+                    indent = if (column <= 0f) 0f else first.wrapStart(column, em)
                     first.lines
                 }
             } else {
@@ -742,7 +764,7 @@ object HorizontalText {
             }
             lines.map { r -> if (r.isEmpty()) r else (r.first + range.first)..(r.last + range.first) }
         }
-        return SentenceLines(all, above)
+        return SentenceLines(all, above, hanging)
     }
 
     /**

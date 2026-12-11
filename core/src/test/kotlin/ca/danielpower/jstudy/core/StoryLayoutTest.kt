@@ -8,7 +8,10 @@ import kotlin.test.assertTrue
  * Sets every chapter of the bundled stories as the reader does, horizontally
  * and vertically, at each text size with the system's text at 1.0 and 2.0,
  * with furigana and without, and checks that no line, column or page starts
- * with closing punctuation, a small kana or ー (#972). Widths are estimated
+ * with closing punctuation, a small kana or ー (#972), and, horizontally,
+ * that no speaker's name sits on a line of its own over a quote whose
+ * opening would fit beside it (#1724).
+ * Widths are estimated
  * (a full-width character one em, others half, furigana at the reader's
  * ratio), so it catches what the rules allow, not a font's exact fit.
  * Skipped where the dictionary isn't built.
@@ -58,8 +61,11 @@ class StoryLayoutTest {
 
     private fun starts(text: String) = text.isNotEmpty() && !Kinsoku.mayBreak("", text)
 
+    /** Each place a speaker's name sat on a line of its own, found by the walk (#1724). */
+    private val alone = mutableListOf<String>()
+
     @Test
-    fun `no line, column or page of a chapter starts with closing punctuation`() {
+    fun `no line, column or page of a chapter starts with closing punctuation, and no speaker's name ends a line alone`() {
         val problems = mutableListOf<String>()
         BundledStories.tools().let { tools ->
             val chapters = tools.catalog.series.flatMap { it.chapters }.map { it.story }
@@ -69,16 +75,19 @@ class StoryLayoutTest {
                 for (size in sizes) for (scale in scales) for (ruby in listOf(true, false)) {
                     val em = dp(size.toFloat(), scale)
                     val where = "${story.id} at $size × $scale${if (ruby) " with furigana" else ""}"
-                    horizontal(paragraphs, speakers, em, ruby)?.let { problems += "$where, horizontal: $it" }
+                    horizontal(paragraphs, speakers, em, ruby, where)?.let { problems += "$where, horizontal: $it" }
                     vertical(paragraphs, speakers, em, ruby)?.let { problems += "$where, vertical: $it" }
                 }
             }
         }
         assertTrue(problems.isEmpty(), "${problems.size} breaks:\n" + problems.take(40).joinToString("\n"))
+        // A name on a line of its own read as a line with nothing said; the quote's start stays beside it, wherever
+        // its opening fits there (「ありがとうございます。」 beside a name at 26 has no room, and its name goes above).
+        assertTrue(alone.isEmpty(), "${alone.size} names alone on a line:\n" + alone.take(40).joinToString("\n"))
     }
 
     /** The first line or page that starts with closing punctuation, as the horizontal reader sets it. */
-    private fun horizontal(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float, ruby: Boolean): String? {
+    private fun horizontal(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float, ruby: Boolean, where: String): String? {
         val flows = paragraphs.map { words ->
             words.mapIndexed { i, word ->
                 val boxes = boxes(word, em, ruby)
@@ -87,7 +96,12 @@ class StoryLayoutTest {
             }
         }
         val columns = Speech.columns(speakers.take(paragraphs.size), Speech.longestName(width)) { textWidth(it, em * nameRatio) + em * nameGap }
-        val lines = flows.mapIndexed { p, flow -> HorizontalText.spoken(flow, width, columns.getOrNull(p) ?: 0f, em, margin = 24f).lines }
+        val spoken = flows.mapIndexed { p, flow -> HorizontalText.spoken(flow, width, columns.getOrNull(p) ?: 0f, em, margin = 24f) }
+        for ((p, set) in spoken.withIndex()) {
+            val column = columns.getOrNull(p) ?: 0f
+            if (set.above && opens(flows[p], em) <= width - column) alone += "$where: ${speakers[p]} over ${text(flows[p], flows[p].indices)}"
+        }
+        val lines = spoken.map { it.lines }
         for ((p, paragraph) in lines.withIndex()) for ((n, line) in paragraph.withIndex()) {
             if (n == 0 || line.isEmpty() || !starts(flows[p][line.first].text) || nothingToCarry(flows[p], paragraph[n - 1])) continue
             return "a line starts with ${text(flows[p], line)}: " + paragraph.joinToString(" / ") { text(flows[p], it) }
@@ -101,6 +115,18 @@ class StoryLayoutTest {
             if (k > 0 && !opens && starts(flows[first.paragraph][first.words.first].text)) return "page ${k + 1} starts with ${text(flows[first.paragraph], first.words)}"
         }
         return null
+    }
+
+    /**
+     * How wide a quote's opening is: its 「 and first word, with whatever no line may part from them, closing marks
+     * after it too, less the [em] a closing mark may hang past the line's end. Only a name beside which even that
+     * can't start may sit on a line of its own.
+     */
+    private fun opens(flow: List<FlowWord>, em: Float): Float {
+        var end = 0
+        while (end < flow.lastIndex && (flow[end + 1].glued || !Kinsoku.mayBreak(flow[end].text, flow[end + 1].text))) end++
+        val hangs = if (end > 0 && Kinsoku.mayHang(flow[end].text)) minOf(em, flow[end].width) else 0f
+        return (0..end).sumOf { flow[it].width.toDouble() }.toFloat() - hangs
     }
 
     private fun text(flow: List<FlowWord>, line: IntRange) = line.joinToString("") { flow[it].text }

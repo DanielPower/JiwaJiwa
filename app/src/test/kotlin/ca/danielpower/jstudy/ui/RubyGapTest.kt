@@ -296,13 +296,26 @@ class RubyGapTest {
 
     @Test
     fun `a name set above its quote, on a line of its own, is drawn with the quote under it`() {
-        // A name over three eighths of the line has its quote under it (#1184): its line has no words.
+        // A name over three eighths of the line, with no room beside it for the quote's first word, has its quote
+        // under it (#1184, #1724): its line has no words.
+        val name = listOf(word(null, WordKind.NAME, "モモのおばあちゃんのともだち" to null))
+        val date = word(1, WordKind.WORD, "十二月三十一日" to "じゅうにがつさんじゅういちにち")
+        story(listOf(word(null, WordKind.PUNCTUATION, "「" to null), date, word(null, WordKind.PUNCTUATION, "」" to null)), emptySet(), name)
+        val label = compose.onAllNodesWithText("モモのおばあちゃんのともだち", useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot
+        val day = said("じゅうにがつ")
+        // On the line under the name (its reading reaching up beside it).
+        assertTrue("十二月三十一日 at ${day.top}, its name at ${label.top}", day.top > label.top + 2 * sp)
+    }
+
+    @Test
+    fun `a long name keeps the start of its quote beside it`() {
+        // 「十月」 fits beside the name, so the name doesn't sit on a line alone over it (#1724).
         val name = listOf(word(null, WordKind.NAME, "モモのおばあちゃんのともだち" to null))
         story(listOf(word(null, WordKind.PUNCTUATION, "「" to null), word(1, WordKind.WORD, "十月" to "じゅうがつ"), word(null, WordKind.PUNCTUATION, "」" to null)), emptySet(), name)
         val label = compose.onAllNodesWithText("モモのおばあちゃんのともだち", useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot
         val month = said("じゅうがつ")
-        // On the line under the name (its reading reaching up beside it).
-        assertTrue("十月 at ${month.top}, its name at ${label.top}", month.top > label.top + 2 * sp)
+        assertTrue("十月 at ${month.left}, its name ends at ${label.right}", month.left >= label.right)
+        assertTrue("十月 ends at ${month.bottom}, its name at ${label.bottom}", kotlin.math.abs(month.bottom - label.bottom) < 2 * sp)
     }
 
     /** Where [text] is drawn: a lesson's flow lays its words out once before breaking lines, and those aren't placed. */
