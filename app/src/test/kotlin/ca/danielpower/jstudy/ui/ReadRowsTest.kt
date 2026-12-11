@@ -17,6 +17,8 @@ import ca.danielpower.jstudy.core.SeriesEntry
 import ca.danielpower.jstudy.core.followNotes
 import ca.danielpower.jstudy.core.sceneWaits
 import ca.danielpower.jstudy.data.libraryOrder
+import ca.danielpower.jstudy.data.KanaDayStop
+import ca.danielpower.jstudy.data.WarmUpsDone
 import ca.danielpower.jstudy.data.passedChapters
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -58,6 +60,18 @@ class ReadRowsTest {
                 ), null, atLevel = atLevel,
             )
         })
+    }
+
+    @Test
+    fun `at the warm-ups' stop the tab leads with it, over a next warm-up it doesn't push (#1777)`() {
+        val warm = series("warm-ups", chapters = 5, read = 3, prologue = true)
+        val stop = KanaDayStop(WarmUpsDone(warm.chapters[3], 15), null)
+        val rows = readRows(Screen.Stories(listOf(warm, share), pace = Pace(0, 20, 0, 20), next = warm.chapters[3], warmUpStop = stop), false, false)
+        val keys = rows.map { it.key }
+        assertTrue(keys.indexOf("warm-up-stop") < keys.indexOf("lead:warm-ups"))
+        val stories = rows.filterIsInstance<ReadRow.Story>()
+        assertTrue(stories.all { it.dimmed && !it.lead })
+        assertEquals(listOf("warm-ups", "share"), stories.map { it.entry.series.id })
     }
 
     private val arrival = series("arrival", atLevel = true)

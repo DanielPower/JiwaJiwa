@@ -80,6 +80,7 @@ import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.StoryPath
 import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.data.KanaDayStop
 import ca.danielpower.jstudy.data.LinePreview
 import ca.danielpower.jstudy.data.ReaderPlace
 import ca.danielpower.jstudy.core.SeriesEntry
@@ -119,6 +120,8 @@ internal sealed interface ReadRow {
     data class PaceMeter(val pace: Pace, val stop: DayStop? = null) : ReadRow { override val key = "pace" }
     /** Over a [Pace.backlog], or at the day's [stop], which heads it with Good for today's reason (#1741). */
     data class Nudge(val pace: Pace, val overdue: Boolean, val stop: DayStop? = null) : ReadRow { override val key = "nudge" }
+    /** The kana warm-ups' stop, as Home's card gives it (#1777). */
+    data class WarmUpStop(val stop: KanaDayStop) : ReadRow { override val key = "warm-up-stop" }
     /** A section's label; [gap] puts a little more space above it. */
     data class Label(val text: String, val gap: Boolean, override val key: String = "label:$text") : ReadRow
     data class NothingNew(val entry: ChapterEntry) : ReadRow { override val key = "nothing-new:${entry.chapter.story.id}" }
@@ -259,11 +262,15 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
     val lead = state.next?.let { n -> state.path.firstOrNull { it.series.id == n.series.id } }
     // The nudge shows over a pile of reviews, or at the day's stop, the one the finish page and Home show ([Pace.today]),
     // so the Read tab never looks like an ordinary day after Good for today (#1741).
-    val nudges = pace != null && (pace.backlog || state.stop != null)
+    // The warm-ups' stop takes the nudge's place, as it does Home's card (#1777).
+    val nudges = pace != null && state.warmUpStop == null && (pace.backlog || state.stop != null)
+    state.warmUpStop?.let { add(ReadRow.WarmUpStop(it)) }
     val nudged = nudges || state.nothingNewFirst
     fun leadStory(entry: SeriesEntry) {
         val origin = if (entry.library) libraryLine(entry.series, state.genres, state.showLevel) else state.follows[entry.series.id]
-        add(ReadRow.Story(entry, "lead", next = state.next, origin = origin, lead = true))
+        // At the warm-ups' stop the next one is for tomorrow, so it's there but not pushed (#1777).
+        val stopped = state.warmUpStop != null
+        add(ReadRow.Story(entry, "lead", next = state.next, origin = origin, lead = !stopped, dimmed = stopped))
     }
     if (nudged) {
         // Just after the foundation, the story the path goes on to leads even so, until it's started: the finish
@@ -308,7 +315,7 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
         val pathDone = main.isNotEmpty() && main.all { it.finished }
         if (lead != null || upNext.isNotEmpty() || waiting.isNotEmpty()) add(ReadRow.Label(if (pathDone) "Next to read" else "Next on your path", gap = false))
         if (lead != null) leadStory(lead)
-        (upNext + waiting).forEach { add(ReadRow.Story(it, "main", origin = state.follows[it.series.id])) }
+        (upNext + waiting).forEach { add(ReadRow.Story(it, "main", origin = state.follows[it.series.id], dimmed = state.warmUpStop != null)) }
         val (above, open) = shown.filter { it.library }.partition { it.series.id == lead?.series?.id }
         library(state, view, open, above, finishedPath, dimmed = false)
         // After them, so the stories above are the ones to read next.
@@ -445,6 +452,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 ReadRow.Progress -> PathProgress(state.path, state.next?.series?.id, state.offMain, state.reading, state.foundationHeading)
                 is ReadRow.PaceMeter -> PaceMeter(row.pace, row.stop)
                 is ReadRow.Nudge -> NudgeCard(row.pace, row.overdue, row.stop, onReview = vm::startReview)
+                is ReadRow.WarmUpStop -> WarmUpStopCard(row.stop) { vm.openStory(row.stop.done.next.story.id) }
                 // Headings, so TalkBack can jump from the path to the library to what's locked.
                 is ReadRow.Label -> SectionLabel(row.text, Modifier.padding(top = if (row.gap) 8.dp else 0.dp).semantics { heading() })
                 is ReadRow.NothingNew -> NothingNewRow(row.entry, state.lines[row.entry.chapter.story.id], state.follows[row.entry.series.id]) {
@@ -1095,6 +1103,32 @@ internal fun backlogNudge(due: Int, overdue: Boolean): Pair<String, String> {
 
 /** [backlogNudge] over the cards a sitting started now takes, the count Home and the Review tab give (#1762). */
 internal fun backlogNudge(pace: Pace, overdue: Boolean) = backlogNudge(pace.sittingCards, overdue)
+
+/** The kana warm-ups' stop on the Read tab, in Home's words ([warmUpsDoneContent]), with its quieter way on (#1777). */
+@Composable
+internal fun WarmUpStopCard(stop: KanaDayStop, open: () -> Unit) {
+    val pine = MaterialTheme.washi.pine
+    val content = warmUpsDoneContent(stop.done, stop.kana, pine, open)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .clip(WashiShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape),
+    ) {
+        Box(Modifier.width(3.dp).fillMaxHeight().background(pine))
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            HeldLine("${content.tag} · ${content.title}") { shown, _ -> Text(shown, style = MaterialTheme.typography.titleMedium) }
+            Text(content.sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            stopWayOn(stop.done)?.let { label ->
+                SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) {
+                    HeldLine(label) { shown, _ -> Text(shown) }
+                }
+            }
+        }
+    }
+}
 
 /** Why the list leads with stories that have nothing new: reviews piling up, or the day's [stop] (#1741). */
 @Composable

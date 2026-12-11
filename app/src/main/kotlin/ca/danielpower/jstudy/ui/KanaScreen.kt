@@ -806,7 +806,7 @@ internal fun kanaDoneLine(step: KanaStep.Done): String? = listOfNotNull(
         step.learned.takeIf { it > 0 }?.let { if (it == 1) "1 new kana" else "$it new kana" },
         step.checked.takeIf { it > 0 }?.let { "$it checked" },
     ).joinToString(", ").takeIf { it.isNotEmpty() }?.let { "$it." },
-    "One more quick check of the new kana later today.".takeIf { step.later > 0 },
+    kanaCheckLine(step.laterAt)?.let { "$it." },
     KanaCounts.CLEAR_HINT.takeIf { step.chart.state.toLearn.none { step.chart.state.stage(it) == KanaStage.CLEAR } },
 ).joinToString(" ").takeIf { it.isNotEmpty() }
 

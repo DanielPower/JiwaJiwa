@@ -27,6 +27,13 @@ class ReviewTabTest {
     }
 
     @Test
+    fun `the next kana check is given with its time at the top of the tab too (#1776)`() {
+        val later = KanaCounts(new = 0, check = 0, clear = 0, total = 105, later = 5, laterAt = 20_000 * 86_400_000L)
+        assertEquals(kanaCheckLine(later), kanaTodayLine(later))
+        assertTrue(kanaTodayLine(later).startsWith("A quick kana check at "))
+    }
+
+    @Test
     fun `with only learning cards coming due today, the tab says they come back, not done for today (#1717)`() {
         // Left a sitting with 29 learning cards due in 4 to 9 minutes and none due now.
         val left = dayOne.copy(started = true, kana = null, reviewedToday = 40, correctToday = 30, learningAhead = StudySession.ComingDue(29, 0))
