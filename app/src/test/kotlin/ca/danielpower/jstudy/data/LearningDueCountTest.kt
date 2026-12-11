@@ -100,20 +100,52 @@ class LearningDueCountTest {
         learning(3, dueIn = 10 * 60_000L)
         learning(4, dueIn = StudySession.LEARN_AHEAD_MILLIS, step = 1)
         learning(5, dueIn = 5 * 60_000L, state = CardState.RELEARNING)
-        // Past the window, a sitting doesn't take it, and neither does the time.
+        // Past the window, the sitting still holds it and asks it once it's due, so the time counts it too (#1705).
         learning(6, dueIn = StudySession.LEARN_AHEAD_MILLIS + 1)
         val steps = repo.cardSteps(now)
-        assertEquals(CardsDue(fresh = 1, ahead = CardsDue(fresh = 2, stepped = 1, settled = 1)), steps)
+        assertEquals(CardsDue(fresh = 1, ahead = CardsDue(fresh = 3, stepped = 1, settled = 1)), steps)
         assertEquals(1, repo.cardsDue(now))
-        // The same answers the sitting itself has left, every one Right.
+        // The same answers the sitting itself asks, every one Right, the last card's included once its time comes.
         val sure = SittingPace.DEFAULT.copy(cardSeconds = 60.0, cardMisses = 0.0)
-        assertEquals(repo.session(now).asksLeft(now), sure.minutes(null, steps.words, steps))
+        assertEquals(repo.session(now).asksLeft(now + 3_600_000L), sure.minutes(null, steps.words, steps))
+    }
+
+    @Test
+    fun theCountIsTheSittingsLengthWithALearningCardDueLaterToday() {
+        // Two due, a word just read coming due in a few minutes, and one missed earlier, due back in three hours: the sitting
+        // holds all four, its header says 4, and so does every count of it (#1705).
+        learning(1, dueIn = -60_000L)
+        learning(2, dueIn = -86_400_000L, state = CardState.REVIEW, step = null)
+        learning(3, dueIn = 5 * 60_000L)
+        learning(4, dueIn = 3 * 3_600_000L, state = CardState.RELEARNING)
+        val session = repo.session(now)
+        val length = session.newRemaining + session.learningRemaining + session.reviewRemaining
+        assertEquals(4, length)
+        assertEquals(length, repo.sittingCardsNow(now))
+        // The Review tab's Today and its line under the count, as the header says them ([Summary.learningAhead]).
+        assertEquals(length, repo.cardsDue(now) + repo.comingDue(now).total)
+        assertEquals(session.comingDue(now), repo.comingDue(now))
+        assertEquals(length, repo.cardSteps(now).let { it.words + (it.ahead?.words ?: 0) })
+        assertEquals("$length cards", repo.pace(now).reviewsLabel)
+        // The due count is as before (#1297).
+        assertEquals(2, repo.cardsDue(now))
+    }
+
+    @Test
+    fun thePileIsTimedAsBeforeTheLaterCardsWereCounted() {
+        // Whether reviews are a pile ([Pace.pile]) doesn't move with the count: its time takes only the next few minutes' (#1705).
+        learning(1, dueIn = -60_000L)
+        learning(2, dueIn = 5 * 60_000L)
+        val before = repo.pace(now).dueMinutes
+        learning(3, dueIn = 3 * 3_600_000L)
+        assertEquals(before, repo.pace(now).dueMinutes)
+        assertEquals("3 cards", repo.pace(now).reviewsLabel)
     }
 
     @Test
     fun theReviewTabAndItsBadgeCountTheCardsASittingTakes() {
-        // Right after reading: 2 due and 3 words just read coming due. Home's card says "Review 5 cards" (#1681) and the sitting's
-        // header 5, so Today and the badge say 5 too (#1696); the due count itself is as before (#1297).
+        // Right after reading: 2 due, 3 words just read coming due and one later today. Home's card says "Review 6 cards" (#1681,
+        // #1705) and the sitting's header 6, so Today and the badge say 6 too (#1696); the due count itself is as before (#1297).
         learning(1, dueIn = -60_000L)
         learning(2, dueIn = -86_400_000L, state = CardState.REVIEW, step = null)
         learning(3, dueIn = 60_000L)
@@ -121,9 +153,9 @@ class LearningDueCountTest {
         learning(5, dueIn = 5 * 60_000L, state = CardState.RELEARNING)
         learning(6, dueIn = StudySession.LEARN_AHEAD_MILLIS + 1)
         assertEquals(2, repo.cardsDue(now))
-        assertEquals(3, repo.learningAhead(now))
-        assertEquals(repo.cardSteps(now).ahead?.words, repo.learningAhead(now))
-        assertEquals(5, repo.sittingCardsNow(now))
+        assertEquals(StudySession.ComingDue(3, 1), repo.comingDue(now))
+        assertEquals(repo.cardSteps(now).ahead?.words, repo.comingDue(now).total)
+        assertEquals(6, repo.sittingCardsNow(now))
     }
 
     @Test

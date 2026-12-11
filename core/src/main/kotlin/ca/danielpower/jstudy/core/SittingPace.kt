@@ -228,7 +228,7 @@ data class SittingPace(
  * The word cards due, by where each is in its learning steps: [fresh] (new, or at the first
  * step: a word a chapter started yesterday), [stepped] (past the first step) and [settled] (past its steps,
  * or relearning: one Right and it's done). [ahead] are the learning cards not due yet that a sitting takes
- * as well ([StudySession.LEARN_AHEAD_MILLIS]): they're in its time but not in [words], the due count (#1297).
+ * as well, later today too (#1705): they're in its time but not in [words], the due count (#1297).
  */
 data class CardsDue(val fresh: Int = 0, val stepped: Int = 0, val settled: Int = 0, val ahead: CardsDue? = null) {
     val words get() = fresh + stepped + settled

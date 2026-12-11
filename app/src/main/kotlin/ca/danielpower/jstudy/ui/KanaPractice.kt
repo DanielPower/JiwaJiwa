@@ -265,7 +265,7 @@ internal class KanaPractice(private val host: FlowHost) {
                 chart = KanaChart(state, today),
                 later = counts.later,
                 more = done.more,
-                cardsNext = if (kanaThenCards) repo.cardsDue(at) else 0,
+                cardsNext = if (kanaThenCards) repo.sittingCardsNow(at) else 0,
                 offer = done.offer,
             ),
         )
