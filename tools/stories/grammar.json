@@ -99,7 +99,7 @@
   },
   {
     "id": "yo-ne", "title": "よ / ね / な / でしょ", "title_en": "You know / right? / huh", "forms_en": ["you know", "isn't it?", "huh", "right?"], "points": ["yo", "ne", "na-final", "deshou"],
-    "summary": "Small words on the end of a sentence say how you mean it, and な and でしょ are casual. よ tells someone something new.",
+    "summary": "Small words on the end of a sentence say how you mean it. よ tells someone something new, and ね checks they agree. な and でしょ are casual.",
     "parts": [
       ["うん、アレックスだよ！", "Yeah, I'm Alex!"],
       "な is said half to yourself, like \"huh\".",
