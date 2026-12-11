@@ -1,13 +1,19 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import ca.danielpower.jstudy.core.KanaCourse
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -67,5 +73,28 @@ class KanaIntroTest {
     fun `another set keeps its line over its rows`() {
         show("か", 1f)
         compose.onNodeWithText("The k row: k + each vowel. Tap one to hear it.").assertIsDisplayed()
+    }
+
+    // At text size 2 the h row's rows run under Practice: the one the foot would cut waits below it whole.
+    @Test
+    fun `a kana row the foot would cut waits below it whole at text size 2`() {
+        val set = KanaCourse.sets.first { "は" in it.kana }
+        val step = KanaStep.Intro(set.kana.map { KanaCourse.unit(it)!! }, emptyMap(), 6, KanaCourse.introLine(set), emptyList())
+        val lines = FoldLines()
+        var fold = 0
+        compose.setContent {
+            WithDefaultFonts {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                    fold = with(LocalDensity.current) { 300.dp.roundToPx() }
+                    JStudyTheme(ThemeMode.LIGHT) { KanaIntroList(step, onSay = {}, modifier = Modifier.height(300.dp + 16.dp), scroll = ScrollState(0), lines = lines) }
+                }
+            }
+        }
+        compose.waitForIdle()
+        // Every row is marked, and some row crosses the foot, so the page stops above it, cutting none.
+        assertEquals(set.kana.size, lines.spans.size)
+        val cut = foldCut(lines.spans.values, fold)
+        assertTrue("a row should cross the foot", cut < fold)
+        assertTrue(lines.spans.values.none { (top, bottom) -> top < cut && bottom > cut })
     }
 }
