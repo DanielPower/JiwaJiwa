@@ -7,6 +7,7 @@ import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Reviewer
 import ca.danielpower.jstudy.ui.readingHidden
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -201,6 +202,31 @@ class ReadingHeldTest {
         shownRightAcross()
         repo.answer(production(), correct = false, now = now + day)
         assertTrue(held())
+        assertTrue(storyShowsCat())
+    }
+
+    @Test
+    fun `an english to japanese wrong leaves the reading hidden and brings the japanese to english card due tomorrow`() {
+        // #1751: a miss there doesn't prove the word can't be read, so recognition is tested again at the next rollover.
+        reviewCard(60.0, daysAgo = 1)
+        store.writableDatabase.execSQL("UPDATE card SET due_at = ${now + 30 * day} WHERE word_id = $cat AND direction = 0")
+        val before = mastery()
+        val tomorrow = repo.endOfToday(now)
+        val (_, undo) = repo.answer(production(), correct = false, now = now)
+        assertEquals(before, mastery())
+        assertFalse(held())
+        assertFalse(storyShowsCat())
+        assertEquals(tomorrow, card().dueAt)
+        // Undo puts its old day back; a second miss that day moves nothing more.
+        repo.undo(undo)
+        assertEquals(now + 30 * day, card().dueAt)
+        repo.answer(production(), correct = false, now = now)
+        repo.answer(store.cards("word_id = $cat AND direction = ?", arrayOf(Direction.PRODUCTION.value.toString()), "id").first(), correct = false, now = now + 60_000)
+        assertEquals(tomorrow, card().dueAt)
+
+        // Missed there the next morning, the reading comes back as with any miss.
+        repo.answer(card(), correct = false, now = tomorrow + 5 * 3_600_000L, bare = true)
+        assertTrue(mastery() < MasteryRules.HIDE_AT)
         assertTrue(storyShowsCat())
     }
 

@@ -549,20 +549,29 @@ class Repository internal constructor(
             store.saveProgress(db, answer.progress)
             val logId = store.insertLog(db, answer.log)
             if (first) store.answerFirst(db, card.wordId, FillStatus.answered(answer.log.correct), answer.log.day)
-            // An English → Japanese Right frees the word's reading for stories (#1415); Undo puts the hold back.
-            val freed = if (reviewer.freesReading(card, answer.log.correct)) {
-                store.cards("word_id = ? AND direction = ? AND reading_held = 1", arrayOf(card.wordId.toString(), Direction.RECOGNITION.value.toString()), "id")
-                    .firstOrNull()?.also { store.updateCard(db, it.copy(readingHeld = false, heldAt = null)) }
+            // An English → Japanese answer can change the word's Japanese → English card: a Right frees its reading for
+            // stories (#1415), a Wrong brings it due at the next rollover (#1751). Undo puts it back.
+            val recognition = if (card.direction == Direction.PRODUCTION) {
+                store.cards("word_id = ? AND direction = ?", arrayOf(card.wordId.toString(), Direction.RECOGNITION.value.toString()), "id").firstOrNull()
             } else {
                 null
             }
+            val changed = recognition?.let {
+                if (reviewer.freesReading(card, answer.log.correct)) {
+                    it.copy(readingHeld = false, heldAt = null).takeIf { _ -> it.readingHeld }
+                } else {
+                    reviewer.retest(card, answer.log.correct, it, now)
+                }
+            }
+            changed?.let { store.updateCard(db, it) }
+            val recognitionBefore = recognition?.takeIf { changed != null }
             val production = if (answer.unlockedProduction) {
                 store.insertNewCard(db, card.wordId, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
                     .takeIf { it > 0 }
             } else {
                 null
             }
-            answer to Undo(card, before, logId, production, first, fillBefore, freed)
+            answer to Undo(card, before, logId, production, first, fillBefore, recognitionBefore)
         }
 
     /** First sight of a word you don't know yet: start learning it, ungraded. */
@@ -596,7 +605,7 @@ class Repository internal constructor(
             store.deleteLog(db, undo.logId)
             undo.productionCardId?.let { store.deleteCard(db, it) }
             if (undo.firstFill) store.unanswerFirst(db, undo.cardBefore.wordId, undo.fillBefore)
-            undo.heldBefore?.let { store.updateCard(db, it) }
+            undo.recognitionBefore?.let { store.updateCard(db, it) }
         }
     }
 
