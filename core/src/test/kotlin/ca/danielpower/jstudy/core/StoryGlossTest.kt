@@ -2,7 +2,6 @@ package ca.danielpower.jstudy.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 /**
  * Every screen's meaning for a word comes from [StoryGloss] (#808), so each family of screens
@@ -113,16 +112,36 @@ class StoryGlossTest {
     }
 
     @Test
-    fun `a kana lesson's example word, not met yet, says its core meaning, not a pin`() {
-        assertEquals("operation (of a machine)", StoryGloss(unten, pinnedSense = 1).unmet())
-        assertEquals("to dash over oneself (e.g. water)", StoryGloss(abiru, pinnedSense = 0, pin = "to take").unmet())
-    }
-
-    @Test
     fun `a pin past the senses falls back to the first, and a word with no senses shows nothing`() {
         assertEquals(0, StoryGloss(unten, pinnedSense = 7).sense)
         assertEquals("", StoryGloss(emptyList()).brief())
-        assertNull(StoryGloss(emptyList()).unmet())
         assertEquals(emptyList(), StoryGloss(emptyList()).pane())
+    }
+
+    /** 狐 and 寿司, as the dictionary has them (#1785). */
+    private val fox = listOf(listOf("fox (esp. the red fox, Vulpes vulpes)"), listOf("fox (i.e. a sly person)"))
+    private val sushi = listOf(listOf("sushi", "range of dishes made with vinegared rice combined with fish, vegetables, egg, etc."))
+
+    @Test
+    fun `cards, the pane and Dictionary rows show no Latin name or long definition, and the word's page keeps them`() {
+        val gloss = StoryGloss(fox)
+        assertEquals("fox", gloss.brief())
+        assertEquals("fox", gloss.brief(keepNotes = true))
+        assertEquals(listOf(0 to listOf("fox"), 1 to listOf("fox (i.e. a sly person)")), gloss.paneLines())
+        assertEquals("fox" to null, gloss.row(met = false))
+        assertEquals(listOf("fox (esp. the red fox, Vulpes vulpes)"), gloss.glosses(0))
+        val rice = StoryGloss(sushi)
+        assertEquals("sushi", rice.brief(keepNotes = true))
+        assertEquals(listOf("sushi"), rice.paneGlosses(0))
+        assertEquals("sushi" to null, rice.row(met = true))
+        assertEquals(sushi[0], rice.glosses(0))
+    }
+
+    @Test
+    fun `a pin keeps matching the dictionary's gloss, and shows without its Latin name`() {
+        val pinned = StoryGloss(fox, pinnedSense = 0, pin = "fox (esp. the red fox, Vulpes vulpes)")
+        assertEquals("fox", pinned.brief(keepNotes = true))
+        assertEquals(listOf("fox"), pinned.paneLines(alone = true).first().second)
+        assertEquals("fox", StoryGloss(fox, pinnedSense = 0, pin = "fox").brief())
     }
 }

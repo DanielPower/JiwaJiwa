@@ -32,8 +32,8 @@ object SenseNotes {
      * sense's first [glosses], as the dictionary writes them, which the dictionary test checks:
      * お前ら's "you (plural)" is shown "you all". [text] is the two together; a note that reads before
      * the meaning gives its own ("(someone else's) name"). The pane lists only this sense when [alone]: 申す's
-     * other sense, "to do", is いたす's, and next to it would say they're the same word (#1168). A note always
-     * takes its [glosses]' place in the pane; a plain wording keeps them after it unless [replaces].
+     * other sense, "to do", is いたす's, and next to it would say they're the same word (#1168). In the pane
+     * [text] leads its sense, and what follows it is up to [replaces].
      */
     data class Note(
         val sense: Int,
@@ -44,6 +44,12 @@ object SenseNotes {
         /** "I; me (male, gentle)". */
         val text: String = if (note == null) shown else "$shown ($note)",
         val alone: Boolean = false,
+        /**
+         * Whether, in the pane, [text] stands in for [glosses], so they're left out and only the sense's other
+         * glosses follow it ([StoryGloss.paneGlosses]). Without it every gloss of the sense follows, but for any
+         * that says again what [shown] or [note] says (帰る's "to go home"). It's true by default for a [note],
+         * false for a plain wording; either can be set. Cards don't read it: they show [text] alone.
+         */
         val replaces: Boolean = note != null,
     )
 
@@ -458,8 +464,9 @@ object SenseNotes {
         1188770L to Note(0, listOf("what time"), null), // 何時
         1578150L to Note(0, listOf("nine"), null), // 九
         2020680L to Note(0, listOf("hour", "o'clock"), null, "o'clock"), // 時
-        // The warm-ups' dictionary leftovers (#1775): Latin names, and すし's definition ending in "etc.".
-        1380890L to Note(0, listOf("watermelon (Citrullus lanatus)"), null, "watermelon"), // 西瓜
+        // The warm-ups' cat and dog (#1775), without the dictionary's "feline" and "canine". Their Latin names, and
+        // すいか's, go by Gloss.tidy's rule for every word (#1785). すし's definition would stay by that rule, after
+        // its own name in romaji, but every learner knows sushi.
         1467640L to Note(0, listOf("cat (esp. the domestic cat, Felis catus)", "feline"), null, "cat", replaces = true), // 猫
         1258330L to Note(0, listOf("dog (Canis (lupus) familiaris)", "canine"), null, "dog", replaces = true), // 犬
         1595650L to Note(0, listOf("sushi", "range of dishes made with vinegared rice combined with fish, vegetables, egg, etc."), null, "sushi", replaces = true), // 寿司
