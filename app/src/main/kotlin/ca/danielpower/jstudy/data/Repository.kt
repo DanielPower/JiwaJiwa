@@ -73,6 +73,7 @@ import ca.danielpower.jstudy.core.Genre
 import ca.danielpower.jstudy.core.Library
 import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.NextUp
+import ca.danielpower.jstudy.core.DayStop
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.ProgressStamp
 import ca.danielpower.jstudy.core.FirstKnown
@@ -1598,9 +1599,10 @@ class Repository internal constructor(
                 overLimit = stop.passes,
                 nothingNew = home?.takeIf { it.story.id != current.item.story.id },
                 easyRead = Suggest.easyRead(current, nothingNew)?.item,
+                stop = stop,
             )
         } else {
-            EndNext(home, overLimit = false, nothingNew = null, warmUpsDone = warmUpsDone(up, storyPath(), clock().dayOf(now), pace))
+            EndNext(home, overLimit = false, nothingNew = null, warmUpsDone = warmUpsDone(up, storyPath(), clock().dayOf(now), pace), stop = stop)
         }
     }
 
@@ -1608,7 +1610,8 @@ class Repository internal constructor(
      * Where a chapter's end page goes ([endNext]): [chapter], past today's limit when [overLimit], with [nothingNew]
      * as another way on at the day's stop.
      * [warmUpsDone] when it's a warm-up and today's are done, as Home's card says (#1147). [easyRead] at the day's
-     * stop, the one Home offers ([Suggest.easyRead]); it may be [chapter] itself.
+     * stop, the one Home offers ([Suggest.easyRead]); it may be [chapter] itself. [stop] is the day's stop before the
+     * chapter you're on, as the finish page and Home work it out, for the Read tab's nudge (#1741); null with none.
      */
     data class EndNext(
         val chapter: ChapterEntry?,
@@ -1616,6 +1619,7 @@ class Repository internal constructor(
         val nothingNew: ChapterEntry?,
         val warmUpsDone: WarmUpsDone? = null,
         val easyRead: ChapterEntry? = null,
+        val stop: DayStop? = null,
     )
 
     /** The quiet line over a finish page's Next when it's the story that carries on from [chapter]'s ([StoryCatalog.continuesLine]). */

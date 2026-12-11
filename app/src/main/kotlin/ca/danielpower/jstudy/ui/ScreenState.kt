@@ -17,6 +17,7 @@ import ca.danielpower.jstudy.core.KanaQuestion
 import ca.danielpower.jstudy.core.KanaResult
 import ca.danielpower.jstudy.core.KanaState
 import ca.danielpower.jstudy.core.KanaUnit
+import ca.danielpower.jstudy.core.DayStop
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.StudyClock
@@ -286,6 +287,11 @@ sealed interface Screen {
         val aside: SeriesEntry? = null,
         /** Today's new words against the daily limit, and reviews waiting. */
         val pace: Pace? = null,
+        /**
+         * The day's stop before the chapter you're on, when it has come ([Repository.EndNext.stop]): the one the finish
+         * page and Home show, so the Read tab's nudge says Good for today's reason too (#1741). Null with no stop.
+         */
+        val stop: DayStop? = null,
         /** Whether a review has waited more than a day ([Repository.overdue]): only then does the nudge say to catch up (#1697, #1715). */
         val overdue: Boolean = false,
         /** Open chapters you haven't read that have nothing new to learn. */

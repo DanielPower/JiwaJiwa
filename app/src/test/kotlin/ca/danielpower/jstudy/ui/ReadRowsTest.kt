@@ -111,6 +111,46 @@ class ReadRowsTest {
     }
 
     @Test
+    fun `at the day's stop short of the limit, the nudge leads with the stop's reason as Home gives it (#1741)`() {
+        // 17 of about 20 new words today, and the chapter you're on adds 5: the finish page and Home say Good for today.
+        val pace = Pace(17, 20, 0, 20, readToday = true)
+        val stop = pace.today(5)
+        assertTrue(stop.stopped && pace.newToday < pace.limit)
+        val state = Screen.Stories(path, pace = pace, stop = stop, nothingNew = listOf(share.chapters[0]))
+        assertEquals(listOf("title", "progress", "pace", "nudge", "label:Easy reads", "nothing-new:share/1"), keys(state).take(6))
+        val nudge = readRows(state, false, false).filterIsInstance<ReadRow.Nudge>().single()
+        assertEquals("17 new words is enough for one day", nudge.stop?.title)
+        assertEquals(
+            "The next chapter would take you past about 20 new words today. They'll stick better after a night's sleep.",
+            nudge.stop?.nudgeLine,
+        )
+        // The finish page's line opens with the same words.
+        assertTrue(stop.line!!.startsWith("17 new words is enough for one day."))
+    }
+
+    @Test
+    fun `at the day's-time stop, the nudge says a full day's study, as Home does (#1741)`() {
+        // 4 new words today, 21 minutes of a 20-minute day studied with a chapter read.
+        val pace = Pace(4, 20, 0, 20, minutesToday = 21.0, readToday = true)
+        val stop = pace.today(3)
+        val state = Screen.Stories(path, pace = pace, stop = stop, nothingNew = listOf(share.chapters[0]))
+        assertEquals("nudge", keys(state)[3])
+        val nudge = readRows(state, false, false).filterIsInstance<ReadRow.Nudge>().single()
+        assertEquals("A full day's study", nudge.stop?.title)
+        assertEquals("The next chapter will keep for tomorrow.", nudge.stop?.nudgeLine)
+    }
+
+    @Test
+    fun `with no stop, there's no nudge, even at the day's new words (#1741)`() {
+        // At 20 of 20 with an easy read next, Home and the finish page carry on, so the Read tab does too.
+        val state = Screen.Stories(path, pace = Pace(20, 20, 0, 20, readToday = true), nothingNew = listOf(share.chapters[0]))
+        assertTrue("nudge" !in keys(state))
+        assertTrue("label:Easy reads" !in keys(state))
+        // An ordinary day short of the limit neither.
+        assertTrue("nudge" !in keys(state.copy(pace = Pace(5, 20, 0, 20, readToday = true))))
+    }
+
+    @Test
     fun `the nudge says to catch up only when reviews are overdue, else keep reading is fine (#1697)`() {
         val today = backlogNudge(42, overdue = false)
         assertEquals("42 reviews due today", today.first)
@@ -186,7 +226,7 @@ class ReadRowsTest {
     fun `a library story among the easy reads is named under Library while it's the only one there (#1437)`() {
         val rush = series("rush", chapters = 1, library = true)
         val state = Screen.Stories(
-            listOf(share, rush), pace = Pace(30, 20, 0, 20), nothingNew = listOf(rush.chapters[0]), genres = genres,
+            listOf(share, rush), pace = Pace(30, 20, 0, 20), stop = Pace(30, 20, 0, 20).today(5), nothingNew = listOf(rush.chapters[0]), genres = genres,
         )
         assertEquals(listOf("label:Library", "picks", "above:rush"), keys(state).takeLast(3))
     }
@@ -397,7 +437,7 @@ class ReadRowsTest {
         val state = Screen.Stories(listOf(share, stalls), genres = genres, askGenres = true, libraryNote = true)
         assertEquals(listOf("label:Library", "genre-ask", "library:stalls"), keys(state).dropWhile { it != "label:Library" }.take(3))
         // Not past today's limit, where the list is about what has nothing new.
-        assert("genre-ask" !in keys(state.copy(pace = Pace(20, 20, 0, 20))))
+        assert("genre-ask" !in keys(state.copy(pace = Pace(20, 20, 0, 20), stop = Pace(20, 20, 0, 20).today(5))))
     }
 
     @Test
@@ -410,7 +450,7 @@ class ReadRowsTest {
     fun `past the limit, open path stories come first on your path, finished ones last, the library after`() {
         val done = series("done", read = 2)
         val sora = series("sora", library = true)
-        val state = Screen.Stories(listOf(done, sora, share), pace = Pace(20, 20, 0, 20))
+        val state = Screen.Stories(listOf(done, sora, share), pace = Pace(20, 20, 0, 20), stop = Pace(20, 20, 0, 20).today(5))
         assertEquals(listOf("path:share", "path:done", "library:sora"), keys(state).filter { it.startsWith("path:") || it.startsWith("library:") })
     }
 
@@ -436,7 +476,7 @@ class ReadRowsTest {
         // Listed once: not again under Your path.
         assertEquals(1, rows.count { it is ReadRow.Story && it.entry.series.id == "letter" })
         // At the day's new words too, with no reviews waiting.
-        assertEquals("lead:letter", top(state.copy(pace = Pace(20, 20, 0, 20)))[1])
+        assertEquals("lead:letter", top(state.copy(pace = Pace(20, 20, 0, 20), stop = Pace(20, 20, 0, 20).today(5)))[1])
     }
 
     @Test
@@ -483,7 +523,7 @@ class ReadRowsTest {
 
     @Test
     fun `past the limit, chapters with nothing new lead and the path is dimmed`() {
-        val state = Screen.Stories(path, pace = Pace(20, 20, 0, 20), nothingNew = listOf(share.chapters[0]))
+        val state = Screen.Stories(path, pace = Pace(20, 20, 0, 20), stop = Pace(20, 20, 0, 20).today(5), nothingNew = listOf(share.chapters[0]))
         val rows = readRows(state, atLevelOpen = true, comingUpOpen = true)
         assertEquals(
             listOf("title", "progress", "pace", "nudge", "label:Easy reads", "nothing-new:share/1", "label:Your path"),
@@ -498,7 +538,7 @@ class ReadRowsTest {
             Screen.Stories(path, aside = warmUps, next = ramen.chapters[1], genres = genres, libraryNote = true),
             Screen.Stories(path, genres = genres, askGenres = true),
             Screen.Stories(path, aside = arrival, pace = Pace(3, 20, 0, 20), nothingNewFirst = true, nothingNew = listOf(share.chapters[0], stalls.chapters[0])),
-            Screen.Stories(path, pace = Pace(20, 20, 80, 20)),
+            Screen.Stories(path, pace = Pace(20, 20, 80, 20), stop = Pace(20, 20, 80, 20).today(5)),
             Screen.Stories(path, next = arrival.chapters[0]),
             shelf(16),
             shelf(16, started = 2, past = true),
