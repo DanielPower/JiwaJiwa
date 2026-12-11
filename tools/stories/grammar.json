@@ -220,7 +220,8 @@
     "unmet_why": "Class examples and irregular て forms (行って, して), shown before the stories bring them in.",
     "summary": "A verb's て form plus ください asks politely: 待ってください, please wait. Friends say just 待って. Mid-sentence, it means \"and then\".",
     "parts": [
-      ["ちょっと待ってください！", "Just a moment, please!"]
+      ["ちょっと待ってください！", "Just a moment, please!"],
+      "The て form ends in て or で: 待つ → 待って, 食べる → 食べて, 飲む → 飲んで. More shows how each verb makes it."
     ],
     "more": [
       "て changes a verb just as た does: 待つ, 待った, 待って; 飲む, 飲んだ, 飲んで.",
