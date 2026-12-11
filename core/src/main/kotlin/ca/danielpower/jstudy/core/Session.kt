@@ -216,6 +216,7 @@ data class Pace(
             keep = stop && !stopShown,
             passes = over(adding),
             line = endLine(reason, words),
+            title = stopTitle(reason),
             // The sheet asks before any chapter the stop comes before, for the stop's own reason (#1626).
             sheet = if (stop && adding > 0 && !warmUps) sheetLine(adding, reason) else null,
             lead = lead,
@@ -243,6 +244,18 @@ data class Pace(
             adding = adding,
             due = due,
         )
+    }
+
+    /**
+     * The stop's reason as Home names it under Good for today ([DayStop.title]): "A full day's study", or "17 new words
+     * is enough for one day", or with none started today, which only a chapter bigger than the whole guide stops, that
+     * chapter. The Read tab's nudge is headed by it too (#1741). Null with no stop, and at the warm-ups', whose reason is the kana's.
+     */
+    fun stopTitle(reason: StopReason?): String? = when (reason) {
+        null, StopReason.WARM_UPS -> null
+        StopReason.REVIEWS -> FULL_DAY_STUDY
+        StopReason.NEW_WORDS ->
+            if (newToday == 0) "The next chapter would take you past today's new words" else "${newWords(newToday)} is enough for one day"
     }
 
     /** Whether learning [adding] more new words now would take you past the limit. */
@@ -331,6 +344,12 @@ fun reviewCards(due: Int, ahead: Int): String = if (due > 0 && ahead > 0) "${sit
  */
 fun sittingCards(due: Int, ahead: Int): Int = if (due > 0) due + ahead else due
 
+/**
+ * The day's-time stop's reason as Home and the Read tab name it ([Pace.stopTitle]), counted in minutes, not answers
+ * (#1655): kana, cards and reading together, so the whole day's, not its reviews' (#1680).
+ */
+const val FULL_DAY_STUDY = "A full day's study"
+
 /** The way into reviews past the day's time ([Pace.keepReviewingLabel]), and the sitting's end's own button. */
 const val KEEP_REVIEWING = "Keep reviewing"
 
@@ -361,6 +380,8 @@ data class DayStop(
     val passes: Boolean,
     /** The finish page's line over Next, the words' or reviews' stop's reason (#1472, #1529); the warm-ups' has the kana's. */
     val line: String?,
+    /** The stop's reason in Home's words ([Pace.stopTitle]), which heads the Read tab's nudge (#1741); null with none. */
+    val title: String? = null,
     /**
      * The over-limit sheet's line, shown before a chapter with new words opens while the stop comes before it, for the
      * stop's reason (#1527, #1626); null when it opens without asking.
@@ -397,6 +418,13 @@ data class DayStop(
         due > 0 && !keepReviewing -> SheetLead.REVIEWS
         else -> SheetLead.GOOD_FOR_TODAY
     }
+
+    /**
+     * The Read tab's nudge at the stop (#1741): headed by [title], then the finish page's [line] after its first sentence,
+     * which gives the same reason, so it says what the finish page says ("The next chapter will keep for tomorrow.").
+     * Null where the line is that one sentence.
+     */
+    val nudgeLine: String? get() = line?.substringAfter(". ", "")?.ifEmpty { null }
 
     /** A next chapter's label past the limit says what it adds, "Next: 10. Title · 3 new words"; within it, [label] as is. */
     fun withNew(label: String) = if (passes) "$label · $adding new word${if (adding == 1) "" else "s"}" else label

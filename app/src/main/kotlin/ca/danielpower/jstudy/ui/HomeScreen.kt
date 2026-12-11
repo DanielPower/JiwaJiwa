@@ -117,6 +117,7 @@ import ca.danielpower.jstudy.core.drawsRuby
 import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.Streak
 import ca.danielpower.jstudy.core.StopReason
+import ca.danielpower.jstudy.core.FULL_DAY_STUDY
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordDay
 import ca.danielpower.jstudy.core.CardsDue
@@ -1403,11 +1404,8 @@ private fun WordsChart(history: List<WordDay>) {
 /** The finish page's own phrase: "are in" read as if the new words were in the review (#1641). */
 private const val TODAYS_NEW_WORDS = "That's today's new words"
 
-/**
- * The day's-time stop's reason in the finish page's words, counted in minutes, not answers (#1655): kana, cards and
- * reading together, so the whole day's, not its reviews' (#1680).
- */
-private const val FULL_DAY = "A full day's study"
+/** The day's-time stop's reason ([FULL_DAY_STUDY]), as the Read tab's nudge names it too (#1741). */
+private const val FULL_DAY = FULL_DAY_STUDY
 
 /** Home's reviews card on an ordinary day, once a chapter is read: plain, as nothing has slipped (#1715). */
 internal const val REVIEW_TODAYS_WORDS = "Review today's words"
@@ -1452,8 +1450,7 @@ internal fun doneSub(done: NextUp.Done<ChapterEntry>, pace: Pace, kanaCheck: Str
     // With none started today, only a chapter bigger than the whole limit stops the day, and "0 new words" isn't why: the
     // line says it as the finish page and the over-limit sheet do.
     if (done.orRead.easy && kanaCheck == null && pace.newToday > 0) return doneLine(pace, stop)
-    val reason = if (pace.newToday == 0) "The next chapter would take you past today's new words."
-    else "${newWords(pace.newToday)} is enough for one day."
+    val reason = "${pace.stopTitle(StopReason.NEW_WORDS)}."
     return listOfNotNull(reason, kanaCheck).joinToString("\n")
 }
 

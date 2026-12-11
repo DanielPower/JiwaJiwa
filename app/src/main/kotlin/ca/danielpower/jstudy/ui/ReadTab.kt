@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.Genre
 import ca.danielpower.jstudy.core.Library
+import ca.danielpower.jstudy.core.DayStop
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.PathStart
@@ -116,7 +117,8 @@ internal sealed interface ReadRow {
     data object Title : ReadRow { override val key = "title" }
     data object Progress : ReadRow { override val key = "progress" }
     data class PaceMeter(val pace: Pace) : ReadRow { override val key = "pace" }
-    data class Nudge(val pace: Pace, val overdue: Boolean) : ReadRow { override val key = "nudge" }
+    /** Over a [Pace.backlog], or at the day's [stop], which heads it with Good for today's reason (#1741). */
+    data class Nudge(val pace: Pace, val overdue: Boolean, val stop: DayStop? = null) : ReadRow { override val key = "nudge" }
     /** A section's label; [gap] puts a little more space above it. */
     data class Label(val text: String, val gap: Boolean, override val key: String = "label:$text") : ReadRow
     data class NothingNew(val entry: ChapterEntry) : ReadRow { override val key = "nothing-new:${entry.chapter.story.id}" }
@@ -255,7 +257,10 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
     if (begun && progressStories(state.path).isNotEmpty()) add(ReadRow.Progress)
     if (begun && pace != null) add(ReadRow.PaceMeter(pace))
     val lead = state.next?.let { n -> state.path.firstOrNull { it.series.id == n.series.id } }
-    val nudged = pace != null && (pace.nudge || state.nothingNewFirst)
+    // The nudge shows over a pile of reviews, or at the day's stop, the one the finish page and Home show ([Pace.today]),
+    // so the Read tab never looks like an ordinary day after Good for today (#1741).
+    val nudges = pace != null && (pace.backlog || state.stop != null)
+    val nudged = nudges || state.nothingNewFirst
     fun leadStory(entry: SeriesEntry) {
         val origin = if (entry.library) libraryLine(entry.series, state.genres, state.showLevel) else state.follows[entry.series.id]
         add(ReadRow.Story(entry, "lead", next = state.next, origin = origin, lead = true))
@@ -271,12 +276,12 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
             add(ReadRow.Label("Next on your path", gap = false))
             leadStory(newPath)
         }
-        // Past today's limit, behind on reviews, or asked for: what you can read with nothing new comes first.
-        // Asked for under the limit, the list says enough on its own.
-        if (pace!!.nudge) add(ReadRow.Nudge(pace, state.overdue))
+        // At the day's stop, behind on reviews, or asked for: what you can read with nothing new comes first.
+        // Asked for short of the stop, the list says enough on its own.
+        if (nudges) add(ReadRow.Nudge(pace!!, state.overdue, state.stop))
         val easy = state.nothingNew.filter { it.series.id != newPath?.series?.id }
         if (easy.isNotEmpty()) {
-            add(ReadRow.Label("Easy reads", gap = pace.nudge))
+            add(ReadRow.Label("Easy reads", gap = nudges))
             easy.forEach { add(ReadRow.NothingNew(it)) }
         } else {
             add(ReadRow.NoneWithNothingNew)
@@ -439,7 +444,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 ReadRow.Title -> Text("Read", style = MaterialTheme.typography.headlineMedium)
                 ReadRow.Progress -> PathProgress(state.path, state.next?.series?.id, state.offMain, state.reading, state.foundationHeading)
                 is ReadRow.PaceMeter -> PaceMeter(row.pace)
-                is ReadRow.Nudge -> NudgeCard(row.pace, row.overdue, onReview = vm::startReview)
+                is ReadRow.Nudge -> NudgeCard(row.pace, row.overdue, row.stop, onReview = vm::startReview)
                 // Headings, so TalkBack can jump from the path to the library to what's locked.
                 is ReadRow.Label -> SectionLabel(row.text, Modifier.padding(top = if (row.gap) 8.dp else 0.dp).semantics { heading() })
                 is ReadRow.NothingNew -> NothingNewRow(row.entry, state.lines[row.entry.chapter.story.id], state.follows[row.entry.series.id]) {
@@ -1084,9 +1089,9 @@ internal fun backlogNudge(due: Int, overdue: Boolean): Pair<String, String> {
     }
 }
 
-/** Why the list leads with stories that have nothing new: reviews piling up, or today's limit reached. */
+/** Why the list leads with stories that have nothing new: reviews piling up, or the day's [stop] (#1741). */
 @Composable
-private fun NudgeCard(pace: Pace, overdue: Boolean, onReview: () -> Unit) {
+private fun NudgeCard(pace: Pace, overdue: Boolean, stop: DayStop?, onReview: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -1108,12 +1113,15 @@ private fun NudgeCard(pace: Pace, overdue: Boolean, onReview: () -> Unit) {
                 )
                 PrimaryButton(onClick = onReview, modifier = Modifier.fillMaxWidth()) { Text("Review now") }
             } else {
-                Text("That's ${pace.newToday} new today", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "Give them time to settle. These stories use only what you know, and your reviews will lock them in.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                // Good for today's reason as Home gives it, then the finish page's words after it (#1741).
+                stop?.title?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+                stop?.nudgeLine?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 if (pace.reviewsDue > 0) {
                     // Past the day's time, keeping on (#1412).
                     SecondaryButton(onClick = onReview, modifier = Modifier.fillMaxWidth()) {

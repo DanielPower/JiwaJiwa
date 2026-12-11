@@ -792,7 +792,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         // Worked out once: Nothing new ranks it first, and the path bar's line names it.
         val reading = repo.reading(path)
         val nothingNew = repo.nothingNew(path, reading = reading)
-        val next = repo.suggestedChapter(now())
+        // The finish page's Next, and the day's stop before the chapter you're on, worked out as the finish page and Home do (#1741).
+        val end = repo.endNext(now())
+        val next = end.chapter
         // The chapters whose first line the Read tab shows: each story's next, and those with nothing new.
         val aside = repo.warmUpsAside()
         val lines = path.filter { it.shown }.map { it.next ?: it.chapters.first() } + nothingNew + listOfNotNull(next, aside?.let { it.next ?: it.chapters.first() })
@@ -805,6 +807,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             path = path,
             aside = aside,
             pace = pace,
+            stop = end.stop?.takeIf { it.stopped },
             overdue = pace.backlog && repo.overdue(at),
             nothingNew = nothingNew,
             place = repo.readerPlace(),

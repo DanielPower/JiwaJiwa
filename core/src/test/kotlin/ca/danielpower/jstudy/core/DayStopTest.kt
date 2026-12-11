@@ -404,4 +404,22 @@ class DayStopTest {
             Suggest.next(pace(0, due = 57, read = false), 57, null, null, anyRead = true, daysAway = Suggest.AWAY_DAYS),
         )
     }
+
+    @Test
+    fun `the stop's title is its reason in Home's words, which the Read tab's nudge leads with (#1741)`() {
+        val words = pace(17).today(5)
+        assertEquals("17 new words is enough for one day", words.title)
+        assertTrue(words.line!!.startsWith("${words.title}."))
+        assertEquals("The next chapter would take you past about 20 new words today. They'll stick better after a night's sleep.", words.nudgeLine)
+        val time = pace(4, minutes = 21.0).today(3)
+        assertEquals(FULL_DAY_STUDY, time.title)
+        assertEquals("The next chapter will keep for tomorrow.", time.nudgeLine)
+        // Before any new word, the chapter is the reason, as Home and the finish page say, in one sentence.
+        val big = pace(0).today(25)
+        assertEquals("The next chapter would take you past today's new words", big.title)
+        assertNull(big.nudgeLine)
+        // No stop, no title; the warm-ups' stop gives the kana's reason, not this.
+        assertNull(pace(5).today(3).title)
+        assertNull(pace(0).today(0, warmUps = true).title)
+    }
 }
