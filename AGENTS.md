@@ -1328,7 +1328,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   and Home's Good for today offers "or read Arrival 9 now", so it's never left
   with nothing to tap (#1639). At the new-word stop its card leads with the
   reason, "22 new words is enough for one day.", before any kana check time,
-  with an easy read or without (#1731).
+  with an easy read or without (#1731). Stopped before any new word that day
+  (a chapter bigger than the whole guide), it's "The next chapter would take
+  you past today's new words.", as the finish page says, never "0 new words".
   Home's reviews card at the stop does the same: with no easy read, its quiet
   line is "or read Summer to Snow 11 now", the reviews still leading
   (`NextUp.Review.readOn`, #1700).
