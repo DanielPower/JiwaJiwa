@@ -197,7 +197,7 @@ class ProgressStoreTest {
             store.insertNewCard(it, 3L, Direction.PRODUCTION, 3L, dueAt = 250L)
         }
         assertEquals(
-            listOf(ProgressStore.Upcoming(true, 100L, null, false), ProgressStore.Upcoming(false, 150L, null, false)),
+            listOf(ProgressStore.Upcoming(true, 100L, null, false), ProgressStore.Upcoming(false, 150L, null, false, unlockedAt = 1000L)),
             store.upcoming(reviewsBefore = 250, newBefore = 200).sortedBy { it.dueAt },
         )
     }

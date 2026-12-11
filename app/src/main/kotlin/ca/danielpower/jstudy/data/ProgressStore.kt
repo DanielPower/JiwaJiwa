@@ -971,16 +971,18 @@ class ProgressStore(
      * A card coming up: a review (else an unlocked English → Japanese card), when it's due, when it
      * was last answered, and whether it's the reading level's fill (a [FILL_FIRST], or a filled word's
      * English → Japanese card), which the daily review budget holds back ([ReviewBudget]). A word
-     * confirmed known ([FILL_KNOWN]) has none.
+     * confirmed known ([FILL_KNOWN]) has none. [unlockedAt]: an English → Japanese card's sort key, when it
+     * was unlocked (`DailyLimits.isNewDue`).
      */
-    data class Upcoming(val review: Boolean, val dueAt: Long, val lastReviewAt: Long?, val fill: Boolean)
+    data class Upcoming(val review: Boolean, val dueAt: Long, val lastReviewAt: Long?, val fill: Boolean, val unlockedAt: Long = 0)
 
     /** Cards not suspended coming up: reviews due before [reviewsBefore], English → Japanese cards before [newBefore]. */
     fun upcoming(reviewsBefore: Long, newBefore: Long): List<Upcoming> =
         readableDatabase.rawQuery(
             """
             SELECT state = ${CardState.REVIEW.value}, due_at, last_review_at,
-                CASE WHEN state = ${CardState.REVIEW.value} THEN $FILL_FIRST ELSE $FILLED_WORD END
+                CASE WHEN state = ${CardState.REVIEW.value} THEN $FILL_FIRST ELSE $FILLED_WORD END,
+                CASE WHEN state = ${CardState.REVIEW.value} THEN 0 ELSE sort_key * 1000 END
             FROM card
             WHERE suspended = 0 AND NOT $FILL_KNOWN AND (
                 (state = ${CardState.REVIEW.value} AND due_at < ?) OR
@@ -990,7 +992,7 @@ class ProgressStore(
             arrayOf(reviewsBefore.toString(), newBefore.toString()),
         ).use { c ->
             buildList {
-                while (c.moveToNext()) add(Upcoming(c.getInt(0) == 1, c.getLong(1), if (c.isNull(2)) null else c.getLong(2), c.getInt(3) == 1))
+                while (c.moveToNext()) add(Upcoming(c.getInt(0) == 1, c.getLong(1), if (c.isNull(2)) null else c.getLong(2), c.getInt(3) == 1, c.getLong(4)))
             }
         }
 
