@@ -863,7 +863,11 @@ Other features (all shipped):
   coming due…" under its 9 (core `reviewCards`, #1681); all due, it's "6 due".
   The Review tab's Today and its badge count the same cards (core
   `sittingCards`, #1696): "9 cards", Learning with the 3 in it, and the
-  header's line under the count.
+  header's line under the count. All of them count every learning card the
+  sitting holds, one due later today too, so each says the sitting's length,
+  and Home's minutes count it as well; kana practice's "Now 9 cards" too
+  (#1705). The pile (`Pace.pile`) is still timed on the next few minutes'
+  only, so the count moves no decision.
   Its "or" line names a chapter with its story, "or keep reading Arrival
   9", or "or start The Letter 1" with none of that story read or left part
   way (#1485).

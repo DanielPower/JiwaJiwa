@@ -221,7 +221,7 @@ fun App(vm: AppViewModel, screen: Screen) {
 private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
     // What the sitting takes, the words just read coming due too, as Home's card and the sitting's header count it (#1696).
     val dueNow = summary.newCards + summary.learning + summary.reviews
-    val due = sittingCards(dueNow, summary.learningAhead)
+    val due = sittingCards(dueNow, summary.learningAhead.total)
     val ahead = due - dueNow
     val kanaDue = summary.kana?.due ?: 0
     val answered = summary.reviewedToday.takeIf { it > 0 }?.let { "$it answered so far, ${100 * summary.correctToday / it}% right" }
@@ -291,7 +291,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
                         lineHeight = 48.sp,
                     )
                     // "38 due now, plus 3 coming due in the next few minutes.", as the sitting's header says it.
-                    StudySession.comingDueLine(due, StudySession.ComingDue(ahead, 0))?.let {
+                    StudySession.comingDueLine(due, summary.learningAhead)?.let {
                         Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     answered?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }

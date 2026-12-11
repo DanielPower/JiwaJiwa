@@ -389,6 +389,9 @@ class Repository internal constructor(
         val due = queue(settings, clock, now).total
         val sitting = sittingPace(now)
         val steps = cardSteps(now)
+        // The pile ([Pace.pile]) is timed as it was before the sitting's count took in learning cards due later today
+        // (#1705): only the ones coming due in the next few minutes, so the count changing moves no decision.
+        val pileSteps = cardSteps(now, now + StudySession.LEARN_AHEAD_MILLIS)
         val read = store.readBetween(clock.startOf(today), clock.startOf(today + 1))
         // Today's reading as the reader timed it; a chapter finished today with none of it timed is estimated (#1694).
         val timed = readToday(today)
@@ -415,7 +418,7 @@ class Repository internal constructor(
             ) / 60,
             stopShown = store.getValue(SavedKeys.STOP_DAY)?.toLongOrNull() == today,
             // Catching up is in minutes too, timed as Home's reviews card times them (#1547, #1655).
-            dueMinutes = sitting.seconds(null, due, steps) / 60,
+            dueMinutes = sitting.seconds(null, due, pileSteps) / 60,
             readToday = read.isNotEmpty(),
             reviewsAhead = steps.ahead?.words ?: 0,
         )
@@ -1256,9 +1259,10 @@ class Repository internal constructor(
     /**
      * The cards due now, by learning step ([CardsDue]): yesterday's new words are answered at each step,
      * so they take more answers than a review (#1114). With them, apart, the learning cards not due yet
-     * that a sitting would take ahead, as the words just read are (#1635).
+     * that a sitting takes as well, as the words just read are (#1635): every one, as the sitting holds
+     * them all, later today too (#1705), or with [aheadBy] only those due by then.
      */
-    fun cardSteps(now: Long): CardsDue {
+    fun cardSteps(now: Long, aheadBy: Long = Long.MAX_VALUE): CardsDue {
         val settings = settings()
         val queue = queue(settings, clock(settings), now)
         fun learning(state: CardState, steps: String, after: Long, by: Long) = store.count(
@@ -1270,7 +1274,7 @@ class Repository internal constructor(
         val counted = learningCountedBy(now)
         val stepped = learning(CardState.LEARNING, "step >= 1", Long.MIN_VALUE, counted)
         val relearning = learning(CardState.RELEARNING, "1", Long.MIN_VALUE, counted)
-        val taken = now + StudySession.LEARN_AHEAD_MILLIS
+        val taken = aheadBy
         val steppedAhead = learning(CardState.LEARNING, "step >= 1", counted, taken)
         return CardsDue(
             fresh = queue.newCards + queue.learning - stepped - relearning,
@@ -1843,19 +1847,25 @@ class Repository internal constructor(
     }
 
     /** The cards a review sitting started now takes ([sittingCards]): the due count and the learning cards it takes ahead, for the Review badge (#1696). */
-    fun sittingCardsNow(now: Long): Int = sittingCards(cardsDue(now), learningAhead(now))
+    fun sittingCardsNow(now: Long): Int = sittingCards(cardsDue(now), comingDue(now).total)
 
     /**
-     * The learning cards not due yet that a sitting started now takes as well ([StudySession.LEARN_AHEAD_MILLIS]),
-     * mostly the words just read: [cardSteps]'s [CardsDue.ahead], counted alone.
+     * The learning cards not due yet that a sitting started now takes as well, mostly the words just read: [cardSteps]'s
+     * [CardsDue.ahead], counted alone. The sitting holds every learning card ([session]), so these are all of them,
+     * [StudySession.ComingDue.soon] in the next few minutes ([StudySession.LEARN_AHEAD_MILLIS]) and
+     * [StudySession.ComingDue.later] after, as its header counts them (#1705).
      */
-    fun learningAhead(now: Long): Int = store.count(
-        "SELECT COUNT(*) FROM card WHERE state IN (?, ?) AND suspended = 0 AND due_at > ? AND due_at <= ?",
-        CardState.LEARNING.value,
-        CardState.RELEARNING.value,
-        learningCountedBy(now),
-        now + StudySession.LEARN_AHEAD_MILLIS,
-    )
+    fun comingDue(now: Long): StudySession.ComingDue {
+        fun count(after: Long, by: Long) = store.count(
+            "SELECT COUNT(*) FROM card WHERE state IN (?, ?) AND suspended = 0 AND due_at > ? AND due_at <= ?",
+            CardState.LEARNING.value,
+            CardState.RELEARNING.value,
+            after,
+            by,
+        )
+        val soon = now + StudySession.LEARN_AHEAD_MILLIS
+        return StudySession.ComingDue(count(learningCountedBy(now), soon), count(soon, Long.MAX_VALUE))
+    }
 
     fun summary(now: Long): Summary {
         val settings = settings()
@@ -1872,7 +1882,7 @@ class Repository internal constructor(
             newCards = queue.newCards,
             learning = queue.learning,
             reviews = queue.reviews,
-            learningAhead = learningAhead(now),
+            learningAhead = comingDue(now),
             streak = Streak.current(active, today),
             activeToday = today in active,
             daysAhead = ahead().extraOn(today),

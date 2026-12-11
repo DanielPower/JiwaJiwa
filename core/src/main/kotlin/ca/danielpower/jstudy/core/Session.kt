@@ -49,7 +49,7 @@ data class Pace(
     val dueMinutes: Double? = null,
     /** Whether a chapter has been finished today: a day with no reading is never a full day (#1655). */
     val readToday: Boolean = false,
-    /** Learning cards not due yet that a sitting started now takes as well ([CardsDue.ahead]): mostly the words just read. */
+    /** Learning cards not due yet that a sitting started now takes as well ([CardsDue.ahead]): mostly the words just read, later today's too (#1705). */
     val reviewsAhead: Int = 0,
 ) {
     /** The cards a review sitting takes now, as the finish page's Review button names them ([reviewCards], #1681). */

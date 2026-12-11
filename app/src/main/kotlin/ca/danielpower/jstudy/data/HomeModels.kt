@@ -9,6 +9,7 @@ import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.LearnedAs
 import ca.danielpower.jstudy.core.NotReviewed
 import ca.danielpower.jstudy.core.SittingPace
+import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.BranchMention
 import ca.danielpower.jstudy.core.Library
@@ -31,8 +32,11 @@ data class Summary(
     val newCards: Int,
     val learning: Int,
     val reviews: Int,
-    /** Learning cards not due yet that a sitting started now takes too (#1297's window), mostly the words just read; not in [learning]. */
-    val learningAhead: Int = 0,
+    /**
+     * Learning cards not due yet that a sitting started now takes too, mostly the words just read; not in [learning].
+     * Every one, in the next few minutes or later today, as the sitting holds them all (#1705).
+     */
+    val learningAhead: StudySession.ComingDue = StudySession.ComingDue(0, 0),
     val streak: Int,
     /** Whether today already counts towards the streak: a review answered, a chapter finished or kana practised. */
     val activeToday: Boolean,
