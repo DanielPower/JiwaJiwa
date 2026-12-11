@@ -11,7 +11,8 @@ import kotlin.test.assertTrue
  * with closing punctuation, a small kana or ー (#972), and, horizontally,
  * that no speaker's name sits on a line of its own over a quote that would
  * fit beside it (#1724, #1752), and that no chapter ends on a page of one
- * short line, nor gets round it by leaving the page before nearly empty (#1758).
+ * short line or column, nor gets round it by leaving the page before nearly
+ * empty (#1758, #1769).
  * Widths are estimated
  * (a full-width character one em, others half, furigana at the reader's
  * ratio), so it catches what the rules allow, not a font's exact fit.
@@ -157,14 +158,19 @@ class StoryLayoutTest {
 
     private fun boxes(word: ReadingWord, em: Float, ruby: Boolean) = ChapterTime.boxes(word, em, ruby)
 
-    /** The first column or page that starts with closing punctuation, as the vertical reader sets it. */
+    /** The phone widths vertical pages are set at: columns are as tall on each, but a narrower page holds fewer. */
+    private val phones = listOf(411f, 360f)
+
+    /**
+     * The first column or page that starts with closing punctuation, or a chapter that ends on a short tail (#1769), as the
+     * vertical reader sets it on each of [phones].
+     */
     private fun vertical(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float, ruby: Boolean): String? {
         // VerticalStory's cells: 1.15 of the text and of its furigana, and 0.45 of a cell between columns.
         val cell = em * 1.15f
         val rubyCell = em * rubyRatio * 1.15f
         val gap = cell * 0.45f
         val rows = ((height / cell).toInt() - 1).coerceAtLeast(4)
-        val perPage = ((width + 2 * 24f + 2f - 2 * pagePadding + gap) / (cell + rubyCell + gap)).toInt().coerceAtLeast(1)
         val longest = Speech.longestName(rows.toFloat(), nameGap)
         val names = Speech.columns(speakers.take(paragraphs.size), longest) { it.length * nameRatio }
         val runs = paragraphs.flatMapIndexed { p, words ->
@@ -189,12 +195,73 @@ class StoryLayoutTest {
                 }
             }
         }
-        val spots = VerticalText.paginate(runs, VerticalText.place(runs, rows), perPage)
-        val firstInColumn = spots.indices.groupBy { spots[it].col }.mapValues { (_, ks) -> ks.minBy { spots[it].row } }
-        for ((col, k) in firstInColumn) {
-            if (!runs[k].paragraphStart && starts(runs[k].chars.first())) {
-                val page = col / perPage
-                return (if (col % perPage == 0) "page ${page + 1}" else "a column") + " starts with ${runs[k].chars.joinToString("")}"
+        val placed = VerticalText.place(runs, rows)
+        for ((n, phone) in phones.withIndex()) {
+            val perPage = ((phone - 2 * pagePadding + gap) / (cell + rubyCell + gap)).toInt().coerceAtLeast(1)
+            val spots = VerticalText.paginate(runs, placed, perPage)
+            // Pages move whole columns, so what starts a column is the same at every width: checked at the first.
+            if (n == 0) {
+                val firstInColumn = spots.indices.groupBy { spots[it].col }.mapValues { (_, ks) -> ks.minBy { spots[it].row } }
+                for ((col, k) in firstInColumn) {
+                    if (!runs[k].paragraphStart && starts(runs[k].chars.first())) {
+                        val page = col / perPage
+                        return (if (col % perPage == 0) "page ${page + 1}" else "a column") + " starts with ${runs[k].chars.joinToString("")}"
+                    }
+                }
+            }
+            verticalEnd(runs, spots, perPage)?.let { return "$it, ${phone.toInt()} dp wide" }
+        }
+        return null
+    }
+
+    /**
+     * Whether a vertical chapter ends on a short tail, one column or two shorter together than its longest, that the
+     * page before could have given a paragraph to and kept [VerticalText.kept] columns of text and as many as it
+     * gave; or gave its columns and kept fewer, where the last page's first paragraph would have fit beside them; or
+     * gave it the end of a paragraph shorter than [Kinsoku.MIN_PAGE_TAIL], which breaks a page inside a word
+     * (お願いしま / す。」, #1769). Where every split leaves one page or the other too short, the tail stays, as in
+     * [VerticalText.paginate].
+     */
+    private fun verticalEnd(runs: List<VerticalRun>, spots: List<VerticalSpot>, perPage: Int): String? {
+        val pages = spots.maxOf { it.col } / perPage + 1
+        if (pages < 2) return null
+        // Each column's paragraph and text, a name set apart an empty column before its quote's.
+        val paragraph = HashMap<Int, Int>()
+        val built = HashMap<Int, StringBuilder>()
+        var p = -1
+        runs.forEachIndexed { k, run ->
+            if (run.paragraphStart || k == 0) p++
+            if (run.paragraphStart && run.apart) paragraph[spots[k].col - 1] = p
+            paragraph[spots[k].col] = p
+            val column = built.getOrPut(spots[k].col) { StringBuilder() }
+            run.chars.forEach { column.append(it) }
+        }
+        val text = built.mapValues { it.value.toString() }
+        val longest = text.values.maxOf { it.codePointCount(0, it.length) }
+        fun page(n: Int) = paragraph.keys.filter { it / perPage == n }.sorted()
+        fun words(cols: List<Int>) = cols.mapNotNull { text[it] }
+        fun tail(cols: List<Int>) = words(cols).let { it.size <= 1 || (it.size == 2 && it.sumOf { t -> t.codePointCount(0, t.length) } < longest) }
+        val before = page(pages - 2)
+        val last = page(pages - 1)
+        val floor = VerticalText.kept(perPage)
+        val opens = paragraph.getValue(last.first())
+        val part = last.filter { paragraph[it] == opens }
+        if (paragraph.any { (c, q) -> q == opens && c < last.first() } && words(part).sumOf { it.codePointCount(0, it.length) } < Kinsoku.MIN_PAGE_TAIL) {
+            return "its last page starts with ${words(part).joinToString(" / ")}, the end of a paragraph"
+        }
+        if (tail(last)) {
+            val gives = (1 until before.size).firstOrNull { i ->
+                val kept = words(before.take(i)).size
+                val moved = before.drop(i) + last
+                paragraph[before[i]] != paragraph[before[i - 1]] && kept >= floor && kept >= before.size - i && moved.size <= perPage && !tail(moved)
+            }
+            if (gives != null) return "it ends on a page of ${words(last).joinToString(" / ")}, though the page before could give it ${words(before.drop(gives)).joinToString(" / ")}"
+        }
+        if (pages > 2 && words(before).size < floor) {
+            // A short page is fine where the paragraph after it was too long to join it, as pages always broke.
+            val first = paragraph.filter { it.value == opens }.keys
+            if (first.min() == last.first() && before.size + first.size <= perPage) {
+                return "the page before its last keeps only ${words(before).joinToString(" / ")}"
             }
         }
         return null

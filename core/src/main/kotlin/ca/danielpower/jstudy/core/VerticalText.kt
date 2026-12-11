@@ -93,7 +93,8 @@ object VerticalText {
      * goes on page `c / perPage`. Pages break between paragraphs: one that
      * doesn't fit what's left of a page starts the next, leaving the rest of
      * that page empty. Only a paragraph longer than a page runs on, and it
-     * breaks where [Kinsoku.pageStarts] says.
+     * breaks where [Kinsoku.pageStarts] says. Nor does a chapter end on a
+     * short tail of a column or two ([widowless]).
      */
     fun paginate(runs: List<VerticalRun>, spots: List<VerticalSpot>, perPage: Int): List<VerticalSpot> {
         val moved = spots.toMutableList()
@@ -119,6 +120,63 @@ object VerticalText {
             shift = cols.last() - (first + texts.size - 1)
             k = end
         }
-        return moved
+        return widowless(runs, moved, perPage)
+    }
+
+    /**
+     * The fewest columns of text the page before a chapter's last keeps when it gives the last some: [Widows.MIN_KEPT],
+     * but 2 at 3 or 4 columns a page, where 3 blocked almost every move (#1769, UX Enthusiast). Two half pages read
+     * as a scene ending, one column after a full page as a glitch. Never 1, which would only move the short page back.
+     */
+    internal fun kept(perPage: Int) = maxOf(2, minOf(Widows.MIN_KEPT, perPage - 2))
+
+    /** A column of a page, by its [col]: its [paragraph] and [text], empty for a name set apart. */
+    private class Column(val col: Int, val paragraph: Int, val text: StringBuilder = StringBuilder())
+
+    /**
+     * [spots] with a last page that isn't a short tail (#1769): one column, or two shorter together than the
+     * chapter's longest. [Widows.breakAt] decides, in columns, as horizontal pages do in lines: the tail folds back
+     * where the page before has the empty columns for it, else that page gives it paragraphs or columns. Vertical
+     * pages have no paragraph gaps to close, and [paginate] moves a paragraph on only when it doesn't fit, so in
+     * practice the page before gives. A name set apart moves with its quote, as no break comes after it.
+     */
+    internal fun widowless(runs: List<VerticalRun>, spots: List<VerticalSpot>, perPage: Int): List<VerticalSpot> {
+        val page = (spots.maxOfOrNull { it.col } ?: return spots) / perPage
+        if (page == 0) return spots
+        val from = (page - 1) * perPage
+        val columns = sortedMapOf<Int, Column>()
+        val chars = HashMap<Int, Int>()
+        var paragraph = -1
+        runs.forEachIndexed { k, run ->
+            if (run.paragraphStart || k == 0) paragraph++
+            val col = spots[k].col
+            chars.merge(col, run.chars.size, Int::plus)
+            if (col < from) return@forEachIndexed
+            if (run.paragraphStart && run.apart) columns.getOrPut(col - 1) { Column(col - 1, paragraph) }
+            columns.getOrPut(col) { Column(col, paragraph) }.text.append(run.chars.joinToString(""))
+        }
+        val longest = chars.values.max()
+        fun tail(cols: List<Column>): Boolean {
+            val text = cols.filter { it.text.isNotEmpty() }
+            return text.size <= 1 || (text.size == 2 && text.sumOf { chars.getValue(it.col) } < longest)
+        }
+        val before = columns.values.filter { it.col / perPage == page - 1 }
+        val last = columns.values.filter { it.col / perPage == page }
+        val take = Widows.breakAt(
+            before, last,
+            text = { it.text.toString() },
+            paragraph = { it.paragraph },
+            tail = ::tail,
+            folds = { before.last().col + last.size < page * perPage },
+            fits = { it.size <= perPage },
+            kept = kept(perPage),
+            // Columns break between characters, not words, so a column given alone could turn the page inside one
+            // (お願いしま / す。」): at least what [Kinsoku.pageStarts] carries on.
+            tailChars = Kinsoku.MIN_PAGE_TAIL,
+        ) ?: return spots
+        // The columns that move, each to its new place: on after the page before's last, or from the last page's start.
+        val moved = if (take == 0) last.withIndex().associate { (j, c) -> c.col to before.last().col + 1 + j }
+        else (before.subList(take, before.size) + last).withIndex().associate { (j, c) -> c.col to page * perPage + j }
+        return spots.map { spot -> moved[spot.col]?.let { spot.copy(col = it) } ?: spot }
     }
 }
