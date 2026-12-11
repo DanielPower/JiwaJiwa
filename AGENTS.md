@@ -1086,7 +1086,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   and first word stay beside it (`SpokenLines.hanging`), unless even they
   can't fit there (「ありがとうございます。」 beside a name at the larger
   text sizes), when the name goes above (`StoryLayoutTest` checks every
-  chapter at each size, at 1.0 and 2.0). The cast speaks only once introduced; staff
+  chapter at each size, at 1.0 and 2.0). A lesson's dialogue (its lead line,
+  its own lines and "From your stories") is set by the same rule
+  (`HorizontalText.spoken`), so no 」 or ！ starts a line there either
+  (`LessonLayoutTest`, #1787). The cast speaks only once introduced; staff
   and strangers go unnamed or take a description (店員, 男の人), and
   thinking aloud has no name. Names and labels aren't words: not
   tappable, not counted (Daniel, 2026-10-17: fine for now).

@@ -1,0 +1,130 @@
+package ca.danielpower.jstudy.core
+
+import kotlin.math.floor
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * Sets every line a grammar lesson shows as dialogue as the lesson does (app ui/KinsokuFlow.kt, which breaks it with
+ * [HorizontalText.spoken], as the reader does, #1787): each lead line a chapter gives a lesson and each lesson's own
+ * lines, in the lesson's box at each reader text size, and each "From your stories" line at its own size, with the
+ * system's text at 1.0, 1.3 (where the lesson's Japanese stops growing, so its box is tightest for its size) and
+ * 2.0, on 360 and 411 dp phones, with furigana and without. A word wider than a line is shrunk to fit one first, as
+ * the lesson draws it ([HorizontalText.shrink], #1346). No word may run past the box, but for closing punctuation
+ * hung a character past it, and no wrapped line may start with closing punctuation, nor with a small kana or ー
+ * unless the words either side of the break, with the closing marks after it, are wider than any wrapped line
+ * (直せないって。」 at the largest text on a 360 dp phone: words don't break inside). Widths are estimated as in
+ * [StoryLayoutTest]. Skipped where the dictionary isn't built.
+ */
+class LessonLayoutTest {
+    // The lesson's numbers, from the app: ReaderStyle.SIZES, STORY_LINE_SIZE (ui/StoryWords.kt), JAPANESE_SCALE_MOST
+    // (ui/LessonPage.kt) and the page's 24 dp sides, the line box's 16 dp sides and the 36 dp play button.
+    private val sizes = listOf(22, 26, 30, 34)
+    private val storyLineSize = 20f
+    private val scales = listOf(1.0f, 1.3f, 2.0f)
+    private val phones = listOf(360f, 411f)
+
+    /** The Japanese's size at [scale]: it stops growing at 1.3 times (#1100). */
+    private fun capped(sp: Float, scale: Float) = sp * if (scale <= 1.3f) 1f else 1.3f / scale
+
+    /**
+     * How tall [sp] is drawn, in dp, with the system's text at [scale]: Android 14 and later grow large text less than
+     * small. The tables are Android's FontScaleConverterFactory's for 1.3 and 2.0 (StoryLayoutTest has the 2.0 one).
+     */
+    private fun dp(sp: Float, scale: Float): Float {
+        if (scale == 1.0f) return sp
+        val from = floatArrayOf(8f, 10f, 12f, 14f, 18f, 20f, 24f, 30f, 100f)
+        val to = if (scale == 1.3f) floatArrayOf(10.4f, 13f, 15.6f, 18.8f, 21.6f, 23.6f, 26.4f, 30f, 100f)
+        else floatArrayOf(16f, 20f, 24f, 26f, 30f, 34f, 36f, 38f, 100f)
+        val i = from.indexOfLast { it <= sp }.coerceIn(0, from.size - 2)
+        return to[i] + (sp - from[i]) / (from[i + 1] - from[i]) * (to[i + 1] - to[i])
+    }
+
+    /** A line of dialogue as a lesson has it: its words and its speaker's name. */
+    private class Line(val where: String, val words: List<ReadingWord>, val speaker: String)
+
+    @Test
+    fun `the ～て lesson's lead keeps its ！」 together at the default size on a 360 dp phone`() {
+        // First Shift's 「ちょっと待ってください！」 beside アレックス, in the lesson's 280 dp box at 26: script lines
+        // left ！」 alone on a third line (#1787). Set as the reader sets speech, the name goes above.
+        val em = 26f
+        val words = listOf("「", "ちょっと", "待ってください", "！", "」").map { FlowWord(it, ChapterTime.textWidth(it, em)) }
+        val column = ChapterTime.textWidth("アレックス", em * ChapterTime.NAME_RATIO) + em * ChapterTime.NAME_GAP
+        val before = HorizontalText.scriptLines(words, 280f, column, em)
+        assertEquals("！」", before.last().joinToString("") { words[it].text })
+        val set = HorizontalText.spoken(words, 280f, column, em)
+        assertTrue(set.above)
+        assertEquals(listOf("「ちょっと", "待ってください！」"), set.lines.drop(1).map { line -> line.joinToString("") { words[it].text } })
+    }
+
+    @Test
+    fun `no line of a lesson's dialogue starts with closing punctuation or runs past its box`() {
+        val tools = BundledStories.tools()
+        // Spoken lines only, as narration is broken as the reader breaks it already; each once, by speaker and text.
+        val leads = LinkedHashMap<String, Line>()
+        val story = LinkedHashMap<String, Line>()
+        val speakersOf = HashMap<String, List<String?>>()
+        fun MutableMap<String, Line>.add(where: String, words: List<ReadingWord>, speaker: String?) {
+            if (speaker != null) putIfAbsent(speaker + "|" + words.joinToString("|") { w -> w.ruby.joinToString("") { "${it.base}(${it.ruby})" } }, Line(where, words, speaker))
+        }
+        fun MutableMap<String, Line>.add(chapter: String, p: Int, range: IntRange) {
+            val paragraph = tools.text[chapter]?.getOrNull(p) ?: return
+            val speakers = speakersOf.getOrPut(chapter) { tools.catalog.chapter(chapter)?.second?.story?.body?.let(Speech::speakers).orEmpty() }
+            add("$chapter ¶$p", paragraph.slice(range), speakers.getOrNull(p))
+        }
+        for ((chapter, needs) in tools.needs) for (lead in needs.leads.values) leads.add(chapter, lead.p, lead.words)
+        for (topic in tools.catalog.grammar) {
+            val speakers = Speech.speakers(topic.page.body)
+            tools.text[topic.page.id].orEmpty().forEachIndexed { p, words -> leads.add("${topic.page.id} ¶$p", words, speakers.getOrNull(p)) }
+        }
+        for (line in tools.lines.values.flatten()) story.add(line.chapter, line.p, line.words)
+
+        // Each phone, system text size and furigana setting in parallel: about 360,000 lines set in all.
+        val settings = phones.flatMap { phone -> scales.flatMap { scale -> listOf(true, false).map { ruby -> Triple(phone, scale, ruby) } } }
+        val problems = settings.parallelStream().map { (phone, scale, ruby) ->
+            val found = mutableListOf<String>()
+            for (size in sizes) {
+                val em = dp(capped(size.toFloat(), scale), scale)
+                for (line in leads.values) check(line, phone - 48f - 32f, em, ruby)?.let { found += "${line.where} at $size × $scale on $phone: $it" }
+            }
+            val em = dp(capped(storyLineSize, scale), scale)
+            for (line in story.values) check(line, phone - 48f - 36f, em, ruby)?.let { found += "${line.where} from your stories at $scale on $phone: $it" }
+            found
+        }.toList().flatten()
+        assertTrue(problems.isEmpty(), "${problems.size} breaks:\n" + problems.take(40).joinToString("\n"))
+    }
+
+    /**
+     * The first wrapped line of [line] that starts with closing punctuation, or runs past the box, set [width] wide at
+     * [em] as the lesson sets it: a word too wide for a line shrunk to fit one, then broken as the reader breaks speech.
+     */
+    private fun check(line: Line, width: Float, em: Float, ruby: Boolean): String? {
+        val whole = ChapterTime.flows(listOf(line.words), em, ruby).single()
+        val column = ChapterTime.textWidth(line.speaker, em * ChapterTime.NAME_RATIO) + em * ChapterTime.NAME_GAP
+        val scales = HorizontalText.shrink(whole, HorizontalText.wordRoom(width, column, em))
+        val flow = whole.mapIndexed { i, w -> if (scales[i] < 1f) FlowWord(w.text, floor(w.width * scales[i]), w.glued, w.overhang * scales[i]) else w }
+        val set = HorizontalText.spoken(flow, width, column, em)
+        val lines = set.lines.filterNot { it.isEmpty() }
+        fun shown() = (if (set.above) "${line.speaker} / " else "") + lines.joinToString(" / ") { r -> r.joinToString("") { flow[it].text } }
+        for ((n, range) in lines.withIndex()) {
+            val start = if (n == 0) set.firstStart(column, em) else set.wrapStart(column, em)
+            val last = flow[range.last]
+            val drawn = range.sumOf { flow[it].width.toDouble() }.toFloat() + last.overhang
+            if (start + drawn > width + (if (Kinsoku.mayHang(last.text)) em else 0f) + 0.5f) return "runs past the box: " + shown()
+            if (n == 0) continue
+            val first = flow[range.first].text
+            if (first.isEmpty() || Kinsoku.mayBreak("", first)) continue
+            if (!Kinsoku.mayHang(first) && tooWide(flow, range.first, width - em)) continue
+            return "a line starts with $first: " + shown()
+        }
+        return null
+    }
+
+    /** Whether the word before [start], it and the words after it that can't start a line are wider than [room]. */
+    private fun tooWide(flow: List<FlowWord>, start: Int, room: Float): Boolean {
+        var end = start
+        while (end + 1 < flow.size && !Kinsoku.mayBreak(flow[end].text, flow[end + 1].text)) end++
+        return (start - 1..end).sumOf { flow[it].width.toDouble() } > room
+    }
+}

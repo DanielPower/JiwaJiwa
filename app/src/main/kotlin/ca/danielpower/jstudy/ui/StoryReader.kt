@@ -1095,7 +1095,7 @@ private fun pageOfLine(pages: List<List<TextLine>>, p: Int, words: IntRange) =
  * words beside it do; taps land on it as drawn. A word too wide for a line is drawn this way ([HorizontalText.shrink]).
  */
 @Composable
-private fun Shrunk(scale: Float, content: @Composable () -> Unit) {
+internal fun Shrunk(scale: Float, content: @Composable () -> Unit) {
     if (scale >= 1f) return content()
     Box(
         Modifier.layout { measurable, constraints ->
