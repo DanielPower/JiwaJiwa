@@ -70,7 +70,7 @@ fun SetupScreen(state: Screen.Setup, vm: AppViewModel) {
         // Each page starts at its top, not where the last one was left.
         val scroll = key(state.page) { rememberScrollState() }
         // At large text a page runs under Back and Next: its examples are whole there or wait below (#1732's rule).
-        FoldColumn(scroll, Modifier.weight(1f).fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp), Arrangement.spacedBy(14.dp)) {
+        FoldColumn(scroll, Modifier.weight(1f).fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp), Arrangement.spacedBy(14.dp)) {
             state.stepLabel?.let {
                 Text(
                     it,

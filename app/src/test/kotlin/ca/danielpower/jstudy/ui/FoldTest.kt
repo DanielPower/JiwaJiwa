@@ -39,6 +39,16 @@ class FoldTest {
     }
 
     @Test
+    fun `a line taller than the view never leaves it blank`() {
+        // Seen from 50 down, a 100-tall view: the line from 40 to 300 starts above its top, so the foot cuts as it falls.
+        assertEquals(100, foldClip(listOf(40 to 300), 50, 100))
+        // One starting just at the top is the same.
+        assertEquals(100, foldClip(listOf(50 to 300), 50, 100))
+        // A short line the foot cuts still waits below it.
+        assertEquals(70, foldClip(listOf(120 to 180), 50, 100))
+    }
+
+    @Test
     fun `a column knows where its marked lines are, and leaves out one that's gone`() {
         val lines = FoldLines()
         val shown = mutableStateOf(true)

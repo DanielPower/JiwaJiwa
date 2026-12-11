@@ -48,6 +48,14 @@ internal fun foldCut(lines: Collection<Pair<Int, Int>>, fold: Int): Int {
     }
 }
 
+/**
+ * How far down a view [height] pixels tall, scrolled [scrolled] down its column, to draw: above any of
+ * [lines] the foot would cut, but never at or above the view's top, as a line taller than the view
+ * (a landscape phone at large text) would otherwise leave it blank. Then the foot cuts as it falls.
+ */
+internal fun foldClip(lines: Collection<Pair<Int, Int>>, scrolled: Int, height: Int): Int =
+    (foldCut(lines, scrolled + height) - scrolled).takeIf { it > 0 } ?: height
+
 /** In a [FoldColumn], shown whole or, where the foot would cut it, not until it's scrolled up. */
 @Composable
 internal fun Modifier.wholeAtFold(): Modifier {
@@ -75,7 +83,7 @@ internal fun FoldColumn(
             modifier
                 .drawWithContent {
                     val height = size.height.roundToInt()
-                    val cut = if (scroll.value < scroll.maxValue) foldCut(lines.spans.values, scroll.value + height) - scroll.value else height
+                    val cut = if (scroll.value < scroll.maxValue) foldClip(lines.spans.values, scroll.value, height) else height
                     clipRect(bottom = cut.toFloat()) { this@drawWithContent.drawContent() }
                 }
                 .verticalScroll(scroll)
