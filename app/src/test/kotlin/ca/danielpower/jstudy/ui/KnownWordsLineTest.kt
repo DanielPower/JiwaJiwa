@@ -34,7 +34,7 @@ class KnownWordsLineTest {
         // #1611: 21 minutes of kana, cards and reading, past a 20-minute day, short of the day's new words (#1655).
         val reviewed = Pace(4, 20, 3, 20, minutesToday = 21.0, readToday = true)
         assertEquals("A full day's study", reviewsLine(reviewed, nextWouldPass = false, StopReason.REVIEWS))
-        assertEquals("A full day's study, every review done", doneLine(reviewed.copy(reviewsDue = 0), StopReason.REVIEWS))
+        assertEquals("A full day's study, every review done.", doneLine(reviewed.copy(reviewsDue = 0), StopReason.REVIEWS))
         // Its heading is about the reviews too, not the day's new words (#1663), and never "Nearly done": after
         // reading, the sitting is mostly the words just met, 21 answers on day 11 (#1681).
         assertEquals("To end the day", reviewsTag(reviewed, nextWouldPass = false, StopReason.REVIEWS))
@@ -43,8 +43,8 @@ class KnownWordsLineTest {
         assertEquals("4 new words today", reviewsTag(reviewed.copy(readToday = false), nextWouldPass = false, null))
         // The new-word stop keeps its own lines.
         assertEquals("The next chapter would take you past today's new words", reviewsLine(reviewed.copy(newToday = 18), nextWouldPass = true, StopReason.NEW_WORDS))
-        assertEquals("20 new words, every review done", doneLine(Pace(20, 20, 0, 20, minutesToday = 21.0, readToday = true), StopReason.NEW_WORDS))
-        assertEquals("4 new words, every review done", doneLine(Pace(4, 20, 0, 20), StopReason.NEW_WORDS))
+        assertEquals("20 new words, every review done.", doneLine(Pace(20, 20, 0, 20, minutesToday = 21.0, readToday = true), StopReason.NEW_WORDS))
+        assertEquals("4 new words, every review done.", doneLine(Pace(4, 20, 0, 20), StopReason.NEW_WORDS))
     }
 
     @Test

@@ -24,9 +24,9 @@ class HomeReturningTest {
 
     @Test
     fun `the day back says what was kept, not the streak`() {
-        assertEquals("Nothing lost: 7 chapters read, 17 words started", keptLine(Returning(7, 17, chapter(7))))
-        assertEquals("Nothing lost: 1 chapter read, 1 word started", keptLine(Returning(1, 1, chapter(1))))
-        assertEquals("Nothing lost: 12 words started", keptLine(Returning(0, 12, null)))
+        assertEquals("Nothing lost: 7 chapters read, 17 words started.", keptLine(Returning(7, 17, chapter(7))))
+        assertEquals("Nothing lost: 1 chapter read, 1 word started.", keptLine(Returning(1, 1, chapter(1))))
+        assertEquals("Nothing lost: 12 words started.", keptLine(Returning(0, 12, null)))
         assertNull(keptLine(Returning(0, 0, null)))
     }
 

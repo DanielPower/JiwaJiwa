@@ -369,6 +369,9 @@ internal const val END_PINNED = "end-pinned"
 internal const val END_MAIN = "end-main"
 internal const val END_PAGE = "end-page"
 
+/** The day's new-word meter in the end page's New list, for a test of the space around it (#1765). */
+internal const val END_METER = "end-meter"
+
 /** The foundation-done mark heading its end page, for tests: it must be on the first screen (#1530). */
 internal const val END_FOUNDATION = "end-foundation"
 
@@ -569,7 +572,8 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, allKnown: Boolean, s
                 Text(label, style = MaterialTheme.typography.bodyLarge, color = color, modifier = Modifier.weight(1f))
                 Text(count.toString(), style = MaterialTheme.typography.titleMedium)
             }
-            if (isNew && pace != null) Box(Modifier.padding(bottom = 6.dp)) { PaceMeter(pace, day) }
+            // Space around the day's meter, so it reads as its own block, not a row of the list (#1765).
+            if (isNew && pace != null) Box(Modifier.padding(vertical = 12.dp).testTag(END_METER)) { PaceMeter(pace, day) }
             words.forEachIndexed { i, word ->
                 if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 ImpactWord(

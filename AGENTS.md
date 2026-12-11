@@ -1278,9 +1278,12 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   up on reviews" (Home, Read's nudge) is only for a review more than a day
   overdue (`Repository.overdue`, #1715). A return after days away reads
   first too (#1721, JWJ Orchestrator): Home's card is the next chapter
-  headed "Welcome back", "Your 207 reviews come after, spread over the next
-  few days." under it ("Your 12 reviews come after." short of a pile; no
-  number of days, `Suggest.welcomeBackLine`) and the reviews its "or" line;
+  headed "Welcome back", "About 60 reviews come after, later today." under it,
+  counted as every screen counts a sitting (`Pace.sittingCards`; "about", as
+  reading first counts some and starts new ones) and the reviews its "or" line;
+  only when they'd outlast the day's time (`Pace.reviewsOutlastDay`, not just a
+  pile, half of it) or more wait past the review limit do they say "spread over
+  the next few days", no number of days (`Suggest.welcomeBackLine`, #1763);
   kana leading go on to the chapter, not the cards. After it the day is
   ordinary: reviews lead, the sitting ends at the day's time and the rest
   keep, most at risk first (`StudySession.byRisk`). With nothing to read,
@@ -1372,7 +1375,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   cards and reading all count (#1680). Home's line under
   its card names the same reason as the end page (`DayStop.reason`, #1649): new words when Next would pass
   the guide, even after a full day; the day's time when it stopped it and Next fits, even at the
-  limit ("A full day's study, every review done"), its reviews card then headed "To end the day"
+  limit ("A full day's study, every review done."; each sentence on Home's stop cards ends with a full stop, #1764), its reviews card then headed "To end the day"
   (#1663), not "Nearly done", as after reading it's mostly the words just met (#1681). With a kana check still to come, Home's Good for today keeps that reason over its time, "A full day's study." then "A quick kana check at 12:05 PM" (#1698). Read's nudge over a pile of reviews says to catch up only when some were due before today, as Home's card does; else "42 reviews due today · Review them now, or keep reading and come back to them later today." (#1697). An Easy reads card for a one-chapter story is headed by the story's title (#1702). Under Good for today Home offers the next chapter as a quiet link after any easy read,
   as the end page does (#1661). Nothing is ever
   locked by it. The meter reads "5 of about 20 words today" within the guide and "40 new words today" past it, never "40 of 20" (`Pace.todayLine`); once the day's stop has come, by new words or the day's time, it says only what the day gave, "2 new words today" ("No new words today"), with no bar, on the Read tab and the finish page alike, as "2 of about 20" after a full day read as falling short (#1753, `Pace.meterLine`, `DayStop.dayDone`); the Read tab's heading for chapters with nothing new is "Easy reads" and Home's card "Next · Easy read", so neither contradicts "That's 21 new today" above it. An open chapter with nothing new is called "Easy read" everywhere it's labelled: Home, the Read cards, the story page, the end page's links and the reader's empty pane (#1131, JWJ Orchestrator); only a line under a grammar lesson says "no new words".
@@ -1392,7 +1395,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   page. One rule in core `Pace` (`sittingEnds`, `secondsLeft`,
   `sittingEndLine`, `keepReviewingLabel`): once it holds, neither Home nor a
   finish page leads with reviews (Home is Good for today, "A full day's
-  study. 34 cards keep for tomorrow"), a pile is no backlog, the kana card's
+  study. 34 cards keep for tomorrow."), a pile is no backlog, the kana card's
   sitting and the Review tab's kana-first one stop at the kana, the
   over-limit sheet never offers reviews, and every other way into them is
   "Keep reviewing · 34 cards", counted as the end counts what keeps
