@@ -23,6 +23,7 @@ import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.StudyClock
 import ca.danielpower.jstudy.core.StudySettings
 import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.data.KanaDayStop
 import ca.danielpower.jstudy.data.CastNames
 import ca.danielpower.jstudy.data.WarmUpsDone
 import ca.danielpower.jstudy.data.Dashboard
@@ -295,6 +296,8 @@ sealed interface Screen {
          * page and Home show, so the Read tab's nudge says Good for today's reason too (#1741). Null with no stop.
          */
         val stop: DayStop? = null,
+        /** The kana warm-ups' stop, when Home's card shows it (#1777); it takes [stop]'s nudge's place. */
+        val warmUpStop: KanaDayStop? = null,
         /** Whether a review has waited more than a day ([Repository.overdue]): only then does the nudge say to catch up (#1697, #1715). */
         val overdue: Boolean = false,
         /** Open chapters you haven't read that have nothing new to learn. */
@@ -456,7 +459,7 @@ sealed interface KanaStep {
      * How the sitting went, and [more] kana "Learn more" would bring in, with what that [offer] says past the day's
      * allowance (#1198); none offered is 0 and no offer.
      */
-    data class Done(val learned: Int, val checked: Int, val chart: KanaChart, val later: Int, val more: Int, val cardsNext: Int, val offer: KanaOffer? = null) : KanaStep
+    data class Done(val learned: Int, val checked: Int, val chart: KanaChart, val laterAt: Long?, val more: Int, val cardsNext: Int, val offer: KanaOffer? = null) : KanaStep
 }
 
 /** The kana chart: every kana's stage, and today, to pick out the ones met today. */

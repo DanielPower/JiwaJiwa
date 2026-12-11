@@ -1,6 +1,11 @@
 package ca.danielpower.jstudy.data
 
 import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.KanaProgress
+import ca.danielpower.jstudy.core.KanaStage
+import ca.danielpower.jstudy.core.NextUp
+import ca.danielpower.jstudy.ui.warmUpButton
+import ca.danielpower.jstudy.ui.warmUpLead
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
@@ -19,6 +24,45 @@ class ReviewWarmUpTest {
     fun readsNoKana() = repo.setKanaKnown(KanaKnown.NONE)
 
     private fun read(pathId: String) = repo.finishChapter(fixture.saved(pathId), now - 60_000, emptySet(), emptySet())
+
+    @Test
+    fun onDayOneTheButtonOpensTheWarmUpHomeLeadsWith() {
+        val summary = repo.summary(now)
+        val lead = summary.warmUpLead!!
+        assertEquals((repo.dashboard(now).next as NextUp.Read).chapter.item.story.id, lead.chapter.item.story.id)
+        assertEquals("Read Warm-up 1", warmUpButton(lead, summary.kana, summary.warmUpRow))
+    }
+
+    @Test
+    fun withChecksDueTheButtonNamesThemBeforeTheWarmUpAsHomeDoes() {
+        val yesterday = repo.clock().dayOf(now) - 1
+        for (k in listOf("あ", "い", "う", "え", "お")) {
+            repo.store.saveKana(KanaProgress(k, KanaStage.LEARNING, introducedDay = yesterday, lastDay = yesterday), now - 86_400_000L, yesterday, true, 900)
+        }
+        repo.finishChapter(fixture.saved("warm/one"), now - 86_400_000L, emptySet(), emptySet())
+        val summary = repo.summary(now)
+        assertEquals("Kana check, then Warm-up 2", warmUpButton(summary.warmUpLead!!, summary.kana, summary.warmUpRow))
+    }
+
+    @Test
+    fun atTheStopTheReadTabHasHomesCard() {
+        val today = repo.clock().dayOf(now)
+        // Day one's 15 new kana, met just now: their quick check is still hours off.
+        for (k in "あ い う え お さ し す せ そ た ち つ て と".split(' ')) {
+            repo.store.saveKana(KanaProgress(k, KanaStage.LEARNING, introducedDay = today, lastDay = today), now - 120_000, today, true, 900)
+        }
+        read("warm/one")
+        val home = repo.dashboard(now).warmUpsDone
+        assertEquals("warm/two", home?.next?.story?.pathId)
+        assertEquals(home, repo.warmUpStop(now)?.done)
+        assertNull(repo.summary(now).warmUpLead)
+    }
+
+    @Test
+    fun shortOfTheStopTheReadTabSaysNothingOfIt() {
+        read("warm/one")
+        assertNull(repo.warmUpStop(now))
+    }
 
     @Test
     fun beforeAnyReadingNoWarmUpIsNamed() {

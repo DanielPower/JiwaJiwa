@@ -68,6 +68,10 @@ data class Summary(
     val nextWarmUp: ChapterEntry? = null,
     /** Set when Home says [nextWarmUp] is for tomorrow, as [Dashboard.warmUpsDone]: the tab doesn't push it. */
     val warmUpsDone: WarmUpsDone? = null,
+    /** Before the first word, while warm-ups remain: Home's pick, as [Dashboard.next], so the tab points the same way (#1779). */
+    val homeNext: NextUp<ChapterEntry>? = null,
+    /** As [Dashboard.warmUpRow], for [homeNext]. */
+    val warmUpRow: Int = 0,
 ) {
     /** Whether any kana was answered today. */
     val kanaToday: Boolean get() = today in kanaDays
@@ -76,6 +80,9 @@ data class Summary(
     val nothingDueYet get() = reviewedToday == 0 && !kanaToday
     val anythingDue get() = newCards + learning + reviews > 0
 }
+
+/** The warm-ups' stop as Home's card has it ([done], with the [kana] counts its lines read), for the Read tab (#1777). */
+data class KanaDayStop(val done: WarmUpsDone, val kana: KanaCounts?)
 
 /** The first [chapter] after the kana warm-ups: the first to add words, as warm-ups add none (#1112). */
 data class AfterWarmUps(val chapter: ChapterEntry, val warmUpsRead: Boolean) {

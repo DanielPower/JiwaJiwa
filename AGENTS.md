@@ -575,7 +575,10 @@ version 9 deleted the old kana cards):
   tomorrow" with a 済 and the quick check's time, and "or one more
   warm-up" under it; a warm-up's end page has "Good for today" (Home) as
   its button and "One more warm-up" as a quiet link (core
-  `Suggest.warmUpsDone`). While that holds and a check leads the card, its
+  `Suggest.warmUpsDone`). The Read tab shows the stop too, whenever Home's
+  card does: a card in Home's words with "One more warm-up", over the path's
+  stories, greyed (#1777, `Repository.warmUpStop`).
+  While that holds and a check leads the card, its
   "or" line is "or one more warm-up" too, not "or read Warm-up 4 first",
   with the stop's own warning past the allowance and ceiling (#1225). Both give a reason to stop, with the new kana
   today really brought: "15 new kana is enough for one day. They'll stick
@@ -794,7 +797,12 @@ Other features (all shipped):
   Warm-up 2", `Summary.nextWarmUp`, #1229). When Home says that one is for
   tomorrow (the day's soft stop), there's no main button: "Good for today ·
   Warm-up 4 tomorrow", Home's reason and a quiet "One more warm-up" while
-  it's offered, under the lines. Anyone who
+  it's offered, under the lines. While Home's card leads with a warm-up
+  (day 1's Warm-up 1, or "Kana check, then Warm-up 4"), the tab's button
+  opens it and says the same, "Read Warm-up 1", not Practice kana (#1779,
+  `Summary.warmUpLead`). The next kana check is given one way everywhere,
+  with its time, "A quick kana check at 12:02 PM": here, on Home and on the
+  done pages (#1776, `kanaCheckLine`). Anyone who
   learns kana here reads "Word reviews", whether or not any are waiting:
   "Reviews" alone would deny the kana ones (`Summary.learnsKana`, #1197).
 - Home (Daniel, 2026-10-17, layout "Journal"): one next-step card with a

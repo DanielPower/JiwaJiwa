@@ -49,7 +49,7 @@ class KanaDonePageTest {
         today,
     )
 
-    private val done = KanaStep.Done(learned = 5, checked = 12, chart = katakanaDay, later = 5, more = 5, cardsNext = 0)
+    private val done = KanaStep.Done(learned = 5, checked = 12, chart = katakanaDay, laterAt = LATER, more = 5, cardsNext = 0)
 
     private fun show(fontScale: Float) {
         compose.setContent {
@@ -66,13 +66,14 @@ class KanaDonePageTest {
     @Test
     fun `the line under the heading says what the sitting did`() {
         assertEquals(
-            "5 new kana, 12 checked. One more quick check of the new kana later today. " +
+            // The next check by its time, as Home and the Review tab give it (#1776).
+            "5 new kana, 12 checked. ${kanaCheckLine(LATER)}. " +
                 "A kana turns clear once you've answered it quickly and right on 3 more days.",
             kanaDoneLine(done),
         )
         val clear = KanaChart(KanaState(KanaKnown.NONE, met("あ", on = today - 30, stage = KanaStage.CLEAR)), today)
-        assertEquals("1 new kana.", kanaDoneLine(done.copy(learned = 1, checked = 0, later = 0, chart = clear)))
-        assertNull(kanaDoneLine(done.copy(learned = 0, checked = 0, later = 0, chart = clear)))
+        assertEquals("1 new kana.", kanaDoneLine(done.copy(learned = 1, checked = 0, laterAt = null, chart = clear)))
+        assertNull(kanaDoneLine(done.copy(learned = 0, checked = 0, laterAt = null, chart = clear)))
     }
 
     @Test
@@ -126,5 +127,9 @@ class KanaDonePageTest {
         compose.onNodeWithText("Hiragana").assertIsNotSelected()
         // ア in New today and again in the chart.
         compose.onAllNodesWithText("ア").assertCountEquals(2)
+    }
+
+    private companion object {
+        const val LATER = 20_000 * 86_400_000L + 12 * 3_600_000L
     }
 }

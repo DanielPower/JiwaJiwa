@@ -1513,7 +1513,7 @@ class Repository internal constructor(
             foundationDone = foundationNote(path),
             unreadKana = if (recent.isNotEmpty() || next is NextUp.Read && next.kind == ReadKind.LESSON) kanaState().unread else emptySet(),
             warmUpsDone = warmUpsDone(next, path, today, pace),
-            warmUpRow = (next as? NextUp.Read)?.chapter?.item?.takeIf { it.warmUp && next.kind != ReadKind.CONTINUE }?.let { warmUpKana(it.story) }?.first?.size ?: 0,
+            warmUpRow = warmUpRow(next),
             returning = if (away >= Suggest.AWAY_DAYS) returning(path, words.lastOrNull()?.seen ?: 0) else null,
         )
     }
@@ -1522,6 +1522,32 @@ class Repository internal constructor(
     private fun returning(path: List<SeriesEntry>, words: Int): Returning {
         val read = path.flatMap { it.chapters }.filter { it.read && !it.warmUp }
         return Returning(read.size, words, read.maxByOrNull { it.story.readAt!! })
+    }
+
+    /** [Dashboard.warmUpRow] for Home's pick [next]. */
+    private fun warmUpRow(next: NextUp<ChapterEntry>): Int =
+        (next as? NextUp.Read)?.chapter?.item?.takeIf { it.warmUp && next.kind != ReadKind.CONTINUE }?.let { warmUpKana(it.story) }?.first?.size ?: 0
+
+    /** Home's pick and whether it's the warm-ups' stop, for the tabs that say what Home says (#1777, #1779). */
+    private data class HomeWarmUps(val next: NextUp<ChapterEntry>, val done: WarmUpsDone?)
+
+    /** [HomeWarmUps], while a warm-up is left to read or one was read today; null past that, or with no warm-ups. */
+    private fun homeWarmUps(now: Long, path: List<SeriesEntry>): HomeWarmUps? {
+        val clock = clock()
+        val today = clock.dayOf(now)
+        val current = path.any { s -> s.series.prologue && s.chapters.any { !it.read || it.story.readAt?.let(clock::dayOf) == today } }
+        if (!current) return null
+        return onePath {
+            val next = nextUp(now, Suggest.daysAway(activeDays(clock), today))
+            HomeWarmUps(next, warmUpsDone(next, path, today, pace(now)))
+        }
+    }
+
+    /** The warm-ups' stop when Home's card shows it, so the Read tab does too (#1777). Not while kana due lead the card. */
+    fun warmUpStop(now: Long): KanaDayStop? = onePath {
+        val done = homeWarmUps(now, storyPath())?.done ?: return@onePath null
+        val kana = kanaCounts(now)
+        KanaDayStop(done, kana).takeIf { (kana?.due ?: 0) == 0 }
     }
 
     /** Whether today's warm-ups are done, [next] offering another ([Suggest.warmUpsDone], #1147). */
@@ -1951,6 +1977,9 @@ class Repository internal constructor(
         // Only asked before the first word, so the path isn't worked out for them after that.
         val path = if (started) emptyList() else storyPath()
         val nextWarmUp = nextWarmUp(path)
+        // Home's own pick, so the tab and Home's card point the same way (#1779) and agree on when that's enough for a
+        // day, past the last warm-up too, while the stop holds for the chapter after them (#1597).
+        val home = homeWarmUps(now, path)
         return Summary(
             newCards = queue.newCards,
             learning = queue.learning,
@@ -1973,10 +2002,9 @@ class Repository internal constructor(
             unfinished = unfinished(),
             afterWarmUps = afterWarmUps(path),
             nextWarmUp = nextWarmUp,
-            // Home's own pick, so the tab and Home's card agree on when that's enough for a day.
-            // Past the last warm-up too, while the stop holds for the chapter after them (#1597).
-            warmUpsDone = (nextWarmUp ?: afterWarmUps(path)?.takeIf { it.warmUpsRead })
-                ?.let { onePath { warmUpsDone(nextUp(now, Suggest.daysAway(active, today)), path, today, pace(now)) } },
+            warmUpsDone = home?.done,
+            homeNext = home?.next,
+            warmUpRow = home?.next?.let(::warmUpRow) ?: 0,
         )
     }
 

@@ -269,7 +269,7 @@ internal class KanaPractice(private val host: FlowHost) {
                 learned = learnedBefore + practised.count { it in brought },
                 checked = before + practised.count { it !in brought },
                 chart = KanaChart(state, today),
-                later = counts.later,
+                laterAt = counts.laterAt,
                 more = done.more,
                 // Not once the kana take the day's time: the cards' sitting would end at once, and they keep for tomorrow (#1412).
                 cardsNext = repo.pace(at).takeIf { kanaThenCards && !it.sittingEnds }?.sittingCards ?: 0,

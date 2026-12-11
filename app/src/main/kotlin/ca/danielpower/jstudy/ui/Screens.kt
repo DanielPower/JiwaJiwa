@@ -92,6 +92,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.core.ReadKind
+import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.KEEP_REVIEWING
 import ca.danielpower.jstudy.core.CardCount
 import ca.danielpower.jstudy.core.Direction
@@ -239,6 +242,8 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, vm: AppViewModel) {
     val kanaFirst = summary.kanaBeforeWords
     // Today's warm-ups are done. Kana due and a chapter left part way still have the button.
     val stop = summary.warmUpsDone?.takeIf { beforeFirst && kanaDue == 0 && summary.unfinished == null }
+    // Home leads with a warm-up, which brings its own kana: so does the button, in place of practice (#1779).
+    val warmUp = summary.warmUpLead
     // With nothing left to review, a chapter left part way whose new words are waiting on it.
     val waiting = summary.unfinished?.takeIf { due == 0 && kanaDue == 0 && summary.started && it.newWords > 0 }
     // The button stays pinned at the foot and the rest scrolls, so a small screen never squeezes it.
@@ -348,7 +353,11 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, vm: AppViewModel) {
 
         // In the gap over the button, 22 dp at ordinary text size.
         MoreBelow(scroll)
-        if (kanaDue > 0) {
+        if (warmUp != null) {
+            PrimaryButton(onClick = { vm.openStory(warmUp.chapter.item.story.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).testTag(REVIEW_TAB_MAIN)) {
+                Text(warmUpButton(warmUp, summary.kana, summary.warmUpRow), fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            }
+        } else if (kanaDue > 0) {
             // Kana first, then the cards, so a beginner always has the one thing to press.
             PrimaryButton(onClick = vm::startStudy, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).testTag(REVIEW_TAB_MAIN)) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -430,6 +439,24 @@ private fun WarmUpStop(done: WarmUpsDone, open: () -> Unit) {
     }
 }
 
+/**
+ * The warm-up Home's card leads with before the first word, which the Review tab's button opens too (#1779). Null when
+ * Home leads with kana practice instead ([kanaLeading]), at the day's stop, or past the warm-ups.
+ */
+internal val Summary.warmUpLead: NextUp.Read<ChapterEntry>?
+    get() {
+        val next = homeNext as? NextUp.Read ?: return null
+        if (!beforeFirstWord || warmUpsDone != null || !next.chapter.item.warmUp) return null
+        return next.takeIf { kanaLeading(next, kana, false, warmUpRow > 0) == null }
+    }
+
+/** The button into [next], named as Home's card names it: "Read Warm-up 1", "Kana check, then Warm-up 4". */
+internal fun warmUpButton(next: NextUp.Read<ChapterEntry>, kana: KanaCounts?, row: Int): String {
+    val e = next.chapter.item
+    if (next.kind == ReadKind.CONTINUE) return "Finish ${shortName(e)}"
+    return checksThenWarmUp(e, kana, row > 0) ?: beforeFirstButton(null, storyChapter(e))
+}
+
 // The warm-up's name stays on one line where large text wraps.
 private fun warmUpTomorrow(done: WarmUpsDone): String = "$GOOD_FOR_TODAY · ${storyChapter(done.next).replace(' ', '\u00A0')} tomorrow"
 
@@ -494,7 +521,7 @@ internal fun beforeFirstButton(unfinished: String?, next: String?): String =
  * "40 kana to check, then 5 new", so it isn't missing (#927).
  */
 internal fun kanaTodayLine(kana: KanaCounts): String =
-    kanaCardCount(kana) ?: if (kana.later > 0) "A quick check later today" else "Nothing to practice today"
+    kanaCardCount(kana) ?: kanaCheckLine(kana) ?: "Nothing to practice today"
 
 /** The button that runs the waiting kana, and any cards after them. */
 internal fun kanaButton(kanaBeforeWords: Boolean): String = if (kanaBeforeWords) "Practice kana" else "Start studying"
@@ -1159,7 +1186,10 @@ internal fun reviewTabLeftLine(summary: Summary, pace: Pace): String? =
     else StudySession.comingBackLine(summary.learningAhead, pace.sittingEnds)
 
 /** "A quick kana check at 1:10 PM", in the phone's time format, while one is still to come today. */
-internal fun kanaCheckLine(kana: KanaCounts?): String? = kana?.laterAt?.let {
+internal fun kanaCheckLine(kana: KanaCounts?): String? = kanaCheckLine(kana?.laterAt)
+
+/** [kanaCheckLine] for a check due at [at]: the one way every screen gives the next check (#1776). */
+internal fun kanaCheckLine(at: Long?): String? = at?.let {
     "A quick kana check at " + Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalTime().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
 }
 
