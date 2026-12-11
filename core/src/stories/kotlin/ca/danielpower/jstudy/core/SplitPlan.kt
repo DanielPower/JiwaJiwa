@@ -7,7 +7,7 @@ import java.io.PrintStream
 
 /**
  * Plans splitting a long chapter at a scene break (#1747): for each place it could break, what each part would be
- * (minutes at a beginner's pace, as the long-chapter warning counts them, running words, new words against the
+ * (minutes at a beginner's pace, as the long-chapter warning counts them, with the lesson a part brings in, running words, new words against the
  * allowance, the lesson it brings in) and which of the story check's rules a part would fail, read on its story's
  * walk as the check reads it. It reads the chapter as it's written now, so a word swap or a pin moved between parts
  * isn't seen until it's made: check the split itself with `:core:stories`.
@@ -67,7 +67,7 @@ class SplitPlan(private val tools: StoryTools, val id: String) {
             grammar += needs.grammar + needs.teaches + topics.flatMap { catalog.topic(it)?.points.orEmpty() }
             running += needs.running
             previousTopics = topics
-            Part(from, to, ChapterTime.minutes(text, speakers.drop(from).take(to - from)), needs.running, gap.words.map { it.lemma }, gap.allowance, topics, fails)
+            Part(from, to, tools.minutes(id, topics, from, to), needs.running, gap.words.map { it.lemma }, gap.allowance, topics, fails)
         }
     }
 
@@ -88,7 +88,7 @@ class SplitPlan(private val tools: StoryTools, val id: String) {
     fun report(breaks: List<Int>?): String = buildString {
         val whole = parts(emptyList()).single()
         appendLine("$id, \"${chapter.story.title}\": ${describe(whole)}; ${paragraphs.size} paragraphs")
-        appendLine("Minutes at a beginner's pace (1.2 s a character, 10 s a page at text size 1.0); over %.0f is a warning.".format(ChapterTime.LONG_MINUTES))
+        appendLine("Minutes at a beginner's pace (1.2 s a character, 10 s a page at text size 1.0, the lesson before it at 170 English words a minute); over %.0f is a warning.".format(ChapterTime.LONG_MINUTES))
         appendLine("A break at n starts a part with paragraph n (counting from 0). ✓ marks a split whose parts all pass and are each %.0f minutes or under.".format(ChapterTime.LONG_MINUTES))
         appendLine()
         if (breaks != null) {

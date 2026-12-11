@@ -291,6 +291,39 @@ class StoryCheckRulesTest {
     }
 
     @Test
+    fun `a beginner's page counts each speaker's name once, on the page where their line starts`() {
+        tools(story("trip", "", "a" to """"paragraphs": [${(1..200).joinToString { """[["ユキ|「猫だ。」", "A cat."]]""" }}]""")) { tools ->
+            val story = tools.catalog.chapters.single().second.story
+            val pages = ChapterTime.pages(tools.text.getValue("trip/a"), Speech.speakers(story.body))
+            assertTrue(pages.size > 1, "$pages")
+            assertEquals(200 * "ユキ「猫だ。」".length, pages.sum())
+        }
+    }
+
+    @Test
+    fun `English in a sitting is read at 170 words a minute and the Japanese in it at 1·2 s a character`() {
+        // ～くらい and 三日ぐらい are 9 characters; "means" and "about:" are the English.
+        assertEquals(9 * 1.2 + 2 * 60 / 170.0, ChapterTime.seconds("～くらい means about: 三日ぐらい."), 1e-9)
+    }
+
+    @Test
+    fun `a chapter's minutes add the lesson it brings in, its lead line in place of the lesson's first, and leave out More`() {
+        val grammar = """[{"id": "da", "title": "です", "title_en": "Is", "points": ["desu"], "summary": "です ends a sentence politely: 猫です.",
+            "parts": [["本です。", "A book."], "A note on です.", ["犬です。", "A dog."]], "more": ["A long note under More that the chapter's sitting never shows."]}]"""
+        tools(story("trip", "", "a" to """"paragraphs": [[["猫です。", "A cat."]], [["ユキ|「犬だ。」", "A dog."]]]"""), grammar = grammar) { tools ->
+            val step = tools.walk(tools.catalog.series.single()).single()
+            assertEquals(listOf("da"), step.topics)
+            val lesson = ChapterTime.lesson(tools.catalog.topic("da")!!, listOf("猫です。", "A cat."))
+            assertEquals(listOf("です", "Is", "です ends a sentence politely: 猫です.", "猫です。", "A cat.", "犬です。", "A dog.", "A note on です."), lesson)
+            val story = step.chapter.story
+            val pages = ChapterTime.minutes(tools.text.getValue("trip/a"), Speech.speakers(story.body))
+            val expected = pages + lesson.sumOf(ChapterTime::seconds) / 60
+            assertEquals(expected, tools.minutes("trip/a", step.topics), 1e-9)
+            assertEquals(expected, StoryCheck(tools, setOf(Group.SPLIT)).minutes.getValue("trip/a"), 1e-9)
+        }
+    }
+
+    @Test
     fun `a split's later part names a chapter of its story that it follows, the parts in a row`() {
         val ok = story("trip", "", "a" to CAT, "b" to """"split_from": "a", $CAT_DESU""", "c" to """"split_from": "a", $CAT""")
         assertEquals(emptyList(), check(Group.SPLIT, ok).problems)
