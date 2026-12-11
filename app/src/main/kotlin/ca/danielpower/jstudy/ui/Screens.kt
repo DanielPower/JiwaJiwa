@@ -237,11 +237,9 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: S
     val waiting = summary.unfinished?.takeIf { due == 0 && kanaDue == 0 && summary.started && it.newWords > 0 }
     // The button stays pinned at the foot and the rest scrolls, so a small screen never squeezes it.
     Column(Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 20.dp)) {
-        Column(
-            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(22.dp),
-        ) {
-            Text("Review", style = MaterialTheme.typography.headlineMedium)
+        val scroll = rememberScrollState()
+        FoldColumn(scroll, Modifier.weight(1f).fillMaxWidth(), Arrangement.spacedBy(22.dp)) {
+            Text("Review", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.wholeAtFold())
 
             // While any kana isn't clear, and on the day the last one comes clear.
             if (summary.kana != null || summary.kanaClearToday) KanaSection(summary, vm)
@@ -253,31 +251,33 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: S
                         style = if (kanaFirst) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.headlineSmall,
                         fontWeight = if (kanaFirst) FontWeight.Normal else FontWeight.Bold,
                         textAlign = TextAlign.Center,
+                        modifier = Modifier.wholeAtFold(),
                     )
                     Text(
                         "The words you meet in it come back here, just before you'd forget them.",
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
+                        modifier = Modifier.wholeAtFold(),
                     )
                 }
                 // Home says that's enough for today, so this does too: the reason, and its quieter way on, together.
                 stop?.let { WarmUpStop(it) { vm.openStory(it.next.story.id) } }
             } else if (due == 0 && kanaDue > 0) {
-                Text("No cards due", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("No cards due", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold())
             } else if (due == 0) {
                 // Nothing due: the same 済 as Home's Done card, once something's been done today.
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (!summary.nothingDueYet) DoneSeal()
+                    if (!summary.nothingDueYet) DoneSeal(modifier = Modifier.wholeAtFold())
                     // Past the day's time ([keepReviewing] set) they keep for tomorrow, as Home says (#1720).
                     val carriedOver = keepReviewing != null
-                    Text(reviewDoneTitle(summary, carriedOver), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(reviewDoneTitle(summary, carriedOver), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.wholeAtFold())
                     // Learning cards due later today are today's: they come back here then (#1717).
                     StudySession.comingBackLine(summary.learningAhead, carriedOver)?.let {
-                        Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                        Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.wholeAtFold())
                     }
-                    answered?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    kanaCheckLine(summary.kana)?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    answered?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold()) }
+                    kanaCheckLine(summary.kana)?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold()) }
                     // Its words only come here once it's finished, as Home says too.
                     waiting?.let {
                         Text(
@@ -285,24 +285,26 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: S
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
+                            modifier = Modifier.wholeAtFold(),
                         )
                     }
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SectionLabel("Today")
+                    SectionLabel("Today", Modifier.wholeAtFold())
                     Text(
                         if (due == 1) "1 card" else "$due cards",
                         fontFamily = Gothic,
                         fontWeight = FontWeight.Bold,
                         fontSize = 44.sp,
                         lineHeight = 48.sp,
+                        modifier = Modifier.wholeAtFold(),
                     )
                     // "38 due now, plus 3 coming due in the next few minutes.", as the sitting's header says it.
                     StudySession.comingDueLine(due, summary.learningAhead)?.let {
-                        Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold())
                     }
-                    answered?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    answered?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold()) }
                 }
 
                 Column {
@@ -327,7 +329,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: S
 
             if (summary.studyDaysShown) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.wholeAtFold(), verticalAlignment = Alignment.CenterVertically) {
                         SectionLabel("Study days", Modifier.weight(1f))
                         StatsLink(vm::openStats)
                     }
@@ -339,7 +341,8 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: S
             if (summary.comingUpShown) ComingUp(summary.comingUp, summary.today)
         }
 
-        Spacer(Modifier.height(22.dp))
+        // In the gap over the button, 22 dp at ordinary text size.
+        MoreBelow(scroll)
         if (kanaDue > 0) {
             // Kana first, then the cards, so a beginner always has the one thing to press.
             PrimaryButton(onClick = vm::startStudy, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
@@ -402,12 +405,12 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: S
 @Composable
 private fun WarmUpStop(done: WarmUpsDone, open: () -> Unit) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        HeldLine(warmUpTomorrow(done)) { shown, _ -> Text(shown, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
+        HeldLine(warmUpTomorrow(done), Modifier.wholeAtFold()) { shown, held -> Text(shown, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = held) }
         warmUpStopLine(done.newKana, done.offer.kind)?.let {
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.wholeAtFold())
         }
         stopWayOn(done)?.let { label ->
-            TextButton(onClick = open) {
+            TextButton(onClick = open, modifier = Modifier.wholeAtFold()) {
                 Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -489,7 +492,7 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
     val kana = summary.kana
     val colors = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.wholeAtFold(), verticalAlignment = Alignment.CenterVertically) {
             SectionLabel("Kana", Modifier.weight(1f))
             Text(
                 "Chart ›",
@@ -501,7 +504,7 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
         }
         if (kana == null) {
             // The day the last kana came clear.
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(Modifier.wholeAtFold(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Box(Modifier.size(44.dp).stampGrain().border(2.dp, colors.primary, RoundedCornerShape(4.dp)).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
                     Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = colors.primary)
                 }
@@ -513,17 +516,17 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
             Text(kanaTodayLine(kana), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = modifier)
         }
         val progress: @Composable () -> Unit = {
-            HeldLine(KanaCounts.progress(kana.learning, kana.clear)) { shown, _ -> Text(shown, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant) }
+            HeldLine(KanaCounts.progress(kana.learning, kana.clear), Modifier.wholeAtFold()) { shown, held -> Text(shown, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = held) }
         }
         // Squeezed beside the progress, "40 kana to check, then 5 new" would break inside its words.
         if (tightRows()) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                today(Modifier)
+                today(Modifier.wholeAtFold())
                 progress()
             }
         } else {
             Row(verticalAlignment = Alignment.Bottom) {
-                today(Modifier.weight(1f))
+                today(Modifier.weight(1f).wholeAtFold())
                 progress()
             }
         }
@@ -560,8 +563,8 @@ private fun countColor(kind: CardCount): Color = when (kind) {
 @Composable
 private fun Count(label: String, value: Int, color: Color, modifier: Modifier) {
     Column(modifier.padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("$value", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 30.sp, color = color)
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("$value", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 30.sp, color = color, modifier = Modifier.wholeAtFold())
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold())
     }
 }
 
@@ -1279,7 +1282,7 @@ private fun ComingUp(days: List<Int>, today: Long) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // The totals go under the heading when large text leaves no room beside it.
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            SectionLabel("Word reviews coming\u00A0up", Modifier.align(Alignment.CenterVertically).padding(end = 8.dp))
+            SectionLabel("Word reviews coming\u00A0up", Modifier.align(Alignment.CenterVertically).padding(end = 8.dp).wholeAtFold())
             Text(
                 buildAnnotatedString {
                     withStyle(SpanStyle(color = verdigris, fontWeight = FontWeight.Bold)) { append("${days.firstOrNull() ?: 0}") }
@@ -1287,7 +1290,7 @@ private fun ComingUp(days: List<Int>, today: Long) {
                 },
                 style = MaterialTheme.typography.labelMedium,
                 color = muted,
-                modifier = Modifier.align(Alignment.CenterVertically),
+                modifier = Modifier.align(Alignment.CenterVertically).wholeAtFold(),
             )
         }
         val said = comingUpSaid(days, today)
@@ -1301,7 +1304,7 @@ private fun ComingUp(days: List<Int>, today: Long) {
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.fillMaxWidth().wholeAtFold(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 days.indices.forEach { i ->
                     Text(
                         LocalDate.ofEpochDay(today + 1 + i).dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale.ENGLISH),

@@ -87,7 +87,7 @@ fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: S
                 }
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.wholeAtFold(), verticalAlignment = Alignment.CenterVertically) {
             val day = selected ?: today
             val count = answersPerDay[day] ?: 0
             val date = if (day == today) {
