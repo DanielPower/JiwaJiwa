@@ -109,4 +109,27 @@ class LearningDueCountTest {
         val sure = SittingPace.DEFAULT.copy(cardSeconds = 60.0, cardMisses = 0.0)
         assertEquals(repo.session(now).asksLeft(now), sure.minutes(null, steps.words, steps))
     }
+
+    @Test
+    fun theReviewTabAndItsBadgeCountTheCardsASittingTakes() {
+        // Right after reading: 2 due and 3 words just read coming due. Home's card says "Review 5 cards" (#1681) and the sitting's
+        // header 5, so Today and the badge say 5 too (#1696); the due count itself is as before (#1297).
+        learning(1, dueIn = -60_000L)
+        learning(2, dueIn = -86_400_000L, state = CardState.REVIEW, step = null)
+        learning(3, dueIn = 60_000L)
+        learning(4, dueIn = 10 * 60_000L, step = 1)
+        learning(5, dueIn = 5 * 60_000L, state = CardState.RELEARNING)
+        learning(6, dueIn = StudySession.LEARN_AHEAD_MILLIS + 1)
+        assertEquals(2, repo.cardsDue(now))
+        assertEquals(3, repo.learningAhead(now))
+        assertEquals(repo.cardSteps(now).ahead?.words, repo.learningAhead(now))
+        assertEquals(5, repo.sittingCardsNow(now))
+    }
+
+    @Test
+    fun theBadgeCountsNothingAheadWithNoneDue() {
+        // With nothing due there's no sitting to offer, so the words just read wait for their time.
+        learning(1, dueIn = 60_000L)
+        assertEquals(0, repo.sittingCardsNow(now))
+    }
 }

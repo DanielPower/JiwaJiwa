@@ -861,6 +861,9 @@ Other features (all shipped):
   Home's card, that line and the end page's Review button count them as the
   sitting's header does: "Review 9 cards", the header's "6 due now, plus 3
   coming due…" under its 9 (core `reviewCards`, #1681); all due, it's "6 due".
+  The Review tab's Today and its badge count the same cards (core
+  `sittingCards`, #1696): "9 cards", Learning with the 3 in it, and the
+  header's line under the count.
   Its "or" line names a chapter with its story, "or keep reading Arrival
   9", or "or start The Letter 1" with none of that story read or left part
   way (#1485).
@@ -1282,6 +1285,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   and Home's Good for today offers "or read Arrival 9 now", so it's never left
   with nothing to tap (#1639); at the new-word stop its card then leads with the
   reason, "22 new words is enough for one day.", before any kana check time.
+  Home's reviews card at the stop does the same: with no easy read, its quiet
+  line is "or read Summer to Snow 11 now", the reviews still leading
+  (`NextUp.Review.readOn`, #1700).
   When reviews lead the end page, its quiet "or read … · Easy read" link is as
   before. The day's time used stops
   it too (#1611, #1655): once today's kana, word cards and reading take the

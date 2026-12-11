@@ -337,6 +337,17 @@ class DayStopTest {
     }
 
     @Test
+    fun `the Review tab and its badge count the cards the sitting takes, as Home's card does (#1696)`() {
+        // 38 due (2 new, 5 learning, 31 due) and 3 words just read coming due: Home says "Review 41 cards", the sitting's
+        // header 41, so Today and the badge say 41 too.
+        assertEquals(41, sittingCards(38, 3))
+        assertEquals("41 cards", reviewCards(38, 3))
+        // All due, it's the due count; with none due there's no sitting, so the ones ahead alone count nothing.
+        assertEquals(38, sittingCards(38, 0))
+        assertEquals(0, sittingCards(0, 3))
+    }
+
+    @Test
     fun `before the day's first chapter, word reviews wait for it however many are due (#1412)`() {
         // JWJ Student's Hiragana-only learner on day 15: 57 due every morning took the 20 minutes before any reading.
         val next = Candidate("Kenta's Village 6", newWords = 3, teachesGrammar = false)

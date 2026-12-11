@@ -286,7 +286,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** Recount the Review tab's badge. Most screens do this on the way in. */
     private fun refreshBadge(at: Long = now()) {
-        _due.value = TabBadge(repo.cardsDue(at), (repo.kanaCounts(at)?.due ?: 0) > 0)
+        _due.value = TabBadge(repo.sittingCardsNow(at), (repo.kanaCounts(at)?.due ?: 0) > 0)
         _showLevels.value = repo.readLevel() != ReadLevel.NONE
     }
 

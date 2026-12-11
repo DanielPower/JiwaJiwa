@@ -69,7 +69,15 @@ sealed interface NextUp<out T> {
         val nextWouldPass: Boolean = false,
         /** Why reviews lead when it's the day's stop ([DayStop.reason]), so Home names the finish page's reason (#1649). */
         val reason: StopReason? = null,
-    ) : NextUp<T>
+        /**
+         * At the day's stop with no easy read ([orRead] null), the chapter you're on, to read now as a quiet link under
+         * the reviews: the next chapter is never locked by the stop, as Good for today offers it too (#1661, #1700).
+         */
+        val readOn: Candidate<T>? = null,
+    ) : NextUp<T> {
+        /** The chapter the card offers to read instead, on its "or" line: the easy read, else [readOn]. */
+        val offers: Candidate<T>? get() = orRead ?: readOn
+    }
 
     /**
      * Read [chapter]; [orReview] is how many reviews could be done instead. [orRead] is another story's chapter
@@ -148,8 +156,18 @@ object Suggest {
         // At the stop: reviews if any are due, else Good for today with tomorrow's chapter. A chapter with nothing new
         // is the "or" line, not the card (#1528); with none, tomorrow's chapter is, to read now, as it's never locked (#1639).
         if (current != null && stop != null) {
-            return if (stop.homeLead == StopLead.REVIEWS) NextUp.Review(due, backlog = false, orRead = nothingNew, nextWouldPass = stop.passes, reason = stop.reason)
-            else NextUp.Done(current, easyRead(current, nothingNew) ?: current)
+            return if (stop.homeLead == StopLead.REVIEWS) {
+                NextUp.Review(
+                    due,
+                    backlog = false,
+                    orRead = nothingNew,
+                    nextWouldPass = stop.passes,
+                    reason = stop.reason,
+                    readOn = current.takeIf { nothingNew == null },
+                )
+            } else {
+                NextUp.Done(current, easyRead(current, nothingNew) ?: current)
+            }
         }
         if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due, afterKana = afterKana)
         if (due > 0) return NextUp.Review(due, backlog = false, orRead = null)

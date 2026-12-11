@@ -398,6 +398,23 @@ class HomeTest {
     }
 
     @Test
+    fun `at the day's stop the reviews card offers the next chapter when there's no easy read (#1700)`() {
+        // Reviews lead, but the stop never locks the next chapter: with no easy read it's the quiet "or" line.
+        val next = Suggest.next(pace(newToday = 20, reviewsDue = 40), 40, ch5, null, anyRead = true)
+        assertEquals(NextUp.Review(40, backlog = false, orRead = null, nextWouldPass = true, reason = StopReason.NEW_WORDS, readOn = ch5), next)
+        assertEquals(ch5, (next as NextUp.Review).offers)
+        // A pile of reviews at the stop too.
+        val pile = Suggest.next(pace(newToday = 20, reviewsDue = 120), 120, ch5, null, anyRead = true)
+        assertEquals(ch5, (pile as NextUp.Review).readOn)
+        // With an easy read, that's the line, as before.
+        val withEasy = Suggest.next(pace(newToday = 20, reviewsDue = 40), 40, ch5, easy, anyRead = true) as NextUp.Review
+        assertEquals(easy, withEasy.offers)
+        assertNull(withEasy.readOn)
+        // Short of the stop, reviews with nothing to read have no chapter to offer.
+        assertNull((Suggest.next<String>(pace(reviewsDue = 40), 40, null, null, anyRead = true) as NextUp.Review).readOn)
+    }
+
+    @Test
     fun `a branch is offered once the main line has nothing left`() {
         assertEquals("1/0", branched(read = setOf("0/0", "0/1", "2/0", "2/1"), last = 2))
     }
@@ -742,8 +759,9 @@ class HomeTest {
     }
 
     @Test
-    fun `past the limit with nothing new open, reviews are the only suggestion`() {
-        assertEquals(NextUp.Review(14, backlog = false, orRead = null, nextWouldPass = true, reason = StopReason.NEW_WORDS), Suggest.next(pace(newToday = 20), 14, ch5, null, anyRead = true))
+    fun `past the limit with nothing new open, reviews lead with the next chapter under them`() {
+        // The next chapter is never locked by the stop, so it's the quiet line under the reviews (#1700).
+        assertEquals(NextUp.Review(14, backlog = false, orRead = null, nextWouldPass = true, reason = StopReason.NEW_WORDS, readOn = ch5), Suggest.next(pace(newToday = 20), 14, ch5, null, anyRead = true))
         // Said so even short of the limit, so Home's card doesn't call today's new words in under "17 of about 20" (#1472).
         assertTrue((Suggest.next(pace(newToday = 17), 14, ch5, null, anyRead = true) as NextUp.Review).nextWouldPass)
     }

@@ -380,7 +380,7 @@ internal fun kanaCard(
     val cards = first.reviews
     val read = when (val then = first.then) {
         is NextUp.Read -> then.chapter
-        is NextUp.Review -> then.orRead
+        is NextUp.Review -> then.offers
         is NextUp.Done -> then.orRead
         else -> null
     }
@@ -554,7 +554,7 @@ internal fun keptLine(r: Returning): String? {
 /** The chapter [next] offers to read, on the card or its "or" line. */
 internal fun offered(next: NextUp<ChapterEntry>): ChapterEntry? = when (next) {
     is NextUp.Read -> next.chapter.item
-    is NextUp.Review -> next.orRead?.item
+    is NextUp.Review -> next.offers?.item
     is NextUp.Done -> next.orRead.item
     else -> null
 }
@@ -816,8 +816,11 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 "Review ${reviewCards(next.due, d.cardsDue.ahead?.words ?: 0)}",
                 reviewCardLine(next, d.reviewsLater, d.pace, d.sittingPace, d.cardsDue),
                 vm::startReview,
-                next.orRead?.let(::easyReadLine),
-                { next.orRead?.let { vm.openStory(it.item.story.id) } },
+                reviewsOrLine(next),
+                {
+                    // The card has given the stop's reason, so reading on doesn't ask again, as Good for today's link doesn't (#1626).
+                    next.orRead?.let { vm.openStory(it.item.story.id) } ?: next.readOn?.let { vm.openStory(it.item.story.id, anyway = true) }
+                },
             )
         }
         // The day's stop, as the end page's Good for today said (#1528): tomorrow's chapter, and an easy read if wanted.
@@ -874,6 +877,13 @@ internal fun waitingCardLine(words: Int) = "Waits for ${if (words == 1) "1 more 
 
 /** The "or" line under reviews at the day's stop (#1528): "read The Wait · Easy read", as the end page's quiet link names it. */
 internal fun easyReadLine(c: Candidate<ChapterEntry>) = orReadLine(c) + " · Easy read"
+
+/**
+ * The "or" line under the reviews card at the day's stop: the easy read ([easyReadLine]), else the chapter you're on,
+ * "read Summer to Snow 11 now", as Good for today offers it, so the stop never locks the next chapter (#1661, #1700).
+ */
+internal fun reviewsOrLine(next: NextUp.Review<ChapterEntry>): String? =
+    next.orRead?.let(::easyReadLine) ?: next.readOn?.let(::orReadNowLine)
 
 /** The "or" line naming another story's chapter (#952): "finish The Umbrella Thief 1" if you left it part way, else "read Spring Again 13". */
 internal fun orReadLine(c: Candidate<ChapterEntry>) = (if (Suggest.unfinished(c) != null) "finish " else "read ") + storyChapter(c.item)

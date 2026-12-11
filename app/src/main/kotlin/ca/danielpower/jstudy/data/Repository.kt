@@ -13,6 +13,7 @@ import ca.danielpower.jstudy.core.LogKind
 import ca.danielpower.jstudy.core.PartOfSpeech
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.CardsDue
+import ca.danielpower.jstudy.core.sittingCards
 import ca.danielpower.jstudy.core.DailyLimits
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.FillStatus
@@ -1475,7 +1476,7 @@ class Repository internal constructor(
     private fun pathWaits(path: List<SeriesEntry>, next: NextUp<ChapterEntry>): WordsWait? {
         val offered = when (next) {
             is NextUp.Read -> next.chapter.item
-            is NextUp.Review -> next.orRead?.item
+            is NextUp.Review -> next.offers?.item
             is NextUp.Done -> next.orRead.item
             else -> null
         } ?: return null
@@ -1513,7 +1514,7 @@ class Repository internal constructor(
 
     private fun pickedChapter(next: NextUp<ChapterEntry>): ChapterEntry? = when (next) {
         is NextUp.Read -> next.chapter.item
-        is NextUp.Review -> next.orRead?.item
+        is NextUp.Review -> next.offers?.item
         // At the day's stop, the easy read Home's "or" line offers (#1528).
         is NextUp.Done -> next.orRead.item
         is NextUp.Waiting, NextUp.AllRead -> null
@@ -1841,6 +1842,21 @@ class Repository internal constructor(
         return queue(settings, clock(settings), now).total
     }
 
+    /** The cards a review sitting started now takes ([sittingCards]): the due count and the learning cards it takes ahead, for the Review badge (#1696). */
+    fun sittingCardsNow(now: Long): Int = sittingCards(cardsDue(now), learningAhead(now))
+
+    /**
+     * The learning cards not due yet that a sitting started now takes as well ([StudySession.LEARN_AHEAD_MILLIS]),
+     * mostly the words just read: [cardSteps]'s [CardsDue.ahead], counted alone.
+     */
+    fun learningAhead(now: Long): Int = store.count(
+        "SELECT COUNT(*) FROM card WHERE state IN (?, ?) AND suspended = 0 AND due_at > ? AND due_at <= ?",
+        CardState.LEARNING.value,
+        CardState.RELEARNING.value,
+        learningCountedBy(now),
+        now + StudySession.LEARN_AHEAD_MILLIS,
+    )
+
     fun summary(now: Long): Summary {
         val settings = settings()
         val clock = clock(settings)
@@ -1856,6 +1872,7 @@ class Repository internal constructor(
             newCards = queue.newCards,
             learning = queue.learning,
             reviews = queue.reviews,
+            learningAhead = learningAhead(now),
             streak = Streak.current(active, today),
             activeToday = today in active,
             daysAhead = ahead().extraOn(today),

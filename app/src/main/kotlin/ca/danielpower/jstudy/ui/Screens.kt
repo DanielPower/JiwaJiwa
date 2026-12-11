@@ -95,6 +95,8 @@ import ca.danielpower.jstudy.core.CardCount
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.FuriganaMode
 import ca.danielpower.jstudy.core.KanaCounts
+import ca.danielpower.jstudy.core.StudySession
+import ca.danielpower.jstudy.core.sittingCards
 import ca.danielpower.jstudy.data.FuriganaSegment
 import ca.danielpower.jstudy.data.Summary
 import ca.danielpower.jstudy.data.Word
@@ -217,7 +219,10 @@ fun App(vm: AppViewModel, screen: Screen) {
 /** Today's cards, study days, and the way into a review session. */
 @Composable
 private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
-    val due = summary.newCards + summary.learning + summary.reviews
+    // What the sitting takes, the words just read coming due too, as Home's card and the sitting's header count it (#1696).
+    val dueNow = summary.newCards + summary.learning + summary.reviews
+    val due = sittingCards(dueNow, summary.learningAhead)
+    val ahead = due - dueNow
     val kanaDue = summary.kana?.due ?: 0
     val answered = summary.reviewedToday.takeIf { it > 0 }?.let { "$it answered so far, ${100 * summary.correctToday / it}% right" }
     // Before any word's been started there's nothing to review yet, rather than nothing left.
@@ -285,6 +290,10 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
                         fontSize = 44.sp,
                         lineHeight = 48.sp,
                     )
+                    // "38 due now, plus 3 coming due in the next few minutes.", as the sitting's header says it.
+                    StudySession.comingDueLine(due, StudySession.ComingDue(ahead, 0))?.let {
+                        Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     answered?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
 
@@ -294,7 +303,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
                         // Equal thirds cut "Learning" in two at large text; there each is as wide as its word.
                         val large = largeText()
                         val third = if (large) Modifier else Modifier.weight(1f)
-                        CardCount.shown(summary.newCards, summary.learning, summary.reviews).forEachIndexed { i, (kind, n) ->
+                        CardCount.shown(summary.newCards, summary.learning + ahead, summary.reviews).forEachIndexed { i, (kind, n) ->
                             if (i > 0) VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             val label = when (kind) {
                                 CardCount.NEW -> "New"
