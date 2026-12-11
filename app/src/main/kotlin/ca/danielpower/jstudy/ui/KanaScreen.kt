@@ -111,18 +111,24 @@ fun KanaScreen(state: Screen.Kana, vm: AppViewModel) {
 private fun KanaIntro(step: KanaStep.Intro, vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
         NewKanaBar(step.set, vm::closeKana)
-        KanaIntroList(step, vm::sayKana, Modifier.weight(1f))
+        val scroll = rememberScrollState()
+        KanaIntroList(step, vm::sayKana, Modifier.weight(1f), scroll)
+        MoreBelow(scroll)
         PracticeButtons(vm)
     }
 }
 
 /** A new set's line, a row for each of its kana, and its lookalikes. */
 @Composable
-internal fun KanaIntroList(step: KanaStep.Intro, onSay: (String) -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
+internal fun KanaIntroList(
+    step: KanaStep.Intro,
+    onSay: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    scroll: ScrollState = rememberScrollState(),
+    lines: FoldLines = remember { FoldLines() },
+) {
+    // At large text the rows run past Practice: one cut at the foot waits below it whole (#1732's rule).
+    FoldColumn(scroll, modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), Arrangement.spacedBy(4.dp), lines) {
         if (step.line.isNotEmpty()) {
             MarkedText(
                 step.line,
@@ -203,10 +209,11 @@ internal fun KanaRow(text: String, label: String, lines: List<String>, onSay: ((
             if (onSay != null) SayButton(label = "Say $label", onClick = onSay)
         }
     }
-    if (stacked) Column(row) {
+    // Whole or not yet at a scrolling page's foot, never a kana cut in half over Practice.
+    if (stacked) Column(row.wholeAtFold()) {
         head(Modifier.fillMaxWidth())
         KanaRowLines(lines)
-    } else head(row)
+    } else head(row.wholeAtFold())
 }
 
 @Composable
@@ -225,6 +232,7 @@ internal fun LookAlike(notes: List<KanaLookNote>, onSay: (String) -> Unit) {
     Column(
         Modifier
             .padding(top = 8.dp)
+            .wholeAtFold()
             .fillMaxWidth()
             .border(1.dp, colors.outlineVariant, WashiShape)
             .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 12.dp),

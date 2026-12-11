@@ -26,7 +26,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,11 +67,10 @@ fun SetupScreen(state: Screen.Setup, vm: AppViewModel) {
     val last = index == pages.lastIndex
 
     Column(Modifier.fillMaxSize()) {
-        Column(
-            // Each page starts at its top, not where the last one was left.
-            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(key(state.page) { rememberScrollState() }).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
+        // Each page starts at its top, not where the last one was left.
+        val scroll = key(state.page) { rememberScrollState() }
+        // At large text a page runs under Back and Next: its examples are whole there or wait below (#1732's rule).
+        FoldColumn(scroll, Modifier.weight(1f).fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp), Arrangement.spacedBy(14.dp)) {
             state.stepLabel?.let {
                 Text(
                     it,
@@ -89,6 +87,7 @@ fun SetupScreen(state: Screen.Setup, vm: AppViewModel) {
                 SetupPage.REMINDER -> ReminderPage(state, vm)
             }
         }
+        MoreBelow(scroll)
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 20.dp, top = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -142,10 +141,10 @@ private fun Example(japanese: String, name: String, description: String) {
         }
     }
     // Large text leaves the words a sliver beside the label, breaking "Intermediate" mid-word, so they stack.
-    if (largeText()) Column(Modifier.padding(vertical = 4.dp)) {
+    if (largeText()) Column(Modifier.padding(vertical = 4.dp).wholeAtFold()) {
         label(Modifier)
         words(Modifier)
-    } else Row(verticalAlignment = Alignment.CenterVertically) {
+    } else Row(Modifier.wholeAtFold(), verticalAlignment = Alignment.CenterVertically) {
         label(Modifier.width(japaneseWidth))
         words(Modifier.weight(1f))
     }
@@ -220,7 +219,7 @@ internal fun RomajiExample(text: String) {
         withStyle(SpanStyle(localeList = WordSpeech.JAPANESE)) { append(text) }
         append(", with romaji over the kana you don't know yet")
     }
-    Box(Modifier.padding(top = 4.dp).clearAndSetSemantics { this.text = said }) {
+    Box(Modifier.padding(top = 4.dp).wholeAtFold().clearAndSetSemantics { this.text = said }) {
         // Large text leaves no room side by side, so the arrow points down from one to the other.
         if (large) Column(horizontalAlignment = Alignment.CenterHorizontally) {
             before()

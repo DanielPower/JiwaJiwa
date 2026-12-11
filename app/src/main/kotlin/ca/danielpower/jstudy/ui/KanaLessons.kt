@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -62,10 +61,9 @@ fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel, onBack: (() -> Unit)
                 Text("Kana lesson", style = MaterialTheme.typography.titleMedium)
             }
         }
-        Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
+        val scroll = rememberScrollState()
+        // Its kana rows are whole or wait below the foot, as on a set's intro.
+        FoldColumn(scroll, Modifier.weight(1f).fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp), Arrangement.spacedBy(4.dp)) {
             when (step.lesson) {
                 KanaLesson.VOWELS -> Vowels(step, vm)
                 KanaLesson.DAKUTEN -> Dakuten(vm)
@@ -77,6 +75,7 @@ fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel, onBack: (() -> Unit)
                 KanaLesson.BORROWED -> Borrowed(step, vm)
             }
         }
+        MoreBelow(scroll)
         if (onBack != null) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp)) {
                 SecondaryButton(onClick = onBack, modifier = Modifier.weight(1f).heightIn(min = 58.dp)) {
@@ -181,7 +180,7 @@ private fun Katakana(carryLine: String, rowsLine: String, vm: AppViewModel) {
     Heading("Some look like their hiragana")
     Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (row in listOf("か", "き", "へ", "り", "も", "や").chunked(3)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.wholeAtFold(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (hiragana in row) {
                     val katakana = Kana.toKatakana(hiragana)
                     Column(
@@ -235,7 +234,7 @@ private fun Title(text: String) {
 
 @Composable
 private fun Heading(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
+    Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp).wholeAtFold())
 }
 
 /** A paragraph; [small] for an aside, muted. */
@@ -256,7 +255,7 @@ private fun Para(text: String, top: Dp = 0.dp, bottom: Dp = 0.dp, small: Boolean
 private fun PairRow(plain: String, marked: String, label: String, line: String?, vm: AppViewModel) {
     val say = { vm.sayKanas(listOf(plain, marked)) }
     Row(
-        Modifier.fillMaxWidth().clip(WashiShape).clickable(role = Role.Button, onClick = say).padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().wholeAtFold().clip(WashiShape).clickable(role = Role.Button, onClick = say).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -286,6 +285,7 @@ private fun Words(words: List<Word>, vm: AppViewModel, top: Dp = 4.dp) {
     Column(
         Modifier
             .padding(top = top)
+            .wholeAtFold()
             .fillMaxWidth()
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
             .padding(start = 16.dp, end = 12.dp, top = 2.dp, bottom = 2.dp),
