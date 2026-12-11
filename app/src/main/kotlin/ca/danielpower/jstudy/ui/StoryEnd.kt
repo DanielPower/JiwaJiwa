@@ -163,7 +163,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 SectionLabel("Your kana", Modifier.padding(top = 8.dp))
                 // Finishing them all shows every kana, a row each as the chart lays them out, so it matches "Your first 25 kana" above.
                 val rows = if (state.finished != null) chapter.series.chapters.mapNotNull { KanaCourse.warmUpSet(it.number)?.kana } else listOf(warmUpKana(chapter))
-                for (row in rows) Text(row.joinToString("  "), fontFamily = Gothic, fontSize = 26.sp, color = MaterialTheme.colorScheme.tertiary)
+                for (row in rows) Text(WordSpeech.marked(row.joinToString("  ")), fontFamily = Gothic, fontSize = 26.sp, color = MaterialTheme.colorScheme.tertiary)
                 Text(
                     warmUpKanaNote((state.next ?: state.rest)?.warmUpsDone?.offer?.kind),
                     style = MaterialTheme.typography.bodyMedium,
@@ -637,10 +637,11 @@ internal fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, 
         // cut short (#302) or squeezed into a narrow column beside it (#378).
         @Composable fun Words(modifier: Modifier) = FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HeldLine(title, Modifier.alignByBaseline(), ::wholeNames) { shown, modifier ->
-                Text(shown, style = titleStyle, color = LocalContentColor.current.copy(alpha = faded), modifier = modifier)
+                // Marked as Japanese, as everywhere a word is said, so TalkBack doesn't read it in an English voice.
+                Text(WordSpeech.marked(shown), style = titleStyle, color = LocalContentColor.current.copy(alpha = faded), modifier = modifier)
             }
             if (reading != null) HeldLine(reading, Modifier.alignByBaseline(), ::wholeNames) { shown, modifier ->
-                Text(shown, style = small, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = modifier)
+                Text(WordSpeech.marked(shown), style = small, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = modifier)
             }
             if (romaji != null) Text(romaji, style = small, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = Modifier.alignByBaseline())
             // A known word's meaning goes.

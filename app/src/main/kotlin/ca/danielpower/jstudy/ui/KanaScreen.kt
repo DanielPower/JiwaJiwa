@@ -201,7 +201,7 @@ internal fun KanaRow(text: String, label: String, lines: List<String>, onSay: ((
         Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             // A combined kana (しゃ) is two glyphs wide, too wide for this column at 44sp.
             val width = with(LocalDensity.current) { maxOf(76.dp, 34.sp.toDp() * 2 + 4.dp) }
-            Text(tightKana(text), fontFamily = Gothic, fontSize = if (text.length > 1) 34.sp else 44.sp, lineHeight = 50.sp, modifier = Modifier.width(width), textAlign = TextAlign.Center)
+            Text(WordSpeech.marked(tightKana(text)), fontFamily = Gothic, fontSize = if (text.length > 1) 34.sp else 44.sp, lineHeight = 50.sp, modifier = Modifier.width(width), textAlign = TextAlign.Center)
             Column(Modifier.weight(1f)) {
                 Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.saidPlainly(label))
                 if (!stacked) KanaRowLines(lines)
@@ -244,15 +244,15 @@ internal fun LookAlike(notes: List<KanaLookNote>, onSay: (String) -> Unit) {
                 Row {
                     for (text in listOf(note.kana) + note.like) {
                         Column(
-                            Modifier.width(with(LocalDensity.current) { maxOf(44.dp, 34.sp.toDp() + 4.dp) }).clip(WashiShape).clickable(role = Role.Button) { onSay(text) },
+                            Modifier.width(with(LocalDensity.current) { maxOf(48.dp, 34.sp.toDp() + 4.dp) }).clip(WashiShape).clickable(role = Role.Button) { onSay(text) },
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Text(tightKana(text), fontFamily = Gothic, fontSize = 34.sp, lineHeight = 42.sp)
+                            Text(WordSpeech.marked(tightKana(text)), fontFamily = Gothic, fontSize = 34.sp, lineHeight = 42.sp)
                             Text(KanaCourse.unit(text)?.romaji.orEmpty(), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                         }
                     }
                 }
-                Text(note.tell, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Text(WordSpeech.marked(note.tell), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
             }
         }
         // A katakana and its own hiragana (カ and か) never do, as a wrong answer never sounds the same (#1375).
@@ -271,7 +271,8 @@ internal fun LookAlike(notes: List<KanaLookNote>, onSay: (String) -> Unit) {
  */
 @Composable
 internal fun MarkedText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
-    if ('゛' !in text && '゜' !in text) return Text(text, style = style, color = color, modifier = modifier)
+    // Its Japanese is marked, so TalkBack says the kana in a Japanese voice and the English around them in the phone's own.
+    if ('゛' !in text && '゜' !in text) return Text(WordSpeech.marked(text), style = style, color = color, modifier = modifier)
     val marked = buildAnnotatedString {
         for (c in text) when (c) {
             '゛' -> appendInlineContent(DAKUTEN, "゛")
@@ -285,7 +286,7 @@ internal fun MarkedText(text: String, style: TextStyle, color: Color, modifier: 
         DAKUTEN to InlineTextContent(box) { MarkGlyph(ink, round = false) },
         HANDAKUTEN to InlineTextContent(box) { MarkGlyph(ink, round = true) },
     )
-    Text(marked, style = style, color = color, modifier = modifier, inlineContent = content)
+    Text(WordSpeech.marked(marked), style = style, color = color, modifier = modifier, inlineContent = content)
 }
 
 private const val DAKUTEN = "dakuten"
@@ -452,12 +453,7 @@ internal fun KanaQuestionPage(
 }
 
 /** [said] with its kana marked as Japanese, so a screen reader can say them in a Japanese voice. */
-private fun inJapanese(said: String) = buildAnnotatedString {
-    append(said)
-    for (kana in KANA_RUN.findAll(said)) addStyle(SpanStyle(localeList = WordSpeech.JAPANESE), kana.range.first, kana.range.last + 1)
-}
-
-private val KANA_RUN = Regex("[\u3041-\u30ff]+")
+private fun inJapanese(said: String) = WordSpeech.marked(said)
 
 /**
  * What TalkBack reads for the question card: the question, or once answered, what was right,
@@ -491,7 +487,7 @@ private fun Feedback(q: KanaQuestion, step: KanaStep.Ask, onSay: (String) -> Uni
         val below = with(density) { type.headlineSmall.lineHeight.toDp() + type.bodyMedium.lineHeight.toDp() * 2 } + 12.dp
         val glyph = fittedGlyph(q.prompt, glyphs, 48.dp, 56.dp, room - below)
         Column(Modifier.clearAndSetSemantics {}, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(tightKana(q.prompt), fontFamily = glyphs, fontSize = with(density) { glyph.size.toSp() }, lineHeight = with(density) { glyph.line.toSp() })
+            Text(WordSpeech.marked(tightKana(q.prompt)), fontFamily = glyphs, fontSize = with(density) { glyph.size.toSp() }, lineHeight = with(density) { glyph.line.toSp() })
             Text(q.answer, style = type.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.washi.pine)
             Text(soundLabel(q.unit).replaceFirstChar { it.uppercase() } + ".", style = type.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
@@ -676,7 +672,7 @@ private fun Options(q: KanaQuestion, step: KanaStep.Ask, onAnswer: (String) -> U
                                     Text(mark, fontFamily = glyphs, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = content, modifier = Modifier.clearAndSetSemantics {})
                                 }
                                 Text(
-                                    tightKana(option),
+                                    WordSpeech.marked(tightKana(option)),
                                     fontFamily = if (q.listen) glyphs else null,
                                     fontSize = if (q.listen) 34.sp else 22.sp,
                                     lineHeight = if (q.listen) 40.sp else 28.sp,
@@ -684,7 +680,7 @@ private fun Options(q: KanaQuestion, step: KanaStep.Ask, onAnswer: (String) -> U
                                     color = content,
                                 )
                                 // Asked by sound, the right kana's sound in writing too, for anyone who couldn't hear it.
-                                if (answered && right && q.listen) Text(tightKana(q.prompt), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = content)
+                                if (answered && right && q.listen) Text(WordSpeech.marked(tightKana(q.prompt)), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = content)
                             }
                             // In words as well, as on the word cards' grade buttons: ○ alone reads as a letter O to many.
                             if (state != null) Text(state, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, color = content, modifier = Modifier.clearAndSetSemantics {})
@@ -1077,7 +1073,7 @@ private fun ChartCell(unit: KanaUnit, chart: KanaChart, onSay: (String) -> Unit,
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(tightKana(unit.text), fontFamily = Gothic, fontSize = 24.sp, lineHeight = 28.sp, color = ink)
+            Text(WordSpeech.marked(tightKana(unit.text)), fontFamily = Gothic, fontSize = 24.sp, lineHeight = 28.sp, color = ink)
             Text(
                 if (unit.mark) "" else unit.romaji,
                 style = MaterialTheme.typography.labelSmall,
