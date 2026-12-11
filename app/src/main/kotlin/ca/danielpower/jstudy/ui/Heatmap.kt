@@ -68,7 +68,8 @@ fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: S
                 val day = firstDay + nearestDay(at.x, at.y, (CELL + GAP).toPx(), GAP.toPx(), days)
                 selected = if (selected == day) null else day
             }
-            Row(chart, horizontalArrangement = Arrangement.spacedBy(GAP)) {
+            // Whole or not at all at a page's foot: at large text the Review tab's fold cut it to a row or two (#1732).
+            Row(chart.wholeAtFold(), horizontalArrangement = Arrangement.spacedBy(GAP)) {
                 for (week in 0 until weeks) {
                     Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
                         for (row in 0 until 7) {
