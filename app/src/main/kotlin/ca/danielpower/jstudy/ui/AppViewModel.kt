@@ -362,7 +362,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         trail.clear()
         session = null
         undo = null
-        _screen.value = Screen.ReviewTab(repo.summary(now()))
+        _screen.value = Screen.ReviewTab(repo.summary(now()), repo.pace(now()).keepReviewingLabel)
     }
 
     /**
@@ -372,7 +372,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      */
     fun back() {
         when (_screen.value) {
-            is Screen.Review, is Screen.Waiting, is Screen.Done -> closeReview()
+            is Screen.Review, is Screen.Waiting, is Screen.Done, is Screen.DayEnd -> closeReview()
             is Screen.WordPage -> closeWord()
             is Screen.KanjiPage, is Screen.KanaReread -> goBack()
             is Screen.RenshuuImport -> closeImport()
@@ -384,7 +384,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
     }
 
-    fun startReview() = launchIo { beginReview() }
+    /** Any way into reviews; past the day's time it's Keep reviewing, as each one then says ([Pace.keepReviewingLabel], #1412). */
+    fun startReview() = launchIo {
+        if (repo.pace(now()).sittingEnds) repo.keepReviewing(now())
+        beginReview()
+    }
 
     private fun beginReview(goingOn: Boolean = false) {
         // From a chapter's end page, closing the review comes back to it.
@@ -398,6 +402,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     fun studyMore() = launchIo {
+        // Past the day's time, Study more is keeping on reviewing: its sitting doesn't end at once (#1412).
+        if (repo.pace(now()).sittingEnds) repo.keepReviewing(now())
         repo.studyMore(now())
         sitting.start()
         session = repo.session(now())
@@ -407,12 +413,35 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         advance()
     }
 
-    /** Show the next card, or the waiting or done screen. */
-    private fun advance() {
+    /** Keep reviewing, at a sitting's end at the day's time: the sitting carries on, as any started today will (#1412). */
+    fun keepReviewing() = launchIo {
+        repo.keepReviewing(now())
+        if (session == null) beginReview() else advance()
+    }
+
+    /**
+     * Show the next card, or the waiting or done screen. [undone] shows the card an Undo has just put back, which the
+     * day's time never ends a sitting before: it was answerable when it was answered.
+     */
+    private fun advance(undone: Boolean = false) {
         val s = session ?: return showHome()
         refreshBadge()
         val counts = ReviewCounts(s.newRemaining, s.learningRemaining, s.reviewRemaining)
-        val card = s.next(now())
+        // The day's time used, the sitting ends after the card just answered, or before its first (#1412).
+        val pace = repo.pace(now())
+        if (pace.sittingEnds && !undone && !s.isEmpty()) {
+            endKeptStop = repo.sittingEnded(now())
+            // The answer that crossed the day's time can still be taken back, as on the wait screen (#1295).
+            _screen.value = Screen.DayEnd(
+                repo.summary(now()),
+                repo.sittingEndLine(now(), answered = undo != null),
+                pace.reviewsLeft,
+                repo.takeFirstKnownLine(now()),
+                canUndo = undo != null,
+            )
+            return
+        }
+        val card = s.next(now(), pace.secondsLeft.takeUnless { undone }, pace.cardSeconds)
         if (card == null) {
             val due = s.nextLearningDue
             _screen.value = if (due != null) {
@@ -474,13 +503,19 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         advance()
     }
 
+    /** The sitting's end at the day's time kept the day's stop just now ([Repository.sittingEnded]), for Undo. */
+    private var endKeptStop = false
+
     fun undoLast() = launchIo {
         val u = undo ?: return@launchIo
+        // From the sitting's end, the stop it kept goes with the answer, so leaving from the card keeps nothing (#1412).
+        if (_screen.value is Screen.DayEnd && endKeptStop) repo.unkeepStop()
+        endKeptStop = false
         repo.undo(u)
         session?.restore(u.cardBefore)
         sitting.unanswer()
         undo = null
-        advance()
+        advance(undone = true)
     }
 
     /** Re-check the queue, e.g. when a learning step falls due. */

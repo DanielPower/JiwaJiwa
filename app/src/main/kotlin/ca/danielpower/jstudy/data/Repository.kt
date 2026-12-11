@@ -374,7 +374,8 @@ class Repository internal constructor(
             limit,
         )
         val newWords = newWords(false, plan.story) + newWords(true, plan.fill.production)
-        return StudySession(reviews, newWords, learning, random = random)
+        // Ordered by risk, so a sitting that ends at the day's time leaves the safest for tomorrow (#1412).
+        return StudySession(reviews, newWords, learning, random = random, clock = clock, startedAt = now)
     }
 
     /**
@@ -421,6 +422,8 @@ class Repository internal constructor(
             dueMinutes = sitting.seconds(null, due, pileSteps) / 60,
             readToday = read.isNotEmpty(),
             reviewsAhead = steps.ahead?.words ?: 0,
+            keepReviewing = store.getValue(SavedKeys.KEEP_REVIEWING_DAY)?.toLongOrNull() == today,
+            cardSeconds = sitting.cardSeconds,
         )
     }
 
@@ -463,6 +466,42 @@ class Repository internal constructor(
         if (next == null || next.item.warmUp || !pace.today(next.newWords).keep) return
         store.setValuesIfFree(mapOf(SavedKeys.STOP_DAY to clock().dayOf(now).toString()))
     }
+
+    /**
+     * A review sitting ended at the day's time ([Pace.sittingEnds], #1412): the day's stop is kept, so it holds on Home
+     * and every finish page for the rest of the day, as the stop a finish page shows does (#1620). Gives whether it
+     * kept it just now, for an Undo to take back ([unkeepStop]).
+     */
+    fun sittingEnded(now: Long): Boolean {
+        val day = clock().dayOf(now).toString()
+        if (store.getValue(SavedKeys.STOP_DAY) == day) return false
+        store.setValues(mapOf(SavedKeys.STOP_DAY to day))
+        return true
+    }
+
+    /** The stop a sitting's end kept ([sittingEnded]) taken back, as Undo takes back the answer that crossed the time. */
+    fun unkeepStop() = store.deleteValue(SavedKeys.STOP_DAY)
+
+    /**
+     * The line under a sitting's end at the day's time, [answered] whether it answered a card: the reason Home gives for its stop
+     * before the chapter it's on, so the two agree ([Pace.sittingEndLine], #1649).
+     */
+    fun sittingEndLine(now: Long, answered: Boolean): String =
+        pace(now).sittingEndLine(homePicks(now, daysAway = 0).second?.newWords ?: 0, answered)
+
+    /** Keep reviewing, chosen at a sitting's end: the day's time ends no sitting for the rest of the day (#1412). */
+    fun keepReviewing(now: Long) {
+        store.setValues(mapOf(SavedKeys.KEEP_REVIEWING_DAY to clock().dayOf(now).toString()))
+    }
+
+    /** Word cards due before [at], learning ones too: what a day leaves for the next, for the review-load gauge (#1412). */
+    internal fun dueBefore(at: Long): Int = store.count(
+        "SELECT COUNT(*) FROM card WHERE state IN (?, ?, ?) AND suspended = 0 AND due_at < ?",
+        CardState.REVIEW.value,
+        CardState.LEARNING.value,
+        CardState.RELEARNING.value,
+        at,
+    )
 
     fun endOfToday(now: Long): Long {
         val clock = clock()

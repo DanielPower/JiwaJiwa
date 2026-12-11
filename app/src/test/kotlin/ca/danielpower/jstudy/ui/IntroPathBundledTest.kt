@@ -233,7 +233,7 @@ class IntroPathBundledTest {
     fun `review load over the first month`() {
         assumeTrue("the review-load gauge runs nightly, with -PreviewLoad=write", System.getProperty("jstudy.reviewLoad") == "write")
         BundledAssets.assume()
-        val setup = Setup("review-load", KanaKnown.NONE, missEachSet = true, fadesBy = null, firstDays = LOAD_DAYS, gauge = true)
+        val setup = Setup("review-load", KanaKnown.NONE, missEachSet = true, fadesBy = null, firstDays = loadDays, gauge = true)
         val walk = Walk(setup)
         val began = System.nanoTime()
         val broke = runCatching { walk.run() }.exceptionOrNull()
@@ -248,6 +248,8 @@ class IntroPathBundledTest {
         assertEquals("review-load: ${walk.stopMisses.size} miss(es) of the day's stop rules\n" + walk.stopMisses.joinToString("\n"), emptyList<String>(), walk.stopMisses.toList())
         // Reading first (#1412): on a day that opens with a pile of reviews, the first chapter still starts early.
         assertEquals("review-load: ${walk.lateReads.size} day(s) with a pile whose first chapter came late\n" + walk.lateReads.joinToString("\n"), emptyList<String>(), walk.lateReads.toList())
+        // A sitting ends at the day's time (#1412): none runs more than a card past it, as the walk never keeps reviewing.
+        assertEquals("review-load: ${walk.pastTime.size} sitting(s) past the day's time\n" + walk.pastTime.joinToString("\n"), emptyList<String>(), walk.pastTime.toList())
         broke?.let { throw AssertionError("review-load: the walk broke off, so its later days went unchecked: $it", it) }
     }
 
@@ -281,7 +283,7 @@ class IntroPathBundledTest {
         }
         File("build/tester-pace").apply { mkdirs() }.resolve("${setup.name}.md").writeText(md.toString())
         println(md)
-        val misses = walk.stopMisses.toList() + walk.lateReads + listOfNotNull(broke?.let { "the walk broke off: $it" })
+        val misses = walk.stopMisses.toList() + walk.lateReads + walk.pastTime + listOfNotNull(broke?.let { "the walk broke off: $it" })
         assertEquals(emptyList<String>(), misses)
     }
 
@@ -294,18 +296,18 @@ class IntroPathBundledTest {
     private fun writeLoad(loads: List<Walk.DayLoad>, broke: Throwable?, seconds: Double) {
         val pace = SittingPace.DEFAULT
         fun min(s: Double) = "%.1f".format(s / 60)
-        val head = listOf("day", "due", "card answers", "card wrong", "card min", "kana answers", "kana min", "review min", "app min", "study min", "first chapter at", "stop", "stop at", "new words", "chapters", "characters")
+        val head = listOf("day", "due", "carried in", "card answers", "card wrong", "carried out", "card min", "kana answers", "kana min", "review min", "app min", "study min", "first chapter at", "stop", "stop at", "new words", "chapters", "characters")
         val rows = loads.map { l ->
             val cards = l.cardAnswers * pace.cardSeconds
             val kana = l.kanaAnswers * pace.kanaSeconds + l.kanaSets * SittingPace.SET_PAGES_SECONDS
-            listOf("${l.day}", "${l.due}", "${l.cardAnswers}", "${l.cardWrong}", min(cards), "${l.kanaAnswers}", min(kana), min(cards + kana), "%.1f".format(l.appMinutes), "%.1f".format(l.minutes), l.firstReadAt?.let { "%.1f".format(it) + if (l.pile) " (pile)" else "" } ?: "", l.stop?.name?.lowercase()?.replace('_', ' ') ?: "", l.stopMinutes?.let { "%.1f".format(it) } ?: "", "${l.newWords}", "${l.chapters}", "${l.characters}")
+            listOf("${l.day}", "${l.due}", "${l.carriedIn}", "${l.cardAnswers}", "${l.cardWrong}", "${l.carriedOut}", min(cards), "${l.kanaAnswers}", min(kana), min(cards + kana), "%.1f".format(l.appMinutes), "%.1f".format(l.minutes), l.firstReadAt?.let { "%.1f".format(it) + if (l.pile) " (pile)" else "" } ?: "", l.stop?.name?.lowercase()?.replace('_', ' ') ?: "", l.stopMinutes?.let { "%.1f".format(it) } ?: "", "${l.newWords}", "${l.chapters}", "${l.characters}")
         }
         val dir = File(LOAD_OUT).apply { mkdirs() }
         File(dir, "review-load.csv").writeText((listOf(head) + rows).joinToString("") { it.joinToString(",").replace(" ", "_") + "\n" })
         val md = buildString {
-            append("# Review load over a from-zero learner's first $LOAD_DAYS days (#1412)\n\n")
+            append("# Review load over a from-zero learner's first ${loads.size} days (#1412)\n\n")
             append("One learner (Neither kana, no level) reading to each day's stop, every fifth card Wrong and one miss in each new kana set. ")
-            append("\"due\" is Home's count before the day's first sitting; answers count re-asks; minutes are at Home's default rates ")
+            append("\"due\" is Home's count before the day's first sitting; \"carried in\" the word cards due before that day began, left by the days before, and \"carried out\" those due before the next began, left at the day's end, as a sitting ends at the day's time (#1412); answers count re-asks; minutes are at Home's default rates ")
             append("(%.1f s a card answer, %.1f s a kana question, %.0f s a new kana set's pages); \"app min\" is the whole day as the app counts it, its answers and pages as timed and capped (#1694), ".format(pace.cardSeconds, pace.kanaSeconds, SittingPace.SET_PAGES_SECONDS))
             append("which once something's read stops the day at %d minutes (#1655); \"study min\" is the walk's own time studying (a beginner's reading, 1.2 s a character and 10 s a page, a minute a lesson, 10 s a card and 4 s a kana); \"first chapter at\" is the app's minutes when the day's first chapter opened, \"(pile)\" on a day whose reviews due would take half of it, when it must be by %.0f (#1412); \"stop\" says which stop came first and \"stop at\" the walk's study minutes then. The walk took %.0f s.\n\n".format(StudySettings().dayMinutes, FIRST_READ_BY, seconds))
             broke?.let { append("**The walk broke off after day ${loads.lastOrNull()?.day ?: 0}:** ${it.toString().lines().first()}\n\n") }
@@ -443,6 +445,11 @@ class IntroPathBundledTest {
          * the day, or never (#1412): Home runs no word reviews ahead of the day's first chapter. [problems] too.
          */
         val lateReads = LinkedHashSet<String>()
+        /**
+         * Review sittings that ran more than a card past the day's time ([Pace.sittingEnds], #1412): the walk never
+         * chooses Keep reviewing, so each must end at it. [problems] too.
+         */
+        val pastTime = LinkedHashSet<String>()
         // Whether today opened with a pile ([Pace.pile]), from Home's first look.
         private var pileToday = false
         // The finish pages at the stop, drawn to read their buttons ([EndPageGuard.buttons]); the first days' walks only.
@@ -513,6 +520,9 @@ class IntroPathBundledTest {
         inner class DayLoad(val day: Int) {
             /** Word cards due at the day's first look at Home, as its count says. */
             var due = 0
+            /** Word cards due before the day began, and before the next began at its end: what each day leaves (#1412). */
+            var carriedIn = 0
+            var carriedOut = 0
             var cardAnswers = 0
             var cardWrong = 0
             var kanaAnswers = 0
@@ -667,14 +677,15 @@ class IntroPathBundledTest {
                             read(next.chapter.item)
                         } else return
                         chaptersToday < perDay -> read(next.chapter.item)
-                        // The day's reading done, the "or" line's reviews.
-                        next.orReview > 0 && !orReviewed -> {
+                        // The day's reading done, the "or" line's reviews; past the day's time they're Keep reviewing,
+                        // which the walk never chooses (#1412).
+                        next.orReview > 0 && !orReviewed && !d.pace.sittingEnds -> {
                             orReviewed = true
                             reviews("from the \"or\" line") { vm.startReview() }
                         }
                         else -> return
                     }
-                    is NextUp.Review -> reviews("") { vm.startReview() }
+                    is NextUp.Review -> if (d.pace.sittingEnds) return else reviews("") { vm.startReview() }
                     // The day's stop (#1528): the easy read under the card, as Home's card was before.
                     is NextUp.Done -> when {
                         stopRead(next, d.pace)?.takeIf { it == next.tomorrow.item || setup.firstDays == null || stopReads < STOP_READS } != null && chaptersToday < perDay -> {
@@ -708,6 +719,7 @@ class IntroPathBundledTest {
                 line("  Stop: ${stopWhy?.name?.lowercase() ?: "none"}; %.1f minutes of practice today".format(pace.minutesToday))
                 load?.let {
                     it.stop = stopWhy
+                    it.carriedOut = repo.dueBefore(repo.endOfToday(t))
                     it.appMinutes = pace.minutesToday
                     it.minutes = active / 60_000.0
                 }
@@ -722,7 +734,9 @@ class IntroPathBundledTest {
          */
         private fun stopRead(done: NextUp.Done<ChapterEntry>, pace: Pace): ChapterEntry? {
             val tomorrow = done.tomorrow
-            if (pace.reviewsTookDay && !pace.today(tomorrow.newWords).passes) return tomorrow.item
+            // A first days' learner stops at the day's time as at any stop (#1412): its reviews left keep for tomorrow, and
+            // reading on past it, with new words, would leave more each day. The transcripts' learners read their three.
+            if (pace.reviewsTookDay && !pace.today(tomorrow.newWords).passes && setup.firstDays == null) return tomorrow.item
             return done.orRead.takeUnless { it.item == tomorrow.item && it.newWords > 0 }?.item
         }
 
@@ -782,7 +796,7 @@ class IntroPathBundledTest {
                 next is NextUp.Review -> reviewCardLine(next, d.reviewsLater, d.pace, d.sittingPace, d.cardsDue)
                 next is NextUp.Read -> d.kana?.takeIf { checksThenWarmUp(next.chapter.item, it, d.warmUpRow > 0) != null }?.let { checksThenWarmUpLine(it, d.warmUpRow, d.sittingPace) }
                     // A chapter leads with the reviews on its "or" line, which gives their time too (#1659).
-                    ?: next.orRead.let { if (it == null) orReviewLine(next.orReview, d.sittingPace, d.cardsDue) else null }
+                    ?: next.orRead.let { if (it == null) orReviewLine(next.orReview, d.sittingPace, d.cardsDue, d.pace) else null }
                 else -> null
             }
             // Only with something to practise: a reader with no kana to learn and nothing due has no time to give.
@@ -847,6 +861,20 @@ class IntroPathBundledTest {
             }
         }
 
+        /**
+         * A sitting ended at the day's time (#1412), its own finish page: the stop shows there as on a chapter's, Home
+         * opened next gives the same reason (#1649), and it holds from then on (#1620).
+         */
+        private fun sittingEnd(s: Screen.DayEnd) {
+            endStop = true
+            endReason = saidReason(s.line)
+            if (stopSince == null) {
+                stopSince = "a review sitting's end, after $lastRead"
+                stopWhy = endReason
+                stopAt(repo.pace(t).minutesToday)
+            }
+        }
+
         /** The day's stop came: the app's minutes ([app]) and the walk's own, for the gauge and the testers' paces (#1694). */
         private fun stopAt(app: Double?) {
             load?.stopApp = app
@@ -867,7 +895,8 @@ class IntroPathBundledTest {
         private fun firstDayChecks(kana: KanaState) {
             where = "end of day $day"
             if (!homeStop) problem("Home never showed the day's stop")
-            if (!endStop) problem("no finish page showed the day's stop")
+            // A review sitting that ends at the day's time is a finish page of its own (#1412).
+            if (!endStop) problem("no finish page or sitting's end showed the day's stop")
             if (setup.kana == KanaKnown.BOTH) {
                 line("  New kana today: none to learn, reading both")
                 // Reading both kana, there's none to learn: the allowance and the katakana day don't apply, and any
@@ -917,6 +946,7 @@ class IntroPathBundledTest {
             if (firstLook) {
                 firstLook = false
                 load?.due = d.cardsDue.words
+                load?.carriedIn = repo.dueBefore(repo.clock().let { it.startOf(it.dayOf(t)) })
                 pileToday = d.pace.pile
                 load?.pile = pileToday
             }
@@ -1399,10 +1429,14 @@ class IntroPathBundledTest {
             var wrong = 0
             var ended = ""
             var lastId: Long? = null
+            // Answers given once the day's time was used ([Pace.sittingEnds]): the one under way as it runs out may be
+            // finished, never another (#1412).
+            var past = 0
             while (true) {
                 when (val s = vm.screen.value) {
                     is Screen.Review -> {
                         if (!quiet) checkCard(s)
+                        if (repo.pace(t).sittingEnds) past++
                         if (s.current.card.id == lastId) problem("card ${s.current.word.kanji ?: s.current.word.kana} asked twice in a row")
                         lastId = s.current.card.id
                         spend(3_000)
@@ -1460,6 +1494,13 @@ class IntroPathBundledTest {
                         ended = if (s.later > 0) "done, ${s.later} learning left for later" else "done"
                         break
                     }
+                    // The day's time used (#1412): Good for today, and this learner never keeps reviewing.
+                    is Screen.DayEnd -> {
+                        ended = "good for today at the day's time, ${s.left} left"
+                        if (saidReason(s.line) == null) problem("a sitting's end at the day's time gives no reason: \"${s.line}\"")
+                        if (setup.firstDays != null) sittingEnd(s)
+                        break
+                    }
                     else -> {
                         ended = "left for ${s::class.simpleName}"
                         break
@@ -1467,6 +1508,11 @@ class IntroPathBundledTest {
                 }
             }
             line("    Reviews${if (how.isEmpty()) "" else " ($how)"}: $right right, $wrong wrong; $ended")
+            if (past > 1) {
+                val miss = "$where: a review sitting${if (how.isEmpty()) "" else " ($how)"} ran $past cards past the day's time (#1412)"
+                problem(miss.substringAfter(": "))
+                if (!quiet) pastTime += miss
+            }
             t += MINUTE
         }
 
@@ -1507,8 +1553,9 @@ class IntroPathBundledTest {
         // first set (#1279, #1501: っ on day 6, ア on day 7).
         const val FIRST_DAYS = 7
         const val KATAKANA_DAY = 7
-        // The review-load gauge (-PreviewLoad=write, #1412): a month, past #1412's day 21.
+        // The review-load gauge (-PreviewLoad=write, #1412): a month, past #1412's day 21; -PloadDays=60 by hand.
         const val LOAD_DAYS = 30
+        val loadDays get() = System.getProperty("jstudy.loadDays")?.toIntOrNull() ?: LOAD_DAYS
         /** On a day with a pile of reviews, the day's minutes by which its first chapter starts (#1412). */
         const val FIRST_READ_BY = 10.0
         const val LOAD_OUT = "build/review-load"

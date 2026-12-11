@@ -82,6 +82,8 @@ internal object SavedKeys {
     const val FOUNDATION_DONE_DAY = "foundation_done_day"
     /** The study day the day's soft stop last came (`DayStop.keep`): it holds for the rest of that day (#1620). */
     const val STOP_DAY = "stop_day"
+    /** The study day Keep reviewing was chosen at a sitting's end: the day's time no longer ends one that day (#1412). */
+    const val KEEP_REVIEWING_DAY = "keep_reviewing_day"
     /** "day;millis;chapter,chapter": today's reading as the reader timed it (core `ReadToday`, #1694). */
     const val READ_TODAY = "read_today"
     /** "chars:millis,…": your last timed pages, for your reading pace (core `ReadingPace`, #1694). */

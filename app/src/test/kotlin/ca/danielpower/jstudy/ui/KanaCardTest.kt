@@ -109,7 +109,10 @@ class KanaCardTest {
         val passing = Pace(19, 20, 0, 20, minutesToday = 21.0, readToday = true)
         assertEquals("19 new words, every review done", doneSub(Suggest.next(passing, 0, arrival9, wait, anyRead = true) as NextUp.Done, passing, null))
         val due = passing.copy(reviewsDue = 3)
-        assertEquals("The next chapter would take you past today's new words", reviewCardWhy(Suggest.next(due, 3, arrival9, wait, anyRead = true), due))
+        // With the day's time used the reviews keep for tomorrow (#1412), and Good for today says so with the same reason.
+        assertEquals("19 new words. 3 cards keep for tomorrow", doneSub(Suggest.next(due, 3, arrival9, wait, anyRead = true) as NextUp.Done, due, null))
+        val kept = due.copy(keepReviewing = true)
+        assertEquals("The next chapter would take you past today's new words", reviewCardWhy(Suggest.next(kept, 3, arrival9, wait, anyRead = true), kept))
         // Case 2: at the limit after the day's minutes, the stop held, and Next an easy read. The finish page says a full day of
         // reviews, and so does Home, with or without reviews due; its "or" line is that chapter as the easy read.
         val easy9 = arrival9.copy(newWords = 0, teachesGrammar = false)
@@ -118,7 +121,9 @@ class KanaCardTest {
         assertEquals("A full day's study, every review done", doneSub(done, held, null))
         assertEquals("Time left? Arrival 9 has no new words.", doneLineUnder(done))
         val heldDue = held.copy(reviewsDue = 3)
-        assertEquals("A full day's study", reviewCardWhy(Suggest.next(heldDue, 3, easy9, null, anyRead = true), heldDue))
+        assertEquals("A full day's study. 3 cards keep for tomorrow", doneSub(Suggest.next(heldDue, 3, easy9, null, anyRead = true) as NextUp.Done, heldDue, null))
+        val heldKept = heldDue.copy(keepReviewing = true)
+        assertEquals("A full day's study", reviewCardWhy(Suggest.next(heldKept, 3, easy9, null, anyRead = true), heldKept))
     }
 
     private fun reviewCardWhy(next: NextUp<ChapterEntry>, pace: Pace) =

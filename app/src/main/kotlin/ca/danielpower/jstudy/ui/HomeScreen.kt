@@ -310,6 +310,8 @@ private fun aboutMinutes(minutes: Int) = "About $minutes minute" + if (minutes =
  */
 internal fun reviewCardLine(next: NextUp.Review<*>, later: Int, pace: Pace, sittingPace: SittingPace, due: CardsDue): String {
     val why = when {
+        // Past the day's time the title counts the cards ([Pace.keepReviewingLabel]): the line gives the reason alone (#1412).
+        pace.keepReviewingLabel != null -> FULL_DAY
         !next.backlog -> reviewsLine(pace, next.nextWouldPass, next.reason)
         later > 0 -> "${next.due} today$DOT$later more after that"
         else -> "${next.due} due today"
@@ -327,8 +329,15 @@ private fun reviewTime(due: Int, sittingPace: SittingPace, cards: CardsDue) =
  * the count as it does ([reviewCards], #1681).
  * Kana are never in it: while any are due, the kana card leads instead.
  */
-internal fun orReviewLine(due: Int, sittingPace: SittingPace, cards: CardsDue): String? =
-    if (due > 0) "review ${reviewCards(due, cards.ahead?.words ?: 0)}" + DOT + reviewTime(due, sittingPace, cards) else null
+internal fun orReviewLine(due: Int, sittingPace: SittingPace, cards: CardsDue, pace: Pace? = null): String? {
+    // Past the day's time choosing reviews is keeping on, as every way into them says (#1412).
+    val keep = pace?.keepReviewingLabel
+    return when {
+        due == 0 -> null
+        keep != null -> keep.replaceFirstChar { it.lowercase() }
+        else -> "review ${reviewCards(due, cards.ahead?.words ?: 0)}" + DOT + reviewTime(due, sittingPace, cards)
+    }
+}
 
 /** A "·" that wraps with what follows it, so large text never leaves it at a line's end (#1575). */
 private const val DOT = " ·\u00A0"
@@ -711,7 +720,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             val open: () -> Unit = { vm.openStory(e.story.id) }
             // Another story's chapter in place of the reviews: the main line under a library story, or the library story set aside (#952).
             val other = next.orRead?.item
-            val alt = next.orRead?.let(::orReadLine) ?: orReviewLine(next.orReview, d.sittingPace, d.cardsDue)
+            val alt = next.orRead?.let(::orReadLine) ?: orReviewLine(next.orReview, d.sittingPace, d.cardsDue, d.pace)
             val altClick: () -> Unit = if (other != null) ({ vm.openStory(other.story.id) }) else vm::startReview
             val checksFirst = checksThenWarmUp(e, d.kana, d.warmUpRow > 0)
             // A story's first chapter, never read: who it's about (#1286).
@@ -797,6 +806,8 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 if (next.welcomeBack) "Welcome back" else "Reviews waiting",
                 verdigris,
                 when {
+                    // Past the day's time, keeping on, as every way into reviews then says (#1412).
+                    d.pace.keepReviewingLabel != null -> d.pace.keepReviewingLabel!!
                     next.welcomeBack -> "Start with your reviews"
                     next.catchUp -> "Catch up on reviews"
                     else -> "Today's reviews"
@@ -813,7 +824,8 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 reviewsTag(d.pace, next.nextWouldPass, next.reason),
                 verdigris,
                 // What the sitting takes, the words just read coming due too, so 6 due isn't 9 cards once it opens (#1681).
-                "Review ${reviewCards(next.due, d.cardsDue.ahead?.words ?: 0)}",
+                // Past the day's time, keeping on (#1412).
+                d.pace.keepReviewingLabel ?: "Review ${reviewCards(next.due, d.cardsDue.ahead?.words ?: 0)}",
                 reviewCardLine(next, d.reviewsLater, d.pace, d.sittingPace, d.cardsDue),
                 vm::startReview,
                 reviewsOrLine(next),
@@ -1404,9 +1416,16 @@ internal fun doneSub(done: NextUp.Done<ChapterEntry>, pace: Pace, kanaCheck: Str
     return listOfNotNull(reason, kanaCheck).joinToString("\n")
 }
 
-/** Under Good for today with nothing due: why the day's done, the new words or the day's time that filled it ([reason], #1611, #1649). */
-internal fun doneLine(pace: Pace, reason: StopReason?) =
-    if (reason == StopReason.REVIEWS) "$FULL_DAY, every review done" else "${newWords(pace.newToday)}, every review done"
+/**
+ * Under Good for today: why the day's done, the new words or the day's time that filled it ([reason], #1611, #1649),
+ * and every review done, or once the day's time is used what keeps for tomorrow, as a sitting ending then says (#1412).
+ */
+internal fun doneLine(pace: Pace, reason: StopReason?): String {
+    val why = if (reason == StopReason.REVIEWS) FULL_DAY else newWords(pace.newToday)
+    // In cards, as the sitting's end counts what keeps ([Pace.reviewsLeft]).
+    val left = pace.reviewsLeft
+    return if (left == 0) "$why, every review done" else "$why. ${if (left == 1) "1 card keeps" else "$left cards keep"} for tomorrow"
+}
 
 /**
  * The lines under Good for today, as Home draws them: the easy read ([timeLeftLine], #1634), then tomorrow's chapter

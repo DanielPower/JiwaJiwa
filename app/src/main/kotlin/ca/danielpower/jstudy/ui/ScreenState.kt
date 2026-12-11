@@ -120,7 +120,8 @@ sealed interface Screen {
     data class Home(val dashboard: Dashboard) : Screen
 
     /** The Review tab: today's cards, study days, and the way into a session. */
-    data class ReviewTab(val summary: Summary) : Screen
+    /** [keepReviewing]: past the day's time, Start studying is Keep reviewing ([ca.danielpower.jstudy.core.Pace.keepReviewingLabel], #1412). */
+    data class ReviewTab(val summary: Summary, val keepReviewing: String? = null) : Screen
     data class Review(
         val current: ReviewCard,
         val revealed: Boolean,
@@ -151,6 +152,12 @@ sealed interface Screen {
     /** [later]: learning cards the sitting left due for the next one, answered Right as the last card (#1291). */
     /** [firstKnown]: the one-time line saying your first words are known (#1433). */
     data class Done(val summary: Summary, val moreProduction: Boolean, val later: Int = 0, val firstKnown: String? = null) : Screen
+
+    /**
+     * A sitting ended at the day's time (core `Pace.sittingEnds`, #1412): Good for today, with Keep reviewing the
+     * quieter way on. [line] gives the reason and the [left] cards that keep for tomorrow; [firstKnown] as on [Done].
+     */
+    data class DayEnd(val summary: Summary, val line: String, val left: Int, val firstKnown: String? = null, val canUndo: Boolean = false) : Screen
     data class Settings(
         val settings: StudySettings,
         val attribution: String,
