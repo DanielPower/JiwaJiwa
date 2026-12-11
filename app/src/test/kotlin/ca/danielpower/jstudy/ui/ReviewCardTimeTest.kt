@@ -34,7 +34,7 @@ class ReviewCardTimeTest {
     @Test
     fun `at the device run's 11 percent Wrong, 52 due read as about 12 minutes`() {
         // 10 s an answer and 5 s more for a Wrong: 67 answers, 1.3 a card.
-        val measured = SittingPace.DEFAULT.copy(cardSeconds = 10 + 0.11 * 5, cardMisses = 0.11)
+        val measured = SittingPace.DEFAULT.copy(cardSeconds = 10 + 0.11 * 5, cardMisses = 0.11, newWordMisses = 0.11)
         assertEquals("52 due today · About 12 minutes", line(backlog, due, yours = measured))
     }
 

@@ -18,7 +18,7 @@ class SittingPaceTest {
 
     @Test
     fun `cards the sitting takes ahead add their answers to the time, not to the words`() {
-        val sure = SittingPace.DEFAULT.copy(cardSeconds = 60.0, cardMisses = 0.0)
+        val sure = SittingPace.DEFAULT.copy(cardSeconds = 60.0, cardMisses = 0.0, newWordMisses = 0.0)
         val due = CardsDue(fresh = 2, settled = 3)
         val both = due.copy(ahead = CardsDue(fresh = 1, stepped = 1))
         assertEquals(5, both.words)
@@ -29,7 +29,7 @@ class SittingPaceTest {
 
     @Test
     fun `a sitting with no cards due never starts on the ones coming due`() {
-        val sure = SittingPace.DEFAULT.copy(cardSeconds = 60.0, cardMisses = 0.0)
+        val sure = SittingPace.DEFAULT.copy(cardSeconds = 60.0, cardMisses = 0.0, newWordMisses = 0.0)
         assertEquals(0.0, sure.seconds(null, 0, CardsDue(ahead = CardsDue(fresh = 4))))
     }
 
@@ -55,7 +55,7 @@ class SittingPaceTest {
         assertEquals(3.592, pace.kanaAnswers(KanaCounts(new = 1, check = 0, clear = 0, total = 105)), 0.001)
         assertEquals(1.143, pace.kanaAnswers(KanaCounts(new = 0, check = 1, clear = 0, total = 105)), 0.001)
         // Missing nothing, each is asked just as often as it needs.
-        val perfect = pace.copy(kanaMisses = 0.0, cardMisses = 0.0)
+        val perfect = pace.copy(kanaMisses = 0.0, cardMisses = 0.0, newWordMisses = 0.0)
         assertEquals(2.0 + 1 + 1, perfect.cardAnswers(CardsDue(1, 1, 1)))
         assertEquals(5 * 3.0 + 4, perfect.kanaAnswers(KanaCounts(new = 5, check = 4, clear = 0, total = 105)))
     }
@@ -104,6 +104,72 @@ class SittingPaceTest {
         val few = SittingPace.measure(kana.take(5), cards.take(5))
         assertEquals((5 * 4.625 + 4 * 3) / 9, few.kanaSeconds, 0.001)
         assertEquals((5 * 10.625 + 3 * 8 + 20) / 9, few.cardSeconds, 0.001)
+    }
+
+    @Test
+    fun `a word just met is missed at its own rate until its first Right, apart from everything else`() {
+        // JWJ Returning Student's learner (#1782): 7 s an answer; a word just met Wrong twice, then Right twice; a review
+        // Wrong 1 in 8. A word's first step is its answers until a Right; the Right that takes it on, and its English →
+        // Japanese card's steps, are counted with the reviews.
+        val log = ArrayList<LoggedAnswer>()
+        var t = 0L
+        fun answer(card: Long, correct: Boolean, before: CardState, recognition: Boolean = true) {
+            log += LoggedAnswer(card, t, correct, before, recognition)
+            t += 7_000
+        }
+        for (w in 0L until 100L) {
+            for (correct in listOf(false, false, true, true)) answer(w, correct, CardState.LEARNING)
+            for (i in 0 until 8) answer(1_000 + w * 8 + i, i != 0, CardState.REVIEW)
+            // A known word's new English → Japanese card, Right at both steps.
+            answer(5_000 + w, true, CardState.NEW, recognition = false)
+            answer(5_000 + w, true, CardState.LEARNING, recognition = false)
+        }
+        val cards = CardAnswer.of(log)
+        assertEquals(300, cards.count { it.newWord })
+        val pace = SittingPace.measure(emptyList(), cards)
+        assertEquals(7.0, pace.cardSeconds, 0.1)
+        // Each leans on the other's misses, worth five answers.
+        assertEquals((5 * (5 * 0.125 + 100) / 1105 + 200) / 305, pace.newWordMisses, 0.001)
+        assertEquals((5 * (5 * 0.125 + 200) / 305 + 100) / 1105, pace.cardMisses, 0.001)
+        // A review is one answer and a bit, not the 1.27 that 21% Wrong over all of them made it.
+        assertEquals(1.10, pace.cardAnswers(CardsDue(settled = 1)), 0.01)
+        val blended = SittingPace.measure(emptyList(), cards.map { it.copy(newWord = false) }).let { it.copy(newWordMisses = it.cardMisses) }
+        assertEquals(1.27, blended.cardAnswers(CardsDue(settled = 1)), 0.01)
+        // A word just met takes its four answers and a little for a miss after its first Right, where 21% Wrong at every
+        // step said 2.9; a known word's English → Japanese card takes two and a little, as a review's misses say.
+        assertEquals(4.3, pace.cardAnswers(CardsDue(fresh = 1)), 0.05)
+        assertEquals(2.9, blended.cardAnswers(CardsDue(fresh = 1)), 0.1)
+        assertEquals(2.3, pace.cardAnswers(CardsDue(fresh = 1, knownFresh = 1)), 0.05)
+        // With both rates the same, a word just met is counted as it always was.
+        val same = pace.copy(newWordMisses = pace.cardMisses)
+        assertEquals(same.cardAnswers(CardsDue(fresh = 1, knownFresh = 1)), same.cardAnswers(CardsDue(fresh = 1)), 1e-9)
+    }
+
+    @Test
+    fun `JWJ Returning Student's mornings come within 10% of what their cards take, where Home said 1·3 to 1·4 times it`() {
+        // #1782, from the Student's save (v0.1.990 to 993, days 9 to 14, 7 s an answer): each morning's due count on Home
+        // and its minutes there; of those, the reviews and relearning and the words met yesterday still in their steps,
+        // rebuilt from the review log; the rest new English → Japanese cards of known words. Over the two weeks a review
+        // took 1.143 answers, a word just met 4.38 and a known word's English → Japanese card 2.53, and the Student
+        // missed 2 in 3 of a word just met's answers at its first step and 12.2% of the rest.
+        data class Morning(val day: Int, val home: Int, val minutes: Int, val settled: Int, val met: Int)
+        val mornings = listOf(
+            Morning(9, home = 89, minutes = 20, settled = 78, met = 8),
+            Morning(10, home = 89, minutes = 20, settled = 75, met = 0),
+            Morning(11, home = 86, minutes = 19, settled = 74, met = 0),
+            Morning(12, home = 92, minutes = 19, settled = 83, met = 0),
+            Morning(13, home = 97, minutes = 20, settled = 82, met = 2),
+            Morning(14, home = 93, minutes = 19, settled = 80, met = 0),
+        )
+        val measured = SittingPace(kanaSeconds = 4.625, cardSeconds = 7.0, kanaMisses = 0.125, cardMisses = 0.122, newWordMisses = 0.663)
+        for (m in mornings) {
+            val known = m.home - m.settled - m.met
+            val due = CardsDue(fresh = m.met + known, settled = m.settled, knownFresh = known)
+            val take = (m.settled * 1.143 + m.met * 4.38 + known * 2.53) * 7.0 / 60
+            val now = measured.seconds(null, due.words, due) / 60
+            assertTrue(m.minutes > 1.25 * take, "day ${m.day}: Home said ${m.minutes} min for $take")
+            assertTrue(abs(now - take) <= 0.1 * take, "day ${m.day}: estimated $now min, the cards take $take")
+        }
     }
 
     @Test

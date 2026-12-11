@@ -1333,6 +1333,11 @@ class Repository internal constructor(
         val relearning = learning(CardState.RELEARNING, "1", Long.MIN_VALUE, counted)
         val taken = aheadBy
         val steppedAhead = learning(CardState.LEARNING, "step >= 1", counted, taken)
+        // English → Japanese cards in their steps are a known word's, missed as reviews are (#1782); the new ones in the
+        // queue are all English → Japanese, as words start in a chapter.
+        val known = "direction = ${Direction.PRODUCTION.value}"
+        val knownStepped = learning(CardState.LEARNING, "$known AND step >= 1", Long.MIN_VALUE, counted)
+        val knownSteppedAhead = learning(CardState.LEARNING, "$known AND step >= 1", counted, taken)
         return CardsDue(
             fresh = queue.newCards + queue.learning - stepped - relearning,
             stepped = stepped,
@@ -1341,7 +1346,11 @@ class Repository internal constructor(
                 fresh = learning(CardState.LEARNING, "1", counted, taken) - steppedAhead,
                 stepped = steppedAhead,
                 settled = learning(CardState.RELEARNING, "1", counted, taken),
+                knownFresh = learning(CardState.LEARNING, known, counted, taken) - knownSteppedAhead,
+                knownStepped = knownSteppedAhead,
             ),
+            knownFresh = queue.newCards + learning(CardState.LEARNING, known, Long.MIN_VALUE, counted) - knownStepped,
+            knownStepped = knownStepped,
         )
     }
     fun kanaCounts(now: Long, state: KanaState = kanaState()): KanaCounts? = kanaStore.kanaCounts(now, state)

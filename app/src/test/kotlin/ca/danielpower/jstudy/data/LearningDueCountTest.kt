@@ -111,7 +111,7 @@ class LearningDueCountTest {
         assertEquals(CardsDue(fresh = 1, ahead = CardsDue(fresh = 3, stepped = 1, settled = 1)), steps)
         assertEquals(1, repo.cardsDue(now))
         // The same answers the sitting itself asks, every one Right, the last card's included once its time comes.
-        val sure = SittingPace.DEFAULT.copy(cardSeconds = 60.0, cardMisses = 0.0)
+        val sure = SittingPace.DEFAULT.copy(cardSeconds = 60.0, cardMisses = 0.0, newWordMisses = 0.0)
         assertEquals(repo.session(now).asksLeft(now + 3_600_000L), sure.minutes(null, steps.words, steps))
     }
 

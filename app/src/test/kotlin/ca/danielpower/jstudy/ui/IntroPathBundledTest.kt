@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.ui
 
 import androidx.lifecycle.ViewModelStore
 import ca.danielpower.jstudy.core.CardState
+import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.FuriganaMode
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.Pace
@@ -93,6 +94,9 @@ import org.robolectric.annotation.GraphicsMode
  *
  * Skipped where the dictionary and stories aren't built, as the other bundled tests are.
  */
+/** A review sitting on a walk: Home's minutes for it at its start, the walk's minutes in it, its answers, and how it ended. */
+private data class WalkSitting(val day: Int, val shown: Double, val blended: Double, val cards: Int, val spent: Double, val answers: Int, val wrong: Int, val cardSeconds: Double, val misses: Double, val due: String, val ended: String)
+
 @RunWith(RobolectricTestRunner::class)
 // For the end pages (Setup.endPages): a small phone, and real text sizes to measure.
 @Config(qualifiers = END_PHONE)
@@ -150,7 +154,8 @@ class IntroPathBundledTest {
      * A learner's pace on the walk's clock (#1694): the reader times each page, and an answer the gap since the one
      * before, so the day's time is the time the walk spends. Reading is [readSecondsPerChar] a character and
      * [pageSeconds] a page of up to [pageChars] characters, a lesson [lessonSeconds]; a word card [cardSeconds], every
-     * [wrongEvery]th Wrong with [SittingPace.MISS_SECONDS] more; a kana question [kanaSeconds], a miss as much more.
+     * [wrongEvery]th Wrong with [missSeconds] more, and a word just met Wrong [metWrong] times at its first step before
+     * its first Right; a kana question [kanaSeconds], a miss [SittingPace.MISS_SECONDS] more.
      */
     private data class WalkPace(
         val readSecondsPerChar: Double,
@@ -159,14 +164,19 @@ class IntroPathBundledTest {
         val lessonSeconds: Double = 60.0,
         val cardSeconds: Double = 10.0,
         val wrongEvery: Int = 5,
+        val missSeconds: Double = SittingPace.MISS_SECONDS,
+        val metWrong: Int = 0,
         val kanaSeconds: Double = 4.0,
     ) {
         companion object {
             /** A from-zero beginner: JWJ Student's model, 1.2 s a character and 10 s a page (#1655). */
             val BEGINNER = WalkPace(readSecondsPerChar = 1.2, pageSeconds = 10.0)
 
-            /** JWJ Returning Student's kana-known learner: 150 characters a minute, 7 s a card, 1 in 9 Wrong. */
-            val RETURNING = WalkPace(readSecondsPerChar = 0.4, pageSeconds = 0.0, cardSeconds = 7.0, wrongEvery = 9)
+            /**
+             * JWJ Returning Student's kana-known learner: 150 characters a minute, 7 s a card, Wrong or Right; a word just
+             * met Wrong twice before its first Right, and 1 in 8 of the rest Wrong (its driver, #1782).
+             */
+            val RETURNING = WalkPace(readSecondsPerChar = 0.4, pageSeconds = 0.0, cardSeconds = 7.0, wrongEvery = 8, missSeconds = 0.0, metWrong = 2)
 
             /** JWJ Student's learner who reads hiragana: 4 s a kana, 10 s a card, 1 in 8 Wrong, reading as a beginner's. */
             val STUDENT = WalkPace(readSecondsPerChar = 1.2, pageSeconds = 10.0, cardSeconds = 10.0, wrongEvery = 8)
@@ -281,9 +291,16 @@ class IntroPathBundledTest {
             fun f(d: Double?) = d?.let { "%.1f".format(it) } ?: ""
             md.append("| ${l.day} | ${l.stop?.name?.lowercase()?.replace('_', ' ') ?: ""} | ${f(l.stopMinutes)} | ${f(l.stopApp)} | ${f(l.minutes)} | ${f(l.appMinutes)} | ${l.cardAnswers} | ${l.kanaAnswers} | ${l.chapters} | ${l.newWords} |\n")
         }
+        md.append("\n| day | shown min | one miss rate min | cards | spent min | answers | wrong | s/answer | miss | due | ended |\n|---|---|---|---|---|---|---|---|---|---|---|\n")
+        for (x in walk.sittings) md.append("| ${x.day} | %.1f | %.1f | ${x.cards} | %.1f | ${x.answers} | ${x.wrong} | %.2f | %.3f | ${x.due} | ${x.ended} |\n".format(x.shown, x.blended, x.spent, x.cardSeconds, x.misses))
         File("build/tester-pace").apply { mkdirs() }.resolve("${setup.name}.md").writeText(md.toString())
         println(md)
-        val misses = walk.stopMisses.toList() + walk.lateReads + walk.pastTime + listOfNotNull(broke?.let { "the walk broke off: $it" })
+        // Home's minutes for a review sitting are the sitting's at this learner's own pace (#1782): each of 20 cards or more
+        // that ran to Done comes within 10% of what Home said when it began. One that ends on the wait screen leaves a card
+        // Home counted.
+        val offTime = walk.sittings.filter { it.cards >= 20 && it.ended.startsWith("done") && abs(it.shown - it.spent) > 0.1 * it.spent }
+            .map { "day ${it.day}: Home said %.1f min for a sitting of ${it.cards} cards that took %.1f (#1782)".format(it.shown, it.spent) }
+        val misses = walk.stopMisses.toList() + walk.lateReads + walk.pastTime + offTime + listOfNotNull(broke?.let { "the walk broke off: $it" })
         assertEquals(emptyList<String>(), misses)
     }
 
@@ -466,6 +483,8 @@ class IntroPathBundledTest {
         private var where = "setup"
         private var chaptersToday = 0
         private var reviewAnswers = 0
+        /** A just-met word's misses at its first step so far, by card ([WalkPace.metWrong]). */
+        private val metMisses = HashMap<Long, Int>()
         private var undoneAtWait = false
         // The day a story first hid a word's reading (#1415).
         private var firstFade: Int? = null
@@ -545,6 +564,9 @@ class IntroPathBundledTest {
 
         /** The gauge's days, one each ([Setup.gauge]). */
         val loads = mutableListOf<DayLoad>()
+
+        /** Each review sitting: Home's minutes for it when it started, the walk's minutes in it, answers, and how it ended. */
+        val sittings = mutableListOf<WalkSitting>()
         private var load: DayLoad? = null
         private var firstLook = false
 
@@ -1423,6 +1445,15 @@ class IntroPathBundledTest {
          * one answered Right is left for a later sitting.
          */
         private fun reviews(how: String, start: () -> Unit) {
+            val sp = repo.sittingPace(t)
+            val steps = repo.cardSteps(t)
+            val p0 = repo.pace(t)
+            val shown = sp.seconds(null, p0.reviewsDue, steps) / 60
+            // As Home timed it before #1782: one miss rate for every card, a word just met's included.
+            val one = SittingPace.measure(emptyList(), repo.store.cardAnswers(repo.clock().dayOf(t) - SittingPace.DAYS).map { it.copy(newWord = false) })
+                .let { sp.copy(cardMisses = it.cardMisses, newWordMisses = it.cardMisses) }
+            val blended = one.seconds(null, p0.reviewsDue, steps.copy(knownFresh = 0, knownStepped = 0, ahead = steps.ahead?.copy(knownFresh = 0, knownStepped = 0))) / 60
+            val began = t
             start()
             settle()
             var right = 0
@@ -1442,10 +1473,14 @@ class IntroPathBundledTest {
                         spend(3_000)
                         vm.reveal()
                         val revealed = vm.screen.value
-                        reviewAnswers++
-                        val ok = reviewAnswers % pace.wrongEvery != 0
+                        val card = s.current.card
+                        val firstStep = card.direction == Direction.RECOGNITION && (card.state == CardState.NEW || card.state == CardState.LEARNING && (card.step ?: 0) == 0)
+                        val met = firstStep && (metMisses[card.id] ?: 0) < pace.metWrong
+                        if (!met) reviewAnswers++
+                        val ok = !met && reviewAnswers % pace.wrongEvery != 0
+                        if (met) metMisses[card.id] = (metMisses[card.id] ?: 0) + 1
                         // A beginner's about 10 s a card, 5 s more for a Wrong, as Home's first rates are (#1655).
-                        spend(((pace.cardSeconds - 3 + if (ok) 0.0 else SittingPace.MISS_SECONDS) * 1000).toLong())
+                        spend(((pace.cardSeconds - 3 + if (ok) 0.0 else pace.missSeconds) * 1000).toLong())
                         if (ok) right++ else wrong++
                         load?.let {
                             it.cardAnswers++
@@ -1508,6 +1543,7 @@ class IntroPathBundledTest {
                 }
             }
             line("    Reviews${if (how.isEmpty()) "" else " ($how)"}: $right right, $wrong wrong; $ended")
+            sittings += WalkSitting(day, shown, blended, p0.reviewsDue + p0.reviewsAhead, (t - began) / 60_000.0, right + wrong, wrong, sp.cardSeconds, sp.cardMisses, "$steps", ended)
             if (past > 1) {
                 val miss = "$where: a review sitting${if (how.isEmpty()) "" else " ($how)"} ran $past cards past the day's time (#1412)"
                 problem(miss.substringAfter(": "))
