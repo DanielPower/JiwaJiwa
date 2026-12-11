@@ -16,7 +16,7 @@ class WhatsNewTest {
     @Test
     fun `only the topic's name is coloured as grammar`() {
         val line = whatsNew("Ch. 1 · 4 new words · ${topicLabel(topic)}", topic, indigo)
-        assertEquals(wholeWords("Ch. 1 · 4 new words · ") + wholeWords(topicLabel(topic)), line.text)
+        assertEquals(heldDots(wholeWords("Ch. 1 · 4 new words · ")) + wholeWords(topicLabel(topic)), line.text)
         val span = line.spanStyles.single()
         assertEquals(indigo, span.item.color)
         assertEquals(wholeWords(topicLabel(topic)), line.text.substring(span.start, span.end))

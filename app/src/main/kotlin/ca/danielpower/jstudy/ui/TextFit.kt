@@ -64,9 +64,9 @@ internal fun wholeNames(text: String): String = text.split(' ').joinToString(" "
 internal fun whatsNew(line: String, topic: GrammarTopic?, grammar: Color?): AnnotatedString = buildAnnotatedString {
     val name = topic?.let(::topicLabel)
     if (name == null || grammar == null || !line.endsWith(name)) {
-        append(wholeWords(line))
+        append(heldDots(wholeWords(line)))
     } else {
-        append(wholeWords(line.removeSuffix(name)))
+        append(heldDots(wholeWords(line.removeSuffix(name))))
         withStyle(SpanStyle(color = grammar)) { append(wholeWords(name)) }
     }
 }
@@ -102,20 +102,29 @@ internal fun hintForms(forms: String, romaji: Boolean): String = if (romaji) for
 internal fun stackGrammarRow(title: String, tight: Boolean): Boolean = tight || title.length > 10
 
 /**
- * A short line ("or read The Umbrella Thief 3", "Arrival · 4 new words") for large text: a "·" stays with what's
- * before it, and a number at the end, or before "first", with the word before it (#1132).
+ * [text] with each separator "·" held to what's before it, so a wrapped line never starts with one (#1699).
+ * Every line with a "·" that can wrap goes through this, or through [HeldLine], which does it too.
  */
-internal fun heldLine(text: String): String = text.replace(" · ", "\u00a0· ").replace(LAST_NUMBER, "\u00a0")
+internal fun heldDots(text: String): String = if ('·' in text) text.replace(SPACE_BEFORE_DOT, "\u00a0") else text
+
+private val SPACE_BEFORE_DOT = Regex(" (?= *·)")
+
+/**
+ * A short line ("or read The Umbrella Thief 3", "Arrival · 4 new words") for large text: [heldDots], and a number
+ * at the end, or before "first", stays with the word before it (#1132).
+ */
+internal fun heldLine(text: String): String = heldDots(text).replace(LAST_NUMBER, "\u00a0")
 
 private val LAST_NUMBER = Regex(" (?=\\d+(?: first)?$)")
 
 /**
- * [content] draws [line], held together by [hold] at large text, while TalkBack still reads it as written.
+ * [content] draws [line] with its dots held ([heldDots]), and held together by [hold] at large text, while TalkBack
+ * still reads it as written.
  * It puts the modifier it's given on its text; where the line is held, [modifier] goes round it instead.
  */
 @Composable
 internal fun HeldLine(line: String, modifier: Modifier = Modifier, hold: (String) -> String = ::heldLine, content: @Composable (String, Modifier) -> Unit) {
-    val shown = if (largeText()) hold(line) else line
+    val shown = heldDots(if (largeText()) hold(line) else line)
     if (shown == line) {
         content(line, modifier)
     } else {

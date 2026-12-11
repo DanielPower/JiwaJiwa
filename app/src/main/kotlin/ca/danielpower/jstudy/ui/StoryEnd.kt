@@ -128,7 +128,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             StopLead.REVIEWS -> EndReview(review!!, vm, main = true)
             StopLead.GOOD_FOR_TODAY -> PrimaryButton(onClick = vm::goHome, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(GOOD_FOR_TODAY) }
             else -> if (go != null && open != null) PrimaryButton(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                ButtonLine(go.label)
             }
         }
     }
@@ -149,7 +149,9 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 if (chapter != null && state.finished != null) SectionLabel(endLabel(chapter.series.title))
                 else if (chapter != null && !chapter.series.single) SectionLabel("${if (chapter.warmUp) "Warm-up" else "Chapter"} ${chapter.chapter.number} done")
                 Text(if (chapter != null && !chapter.series.single) chapter.chapter.story.title else "The end", style = MaterialTheme.typography.headlineSmall)
-                if (state.finished != null) state.totals?.line()?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                if (state.finished != null) state.totals?.line()?.let { line ->
+                    HeldLine(line) { shown, _ -> Text(shown, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
             }
             state.impact?.topic?.let { topic ->
                 SectionLabel("Grammar", Modifier.padding(top = 8.dp))
@@ -218,7 +220,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 if (done != null) {
                     // Past the last warm-up Next is the stories, still a button under what leads, never a lock (#1597).
                     if (!done.next.warmUp) {
-                        SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                        SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { ButtonLine(go.label) }
                     // Past twice the day's allowance the next warm-up isn't offered (#1198); the Read tab still has it.
                     } else if (done.offer.made) {
                         TextButton(onClick = open, modifier = Modifier.align(Alignment.CenterHorizontally)) {
@@ -226,15 +228,15 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                         }
                     }
                 } else if (reviewFirst) {
-                    SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                    SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { ButtonLine(go.label) }
                 } else if (day?.next == NextAs.OUTLINED) {
                     // Today's new words are in (#1487): Home leads, and Next is still there, never locked.
                     if (easy == null) {
-                        SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                        SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { ButtonLine(go.label) }
                     } else {
                         Text(EASY_READ_WHY, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                         SecondaryButton(onClick = { vm.openStory(easy.storyId) }, modifier = Modifier.fillMaxWidth()) {
-                            HeldLine(easy.label) { label, _ -> Text(label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                            ButtonLine(easy.label)
                         }
                         // The next chapter is never locked: where it isn't the easy read, it's a quiet link under it.
                         if (easy.storyId != go.storyId) EndLink(go.label, Modifier.align(Alignment.CenterHorizontally), open)
@@ -381,11 +383,19 @@ private fun reviewLabel(review: Pace?) = "Review · ${review?.reviewsLabel}"
 /** The end page's reviews past the day's time ([DayStop.keepReviewing], #1412). */
 private fun keepLabel(review: Pace) = review.keepReviewingLabel ?: KEEP_REVIEWING
 
+/** A button's label on the end page, which may wrap at large text. */
+@Composable
+private fun ButtonLine(label: String) {
+    HeldLine(label) { shown, _ -> Text(shown, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+}
+
 /** A quiet way on under the end page's buttons: text alone, in the quieter ink. */
 @Composable
 private fun EndLink(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     TextButton(onClick = onClick, modifier = modifier) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        HeldLine(label) { shown, _ ->
+            Text(shown, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        }
     }
 }
 
@@ -393,8 +403,8 @@ private fun EndLink(label: String, modifier: Modifier = Modifier, onClick: () ->
 @Composable
 private fun EndReview(review: Pace?, vm: AppViewModel, main: Boolean) {
     val label = reviewLabel(review)
-    if (main) PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(label) }
-    else SecondaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth()) { Text(label) }
+    if (main) PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { ButtonLine(label) }
+    else SecondaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth()) { ButtonLine(label) }
 }
 
 /**
@@ -415,8 +425,8 @@ internal fun NextHeldLine(held: NextHeld, onClick: () -> Unit) {
         buildAnnotatedString {
             if (line.startsWith(title)) {
                 withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)) { append(title) }
-                append(line.removePrefix(title))
-            } else append(line)
+                append(heldDots(line.removePrefix(title)))
+            } else append(heldDots(line))
             append(" ")
             withStyle(SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)) { append(link.replace(' ', '\u00a0') + "\u00a0›") }
         },

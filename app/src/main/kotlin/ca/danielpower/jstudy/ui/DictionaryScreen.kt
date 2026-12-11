@@ -272,7 +272,7 @@ internal fun GrammarListRow(title: String, titleEn: String, seen: Boolean, taugh
         }
         val about: @Composable (Modifier) -> Unit = { modifier ->
             Text(
-                listOfNotNull(taught, inSentence(titleEn)).joinToString(" · "),
+                heldDots(listOfNotNull(taught, inSentence(titleEn)).joinToString(" · ")),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = modifier,
@@ -326,7 +326,7 @@ private fun DictionaryRowItem(row: DictionaryRow, onClick: () -> Unit) {
             Text(
                 buildAnnotatedString {
                     append(lead)
-                    if (also != null) withStyle(SpanStyle(color = muted)) { append(" · also $also") }
+                    if (also != null) withStyle(SpanStyle(color = muted)) { append(heldDots(" · also $also")) }
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = if (tightRows()) 2 else 1,

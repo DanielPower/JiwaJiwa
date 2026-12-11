@@ -38,6 +38,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -447,6 +448,12 @@ internal const val SPLIT_SHRINK = 0.75f
 internal data class Opened(val p: Int, val i: Int, val sentence: Boolean) {
     val key get() = p to i
 }
+
+/** Keeps what's [Opened] across the app being rebuilt. A closed pane is saved too, or it would open as it started. */
+internal val OpenedSaver = Saver<Opened?, IntArray>(
+    save = { if (it == null) intArrayOf() else intArrayOf(it.p, it.i, if (it.sentence) 1 else 0) },
+    restore = { if (it.isEmpty()) null else Opened(it[0], it[1], it[2] == 1) },
+)
 
 /**
  * A tap opens a word in the pane, or closes the pane on a word with nothing

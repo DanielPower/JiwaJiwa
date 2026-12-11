@@ -189,8 +189,10 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     var directionNew by remember { mutableStateOf(false) }
     // What the pane shows: a word, or the sentence around it. From a word's page, that word's sentence.
     // On warm-up 1, until you've tapped a word yourself, its first word opens on its own, to show what a tap does (#843).
-    var intro by remember(reading.story.id) { mutableStateOf(state.tapIntro != null && state.startAt == null) }
-    var open by remember(reading.story.id) {
+    // Both are saved: the app rebuilt for a new theme or text size keeps the pane as it was, rather than opening
+    // the word again, over the finish page too (#1701).
+    var intro by rememberSaveable(reading.story.id) { mutableStateOf(state.tapIntro != null && state.startAt == null) }
+    var open by rememberSaveable(reading.story.id, stateSaver = OpenedSaver) {
         mutableStateOf(state.startAt?.let { Opened(it.first, it.second, sentence = true) } ?: state.tapIntro?.takeIf { intro }?.let { Opened(it.first, it.second, sentence = false) })
     }
     // Or a chapter's note, by the paragraph whose marker opened it.

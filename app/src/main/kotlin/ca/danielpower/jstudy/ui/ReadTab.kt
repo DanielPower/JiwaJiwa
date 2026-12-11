@@ -492,7 +492,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
 private fun PicksRow(liked: List<String>, onClick: () -> Unit) {
     val text = if (liked.isEmpty()) "Pick what you like ›" else "Your picks: ${liked.joinToString(", ")} · Change ›"
     Text(
-        wholeWords(text.replace(" · ", "\u00a0· ")),
+        wholeWords(heldDots(text)),
         style = MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.secondary,
@@ -743,8 +743,7 @@ private fun BranchRow(entry: SeriesEntry, origin: String?, lines: Map<String, Li
         FirstLine(shownChapter, lines[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium, color = if (done) muted else Color.Unspecified)
         Text(
             buildAnnotatedString {
-                // A no-break space keeps each · at the end of its line rather than the start of the next.
-                if (origin != null) append("$origin · ".replace(" · ", "\u00a0· "))
+                if (origin != null) append(heldDots("$origin · "))
                 withStyle(SpanStyle(color = color, fontWeight = FontWeight.Medium)) { append(whatsNew(status, next?.newTopic, grammar)) }
             },
             style = MaterialTheme.typography.labelMedium,
@@ -770,7 +769,7 @@ private fun AtLevelRow(entry: SeriesEntry, lines: Map<String, LinePreview>, onCl
         Text(entry.series.title, style = MaterialTheme.typography.titleLarge)
         FirstLine(first, lines[first.chapter.story.id], MaterialTheme.typography.bodyMedium)
         Text(
-            if (entry.series.single) "Easy read" else "${entry.chapters.size} chapters · Easy read",
+            heldDots(if (entry.series.single) "Easy read" else "${entry.chapters.size} chapters · Easy read"),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -795,7 +794,7 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, scene: String? = 
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(entry.series.title, style = MaterialTheme.typography.titleLarge, color = muted)
-            Text(wholeWords(scene ?: waits ?: lockReason(first)), style = MaterialTheme.typography.labelMedium, color = muted)
+            Text(wholeWords(heldDots(scene ?: waits ?: lockReason(first))), style = MaterialTheme.typography.labelMedium, color = muted)
         }
         Icon(WashiIcons.Lock, contentDescription = "Locked", modifier = Modifier.size(18.dp), tint = muted)
     }
@@ -963,7 +962,7 @@ internal fun NewMark(modifier: Modifier = Modifier) {
 @Composable
 private fun StoryOrigin(text: String) {
     // Room to wrap, so large text or a narrow phone doesn't cut off "not finished yet".
-    Text(wholeWords(text.replace(" · ", "\u00a0· ")), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
+    Text(wholeWords(heldDots(text)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
 }
 
 /**
@@ -1019,8 +1018,7 @@ internal fun PathHeading(read: Int, chapters: Int) {
  * Just after the foundation is [done], it says that first: "N5 stories done · Now in The Letter" (#1533).
  */
 internal fun whereLine(stories: List<SeriesEntry>, current: Int, title: SpanStyle, done: String? = null): AnnotatedString = buildAnnotatedString {
-    // The no-break space keeps the · at the end of its line.
-    if (done != null) append("$done\u00a0· ")
+    if (done != null) append(heldDots("$done · "))
     if (current < 0) {
         append("Every story on the path read")
         return@buildAnnotatedString
@@ -1091,7 +1089,9 @@ private fun NudgeCard(pace: Pace, onReview: () -> Unit) {
                 )
                 if (pace.reviewsDue > 0) {
                     // Past the day's time, keeping on (#1412).
-                    SecondaryButton(onClick = onReview, modifier = Modifier.fillMaxWidth()) { Text(pace.keepReviewingLabel ?: "Review · ${pace.reviewsLabel}") }
+                    SecondaryButton(onClick = onReview, modifier = Modifier.fillMaxWidth()) {
+                        HeldLine(pace.keepReviewingLabel ?: "Review · ${pace.reviewsLabel}") { shown, _ -> Text(shown) }
+                    }
                 }
             }
         }
@@ -1145,11 +1145,13 @@ internal fun FirstLine(entry: ChapterEntry, line: LinePreview?, style: TextStyle
 /** A small capitalised label over a card's title. */
 @Composable
 internal fun Tag(text: String, color: Color) {
-    Text(
-        text.uppercase(),
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 1.sp,
-        color = color,
-    )
+    HeldLine(text.uppercase(), hold = ::heldDots) { shown, _ ->
+        Text(
+            shown,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp,
+            color = color,
+        )
+    }
 }

@@ -166,7 +166,7 @@ internal fun PracticeButtons(vm: AppViewModel) {
 internal fun NewKanaBar(set: Int, onClose: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         WashiIconButton(WashiIcons.Close, "Close", onClose)
-        Text("New kana · set $set", style = MaterialTheme.typography.titleMedium)
+        HeldLine("New kana · set $set") { shown, _ -> Text(shown, style = MaterialTheme.typography.titleMedium) }
     }
 }
 
@@ -212,7 +212,7 @@ internal fun KanaRow(text: String, label: String, lines: List<String>, onSay: ((
 @Composable
 private fun KanaRowLines(lines: List<String>) {
     // An arrow stays with both its sounds, and a Japanese word stays whole.
-    for (line in lines) MarkedText(wholeWords(line.replace(" → ", "\u00a0→\u00a0")), MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant, Modifier.saidPlainly(line))
+    for (line in lines) MarkedText(wholeWords(heldDots(line.replace(" → ", "\u00a0→\u00a0"))), MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant, Modifier.saidPlainly(line))
 }
 
 /**

@@ -433,12 +433,12 @@ internal fun WordCard(
                 val learned = word.lemma.takeIf { word.entry != null && it != head.title }?.let { "learned as $it  ·  " }
                 val from = form.orEmpty() + learned.orEmpty()
                 PaneRow(wraps = large) {
-                    val level = from + if (LocalShowLevels.current) levelLabel(entry.jlpt) + "  ·  " else ""
+                    val level = heldDots(from + if (LocalShowLevels.current) levelLabel(entry.jlpt) + "  ·  " else "")
                     val stageColor = masteryColor(status?.mastery ?: 0)
                     Text(
                         when {
                             // A story's words you haven't started join your reviews when you finish it; a grammar page has none.
-                            status == null && notLearned -> AnnotatedString(level.removeSuffix("  ·  "))
+                            status == null && notLearned -> AnnotatedString(level.removeSuffix(heldDots("  ·  ")))
                             status == null -> AnnotatedString(level + "New" + if (reading.lesson == null) ", joins your reviews when you finish" else "")
                             status.suspended -> AnnotatedString(level + "Suspended")
                             status.state == CardState.NEW -> AnnotatedString(level + "New")
@@ -448,7 +448,7 @@ internal fun WordCard(
                                 withStyle(SpanStyle(color = stageColor, fontWeight = FontWeight.Bold)) {
                                     append(MasteryRules.stage(status.mastery).label)
                                 }
-                                append(MasteryRules.stageDetail(status.mastery, readingHidden = reading.readingHidden(word)))
+                                append(heldDots(MasteryRules.stageDetail(status.mastery, readingHidden = reading.readingHidden(word))))
                             }
                         },
                         style = MaterialTheme.typography.labelMedium,
@@ -563,11 +563,9 @@ private fun ParticleCard(points: List<GrammarPoint>, reading: StoryReading, less
                 }
             }
         }
-        Text(
-            "Grammar" + if (LocalShowLevels.current) "  ·  " + levelLabel(first.level) else "",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        HeldLine("Grammar" + if (LocalShowLevels.current) "  ·  " + levelLabel(first.level) else "", hold = ::heldDots) { shown, _ ->
+            Text(shown, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         PaneBody(large, spacing = 2.dp) {
             GrammarBody(first)
             for (point in points.drop(1)) GrammarNote(point, reading, lessonFor(point))
@@ -659,7 +657,7 @@ internal fun GrammarLinks(word: ReadingWord, title: String, points: List<Grammar
         if (word.surface != title) append("${word.surface}: ")
         if (length > 0) parts += 0 until length to null
         points.forEachIndexed { i, point ->
-            if (i > 0) append("  ·  ")
+            if (i > 0) append(heldDots("  ·  "))
             val start = length
             withLink(LinkAnnotation.Clickable(point.id, link) { onOpen(point) }) {
                 append(wholeWords(point.pattern))
@@ -669,7 +667,7 @@ internal fun GrammarLinks(word: ReadingWord, title: String, points: List<Grammar
         }
         val rest = word.unexplainedConjugation()
         if (rest.isNotEmpty()) {
-            append("  ·  ")
+            append(heldDots("  ·  "))
             val start = length
             append(rest.joinToString(", "))
             parts += start until length to null
@@ -757,12 +755,13 @@ private fun GrammarNote(point: GrammarPoint, reading: StoryReading, onLesson: ((
 /** "Grammar · N5" (just "Grammar" while levels are hidden), filling the row, and the Grammar lesson → link when there's a page for it. */
 @Composable
 private fun RowScope.GrammarLevel(point: GrammarPoint, onLesson: (() -> Unit)?, wraps: Boolean) {
-    Text(
+    HeldLine(
         "Grammar" + if (LocalShowLevels.current) "  ·  " + levelLabel(point.level) else "",
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = if (wraps) Modifier.align(Alignment.CenterVertically) else Modifier.weight(1f),
-    )
+        if (wraps) Modifier.align(Alignment.CenterVertically) else Modifier.weight(1f),
+        hold = ::heldDots,
+    ) { shown, held ->
+        Text(shown, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = held)
+    }
     if (onLesson != null) {
         TextButton(onClick = onLesson) {
             Text("Grammar lesson →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.saidPlainly("Grammar lesson →"))

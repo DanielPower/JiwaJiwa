@@ -95,7 +95,7 @@ internal fun LockSheet(lock: LockInfo, vm: AppViewModel, folds: LockFolds) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Ch. ${first.chapter.number} · ${first.chapter.story.title}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                HeldLine("Ch. ${first.chapter.number} · ${first.chapter.story.title}", Modifier.weight(1f)) { shown, held -> Text(shown, style = MaterialTheme.typography.bodyLarge, modifier = held) }
                 Text("›", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -119,7 +119,7 @@ internal fun LockSheet(lock: LockInfo, vm: AppViewModel, folds: LockFolds) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(lockRow(t), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    HeldLine(lockRow(t), Modifier.weight(1f)) { shown, held -> Text(shown, style = MaterialTheme.typography.bodyLarge, modifier = held) }
                     if (open != null) Text("›", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
