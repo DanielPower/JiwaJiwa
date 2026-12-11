@@ -100,9 +100,10 @@ class LessonLeadFitsTest {
 
     /**
      * Each lesson's lines of Japanese as drawn, in the app's font (#1787): no word's right edge past its line's box (a
-     * word too wide for a line is drawn shrunk, as the reader draws it, #1346), and no wrapped line of only closing
-     * punctuation (。」 alone under 撮らないでください). LessonLayoutTest sweeps every line with estimated widths; this
-     * measures the glyphs.
+     * word too wide for a line is drawn shrunk, as the reader draws it, #1346), no closing mark hung past the line
+     * drawing its ink past the card's edge (#1798: at 1.0 and 1.3 they once did on scores of leads), and no wrapped
+     * line of only closing punctuation (。」 alone under 撮らないでください). LessonLayoutTest sweeps every line with
+     * estimated widths; this measures the glyphs.
      */
     private fun linesFit(scale: Float) {
         val d = ApplicationProvider.getApplicationContext<Context>().resources.displayMetrics.density
@@ -113,8 +114,12 @@ class LessonLeadFitsTest {
                 val texts = leaves.map { it.config.getOrNull(SemanticsProperties.Text)?.joinToString("")?.trim().orEmpty() }
                 val right = box.boundsInRoot.right
                 for (i in leaves.indices) {
-                    val over = (leaves[i].boundsInRoot.right - right) / d
-                    if (over > 1f && !Kinsoku.mayHang(texts[i])) bad += "$id: ${texts[i]} runs ${"%.1f".format(over)} dp past its box"
+                    val bounds = leaves[i].boundsInRoot
+                    val hung = Kinsoku.mayHang(texts[i])
+                    // A mark's blank right side may pass the card's edge; its ink may not.
+                    val ink = if (hung) bounds.right - bounds.width * (1f - Kinsoku.inkShare(texts[i])) else bounds.right
+                    val over = (ink - right) / d
+                    if (over > 1f) bad += "$id: ${texts[i]} ${if (hung) "hangs" else "runs"} ${"%.1f".format(over)} dp past its ${if (hung) "card" else "box"}"
                 }
                 // A row is the leaves that end level; past the first, none may hold only closing punctuation.
                 val rows = leaves.indices.groupBy { Math.round(leaves[it].boundsInRoot.bottom / (4 * d)) }.values.sortedBy { leaves[it.first()].boundsInRoot.top }

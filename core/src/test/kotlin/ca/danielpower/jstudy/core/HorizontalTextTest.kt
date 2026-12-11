@@ -1094,6 +1094,46 @@ class HorizontalTextTest {
     }
 
     @Test
+    fun `given room to hang, shrinks a long word but not the closing marks after it`() {
+        // A lesson's card has room for 。」 past the line (#1798): the word alone shrinks, to fit with the marks a
+        // character past the end and their ink, all but 」's blank quarter, within the card's side.
+        val words = listOf(FlowWord("いらっしゃいませ", 8f), FlowWord("。", 1f), FlowWord("」", 1f))
+        val scales = HorizontalText.shrink(words, 6f, hang = 1f, margin = 1f)
+        assertEquals(5f / 8f, scales[0], 0.001f)
+        assertEquals(listOf(1f, 1f), scales.drop(1))
+        val shrunk = words.mapIndexed { i, w -> FlowWord(w.text, w.width * scales[i]) }
+        assertEquals(listOf(0..2), HorizontalText.lines(shrunk, 6f, hang = 1f, margin = 1f))
+        // With less of the card's side to draw into, it would shrink further than with its marks shrunk alike, so
+        // they are, as in the reader, which never hangs them.
+        HorizontalText.shrink(words, 6f, hang = 1f, margin = 0.25f).forEach { assertEquals(0.6f, it, 0.001f) }
+        HorizontalText.shrink(words, 6f).forEach { assertEquals(0.6f, it, 0.001f) }
+    }
+
+    @Test
+    fun `a word that fits once its marks hang isn't shrunk`() {
+        val words = listOf(FlowWord("ください", 5.5f), FlowWord("。", 1f))
+        assertEquals(listOf(1f, 1f), HorizontalText.shrink(words, 6f, hang = 1f, margin = 1f))
+    }
+
+    @Test
+    fun `shrinks a line whose hung marks would draw past the margin`() {
+        // A mark no word can go down with hangs a character past the end whatever the margin; the rest of its line
+        // shrinks until the mark's ink is within it (#1798).
+        val words = listOf(FlowWord("はい", 2f), FlowWord("ちょっと", 4f), FlowWord("！", 1f), FlowWord("」", 1f))
+        val lines = listOf(0..0, 1..3)
+        val scales = HorizontalText.keepHung(words, lines, starts = listOf(0f, 1f), maxWidth = 6f, margin = 0.25f)
+        // Line two: 1 in, 4 of word, then ！」 whose ink ends 1.75 on: 6.75, half a character past 6.25.
+        assertEquals(1f, scales[0])
+        assertEquals(3.5f / 4f, scales[1], 0.001f)
+        assertEquals(listOf(1f, 1f), scales.drop(2))
+        // A line whose mark's ink fits is left alone.
+        assertEquals(List(4) { 1f }, HorizontalText.keepHung(words, lines, listOf(0f, 1f), 6f, margin = 1f))
+        // Never past the least scale, with what the word was shrunk already.
+        val least = HorizontalText.keepHung(words, lines, listOf(0f, 1f), 6f, margin = 0.25f, shrunk = listOf(1f, 0.42f, 1f, 1f))
+        assertEquals(HorizontalText.MIN_SCALE, 0.42f * least[1], 0.001f)
+    }
+
+    @Test
     fun `shrinks only the run that doesn't fit, and never a note's marker`() {
         val words = listOf(FlowWord("はい", 2f), FlowWord("よろしくおねがいします", 10f), FlowWord("注", 1f, glued = true))
         val scales = HorizontalText.shrink(words, 6f)
