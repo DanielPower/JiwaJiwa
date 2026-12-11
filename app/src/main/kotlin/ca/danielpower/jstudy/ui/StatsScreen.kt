@@ -78,8 +78,10 @@ fun StatsScreen(state: Screen.StatsPage, vm: AppViewModel) {
             ) { dueDay = if (dueDay == it) null else it }
             val dueIndex = dueDay ?: 0
             Caption(
-                count(s.forecast[dueIndex], "card") + " " + dayName(s.today, dueIndex) +
-                    if (dueDay == null) " · ${s.forecast.sum()} in all" else "",
+                heldDots(
+                    count(s.forecast[dueIndex], "card") + " " + dayName(s.today, dueIndex) +
+                        if (dueDay == null) " · ${s.forecast.sum()} in all" else "",
+                ),
             )
 
             Heading("Answers, last 30 days")
@@ -214,7 +216,7 @@ private fun LevelRow(level: LevelStats) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(level.label, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.width(44.dp))
             Text(
-                "${level.started} of ${level.total} started · ${level.known} known · ${level.mastered} mastered",
+                heldDots("${level.started} of ${level.total} started · ${level.known} known · ${level.mastered} mastered"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

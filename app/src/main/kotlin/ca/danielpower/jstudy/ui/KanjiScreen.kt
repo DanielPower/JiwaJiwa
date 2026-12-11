@@ -85,10 +85,12 @@ fun KanjiScreen(state: Screen.KanjiPage, vm: AppViewModel) {
                             style = MaterialTheme.typography.titleLarge,
                         )
                         Text(
-                            listOfNotNull(
-                                if (kanji.strokeCount == 1) "1 stroke" else "${kanji.strokeCount} strokes",
-                                gradeLabel(kanji.grade),
-                            ).joinToString(" · "),
+                            heldDots(
+                                listOfNotNull(
+                                    if (kanji.strokeCount == 1) "1 stroke" else "${kanji.strokeCount} strokes",
+                                    gradeLabel(kanji.grade),
+                                ).joinToString(" · "),
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

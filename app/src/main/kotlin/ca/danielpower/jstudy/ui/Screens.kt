@@ -361,7 +361,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: S
         } else if (due > 0) {
             // Past the day's time it's keeping on, so the sitting doesn't end before its first card (#1412).
             PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
-                Text(keepReviewing ?: "Start studying", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                HeldLine(keepReviewing ?: "Start studying") { shown, _ -> Text(shown, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -396,7 +396,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: S
 @Composable
 private fun WarmUpStop(done: WarmUpsDone, open: () -> Unit) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(warmUpTomorrow(done), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        HeldLine(warmUpTomorrow(done)) { shown, _ -> Text(shown, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
         warmUpStopLine(done.newKana, done.offer.kind)?.let {
             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
@@ -507,7 +507,7 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
             Text(kanaTodayLine(kana), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = modifier)
         }
         val progress: @Composable () -> Unit = {
-            Text(KanaCounts.progress(kana.learning, kana.clear), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            HeldLine(KanaCounts.progress(kana.learning, kana.clear)) { shown, _ -> Text(shown, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant) }
         }
         // Squeezed beside the progress, "40 kana to check, then 5 new" would break inside its words.
         if (tightRows()) {
@@ -1275,7 +1275,7 @@ private fun ComingUp(days: List<Int>, today: Long) {
             Text(
                 buildAnnotatedString {
                     withStyle(SpanStyle(color = verdigris, fontWeight = FontWeight.Bold)) { append("${days.firstOrNull() ?: 0}") }
-                    append(" tomorrow · ${days.sum()} in 7 days")
+                    append(heldDots(" tomorrow · ${days.sum()} in 7 days"))
                 },
                 style = MaterialTheme.typography.labelMedium,
                 color = muted,

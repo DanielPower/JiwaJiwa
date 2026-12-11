@@ -133,6 +133,8 @@ phone. Let rows wrap or stack (`ui/TextFit.kt`: `largeText`, `tightRows`,
 `wholeWords`), give buttons `heightIn(min = …)` rather than a height, and set
 a large line height in em, not sp: Android 14 grows large sp sizes less than
 small ones, so an sp line height can end up shorter than its text.
+A line with a "·" separator that can wrap goes through `HeldLine` or
+`heldDots` (`ui/TextFit.kt`), so no line ever starts with the dot (#1699).
 
 Colour roles (Daniel, 2026-10-21): one job per colour, so a new thing takes
 the colour of what it means.

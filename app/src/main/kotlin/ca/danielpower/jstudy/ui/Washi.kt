@@ -175,13 +175,15 @@ fun WashiChip(selected: Boolean, onClick: () -> Unit, label: String, enabled: Bo
 /** A small spaced-out heading over a section. */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        letterSpacing = 1.5.sp,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier,
-    )
+    HeldLine(text.uppercase(), modifier, hold = ::heldDots) { shown, held ->
+        Text(
+            shown,
+            style = MaterialTheme.typography.labelMedium,
+            letterSpacing = 1.5.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = held,
+        )
+    }
 }
 
 /**

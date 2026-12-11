@@ -314,7 +314,7 @@ private fun ReadLevelSummary(readLevel: Int, levelCounts: Map<Int, Int>) {
             val days = ReadLevel.stabilityDays(readLevel, level) ?: continue
             val mastery = MasteryRules.fromStability(days.toDouble())
             FlowRow(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("N$level · ${levelCounts[level] ?: 0} words", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.align(Alignment.CenterVertically).padding(end = 12.dp))
+                Text(heldDots("N$level · ${levelCounts[level] ?: 0} words"), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.align(Alignment.CenterVertically).padding(end = 12.dp))
                 Help(if (mastery >= MasteryRules.OFF_AT) "Mastered, no furigana" else "Known, furigana on tap")
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

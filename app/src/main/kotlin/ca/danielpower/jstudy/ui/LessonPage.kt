@@ -325,7 +325,7 @@ internal fun LessonPage(
                                     }
                                     Words(place, line.words, lineSize, lines = lines)
                                 }
-                                Text(line.chapter, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                HeldLine(line.chapter) { shown, _ -> Text(shown, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                             }
                             SayButton(label = "Play this line") { onPlayLine(n) }
                         }

@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.onNodeWithText
@@ -22,6 +23,25 @@ class HeldLineTest {
         assertEquals("or read Arrival\u00a09 first", heldLine("or read Arrival 9 first"))
         assertEquals("Arrival\u00a0· 4 new words", heldLine("Arrival · 4 new words"))
         assertEquals("or review 41 due", heldLine("or review 41 due"))
+    }
+
+    @Test
+    fun noLineCanStartWithADot() {
+        assertEquals("52 today\u00a0· 512 more\u00a0· About 13 minutes", heldDots("52 today · 512 more · About 13 minutes"))
+        // The reader's pane spaces its dots wider.
+        assertEquals("from 来る\u00a0\u00a0·  N5\u00a0\u00a0·  New", heldDots("from 来る  ·  N5  ·  New"))
+        assertEquals("N5 stories done\u00a0· ", heldDots("N5 stories done · "))
+        assertEquals("き·re·い", heldDots("き·re·い"))
+    }
+
+    @Test
+    fun aDotIsHeldAtOrdinaryTextTooAndReadAsWritten() {
+        var drawn = ""
+        compose.setContent {
+            WithDefaultFonts { HeldLine("Next: 10. Title · 3 new words") { shown, _ -> drawn = shown; Text(shown) } }
+        }
+        compose.onNodeWithText("Next: 10. Title · 3 new words").assertExists()
+        assertEquals("Next: 10. Title\u00a0· 3 new words", drawn)
     }
 
     @Test

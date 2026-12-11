@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.ui
 
 import android.app.Application
 import android.os.Looper
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -19,6 +20,9 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsDisplayed
@@ -83,7 +87,12 @@ class ScreenSemanticsTest {
     private var composed: Screen? = null
 
     /** The app as it runs on a fresh install, on its first setup page; [extras] and [shelf] as for [RepositoryFixture]. */
-    private fun launch(extras: Boolean = false, shelf: Boolean = false, fontScale: Float = 1f) {
+    private fun launch(
+        extras: Boolean = false,
+        shelf: Boolean = false,
+        fontScale: Float = 1f,
+        setContent: (@Composable () -> Unit) -> Unit = compose::setContent,
+    ) {
         fixture = RepositoryFixture(extras, shelf = shelf)
         // The view model takes the app's repository from Repository.get: hand it the fixture's.
         Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, fixture.repo)
@@ -93,7 +102,7 @@ class ScreenSemanticsTest {
                 AppViewModel(ApplicationProvider.getApplicationContext<Application>(), SavedStateHandle()) as T
         }
         vm = ViewModelProvider(viewModels, factory)[AppViewModel::class.java]
-        compose.setContent {
+        setContent {
             WithDefaultFonts {
                 CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                     JStudyTheme(ThemeMode.LIGHT) {
@@ -108,8 +117,15 @@ class ScreenSemanticsTest {
     }
 
     /** The app as it runs, after setup with [kana] read already and the stories [vertical] or not. */
-    private fun start(kana: KanaKnown = KanaKnown.BOTH, vertical: Boolean = false, extras: Boolean = false, shelf: Boolean = false, fontScale: Float = 1f) {
-        launch(extras, shelf, fontScale)
+    private fun start(
+        kana: KanaKnown = KanaKnown.BOTH,
+        vertical: Boolean = false,
+        extras: Boolean = false,
+        shelf: Boolean = false,
+        fontScale: Float = 1f,
+        setContent: (@Composable () -> Unit) -> Unit = compose::setContent,
+    ) {
+        launch(extras, shelf, fontScale, setContent)
         vm.editSetup { it.copy(kana = kana, vertical = vertical) }
         vm.finishSetup()
         await<Screen.Home>()
@@ -433,6 +449,57 @@ class ScreenSemanticsTest {
         openWarmUp("warm/one")
         assertTrue("no prompt", !shows(TAP_INTRO))
         assertTrue("no word open", !shows("cat"))
+    }
+
+    /** Turns to the finish stamp, as a reader does, and waits for the end page. */
+    private fun finishFromTheText() {
+        compose.onRoot().performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        vm.finishStory()
+        compose.waitUntil(5_000) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+            (composed as? Screen.StoryReader)?.impact != null
+        }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `a finish page stays as it was when the app is rebuilt, with no word pane over it (#1701)`() {
+        val restoration = StateRestorationTester(compose)
+        start(extras = true, setContent = restoration::setContent)
+        // Warm-up 1, whose first word opens on its own, and a story's chapter.
+        for (id in listOf("warm/one", "alpha/one")) {
+            openWarmUp(id)
+            finishFromTheText()
+            assertTrue("$id: no word pane on the finish page", !shows(TAP_INTRO) && !shows("Full entry"))
+            // A new theme or text size rebuilds the activity, keeping the view model.
+            restoration.emulateSavedInstanceStateRestore()
+            compose.waitForIdle()
+            assertTrue("$id: no word pane after a rebuild", !shows(TAP_INTRO) && !shows("Full entry"))
+            vm.storyBackPressed()
+            await<Screen> { it !is Screen.StoryReader }
+        }
+    }
+
+    @Test
+    fun `a word pane that's open stays open when the app is rebuilt, and a closed one stays closed`() {
+        val restoration = StateRestorationTester(compose)
+        start(extras = true, setContent = restoration::setContent)
+        openWarmUp("warm/one")
+        compose.waitUntil(5_000) { shows(TAP_INTRO) }
+        restoration.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        assertTrue("still open", shows(TAP_INTRO))
+        // Tapped shut: tapping a word closes the intro, and a second tap the pane.
+        val word = SemanticsMatcher("ねこ to look up") {
+            it.config.getOrNull(SemanticsActions.OnClick)?.label == WordSpeech.LOOK_UP && "ねこ" in it.said()
+        }
+        compose.onAllNodes(word).onFirst().performClick()
+        compose.waitForIdle()
+        assertTrue("closed", !shows("Full entry"))
+        restoration.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        assertTrue("still closed", !shows("Full entry") && !shows(TAP_INTRO))
     }
 
     @Test

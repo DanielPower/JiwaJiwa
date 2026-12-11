@@ -21,14 +21,14 @@ class ReviewCardTimeTest {
 
     @Test
     fun `the time stays together when the line wraps`() {
-        assertEquals("52 due today ·\u00A0About\u00A013\u00A0minutes", reviewCardLine(backlog, 0, pace, SittingPace.DEFAULT, due))
+        assertEquals("52 due today · About\u00A013\u00A0minutes", reviewCardLine(backlog, 0, pace, SittingPace.DEFAULT, due))
     }
 
     @Test
-    fun `no dot is left at a line's end, as each one wraps with what follows it`() {
-        // The only places a line can break are plain spaces, and none comes after a dot (#1575).
-        val line = reviewCardLine(backlog, 512, pace, SittingPace.DEFAULT, due)
-        assertEquals("52 today ·\u00A0512 more after that ·\u00A0About\u00A013\u00A0minutes", line)
+    fun `no line starts with a dot, as each one stays with what's before it`() {
+        // The card holds its line's dots (#1699): the only places it can break are plain spaces, and none comes before one.
+        val line = heldLine(reviewCardLine(backlog, 512, pace, SittingPace.DEFAULT, due))
+        assertEquals("52 today\u00A0· 512 more after that\u00A0· About\u00A013\u00A0minutes", line)
     }
 
     @Test
@@ -89,7 +89,7 @@ class ReviewCardTimeTest {
 
     @Test
     fun `the or line's time stays together, and there's none with nothing due`() {
-        assertEquals("review 52 due ·\u00A0About\u00A013\u00A0minutes", orReviewLine(52, SittingPace.DEFAULT, due))
+        assertEquals("review 52 due · About\u00A013\u00A0minutes", orReviewLine(52, SittingPace.DEFAULT, due))
         assertEquals(null, orReviewLine(0, SittingPace.DEFAULT, CardsDue()))
     }
 

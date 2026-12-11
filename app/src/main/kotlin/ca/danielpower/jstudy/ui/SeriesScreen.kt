@@ -317,7 +317,7 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
                     color = if (locked) MaterialTheme.colorScheme.onSurfaceVariant else LocalContentColor.current,
                 )
                 if (locked) {
-                    Text(reason?.let(::wholeWords) ?: "Locked", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(reason?.let { wholeWords(heldDots(it)) } ?: "Locked", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     FirstLine(entry, line, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
                 }

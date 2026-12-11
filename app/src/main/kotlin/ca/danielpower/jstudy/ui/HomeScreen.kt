@@ -313,10 +313,10 @@ internal fun reviewCardLine(next: NextUp.Review<*>, later: Int, pace: Pace, sitt
         // Past the day's time the title counts the cards ([Pace.keepReviewingLabel]): the line gives the reason alone (#1412).
         pace.keepReviewingLabel != null -> FULL_DAY
         !next.backlog -> reviewsLine(pace, next.nextWouldPass, next.reason)
-        later > 0 -> "${next.due} today$DOT$later more after that"
+        later > 0 -> "${next.due} today · $later more after that"
         else -> "${next.due} due today"
     }
-    return why + DOT + reviewTime(next.due, sittingPace, due)
+    return "$why · ${reviewTime(next.due, sittingPace, due)}"
 }
 
 /** About how long [due] reviews take at your own pace, every answer counted, held whole: never "About 13" with "minutes" under it. */
@@ -335,12 +335,9 @@ internal fun orReviewLine(due: Int, sittingPace: SittingPace, cards: CardsDue, p
     return when {
         due == 0 -> null
         keep != null -> keep.replaceFirstChar { it.lowercase() }
-        else -> "review ${reviewCards(due, cards.ahead?.words ?: 0)}" + DOT + reviewTime(due, sittingPace, cards)
+        else -> "review ${reviewCards(due, cards.ahead?.words ?: 0)} · ${reviewTime(due, sittingPace, cards)}"
     }
 }
-
-/** A "·" that wraps with what follows it, so large text never leaves it at a line's end (#1575). */
-private const val DOT = " ·\u00A0"
 
 /**
  * Home's card once the day's warm-ups are done (#1147): "Good for today", with a 済 and no button, the next
@@ -607,7 +604,7 @@ internal fun OrLine(alt: String, onClick: () -> Unit) {
 internal fun TimeLeftLine(name: String, onClick: () -> Unit) {
     val link = SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
     // At large text a chapter's number stays with its story's name, while TalkBack reads the line as written.
-    val shown = if (largeText()) heldLine(name) else name
+    val shown = if (largeText()) heldLine(name) else heldDots(name)
     val line = timeLeftLine(shown)
     val start = line.indexOf(shown)
     Box(Modifier.clickable(role = Role.Button, onClick = onClick).padding(horizontal = 2.dp, vertical = 4.dp)) {
@@ -639,7 +636,7 @@ internal fun CardTitle(title: String, unread: Set<String>) {
         HeldLine(title, hold = { wholeNames(heldLine(it)) }) { shown, _ -> Text(shown, style = style) }
         return
     }
-    RomajiText(AnnotatedString(if (largeText()) heldLine(title) else title), unread, style, said = title)
+    RomajiText(AnnotatedString(if (largeText()) heldLine(title) else heldDots(title)), unread, style, said = title)
 }
 
 /**
