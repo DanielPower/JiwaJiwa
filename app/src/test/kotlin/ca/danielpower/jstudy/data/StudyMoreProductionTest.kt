@@ -1,7 +1,5 @@
 package ca.danielpower.jstudy.data
 
-import android.content.Context
-import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.Direction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,8 +13,8 @@ import org.robolectric.RobolectricTestRunner
 /** "Done for today" names English → Japanese cards only when Study more would bring some in (#606). */
 @RunWith(RobolectricTestRunner::class)
 class StudyMoreProductionTest {
-    private val context: Context = ApplicationProvider.getApplicationContext()
-    private val repo = Repository.get(context)
+    // A repository with a story path: before the day's first chapter, the plan asks Home's chapter for its words (#1800).
+    private val repo = RepositoryFixture().repo
     private val store = repo.store
     private val day = 86_400_000L
     private val now = 20_000 * day + 15 * 3_600_000L
