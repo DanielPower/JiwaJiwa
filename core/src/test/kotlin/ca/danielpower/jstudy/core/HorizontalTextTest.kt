@@ -417,10 +417,11 @@ class HorizontalTextTest {
     @Test
     fun `closes the gap to start a quote with its name and two lines at a page's foot`() {
         // Pages of four lines: after one, the name and two lines of the quote fit only without the gap.
-        val words = listOf(listOf("あいうえおか"), listOf("きくけこさし", "すせそたちつ", "てとなにぬね")).map { p -> p.map { FlowWord(it, 1f) } }
-        val lines = listOf(listOf(0..0), listOf(0 until 0, 0..0, 1..1, 2..2))
+        // (A last paragraph follows, so the quote's last line isn't the chapter's last page alone, #1758.)
+        val words = listOf(listOf("あいうえおか"), listOf("きくけこさし", "すせそたちつ", "てとなにぬね"), listOf("まみむめもや", "ゆよらりるれ")).map { p -> p.map { FlowWord(it, 1f) } }
+        val lines = listOf(listOf(0..0), listOf(0 until 0, 0..0, 1..1, 2..2), listOf(0..0, 1..1))
         val pages = HorizontalText.pages(words, lines, 10f, 5f, 40f)
-        assertEquals(listOf(4, 1), pages.map { it.size })
+        assertEquals(listOf(4, 3), pages.map { it.size })
         assertEquals(0f, HorizontalText.pageGap(pages[0], 10f, 5f, 40f))
     }
 
@@ -450,11 +451,12 @@ class HorizontalTextTest {
     @Test
     fun `starts a paragraph on a page with room for some of its lines and carries the rest on`() {
         // Pages of four lines: after one line, room for three, so the four-line paragraph's first three stay.
-        val pages = pages(listOf(listOf("あいうえおか"), listOf("きくけこさし", "すせそたちつ", "てとなにぬね", "のはひふへほ")), 10f, 0f, 40f)
+        // (A last paragraph follows, so the carried line isn't the chapter's last page alone, #1758.)
+        val pages = pages(listOf(listOf("あいうえおか"), listOf("きくけこさし", "すせそたちつ", "てとなにぬね", "のはひふへほ"), listOf("まみむめもや", "ゆよらりるれ")), 10f, 0f, 40f)
         assertEquals(
             listOf(
                 listOf(TextLine(0, 0..0), TextLine(1, 0..0), TextLine(1, 1..1), TextLine(1, 2..2)),
-                listOf(TextLine(1, 3..3)),
+                listOf(TextLine(1, 3..3), TextLine(2, 0..0), TextLine(2, 1..1)),
             ).map { it.size },
             pages.map { it.size },
         )
@@ -500,6 +502,55 @@ class HorizontalTextTest {
             listOf(listOf(TextLine(0, 0..0)), listOf(TextLine(0, 1..1), TextLine(0, 2..2)), listOf(TextLine(1, 0..0))),
             pages,
         )
+    }
+
+    @Test
+    fun `folds a last line back onto the page before when its gaps close up to half for it`() {
+        // Pages of ten lines with gaps of 10: five one-line paragraphs fill one, and a sixth would turn a page
+        // for one line (#1758). With the gaps at 5 all six fit.
+        val six = List(6) { listOf("あいうえおか") }
+        val pages = pages(six, 10f, 10f, 100f)
+        assertEquals(listOf(6), pages.map { it.size })
+        assertEquals(8f, HorizontalText.pageGap(pages[0], 10f, 10f, 100f))
+    }
+
+    @Test
+    fun `gives a last line the page before's last paragraph when it can't fold back`() {
+        // Five lines and four fill a page with their gap; the last paragraph's one line takes the four with it.
+        val five = List(5) { "あいうえおか" }
+        val pages = pages(listOf(five, five.take(4), listOf("きくけこさし")), 10f, 10f, 100f)
+        assertEquals(listOf(listOf(0, 0, 0, 0, 0), listOf(1, 1, 1, 1, 2)), pages.map { page -> page.map { it.paragraph } })
+    }
+
+    @Test
+    fun `gives a last line the end of a paragraph that fills the page before`() {
+        // One paragraph fills a page of ten lines; it breaks a line early so the last one isn't alone.
+        val pages = pages(listOf(List(10) { "あいうえおか" }, listOf("きくけこさし")), 10f, 10f, 100f)
+        assertEquals(listOf(9, 2), pages.map { it.size })
+        assertEquals(TextLine(0, 9..9), pages[1][0])
+    }
+
+    @Test
+    fun `leaves a last line alone rather than leave the page before almost empty`() {
+        // Two lines and seven fill the page; giving the last line the seven would leave two behind, a short page one
+        // turn earlier. The lines end in 「, so nothing breaks inside the seven either.
+        val pages = pages(listOf(List(2) { "あいうえお「" }, List(7) { "かきくけこ「" }, listOf("きくけこさし")), 10f, 10f, 100f)
+        assertEquals(listOf(9, 1), pages.map { it.size })
+    }
+
+    @Test
+    fun `breaks a paragraph for a last line after a sentence end where one will do`() {
+        // The paragraph filling the page before may break after its fifth line, which ends a sentence, or later.
+        val lines = List(10) { if (it == 4) "あいうえお。" else "あいうえおか" }
+        val pages = pages(listOf(lines, listOf("きくけこさし")), 10f, 10f, 100f)
+        assertEquals(listOf(5, 6), pages.map { it.size })
+    }
+
+    @Test
+    fun `leaves a last line alone when the page before can't break for it`() {
+        // Every line of the paragraph before ends in 「, which never ends a line, so nothing may move.
+        val pages = pages(listOf(List(10) { "あいうえお「" }, listOf("きくけこさし")), 10f, 10f, 100f)
+        assertEquals(listOf(10, 1), pages.map { it.size })
     }
 
     @Test

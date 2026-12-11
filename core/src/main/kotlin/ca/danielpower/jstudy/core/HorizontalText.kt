@@ -902,7 +902,57 @@ object HorizontalText {
             }
         }
         if (page.isNotEmpty()) pages += page
-        return pages
+        return widowless(pages, words, lineHeight, gap, least, pageHeight)
+    }
+
+    /**
+     * [pages] with a last page that isn't a short tail on its own (#1758): a page turn for one line felt like a
+     * glitch, and 5 to 7% of chapters ended so at any one page height. The tail goes back onto the page before where
+     * it fits there with that page's gaps closed up to half ([pageGap] draws them). Else the page before gives it
+     * its last paragraphs, as few as make it more than a tail and still fit one page, and failing that its last
+     * lines, where a paragraph too long to give up whole may break ([Kinsoku.mayBreak], never after a speaker's name
+     * line, keeping [Kinsoku.MIN_HEAD] lines of it behind, after a sentence end where one will do). Either way the
+     * page before keeps [MIN_KEPT] lines of text, so the short page doesn't just move back one. With no such break,
+     * the tail stays.
+     */
+    private fun widowless(pages: List<List<TextLine>>, words: List<List<FlowWord>>, lineHeight: Float, gap: Float, least: Float, pageHeight: Float): List<List<TextLine>> {
+        val longest = pages.flatten().maxOfOrNull { width(it, words) } ?: return pages
+        if (pages.size < 2 || !tail(pages.last(), words, longest)) return pages
+        val before = pages[pages.size - 2]
+        val last = pages.last()
+        fun fits(page: List<TextLine>, between: Float) =
+            page.size * lineHeight + page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } * between <= pageHeight
+        val start = pages.dropLast(2)
+        if (fits(before + last, minOf(least, gap / 2))) return start + listOf(before + last)
+        fun text(line: TextLine) = line.words.joinToString("") { words[line.paragraph][it].text }
+        // A break that leaves both pages real ones: the moved part fits and is more than a tail, the kept part as much.
+        fun ok(i: Int): Boolean {
+            val moved = before.subList(i, before.size) + last
+            val kept = before.subList(0, i).count { !it.words.isEmpty() }
+            return fits(moved, least) && !tail(moved, words, longest) && kept >= MIN_KEPT && kept >= before.size - i
+        }
+        val paragraphs = (before.lastIndex downTo 1).filter { before[it].paragraph != before[it - 1].paragraph && ok(it) }
+        val take = paragraphs.firstOrNull() ?: run {
+            // Inside a paragraph too long to give up whole, as a page may break a long one.
+            val lines = (before.lastIndex downTo 1).filter { i ->
+                val p = before[i].paragraph
+                p == before[i - 1].paragraph && !before[i - 1].words.isEmpty() && Kinsoku.mayBreak(text(before[i - 1]), text(before[i])) &&
+                    before.subList(0, i).count { it.paragraph == p && !it.words.isEmpty() } >= Kinsoku.MIN_HEAD && ok(i)
+            }
+            Kinsoku.best(before.map(::text), lines) { true }
+        } ?: return pages
+        return start + listOf(before.subList(0, take), before.subList(take, before.size) + last)
+    }
+
+    /** The fewest lines of text the page before a chapter's last keeps when it gives the last page some (#1758). */
+    private const val MIN_KEPT = 3
+
+    private fun width(line: TextLine, words: List<List<FlowWord>>) = line.words.sumOf { words[line.paragraph][it].width.toDouble() }
+
+    /** Whether [page] is a short tail: one line of text, or two that together are shorter than the [longest] line. */
+    private fun tail(page: List<TextLine>, words: List<List<FlowWord>>, longest: Double): Boolean {
+        val text = page.filter { !it.words.isEmpty() }
+        return text.size <= 1 || (text.size == 2 && text.sumOf { width(it, words) } < longest)
     }
 }
 
