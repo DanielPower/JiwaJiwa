@@ -424,7 +424,7 @@ fun lockTopicRows(topics: List<LockTopic>): Pair<List<LockTopic>, List<LockTopic
 /** A number in a sentence: "two", "three", up to ten, then digits. */
 private fun count(n: Int) = listOf("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten").getOrNull(n) ?: "$n"
 
-/** A lock sheet's row for a topic: "～たら · The Band 4 · If we win", or "～なきゃ · comes later in The Band". */
+/** A lock sheet's row for a topic: "～たら · The Band 5 · If we win", or "～なきゃ · comes later in The Band". */
 fun lockRow(t: LockTopic): String {
     val open = t.open
     return t.topic.title + " · " + when {

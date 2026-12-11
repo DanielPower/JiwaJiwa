@@ -22,18 +22,15 @@ class ChapterTimeTest {
     }
 
     @Test
-    fun `Daichi is 10 pages, 694 characters and its lesson, about 17·5 minutes`() {
-        // The JWJ Student timed it at 17.6 (10 pages, the くらい / ごろ lesson before it); the pages alone, 7 of them
-        // on a page too tall, without its 82 characters of speakers' names or the lesson, came to 13.4. Splitting
-        // the chapter (#1747) changes these.
+    fun `Daichi, split from 17·5 minutes, is about 10·2 with its lesson, and Not famous 7·4`() {
+        // Whole, the JWJ Student timed it at 17.6 (10 pages and the くらい / ごろ lesson before it); the pages alone, 7
+        // of them on a page too tall, without its 82 characters of speakers' names or the lesson, came to 13.4. It was
+        // split in two (#1747): its 694 characters are the two parts', and the lesson stays with the first.
         val tools = BundledStories.tools()
-        val id = "the-band/daichi"
-        val step = tools.walk(tools.catalog.series.first { it.id == "the-band" }).first { it.chapter.story.id == id }
-        val pages = ChapterTime.pages(tools.text.getValue(id), Speech.speakers(step.chapter.story.body))
-        assertEquals(10, pages.size)
-        assertEquals(694, pages.sum())
-        assertEquals(listOf("kurai-goro"), step.topics)
-        assertEquals("15.5", "%.1f".format(ChapterTime.minutes(pages)))
-        assertEquals("17.5", "%.1f".format(tools.minutes(id, step.topics)))
+        val walk = tools.walk(tools.catalog.series.first { it.id == "the-band" })
+        val parts = listOf("the-band/daichi", "the-band/not-famous").map { id -> walk.first { it.chapter.story.id == id } }
+        assertEquals(694, parts.sumOf { ChapterTime.pages(tools.text.getValue(it.chapter.story.id), Speech.speakers(it.chapter.story.body)).sum() })
+        assertEquals(listOf(listOf("kurai-goro"), emptyList()), parts.map { it.topics })
+        assertEquals(listOf("10.2", "7.4"), parts.map { "%.1f".format(tools.minutes(it.chapter.story.id, it.topics)) })
     }
 }
