@@ -142,6 +142,26 @@ class KanaCardTest {
         assertEquals("17 new words. 29 cards keep for tomorrow.", doneSub(Suggest.next(full, 0, arrival9.copy(newWords = 5), wait, anyRead = true) as NextUp.Done, full, null))
     }
 
+    @Test
+    fun `stopped by the day's time with cards left, Good for today says they keep and offers keeping on (#1802)`() {
+        // JWJ Student's day 90: 2 new words, a chapter read, the day's 20 minutes used, 58 cards left, the next chapter 3 words.
+        val pace = Pace(2, 20, 58, 20, minutesToday = 20.1, readToday = true)
+        val done = Suggest.next(pace, 58, arrival9, null, anyRead = true) as NextUp.Done
+        assertEquals("A full day's study. 58 cards keep for tomorrow.", doneSub(done, pace, null))
+        // Reviewing more is the quieter choice, over reading on, which brings new words.
+        assertEquals("or keep reviewing · 58 cards\nor read Arrival 9 now", doneLineUnder(done, pace))
+        assertEquals("keep reviewing · 58 cards", doneKeepLine(pace))
+        // Every review done, or kept on with, there's nothing to keep on with from here.
+        assertNull(doneKeepLine(pace.copy(reviewsDue = 0)))
+        assertNull(doneKeepLine(pace.copy(keepReviewing = true)))
+        // At the new-word stop with the day's time used too, the card still says what keeps, after the stop's reason.
+        val words = pace.copy(newToday = 19, reviewsDue = 4)
+        val wordStop = Suggest.next(words, 4, arrival9, null, anyRead = true) as NextUp.Done
+        assertEquals("19 new words is enough for one day. 4 cards keep for tomorrow.", doneSub(wordStop, words, null))
+        // The Read tab's meter, from the same stop, says what the day gave (#1753).
+        assertEquals("2 new words today", pace.meterLine(pace.today(arrival9.newWords)))
+    }
+
     private fun reviewCardWhy(next: NextUp<ChapterEntry>, pace: Pace) =
         (next as NextUp.Review).let { reviewsLine(pace, it.nextWouldPass, it.reason) }
 
