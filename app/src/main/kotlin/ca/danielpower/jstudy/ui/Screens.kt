@@ -269,9 +269,11 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: S
                 // Nothing due: the same 済 as Home's Done card, once something's been done today.
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (!summary.nothingDueYet) DoneSeal()
-                    Text(reviewDoneTitle(summary), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    // Past the day's time ([keepReviewing] set) they keep for tomorrow, as Home says (#1720).
+                    val carriedOver = keepReviewing != null
+                    Text(reviewDoneTitle(summary, carriedOver = carriedOver), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     // Learning cards due later today are today's: they come back here then (#1717).
-                    StudySession.comingBackLine(summary.learningAhead)?.let {
+                    StudySession.comingBackLine(summary.learningAhead, carriedOver)?.let {
                         Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                     }
                     answered?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -1122,11 +1124,11 @@ private val SpeakerRoom = 44.dp
 internal fun doneTitle(kana: KanaCounts?): String = if ((kana?.later ?: 0) > 0) "Done for now" else "Done for today"
 
 /** [doneTitle], but "Nothing due yet" on a day with nothing answered: there's nothing to have finished (#1188). */
-internal fun reviewDoneTitle(summary: Summary, later: Int = 0): String = when {
+internal fun reviewDoneTitle(summary: Summary, later: Int = 0, carriedOver: Boolean = false): String = when {
     summary.nothingDueYet -> "Nothing due yet"
     // A card still to come back today: the day isn't done, as with a kana check to come (#1291), nor while learning
-    // cards come due later today (#1717).
-    later > 0 || summary.learningAhead.total > 0 -> "Done for now"
+    // cards come due later today (#1717). Past the day's time they keep for tomorrow ([carriedOver], #1720).
+    later > 0 || summary.learningAhead.total > 0 && !carriedOver -> "Done for now"
     else -> doneTitle(summary.kana)
 }
 

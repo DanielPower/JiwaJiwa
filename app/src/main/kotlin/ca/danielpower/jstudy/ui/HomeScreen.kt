@@ -383,6 +383,8 @@ internal fun kanaCard(
     pace: SittingPace = SittingPace.DEFAULT,
     due: CardsDue = CardsDue(),
     done: WarmUpsDone? = null,
+    /** Whether the reviews due are a pile ([Pace.pile]), for the welcome back's line ([Suggest.welcomeBackLine]). */
+    pile: Boolean = false,
 ): KanaCard {
     val cards = first.reviews
     val read = when (val then = first.then) {
@@ -394,7 +396,7 @@ internal fun kanaCard(
     val verb = if ((first.then as? NextUp.Read)?.kind == ReadKind.CONTINUE) "finish" else "read"
     return KanaCard(
         when {
-            first.welcomeBack -> "Welcome back"
+            first.welcomeBack -> WELCOME_BACK
             cards > 0 -> "Today's practice"
             else -> "Kana practice"
         },
@@ -404,7 +406,12 @@ internal fun kanaCard(
             kana.check == 0 && kana.held == 0 -> kana.setName ?: "Kana"
             else -> "Kana"
         },
-        listOfNotNull(kanaTimeLine(kana, pace, cards, due), done?.offer?.line).joinToString("\n"),
+        listOfNotNull(
+            kanaTimeLine(kana, pace, cards, due),
+            done?.offer?.line,
+            // Back after a break, the kana then the chapter, and the reviews that waited after it (#1721).
+            (first.then as? NextUp.Read)?.takeIf { first.welcomeBack && cards == 0 }?.let { Suggest.welcomeBackLine(it.orReview, pile) },
+        ).joinToString("\n"),
         cards,
         read?.item,
         if (done != null) stopWayOn(done)?.replaceFirstChar { it.lowercase() }
@@ -464,7 +471,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         ?: nextContent(d.next, d, vm).naming(d.branch, d.branchGenre) { vm.openStory(it) }
     val kana = kanaLeading(d)
     val base = if (kana == null) story else {
-        val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone)
+        val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone, d.pace.pile)
         NextContent(
             card.tag,
             // Ochre, the colour of what you're still learning, like the learning count.
@@ -574,8 +581,27 @@ internal fun rereadChapter(r: Returning, offered: ChapterEntry?): ChapterEntry? 
 internal fun rereadLine(e: ChapterEntry, offered: ChapterEntry? = null) =
     "read ${if (offered?.series?.id == e.series.id) shortName(e) else storyChapter(e)} again"
 
+/**
+ * The chapter's card on the first day back after a break (#1721): headed "Welcome back" in place of "Next", or ahead of
+ * what it says the chapter is ("Welcome back · grammar lesson"), with [line] saying the reviews that waited come after.
+ */
+internal fun NextContent.welcomedBack(line: String?): NextContent {
+    val heading = when {
+        tag == "Next" || tag == "Start here" -> WELCOME_BACK
+        tag.startsWith("Next · ") -> WELCOME_BACK + tag.removePrefix("Next")
+        else -> "$WELCOME_BACK · $tag"
+    }
+    val welcomed = NextContent(
+        heading, tagColor, title, sub, onClick, alt, onAlt,
+        progress = progress, clickLabel = clickLabel, unreadKana = unreadKana, premise = premise, timeLeft = timeLeft, onTimeLeft = onTimeLeft,
+    )
+    return line?.let { welcomed.withLine(it) } ?: welcomed
+}
+
+internal const val WELCOME_BACK = "Welcome back"
+
 /** This card with [line] under its own. */
-private fun NextContent.withLine(line: String) = NextContent(
+internal fun NextContent.withLine(line: String) = NextContent(
     tag, tagColor, title, listOf(sub, line).filter { it.isNotEmpty() }.joinToString("\n"), onClick, alt, onAlt,
     progress = progress, clickLabel = clickLabel, unreadKana = unreadKana, premise = premise, timeLeft = timeLeft, onTimeLeft = onTimeLeft,
 )
@@ -727,7 +753,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 // Ochre, as kana practice leading the card is: the checks come first.
                 return NextContent("Today's practice", colors.tertiary, checksFirst, checksThenWarmUpLine(d.kana!!, d.warmUpRow, d.sittingPace), open, alt, altClick)
             }
-            when (next.kind) {
+            val content = when (next.kind) {
                 ReadKind.START -> NextContent(
                     "Start here",
                     colors.primary,
@@ -798,12 +824,14 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     altClick,
                 )
             }
+            // Back after a break, the chapter still comes first, and the reviews that waited after it (#1721).
+            if (next.welcomeBack) content.welcomedBack(Suggest.welcomeBackLine(next.orReview, d.pace.pile)) else content
         }
         is NextUp.Review -> if (next.backlog) {
             NextContent(
                 // Falling behind is only for reviews that waited more than a day; an ordinary day's are just next (#1715).
                 when {
-                    next.welcomeBack -> "Welcome back"
+                    next.welcomeBack -> WELCOME_BACK
                     next.catchUp -> "Reviews waiting"
                     else -> "Next"
                 },

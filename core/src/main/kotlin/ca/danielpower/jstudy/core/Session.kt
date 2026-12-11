@@ -712,11 +712,15 @@ class StudySession(
          */
             /**
          * Under the Review tab's and a done screen's title while nothing is due but learning cards come due later
-         * today (#1717): they're today's, not tomorrow's. Null with none.
+         * today (#1717): they're today's, not tomorrow's. Null with none. Once the day's time is used ([Pace.sittingEnds],
+         * [carriedOver]), a sitting would end before asking them, so they keep for tomorrow, as Home's Good for today
+         * says ([Pace.leftLine], #1720).
          */
-        fun comingBackLine(coming: ComingDue): String? = when (coming.total) {
-            0 -> null
-            1 -> "1 card you're learning comes back ${coming.by}."
+        fun comingBackLine(coming: ComingDue, carriedOver: Boolean = false): String? = when {
+            coming.total == 0 -> null
+            carriedOver && coming.total == 1 -> "1 card you're learning keeps for tomorrow."
+            carriedOver -> "${coming.total} cards you're learning keep for tomorrow."
+            coming.total == 1 -> "1 card you're learning comes back ${coming.by}."
             else -> "${coming.total} cards you're learning come back ${coming.by}."
         }
 

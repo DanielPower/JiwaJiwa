@@ -1,6 +1,7 @@
 package ca.danielpower.jstudy.ui
 
 import ca.danielpower.jstudy.core.KanaCounts
+import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.data.Summary
 import org.junit.Assert.assertEquals
@@ -34,6 +35,25 @@ class ReviewTabTest {
         assertEquals("1 card you're learning comes back later today.", StudySession.comingBackLine(StudySession.ComingDue(0, 1)))
         // With none to come, the day's done.
         assertEquals("Done for today", reviewDoneTitle(left.copy(learningAhead = StudySession.ComingDue(0, 0))))
+    }
+
+    @Test
+    fun `past the day's time, the tab says the learning cards keep for tomorrow, as Home does (#1720)`() {
+        // Day 53: the day's 20 minutes used with a chapter read, 6 learning cards not due yet and none due now.
+        val pace = Pace(newToday = 12, limit = 20, reviewsDue = 0, dayMinutes = 20, minutesToday = 24.0, readToday = true, reviewsAhead = 6, aheadLater = 0)
+        assertTrue(pace.sittingEnds)
+        val left = dayOne.copy(started = true, kana = null, reviewedToday = 40, correctToday = 30, learningAhead = StudySession.ComingDue(6, 0))
+        val carriedOver = pace.keepReviewingLabel != null
+        assertEquals("6 cards keep for tomorrow", pace.leftLine)
+        assertEquals("6 cards you're learning keep for tomorrow.", StudySession.comingBackLine(left.learningAhead, carriedOver))
+        assertEquals("1 card you're learning keeps for tomorrow.", StudySession.comingBackLine(StudySession.ComingDue(0, 1), carriedOver))
+        assertEquals("Done for today", reviewDoneTitle(left, carriedOver = carriedOver))
+        // A kana check still to come keeps the day open, as it does short of the day's time.
+        assertEquals("Done for now", reviewDoneTitle(left.copy(kana = waiting.copy(new = 0, later = 5)), carriedOver = carriedOver))
+        // Kept reviewing, the day's time no longer carries them over: they come back in minutes on both screens.
+        val kept = pace.copy(keepReviewing = true)
+        assertEquals("6 cards come back in the next few minutes", kept.leftLine)
+        assertEquals("6 cards you're learning come back in the next few minutes.", StudySession.comingBackLine(left.learningAhead, kept.keepReviewingLabel != null))
     }
 
     @Test

@@ -664,7 +664,7 @@ class IntroPathBundledTest {
                     return@repeat
                 }
                 if (kana != null) {
-                    val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone)
+                    val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone, d.pace.pile)
                     kanaThen(card.cards > 0, kana, d.sittingPace) { vm.startKana(thenCards = card.cards > 0) }
                     return@repeat
                 }
