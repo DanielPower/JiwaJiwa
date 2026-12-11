@@ -489,11 +489,11 @@
     "summary": "A verb's ～ない form plus でください asks \"please don't\": 撮らないでください. In the middle of a sentence, ～ないで means \"without\": 食べないで来た, came without eating.",
     "parts": [
       ["ゲームの写真を、撮らないでください。", "Please don't take pictures of the game."],
-      "It's the negative of ～てください: 撮ってください, please take one; 撮らないでください, please don't. Friends stop at ～ないで: 撮らないで！, don't!",
-      ["朝も、食べないで会社に来ました。", "I came in without eating this morning, too."],
-      "In the middle of a sentence, it can also mean \"instead of\"."
+      "It's the negative of ～てください: 撮ってください, please take one; 撮らないでください, please don't. Friends stop at ～ないで: 撮らないで！, don't!"
     ],
     "more": [
+      ["朝も、食べないで会社に来ました。", "I came in without eating this morning, too."],
+      "In the middle of a sentence, it can also mean \"instead of\".",
       ["食べないで仕事をしてはいけません。", "You mustn't work without eating."]
     ]
   },
@@ -526,9 +526,7 @@
     "summary": "～たら, a verb's past form with ら added, says \"if\" or \"when\": 勝ったら, if we win. It's the everyday way to say \"if\".",
     "parts": [
       ["もし勝ったら、どうする？", "What do we do if we win?"],
-      "Take the plain past and add ら, then say what happens. もし (if) in front is optional; it flags early that an \"if\" is coming.",
-      ["雨が降ったら、どうする？", "What if it rains?"],
-      ["負けたら、また来年。", "If we lose, there's next year."]
+      "Take the plain past and add ら, then say what happens. もし (if) in front is optional; it flags early that an \"if\" is coming."
     ],
     "forms": {
       "head": ["Past", "If"],
@@ -541,6 +539,8 @@
       ]
     },
     "more": [
+      ["雨が降ったら、どうする？", "What if it rains?"],
+      ["負けたら、また来年。", "If we lose, there's next year."],
       "For something sure to happen, たら means \"when\" or \"once\": 終わったら, when it's over.",
       ["練習が終わったら、ラーメン食べよう。", "Let's have ramen once practice is over."],
       "With a past ending, it tells what you found: 帰ったら、ソラがいた, when I got home, Sora was there.",
@@ -552,10 +552,7 @@
     "summary": "Among friends, ～なきゃ or ～なくちゃ in place of a verb's ～ない says you have to: 練習しなくちゃ, I have to practice. ～なくてもいい says you don't: 緊張しなくてもいい, no need to be nervous.",
     "parts": [
       ["じゃあ、ちゃんと歌わなきゃ。", "Then I've got to sing it properly."],
-      "Take the ～ない form and swap ～ない for ～なくちゃ or ～なきゃ: 撮らない, 撮らなくちゃ, 撮らなきゃ. Every verb works this way. For the full \"must\", いけない (it won't do) comes after: 送らなきゃいけない.",
-      ["動画を送らなきゃいけない。", "We have to send a video."],
-      ["新しい曲じゃなくてもいい。", "It doesn't have to be a new song."],
-      "～なくてもいい is the other way around: even not doing it is fine. After a noun, or a word like 有名, it's ～じゃなくてもいい."
+      "Every verb works this way. For the full \"must\", いけない (it won't do) comes after: 送らなきゃいけない."
     ],
     "forms": {
       "head": ["ない form", "Must, don't have to"],
@@ -568,6 +565,10 @@
       ]
     },
     "more": [
+      "Take the ～ない form and swap ～ない for ～なくちゃ or ～なきゃ: 撮らない, 撮らなくちゃ, 撮らなきゃ.",
+      ["動画を送らなきゃいけない。", "We have to send a video."],
+      ["新しい曲じゃなくてもいい。", "It doesn't have to be a new song."],
+      "～なくてもいい is the other way around: even not doing it is fine. After a noun, or a word like 有名, it's ～じゃなくてもいい.",
       "～なきゃ and ～なくちゃ are short for ～なければ and ～なくては, \"if I don't\", so ～なきゃいけない is \"if I don't, it won't do\".",
       "In writing and formal talk it's the whole ～なければならない, and politely ～なければなりません.",
       "Friends often drop the も of ～なくてもいい: 行かなくていい, no need to go."
@@ -697,8 +698,7 @@
     "summary": "～ておく after a verb's て form says you do it ahead of time, so it's ready for later: 買っておく, buy it in advance; 買っておいた, bought it in advance.",
     "parts": [
       ["肉は、俺が買っておいたよ！", "I bought the meat ahead of time!"],
-      "It changes like 書く: ～ておいた is already done, ～ておく is something you'll do.",
-      ["ユキさんの部屋も、準備しておいたよ。", "I got Yuki's room ready too."]
+      "It changes like 書く: ～ておいた is already done, ～ておく is something you'll do."
     ],
     "forms": {
       "head": ["Verb", "Ahead of time", "Done ahead"],
@@ -710,6 +710,7 @@
       ]
     },
     "more": [
+      ["ユキさんの部屋も、準備しておいたよ。", "I got Yuki's room ready too."],
       "It can also mean leaving something the way it is, ready for later.",
       "Friends often say ～とく: 買っとく, 言っとく."
     ]
@@ -840,10 +841,10 @@
     "parts": [
       ["下北沢のライブハウスが、祭りの動画を見てくれた！", "A live house in Shimokitazawa took the time to watch our festival video!"],
       "～てくれる: someone does something for me, or my side, with a little thanks.",
-      ["ケンタに、写真を撮ってもらった。", "I got Kenta to take a photo."],
       "～てもらう looks at the same favor from my side: I get someone to do it. The one who does it takes に."
     ],
     "more": [
+      ["ケンタに、写真を撮ってもらった。", "I got Kenta to take a photo."],
       "～てあげる goes the other way: I do something for someone else.",
       ["ソラに、コーヒーを入れてあげた。", "I made Sora a coffee."],
       "Said to the person's face, ～てあげる can sound like a big favor, so people often say just 入れるよ instead.",
@@ -900,12 +901,12 @@
     "summary": "A past verb, then ことがある, says it's happened at least once: 行ったことがある, I've been there. ことがない says never.",
     "parts": [
       ["リン、下北沢で、弾いたことがある？", "Rin, have you ever played in Shimokitazawa?"],
-      "こと is a thing, an event: 行ったこと, the having gone. ある says there's such a thing in your past. Ask with ある？, and answer ある or ない.",
-      ["ステージで歌ったことがない。", "I've never sung on a stage."],
-      "は can take the place of が: 見たことはある, I've seen it, at least.",
-      ["マンガは、読んだことはある。", "Manga, I've read."]
+      "こと is a thing, an event: 行ったこと, the having gone. ある says there's such a thing in your past. Ask with ある？, and answer ある or ない."
     ],
     "more": [
+      ["ステージで歌ったことがない。", "I've never sung on a stage."],
+      "は can take the place of が: 見たことはある, I've seen it, at least.",
+      ["マンガは、読んだことはある。", "Manga, I've read."],
       "It's about what you've been through, not about today: ラーメンを食べた is what you just did; ラーメンを食べたことがある says you know what it's like.",
       "も can take the place of が too: 食べたこともない, I've never even eaten it."
     ]
@@ -968,10 +969,7 @@
     "summary": "ば on a verb or adjective says \"if\": 頑張れば, if I work at it. With いい after it, it says what to do: どうすればいい？ what should I do?",
     "parts": [
       ["免許って、どうすればいい？", "So what do I do to get a license?"],
-      "To make it, change a verb's last sound to the え row and add ば: 行く, 行けば; 待つ, 待てば. する becomes すれば. An adjective, or a ～たい form, swaps its い for ～ければ: 休みたい, want a rest, 休みたければ, if you want a rest.",
-      ["教習所に行けばいいです。", "You just go to a driving school."],
-      "～ばいい can also say it's all you need: もっとバイトすればいい, just work more shifts.",
-      ["毎日、練習すれば、できるよ。", "If you practice every day, you can do it."]
+      "To make it, change a verb's last sound to the え row and add ば. An adjective, or a ～たい form, swaps its い for ～ければ."
     ],
     "forms": {
       "head": ["Word", "If"],
@@ -984,6 +982,10 @@
       ]
     },
     "more": [
+      "To make it, change a verb's last sound to the え row and add ば: 行く, 行けば; 待つ, 待てば. する becomes すれば. An adjective, or a ～たい form, swaps its い for ～ければ: 休みたい, want a rest, 休みたければ, if you want a rest.",
+      ["教習所に行けばいいです。", "You just go to a driving school."],
+      "～ばいい can also say it's all you need: もっとバイトすればいい, just work more shifts.",
+      ["毎日、練習すれば、できるよ。", "If you practice every day, you can do it."],
       "～ば and ～たら both say \"if\". ～ば states a condition and what follows from it, and is common in advice: ～ばいい, \"you just need to…\" ～たら is for one particular \"if\" or \"when\" happening. Side by side:",
       ["車があれば、海に行ける。", "If we have a car, we can get to the sea."],
       ["家に帰ったら、電話するね。", "When I get home, I'll call you."],
@@ -1018,10 +1020,7 @@
     "summary": "～ようになる says something has changed: 曲がれるようになった, I can turn now. ～ようにする says you make a point of it: 運転するようにする, make a point of driving.",
     "parts": [
       ["右にも、曲がれるようになった！", "Now I can turn right too!"],
-      "～ようになる goes after a verb's plain form, often a can form: 曲がれる, can turn. なる says it has become so, and なった that it's so now.",
-      ["毎日、少し運転するようにしよう。", "Let's make a point of driving a little every day."],
-      "With する in place of なる, it's something you do on purpose. With ない before it, it's making sure not to: 忘れないようにする.",
-      ["曲がる前に、右と左を見るのも、忘れないようにします。", "And I'll make sure I don't forget to look right and left before I turn."]
+      "なる says it has become so, and なった that it's so now."
     ],
     "forms": {
       "head": ["Verb", "With ように"],
@@ -1033,6 +1032,10 @@
       ]
     },
     "more": [
+      "～ようになる goes after a verb's plain form, often a can form: 曲がれる, can turn.",
+      ["毎日、少し運転するようにしよう。", "Let's make a point of driving a little every day."],
+      "With する in place of なる, it's something you do on purpose. With ない before it, it's making sure not to: 忘れないようにする.",
+      ["曲がる前に、右と左を見るのも、忘れないようにします。", "And I'll make sure I don't forget to look right and left before I turn."],
       "With ～ている, it's a habit you keep up: 毎日、運転するようにしている, I make a point of driving every day.",
       "Politely, they're ～ようになりました and ～ようにします."
     ]
@@ -1063,10 +1066,7 @@
     "id": "te-kuru", "title": "～てくる / ～ていく", "title_en": "Come and go", "forms_en": ["come", "go"], "points": ["te-kuru", "te-iku"],
     "summary": "くる or いく after a て form points it toward you or away: 帰ってくる, come home; 持っていく, take along; 行ってくる, go and come back.",
     "parts": [
-      ["本当に、帰ってくるの？", "Are you really coming home?"],
-      "～てくる is toward you, or toward here and now: 走ってきた, came running. It can also mean going to do something and coming back: ちょっと、行ってくる, I'll be right back. ～ていく is away from you, or on from now: 持っていく, take it along. It can mean doing something before you go: 買っていこう, let's buy some on the way.",
-      ["カメラ、持っていきます！", "I'm bringing my camera!"],
-      "～てくる can also say something starts, or reaches you: 雨が降ってきた, it started raining; 見えてきた, it came into view. With a change, it's been happening up to now: 暑くなってきた, it's been getting hot."
+      ["本当に、帰ってくるの？", "Are you really coming home?"]
     ],
     "forms": {
       "head": ["Verb", "With くる or いく"],
@@ -1080,6 +1080,9 @@
       ]
     },
     "more": [
+      "～てくる is toward you, or toward here and now: 走ってきた, came running. It can also mean going to do something and coming back: ちょっと、行ってくる, I'll be right back. ～ていく is away from you, or on from now: 持っていく, take it along. It can mean doing something before you go: 買っていこう, let's buy some on the way.",
+      ["カメラ、持っていきます！", "I'm bringing my camera!"],
+      "～てくる can also say something starts, or reaches you: 雨が降ってきた, it started raining; 見えてきた, it came into view. With a change, it's been happening up to now: 暑くなってきた, it's been getting hot.",
       "After a て form, くる and いく are usually written in kana, as here.",
       "Politely, they're 帰ってきます and 持っていきます. In a request: 持っていってください, please take it."
     ]
@@ -1089,8 +1092,7 @@
     "summary": "と after a verb says what always or naturally follows: 登ると、見える, climb up and you can see it. In the past, it's what happened each time, or what you found: 着くと、見えた.",
     "parts": [
       ["家の後ろの山に登ると、村が全部見えるんだ。", "If you climb the hill behind the house, you can see the whole village."],
-      "と goes after a verb's dictionary form, whatever its last sound: 行くと, 登ると, 来ると. What comes after it always follows, so it's never a request or a plan. For those, use ～たら.",
-      ["子供の頃、夏になると、兄弟で毎日、あの川で泳いだんだ。", "When we were kids, every summer the two of us swam in that river every day."]
+      "と goes after a verb's dictionary form, whatever its last sound: 行くと, 登ると, 来ると. What comes after it always follows, so it's never a request or a plan. For those, use ～たら."
     ],
     "forms": {
       "head": ["Verb", "When, whenever"],
@@ -1102,6 +1104,7 @@
       ]
     },
     "more": [
+      ["子供の頃、夏になると、兄弟で毎日、あの川で泳いだんだ。", "When we were kids, every summer the two of us swam in that river every day."],
       "～と, ～ば and ～たら can all say \"if\" or \"when\". ～と is for what always follows, ～ば for what something leads to, often as advice, and ～たら for one time in particular, and for requests and plans:",
       ["春になると、暖かくなる。", "When spring comes, it gets warm."],
       ["安ければ、買う。", "If it's cheap, I'll buy it."],
