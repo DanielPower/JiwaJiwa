@@ -945,15 +945,16 @@ object HorizontalText {
             }
         }
         if (page.isNotEmpty()) pages += page
-        return widowless(pages, words, lineHeight, gap, least, pageHeight)
+        return widowless(pages, words, lineHeight, gap, least, pageHeight, perPage)
     }
 
     /**
      * [pages] with a last page that isn't a short tail on its own (#1758): 5 to 7% of chapters ended so at any one
      * page height. [Widows.breakAt] decides, in lines: the tail folds back onto the page before where it fits there
-     * with that page's gaps closed up to half ([pageGap] draws them), else that page gives it paragraphs or lines.
+     * with that page's gaps closed up to half ([pageGap] draws them), else that page gives it paragraphs or lines,
+     * keeping [Widows.kept] of its [perPage], a speaker's name over its quote among them (#1812).
      */
-    private fun widowless(pages: List<List<TextLine>>, words: List<List<FlowWord>>, lineHeight: Float, gap: Float, least: Float, pageHeight: Float): List<List<TextLine>> {
+    private fun widowless(pages: List<List<TextLine>>, words: List<List<FlowWord>>, lineHeight: Float, gap: Float, least: Float, pageHeight: Float, perPage: Int): List<List<TextLine>> {
         if (pages.size < 2) return pages
         val longest = pages.flatten().maxOf { width(it, words) }
         val before = pages[pages.size - 2]
@@ -967,6 +968,8 @@ object HorizontalText {
             tail = { tail(it, words, longest) },
             folds = { fits(it, minOf(least, gap / 2)) },
             fits = { fits(it, least) },
+            kept = Widows.kept(perPage),
+            namesKept = true,
         ) ?: return pages
         val start = pages.dropLast(2)
         if (take == 0) return start + listOf(before + last)
