@@ -260,9 +260,12 @@ internal fun LessonPage(
                                 .fillMaxWidth()
                                 .readAsOne(spokenLine(speaker, line), lookUps(block.p, line), lookUp, newWords(line.filter(reading::isUnknown)))
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                                .padding(horizontal = CARD_SIDE, vertical = 10.dp),
                             quoteSize = if (speaker != null) jaSize.sp else TextUnit.Unspecified,
                             shrinks = true,
+                            // A 。」 ending a line hangs into the card's side, never past its edge (#1798).
+                            hangSize = jaSize.sp,
+                            hangRoom = HANG_ROOM,
                         ) { lines ->
                             // A lead line from a chapter (#534) says who speaks it, as "From your stories" does.
                             label?.let {
@@ -323,6 +326,8 @@ internal fun LessonPage(
                                     ),
                                     quoteSize = if (line.speaker != null) lineSize.sp else TextUnit.Unspecified,
                                     shrinks = true,
+                                    // Hung marks stay clear of the play button beside it.
+                                    hangSize = lineSize.sp,
                                 ) { lines ->
                                     line.label?.let {
                                         val name = TextStyle(fontSize = (lineSize * NAME_RATIO).sp, fontFamily = family)
@@ -341,6 +346,12 @@ internal fun LessonPage(
         }
     }
 }
+
+/** The sides of a lesson line's card, into which its hung closing marks may draw (#1798). */
+private val CARD_SIDE = 16.dp
+
+/** How far into [CARD_SIDE] a hung mark's ink may reach, keeping clear of the card's rounded edge. */
+private val HANG_ROOM = 12.dp
 
 /** How much of [fontScale] a lesson's Japanese takes: all of it up to [JAPANESE_SCALE_MOST], then no more (#1100). */
 internal fun japaneseCap(fontScale: Float): Float = if (fontScale <= JAPANESE_SCALE_MOST) 1f else JAPANESE_SCALE_MOST / fontScale

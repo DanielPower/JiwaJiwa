@@ -11,15 +11,19 @@ import kotlin.test.assertTrue
  * lines, in the lesson's box at each reader text size, and each "From your stories" line at its own size, with the
  * system's text at 1.0, 1.3 (where the lesson's Japanese stops growing, so its box is tightest for its size) and
  * 2.0, on 360 and 411 dp phones, with furigana and without. A word wider than a line is shrunk to fit one first, as
- * the lesson draws it ([HorizontalText.shrink], #1346). No word may run past the box, but for closing punctuation
- * hung a character past it, and no wrapped line may start with closing punctuation, nor with a small kana or ー
+ * the lesson draws it ([HorizontalText.shrink], #1346), its closing marks left full size to hang (#1798). No word may
+ * run past the box, and a closing mark hung past it draws its ink no further than the card's side allows
+ * ([HorizontalText.keepHung]: 12 dp of its 16, none beside "From your stories"' play button), at 1.0, 1.3 and 2.0
+ * alike. No wrapped line may start with closing punctuation, nor with a small kana or ー
  * unless the words either side of the break, with the closing marks after it, are wider than any wrapped line
  * (直せないって。」 at the largest text on a 360 dp phone: words don't break inside). Widths are estimated as in
  * [StoryLayoutTest]. Skipped where the dictionary isn't built.
  */
 class LessonLayoutTest {
     // The lesson's numbers, from the app: ReaderStyle.SIZES, STORY_LINE_SIZE (ui/StoryWords.kt), JAPANESE_SCALE_MOST
-    // (ui/LessonPage.kt) and the page's 24 dp sides, the line box's 16 dp sides and the 36 dp play button.
+    // (ui/LessonPage.kt) and the page's 24 dp sides, the line box's 16 dp sides, of which HANG_ROOM may take hung
+    // marks' ink, and the 36 dp play button.
+    private val hangRoom = 12f
     private val sizes = listOf(22, 26, 30, 34)
     private val storyLineSize = 20f
     private val scales = listOf(1.0f, 1.3f, 2.0f)
@@ -86,10 +90,10 @@ class LessonLayoutTest {
             val found = mutableListOf<String>()
             for (size in sizes) {
                 val em = dp(capped(size.toFloat(), scale), scale)
-                for (line in leads.values) check(line, phone - 48f - 32f, em, ruby)?.let { found += "${line.where} at $size × $scale on $phone: $it" }
+                for (line in leads.values) check(line, phone - 48f - 32f, em, ruby, hangRoom)?.let { found += "${line.where} at $size × $scale on $phone: $it" }
             }
             val em = dp(capped(storyLineSize, scale), scale)
-            for (line in story.values) check(line, phone - 48f - 36f, em, ruby)?.let { found += "${line.where} from your stories at $scale on $phone: $it" }
+            for (line in story.values) check(line, phone - 48f - 36f, em, ruby, 0f)?.let { found += "${line.where} from your stories at $scale on $phone: $it" }
             found
         }.toList().flatten()
         assertTrue(problems.isEmpty(), "${problems.size} breaks:\n" + problems.take(40).joinToString("\n"))
@@ -99,19 +103,25 @@ class LessonLayoutTest {
      * The first wrapped line of [line] that starts with closing punctuation, or runs past the box, set [width] wide at
      * [em] as the lesson sets it: a word too wide for a line shrunk to fit one, then broken as the reader breaks speech.
      */
-    private fun check(line: Line, width: Float, em: Float, ruby: Boolean): String? {
+    private fun check(line: Line, width: Float, em: Float, ruby: Boolean, margin: Float): String? {
         val whole = ChapterTime.flows(listOf(line.words), em, ruby).single()
         val column = ChapterTime.textWidth(line.speaker, em * ChapterTime.NAME_RATIO) + em * ChapterTime.NAME_GAP
-        val scales = HorizontalText.shrink(whole, HorizontalText.wordRoom(width, column, em))
-        val flow = whole.mapIndexed { i, w -> if (scales[i] < 1f) FlowWord(w.text, floor(w.width * scales[i]), w.glued, w.overhang * scales[i]) else w }
-        val set = HorizontalText.spoken(flow, width, column, em)
+        val scales = HorizontalText.shrink(whole, HorizontalText.wordRoom(width, column, em), em, margin)
+        val shrunk = whole.mapIndexed { i, w -> if (scales[i] < 1f) FlowWord(w.text, floor(w.width * scales[i]), w.glued, w.overhang * scales[i]) else w }
+        val set = HorizontalText.spoken(shrunk, width, column, em, margin)
         val lines = set.lines.filterNot { it.isEmpty() }
+        val starts = lines.indices.map { n -> if (n == 0) set.firstStart(column, em) else set.wrapStart(column, em) }
+        val kept = HorizontalText.keepHung(shrunk, lines, starts, width, margin, scales)
+        val flow = shrunk.mapIndexed { i, w -> if (kept[i] < 1f) FlowWord(w.text, floor(w.width * kept[i]), w.glued, w.overhang * kept[i]) else w }
         fun shown() = (if (set.above) "${line.speaker} / " else "") + lines.joinToString(" / ") { r -> r.joinToString("") { flow[it].text } }
         for ((n, range) in lines.withIndex()) {
-            val start = if (n == 0) set.firstStart(column, em) else set.wrapStart(column, em)
+            val start = starts[n]
             val last = flow[range.last]
-            val drawn = range.sumOf { flow[it].width.toDouble() }.toFloat() + last.overhang
-            if (start + drawn > width + (if (Kinsoku.mayHang(last.text)) em else 0f) + 0.5f) return "runs past the box: " + shown()
+            val hung = Kinsoku.mayHang(last.text)
+            // A hung mark's blank right side may pass the card's side; its ink may not.
+            val drawn = range.sumOf { flow[it].width.toDouble() }.toFloat() + if (hung) -last.width * (1f - Kinsoku.inkShare(last.text)) else last.overhang
+            if (start + drawn > width + (if (hung) margin else 0f) + 0.5f) return "runs past the ${if (hung) "card" else "box"}: " + shown()
+            if (scales.zip(kept).any { (a, b) -> a * b < HorizontalText.MIN_SCALE - 0.001f }) return "shrunk past the least scale: " + shown()
             if (n == 0) continue
             val first = flow[range.first].text
             if (first.isEmpty() || Kinsoku.mayBreak("", first)) continue

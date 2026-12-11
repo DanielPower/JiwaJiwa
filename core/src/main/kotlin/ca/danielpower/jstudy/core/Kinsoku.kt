@@ -25,7 +25,7 @@ object Kinsoku {
     private const val BLANK_RIGHT = "、。，．」』）】〕！？"
 
     /** How much of a hanging mark's width its ink can fill, from the left: all of it for … and any mark not in [BLANK_RIGHT]. */
-    internal fun inkShare(text: String): Float = if (text.last() in BLANK_RIGHT) 0.75f else 1f
+    fun inkShare(text: String): Float = if (text.last() in BLANK_RIGHT) 0.75f else 1f
 
     /** Never end a line. */
     internal val OPENING = setOf("「", "『", "（", "【", "〔", "(")

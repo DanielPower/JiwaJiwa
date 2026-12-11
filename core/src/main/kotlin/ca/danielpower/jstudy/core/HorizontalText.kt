@@ -618,24 +618,67 @@ object HorizontalText {
      * its own and run past the edge. Now it shrinks to fit a line [room] wide, together with what can't be parted
      * from it, an opening bracket before it and closing punctuation after it, all shrunk alike, so
      * 「いらっしゃいませ！」 fits whole and its 」 stays inside the line rather than hanging near the screen's edge.
+     * Given room to [hang] (a lesson's line in its card, #1798), the closing marks ending it keep their size and hang
+     * past the line instead, by up to [hang] and with their ink at most [margin] past it, as [lines] hangs them, so
+     * more of the word is drawn full size; unless they're more than the hang can take (『いらっしゃいませ』。」),
+     * where shrinking them alike leaves the word larger.
      * A note's marker ([FlowWord.glued]) keeps its size. Never shrunk by more than [MIN_SCALE].
      */
-    fun shrink(words: List<FlowWord>, room: Float): List<Float> {
+    fun shrink(words: List<FlowWord>, room: Float, hang: Float = 0f, margin: Float = 0f): List<Float> {
         val scales = MutableList(words.size) { 1f }
         var start = 0
         while (start < words.size) {
             // The words no line may part.
             var end = start
             while (end < words.lastIndex && (words[end + 1].glued || !Kinsoku.mayBreak(words[end].text, words[end + 1].text))) end++
-            val run = start..end
-            val fixed = run.filter { words[it].glued }.sumOf { words[it].width.toDouble() }.toFloat()
-            val last = run.last { !words[it].glued }.let { if (words.getOrNull(it + 1)?.let { n -> Kinsoku.mayHang(n.text) } == true) 0f else words[it].overhang }
-            val own = run.filter { !words[it].glued }.sumOf { words[it].width.toDouble() }.toFloat() + last
-            if (own > 0f && own + fixed > room) {
-                val scale = ((room - fixed) / own).coerceIn(MIN_SCALE, 1f)
-                for (i in run) if (!words[i].glued) scales[i] = scale
+            // The closing marks that may hang, from [tail] on.
+            var tail = end + 1
+            if (hang > 0f) while (tail - 1 > start && !words[tail - 1].glued && Kinsoku.mayHang(words[tail - 1].text)) tail--
+            fun scale(part: IntRange, reach: Float): Float? {
+                val fixed = part.filter { words[it].glued }.sumOf { words[it].width.toDouble() }.toFloat()
+                val last = part.lastOrNull { !words[it].glued }?.let { if (words.getOrNull(it + 1)?.let { n -> Kinsoku.mayHang(n.text) } == true) 0f else words[it].overhang } ?: 0f
+                val own = part.filter { !words[it].glued }.sumOf { words[it].width.toDouble() }.toFloat() + last
+                return if (own > 0f && own + fixed > reach) ((reach - fixed) / own).coerceIn(MIN_SCALE, 1f) else if (own > 0f) 1f else null
             }
+            val alike = scale(start..end, room)
+            val hung = if (tail > end) null else {
+                val marks = (tail..end).sumOf { words[it].width.toDouble() }.toFloat()
+                val ink = marks - words[end].width * (1f - Kinsoku.inkShare(words[end].text))
+                scale(start until tail, minOf(room + hang - marks, room + margin - ink))
+            }
+            val (part, k) = if (hung != null && hung >= (alike ?: 0f)) (start until tail) to hung else (start..end) to (alike ?: 1f)
+            for (i in part) if (!words[i].glued) scales[i] = k
             start = end + 1
+        }
+        return scales
+    }
+
+    /**
+     * How much more each of [words] is drawn shrunk so that closing marks hung past the end of a line keep their ink
+     * within [margin] past [maxWidth] (#1798): [lines] lets a mark that no word can go down with hang a character
+     * past the end whatever the margin, which in a lesson drew it past its card's edge. Such a line's other words
+     * shrink alike until the marks' ink fits, never past [MIN_SCALE] with what [shrunk] has shrunk them already.
+     * Line n starts [starts] n in. The lines stay as they were broken, as each only gets narrower.
+     */
+    fun keepHung(
+        words: List<FlowWord>, lines: List<IntRange>, starts: List<Float>, maxWidth: Float, margin: Float, shrunk: List<Float> = emptyList(),
+    ): List<Float> {
+        val scales = MutableList(words.size) { 1f }
+        lines.forEachIndexed { n, line ->
+            if (line.isEmpty()) return@forEachIndexed
+            var tail = line.last + 1
+            while (tail - 1 > line.first && !words[tail - 1].glued && Kinsoku.mayHang(words[tail - 1].text)) tail--
+            if (tail > line.last) return@forEachIndexed
+            val last = words[line.last]
+            val ink = starts[n] + line.sumOf { words[it].width.toDouble() }.toFloat() - last.width * (1f - Kinsoku.inkShare(last.text))
+            val over = ink - maxWidth - margin
+            if (over <= 0f) return@forEachIndexed
+            val body = (line.first until tail).filter { !words[it].glued }
+            val width = body.sumOf { words[it].width.toDouble() }.toFloat()
+            if (width <= 0f) return@forEachIndexed
+            val least = body.maxOf { MIN_SCALE / shrunk.getOrElse(it) { 1f } }
+            val scale = ((width - over) / width).coerceAtLeast(least).coerceAtMost(1f)
+            for (i in body) scales[i] = scale
         }
         return scales
     }
