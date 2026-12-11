@@ -5,7 +5,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Density
+import ca.danielpower.jstudy.core.KanaCounts
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,7 +23,7 @@ class HeldLineTest {
     fun aChapterNumberStaysWithTheTitleAndADotWithTheTextBeforeIt() {
         assertEquals("or read The Umbrella Thief\u00a03", heldLine("or read The Umbrella Thief 3"))
         assertEquals("or read Arrival\u00a09 first", heldLine("or read Arrival 9 first"))
-        assertEquals("Arrival\u00a0· 4 new words", heldLine("Arrival · 4 new words"))
+        assertEquals("Arrival\u00a0· 4\u00a0new\u00a0words", heldLine("Arrival · 4 new words"))
         assertEquals("or review 41 due", heldLine("or review 41 due"))
     }
 
@@ -31,6 +33,27 @@ class HeldLineTest {
         assertEquals("Keep reviewing\u00a0· 29\u00a0cards", heldLine("Keep reviewing · 29 cards"))
         assertEquals("Review\u00a0· 1\u00a0card", heldLine("Review · 1 card"))
         assertEquals("cards to go", heldLine("cards to go"))
+    }
+
+    @Test
+    fun everyCountStaysWithItsUnit() {
+        // At text size 2.0 the finish page's Next broke "3 / new words" (#1814) and Home's kana card "About / 1 minute" (#1813).
+        assertEquals("Next: 8. The konbini\u00a0· 3\u00a0new\u00a0words", heldLine("Next: 8. The konbini · 3 new words"))
+        assertEquals("15\u00a0kana to check\u00a0· About\u00a01\u00a0minute", heldLine("15 kana to check · About 1 minute"))
+        assertEquals("25\u00a0kana to check, 5\u00a0new\u00a0· About\u00a04\u00a0minutes", heldLine("25 kana to check, 5 new · About 4 minutes"))
+        assertEquals("Kana, then 12\u00a0words", heldLine("Kana, then 12 words"))
+        assertEquals("5 of about\u00a020\u00a0words today", heldLine("5 of about 20 words today"))
+        assertEquals("Sora's First Term continues: 3\u00a0new\u00a0chapters", heldLine("Sora's First Term continues: 3 new chapters"))
+        // Not a count: a chapter's number, or a word that only starts like a unit.
+        assertEquals("Next: 8. The konbini", heldLine("Next: 8. The konbini"))
+        assertEquals("3 newer things", heldLine("3 newer things"))
+    }
+
+    @Test
+    fun homesTimeIsWholeAtAnySize() {
+        // The kana card's time holds itself, as the review card's always has (#1813).
+        val line = checksThenWarmUpLine(KanaCounts(new = 0, check = 15, clear = 0, total = 46), row = 0)
+        assertTrue(line, line.substringAfter("· ").matches(Regex("About\u00a0\\d+\u00a0minutes?")))
     }
 
     @Test

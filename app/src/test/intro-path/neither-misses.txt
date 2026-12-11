@@ -9,7 +9,7 @@ Day 1
     Read Warm-up 3 · Sushi (kana-prologue/sushi): new kana さ し す せ そ, 16 asked, 1 missed; furigana on 0 of 0
     Home: Good for today · Warm-up 4 tomorrow · or one more warm-up (15 new kana today)
   19:00
-    Home: Kana practice · Kana · 15 kana to check · About 2 minutes · or one more warm-up
+    Home: Kana practice · Kana · 15 kana to check · About 2 minutes · or one more warm-up
     Kana: 15 asked, 0 missed; done page: 0 learned, 15 checked
     Home: Good for today · Warm-up 4 tomorrow · or one more warm-up (15 new kana today)
   End of day 1: kana 15 learning, 0 clear; 0 words started
@@ -25,13 +25,13 @@ Day 2
     Reviews: 4 right, 0 wrong; done
     Home: lesson Arrival 2 · Landed? (3 new words, lesson ～た)
   19:00
-    Home: Kana practice · Kana · 10 kana to check · About 1 minute · or read Arrival 2 first
+    Home: Kana practice · Kana · 10 kana to check · About 1 minute · or read Arrival 2 first
     Kana: 10 asked, 0 missed; done page: 0 learned, 10 checked
     Home: lesson Arrival 2 · Landed? (3 new words, lesson ～た)
   End of day 2: kana 25 learning, 0 clear; 2 words started
 Day 3
   09:00
-    Home: Kana practice · Kana · 25 kana to check, 5 new · About 4 minutes · or read Arrival 2 first
+    Home: Kana practice · Kana · 25 kana to check, 5 new · About 4 minutes · or read Arrival 2 first
     Kana: new kana は ひ ふ へ ほ, 41 asked, 1 missed; done page: 5 learned, 25 checked, offers 5 more
     Home: lesson Arrival 2 · Landed? (3 new words, lesson ～た)
     Read Arrival 2 · Landed? (arrival/narita): lesson ～た; 3 new cards: 着く 家 わかる; furigana on 3 of 3; romaji over 2 kana not practised (わ る)
@@ -49,14 +49,14 @@ Day 3
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: lesson Arrival 5 · Tokyo (3 new words, lesson は)
   19:00
-    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read Arrival 5 first
+    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read Arrival 5 first
     Kana: 5 asked, 0 missed; done page: 0 learned, 5 checked
     Reviews (after kana): 1 right, 0 wrong; done
     Home: lesson Arrival 5 · Tokyo (3 new words, lesson は)
   End of day 3: kana 30 learning, 0 clear; 11 words started
 Day 4
   09:00
-    Home: Kana practice · Kana · 30 kana to check, 8 new · About 6 minutes · or read Arrival 5 first
+    Home: Kana practice · Kana · 30 kana to check, 8 new · About 6 minutes · or read Arrival 5 first
     Kana: new kana ま み む め も や ゆ よ, 56 asked, 2 missed; done page: 8 learned, 30 checked, offers 5 more (That's today's 8 new kana. 5 more adds checks over the next few days.)
     Home: lesson Arrival 5 · Tokyo (3 new words, lesson は) · or review 5 due
     Read Arrival 5 · Tokyo (arrival/tokyo): lesson は; 3 new cards: ビル 高い 大きい; furigana on 6 of 6; romaji over 6 kana not practised (だ ビ ル が わ る)
@@ -74,14 +74,14 @@ Day 4
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next Arrival 8 · The konbini (3 new words)
   19:00
-    Home: Today's practice · Kana, then 1 word · 8 kana to check · About 1 minute · or read Arrival 8 first
+    Home: Today's practice · Kana, then 1 word · 8 kana to check · About 1 minute · or read Arrival 8 first
     Kana: 8 asked, 0 missed; done page: 0 learned, 8 checked
     Reviews (after kana): 1 right, 0 wrong; done
     Home: next Arrival 8 · The konbini (3 new words)
   End of day 4: kana 23 learning, 15 clear; 19 words started
 Day 5
   09:00
-    Home: Kana practice · Kana · 23 kana to check, 8 new · About 6 minutes · or read Arrival 8 first
+    Home: Kana practice · Kana · 23 kana to check, 8 new · About 6 minutes · or read Arrival 8 first
     Kana: new kana ら り る れ ろ わ を ん, 49 asked, 2 missed; done page: 8 learned, 23 checked, offers 1 more (That's today's 8 new kana. 1 more adds checks over the next few days.)
     Home: next Arrival 8 · The konbini (3 new words) · or review 14 due
     Read Arrival 8 · The konbini (arrival/the-konbini): 3 new cards: コンビニ いらっしゃいませ いい; furigana on 6 of 6; romaji over 7 kana not practised (だ コ ン ビ ニ っ しゃ)
@@ -97,14 +97,14 @@ Day 5
     Reviews: 2 right, 1 wrong; done, 1 learning left for later
     Home: lesson Arrival 11 · The room (3 new words, lesson の)
   19:00
-    Home: Today's practice · Kana, then 1 word · 8 kana to check · About 1 minute · or read Arrival 11 first
+    Home: Today's practice · Kana, then 1 word · 8 kana to check · About 1 minute · or read Arrival 11 first
     Kana: 8 asked, 0 missed; done page: 0 learned, 8 checked
     Reviews (after kana): 1 right, 0 wrong; done
     Home: lesson Arrival 11 · The room (3 new words, lesson の)
   End of day 5: kana 21 learning, 25 clear; 24 words started
 Day 6
   09:00
-    Home: Kana practice · Kana · 21 kana to check, 1 new · About 3 minutes · or read Arrival 11 first
+    Home: Kana practice · Kana · 21 kana to check, 1 new · About 3 minutes · or read Arrival 11 first
     Kana: kana lesson small_tsu, new kana っ, 26 asked, 1 missed; done page: 1 learned, 21 checked, offers 5 more
     Home: lesson Arrival 11 · The room (3 new words, lesson の) · or review 14 due
     Read Arrival 11 · The room (arrival/the-room): lesson の; 3 new cards: 部屋 外 よろしく; furigana on 7 of 7; romaji over 10 kana not practised (ア レ ッ ク ス だ で しょ ユ キ)
@@ -122,14 +122,14 @@ Day 6
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: lesson Arrival 14 · Ramen? (3 new words, lesson ～たい)
   19:00
-    Home: Today's practice · Kana, then 1 word · 1 kana to check · About 1 minute · or read Arrival 14 first
+    Home: Today's practice · Kana, then 1 word · 1 kana to check · About 1 minute · or read Arrival 14 first
     Kana: 1 asked, 0 missed; done page: 0 learned, 1 checked
     Reviews (after kana): 1 right, 0 wrong; done
     Home: lesson Arrival 14 · Ramen? (3 new words, lesson ～たい)
   End of day 6: kana 17 learning, 30 clear; 33 words started
 Day 7
   09:00
-    Home: Kana practice · Kana · 17 kana to check, 5 new · About 4 minutes · or read Arrival 14 first
+    Home: Kana practice · Kana · 17 kana to check, 5 new · About 4 minutes · or read Arrival 14 first
     Kana: kana lesson katakana, new kana ア イ ウ エ オ, 33 asked, 1 missed; done page: 5 learned, 17 checked, offers 5 more
     Home: lesson Arrival 14 · Ramen? (3 new words, lesson ～たい) · or review 19 due
     Read Arrival 14 · Ramen? (arrival/ramen): lesson ～たい; 3 new cards: ラーメン 食べる 向こう; furigana on 8 of 8; romaji over 5 kana not practised (ラ ー メ ン べ)
@@ -147,7 +147,7 @@ Day 7
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next Ramen Night 2 · Hand it over (2 new words)
   19:00
-    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read Ramen Night 2 first
+    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read Ramen Night 2 first
     Kana: 5 asked, 0 missed; done page: 0 learned, 5 checked
     Reviews (after kana): 1 right, 0 wrong; done
     Home: next Ramen Night 2 · Hand it over (2 new words)
