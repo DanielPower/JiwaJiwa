@@ -147,4 +147,86 @@ class GlossTest {
         assertNull(Gloss.pinned(abiru, "to take (a shower)"))
         assertNull(Gloss.pinned(abiru, "to take a shower"))
     }
+
+    @Test
+    fun `a Latin name's note goes, nested brackets and lead-ins too`() {
+        assertEquals("watermelon", Gloss.withoutLatin("watermelon (Citrullus lanatus)"))
+        assertEquals("cat", Gloss.withoutLatin("cat (esp. the domestic cat, Felis catus)"))
+        assertEquals("dog", Gloss.withoutLatin("dog (Canis (lupus) familiaris)"))
+        assertEquals("fox", Gloss.withoutLatin("fox (esp. the red fox, Vulpes vulpes)"))
+        assertEquals("deer", Gloss.withoutLatin("deer (esp. the sika deer, Cervus nippon)"))
+        assertEquals("tanuki", Gloss.withoutLatin("tanuki (Nyctereutes procyonoides)"))
+        assertEquals("sea bream", Gloss.withoutLatin("sea bream (esp. Pagrus major)"))
+        assertEquals("Japanese apricot", Gloss.withoutLatin("Japanese apricot (Prunus mume)"))
+        assertEquals("tuna", Gloss.withoutLatin("tuna (Thunnus spp.; esp. the Pacific bluefin)"))
+        assertEquals("Chinese cabbage", Gloss.withoutLatin("Chinese cabbage (Brassica rapa var. pekinensis)"))
+        assertEquals("kaki seed", Gloss.withoutLatin("kaki (Diospyros kaki) seed"))
+        assertEquals("", Gloss.withoutLatin("(Felis catus)"))
+    }
+
+    @Test
+    fun `notes that name places, peoples and periods stay`() {
+        for (gloss in listOf(
+            "ruffian palanquin bearer (Edo period)", "living room (Western style)", "hangul (Korean script)",
+            "Gunma Prefecture (Kanto area)", "(Heian era) monk-soldiers", "torii (Shinto shrine archway)",
+            "chief priest (of a Shinto shrine)", "egg hunt (Easter game)", "AND (Boolean operator)",
+            "curry (esp. Japanese curry)", "high quality hemp cloth (Okinawa prefecture)", "to be (of animate objects)",
+            "window with an ultra-fine lattice (Kyoto townhouses)", "(not) at all",
+        )) assertEquals(gloss, Gloss.withoutLatin(gloss))
+    }
+
+    @Test
+    fun `a long definition after a plain gloss goes`() {
+        assertEquals(listOf("sushi"), Gloss.tidy(listOf("sushi", "range of dishes made with vinegared rice combined with fish, vegetables, egg, etc.")))
+        assertEquals(listOf("uchiwa"), Gloss.tidy(listOf("uchiwa", "type of traditional Japanese handheld fan")))
+        assertEquals(listOf("rice-sugar"), Gloss.tidy(listOf("rice-sugar", "sugar made from the starch of rice, potatoes, etc.")))
+    }
+
+    @Test
+    fun `a long definition stays when nothing plain comes before it`() {
+        val only = listOf("range of dishes made with vinegared rice combined with fish, vegetables, egg, etc.")
+        assertEquals(only, Gloss.tidy(only))
+        val first = listOf("type of traditional Japanese handheld fan", "uchiwa")
+        assertEquals(first, Gloss.tidy(first))
+    }
+
+    @Test
+    fun `short lists ending etc and the uses of a counter aren't long definitions`() {
+        val toes = listOf("toes", "tips of the toes", "toe of a shoe, sock, etc.")
+        assertEquals(toes, Gloss.tidy(toes))
+        val counter = listOf("counter for large animals (e.g. head of cattle)", "counter for insects in a collection", "counter for helmets, masks, etc.")
+        assertEquals(counter, Gloss.tidy(counter))
+        val etc = listOf("et cetera", "etc.", "and the like")
+        assertEquals(etc, Gloss.tidy(etc))
+    }
+
+    @Test
+    fun `a definition stays after a gloss that is only the word's name in romaji`() {
+        val shochu = listOf("shochu", "Japanese spirit distilled from sweet potatoes, rice, etc.")
+        assertEquals(shochu, Gloss.tidy(shochu, "しょうちゅう"))
+        assertEquals(listOf("shochu"), Gloss.tidy(shochu))
+        val macrons = listOf("shōchū", "Japanese spirit distilled from sweet potatoes, rice, etc.")
+        assertEquals(macrons, Gloss.tidy(macrons, "しょうちゅう"))
+        val ramune = listOf("ramune", "type of lemon soda sold in a Codd-neck bottle")
+        assertEquals(ramune, Gloss.tidy(ramune, "ラムネ"))
+        val sensei = listOf("sensei", "title or form of address for a teacher, master, doctor, lawyer, etc.")
+        assertEquals(sensei, Gloss.tidy(sensei, "せんせい"))
+        // 飴's rice-sugar is no name of あめ.
+        assertEquals(listOf("rice-sugar"), Gloss.tidy(listOf("rice-sugar", "sugar made from the starch of rice, potatoes, etc."), "あめ"))
+    }
+
+    @Test
+    fun `a verb's meaning and a short list ending etc are second meanings, not definitions`() {
+        val desk = listOf("to sit at a desk (to study)", "to be at one's desk", "to set to work on revision, homework, etc.")
+        assertEquals(desk, Gloss.tidy(desk))
+        val slate = listOf("clean slate", "lack of prior opinion, positions, etc.")
+        assertEquals(slate, Gloss.tidy(slate))
+        assertEquals(listOf("oh", "ho"), Gloss.tidy(listOf("oh", "ho", "exclamation of surprise, admiration, etc.")))
+    }
+
+    @Test
+    fun `a sense is never left empty`() {
+        assertEquals(listOf("(Felis catus)"), Gloss.tidy(listOf("(Felis catus)")))
+        assertEquals(listOf("cat", "feline"), Gloss.tidy(listOf("cat (esp. the domestic cat, Felis catus)", "feline")))
+    }
 }

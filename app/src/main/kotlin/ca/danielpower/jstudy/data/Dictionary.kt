@@ -55,7 +55,7 @@ data class Word(
      * Every meaning a screen shows for the word, with the stories' pins ([StoryGloss], #808):
      * cards, the end page, the word's page, the pane, rows and kana examples all go through it.
      */
-    val meanings: StoryGloss by lazy { StoryGloss(senses.map { it.glosses }, storySenseIndex, storyGloss, SenseNotes.byWord[id]) }
+    val meanings: StoryGloss by lazy { StoryGloss(senses.map { it.glosses }, storySenseIndex, storyGloss, SenseNotes.byWord[id], kana) }
 
     /**
      * The sense the stories teach: the one a chapter pins (うまい, delicious,
@@ -274,7 +274,7 @@ class Dictionary internal constructor(
                             secondary = if (showsKanji) kana else kanji,
                             kana = kana,
                             jlpt = c.getInt(5),
-                            meanings = StoryGloss(listOfNotNull(c.getString(6)?.let(::strings))),
+                            meanings = StoryGloss(listOfNotNull(c.getString(6)?.let(::strings)), reading = kana),
                         ),
                     )
                 }
@@ -292,7 +292,7 @@ class Dictionary internal constructor(
             }
         }
         return rows.map { row ->
-            senses[row.id]?.let { row.copy(meanings = StoryGloss(it, storySenses[row.id], storyGlosses[row.id])) } ?: row
+            senses[row.id]?.let { row.copy(meanings = StoryGloss(it, storySenses[row.id], storyGlosses[row.id], reading = row.kana)) } ?: row
         }
     }
 
@@ -322,7 +322,7 @@ class Dictionary internal constructor(
             val all = senses[row.id]
             val pinned = storySenses.getOrDefault(row.id, 0) > 0 || row.id in storyGlosses
             val sense = all?.let { m.senseIn(it, pinned, row.display) }
-            val meanings = if (sense == null) row.meanings else StoryGloss(all, sense, m.gloss)
+            val meanings = if (sense == null) row.meanings else StoryGloss(all, sense, m.gloss, reading = row.kana)
             row.copy(display = title, secondary = secondary, meanings = meanings)
         }
     }

@@ -1,5 +1,10 @@
 package ca.danielpower.jstudy.core
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonPrimitive
+import java.io.File
+import java.sql.DriverManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -80,5 +85,39 @@ class CardFrontsTest {
             .filterValues { ids -> ids.size > 1 && ids.none { tools.cardQuestion(it).startsWith("counter for") } }
             .filterValues { ids -> ids.any { it !in SenseNotes.byWord } }
         assertEquals(emptyMap(), bare, "foundation cards written alike, with nothing to tell them apart (see SenseNotes)")
+    }
+
+    /** Whether [text], or a bracketed note in it, gives a Latin name ([Gloss.latinName]): "cat (Felis catus)". */
+    private fun latin(text: String): Boolean =
+        Gloss.latinName(text) || Regex("""\(([^()]*(?:\([^()]*\)[^()]*)*)\)""").findAll(text).any { Gloss.latinName(it.groupValues[1]) }
+
+    /** A card names a cat, not Felis catus (#1785): both sides, for every word any chapter has, warm-ups and library too. */
+    @Test
+    fun `no story word's card shows a Latin name`() {
+        val ids = tools.catalog.chapters.flatMap { tools.text.getValue(it.second.story.id).flatten() }.mapNotNull { it.wordId }.toSortedSet()
+        val named = ids.flatMap { id ->
+            val gloss = tools.cardGloss(id)
+            listOf(gloss.brief(keepNotes = true), gloss.brief()).filter(::latin).map { "$id: $it" }
+        }.distinct()
+        assertEquals("", named.joinToString("\n"), "card sides with a Latin name (see Gloss.tidy)")
+    }
+
+    /** Any word can have a card (a reading level, an import), so none in the dictionary asks with a Latin name in a note. */
+    @Test
+    fun `no card question in the dictionary has a Latin name in its notes`() {
+        tools
+        val db = StoryTools.dictionary(File(".."))
+        val named = mutableListOf<String>()
+        DriverManager.getConnection("jdbc:sqlite:${db.path}").use { sql ->
+            sql.createStatement().executeQuery("SELECT word_id, gloss FROM sense WHERE ord = 0").use { r ->
+                while (r.next()) {
+                    val glosses = Json.parseToJsonElement(r.getString(2)).jsonArray.map { it.jsonPrimitive.content }
+                    val question = StoryGloss(listOf(glosses)).brief(keepNotes = true)
+                    // A gloss that is a Latin name and nothing else stays: a sense is never left empty.
+                    if (question != Gloss.withoutLatin(question)) named += "${r.getLong(1)}: $question"
+                }
+            }
+        }
+        assertEquals("", named.joinToString("\n"), "card questions with a Latin name in a note (see Gloss.tidy)")
     }
 }

@@ -11,6 +11,9 @@ package ca.danielpower.jstudy.core
  * the word's page and the reader's pane list senses with [glosses]; the Dictionary's
  * and a kanji page's rows show [row]; a kana lesson's example, for a word not met yet, shows [unmet].
  * A screen that showed a meaning any other way could miss a pin.
+ *
+ * Every one of them but the word's page shows a sense as [Gloss.tidy] leaves it (#1785): no Latin names, and
+ * no long definition after a plain gloss. The word's page ([glosses]) keeps the dictionary's text whole.
  */
 class StoryGloss(
     /** Each sense's glosses, in the dictionary's order. */
@@ -20,6 +23,8 @@ class StoryGloss(
     val pin: String? = null,
     /** Who says the word, for a pronoun ([SenseNotes]): 俺 is "I; me (male, casual)". */
     val note: SenseNotes.Note? = null,
+    /** The word's kana, so [Gloss.tidy] keeps the definition after a gloss that is only its name in romaji. */
+    val reading: String? = null,
 ) {
     /** The sense the stories teach, from 0: the pinned one, else the first. Null only for a word with no senses. */
     val sense: Int? = pinnedSense?.takeIf { it in senses.indices } ?: 0.takeIf { senses.isNotEmpty() }
@@ -33,13 +38,16 @@ class StoryGloss(
      * or, for a pronoun's sense, its [note] in their place.
      */
     fun brief(keepNotes: Boolean = false): String =
-        pin ?: shownNote?.text ?: sense?.let { Gloss.brief(senses[it], keepNotes) }.orEmpty()
+        pin?.let(::shown) ?: shownNote?.text ?: sense?.let { Gloss.brief(Gloss.tidy(senses[it], reading), keepNotes) }.orEmpty()
 
     /** A pronoun's [note] when [brief] shows it: a card's back puts it on a quiet line under the meaning. */
     val shownNote: SenseNotes.Note? get() = note?.takeIf { pin == null && it.sense == sense }
 
     /** What [brief] cuts short: the pinned gloss alone, else the story's sense. */
-    fun toBrief(): List<String> = pin?.let(::listOf) ?: sense?.let(senses::get).orEmpty()
+    fun toBrief(): List<String> = pin?.let { listOf(shown(it)) } ?: sense?.let { Gloss.tidy(senses[it], reading) }.orEmpty()
+
+    /** A pinned gloss as a screen shows it: the dictionary's, so without a Latin name ([Gloss.withoutLatin]). */
+    private fun shown(pin: String): String = Gloss.withoutLatin(pin).ifEmpty { pin }
 
     /**
      * Sense [index]'s glosses as the word's page and the reader's pane list them: whole, with the
@@ -55,8 +63,11 @@ class StoryGloss(
      * Sense [index]'s glosses as the reader's pane lists them: as [glosses], with a pronoun's [note] in place of
      * the glosses it stands for, "I; me (male, casual)", where the word's page has the sense's own note.
      * A pinned gloss that leads in their place (a chapter pinning 私's "me") leaves the note out, as the card does.
+     * The note is matched against the dictionary's glosses; what the pane shows is [Gloss.tidy]'s.
      */
-    fun paneGlosses(index: Int): List<String> {
+    fun paneGlosses(index: Int): List<String> = Gloss.tidy(noted(index), reading)
+
+    private fun noted(index: Int): List<String> {
         val all = glosses(index)
         val n = note?.takeIf { it.sense == index && all.take(it.glosses.size) == it.glosses } ?: return all
         // A plain wording with no note (#1656) keeps every other gloss after it, unless it [replaces] them, as a
@@ -93,9 +104,9 @@ class StoryGloss(
      */
     fun paneLines(limit: Int = 3, alone: Boolean = false): List<Pair<Int?, List<String>>> {
         val story = sense ?: return emptyList()
-        val own = pin?.takeIf { alone }?.let { p -> pinAt?.let { senses[story][it] } ?: p }
+        val own = pin?.takeIf { alone }?.let { p -> shown(pinAt?.let { senses[story][it] } ?: p) }
             ?: return pane(limit).map { (number, i) -> number to paneGlosses(i) }
-        val plain = StoryGloss(senses, note = note)
+        val plain = StoryGloss(senses, note = note, reading = reading)
         val order = listOf(story) + senses.indices.filter { it != story }
         return listOf(null to listOf(own)) + order.take(limit - 1).map { i -> i.takeIf { senses.size > 1 } to plain.paneGlosses(i) }
     }
@@ -124,13 +135,13 @@ class StoryGloss(
     /**
      * A row in the Dictionary or on a kanji page: the meaning it leads with, and the first sense after it,
      * quieter, when that's another one (#363). Before a chapter you've read has the word ([met] false), the
-     * dictionary's first sense as it is; after, the story's sense, its pinned gloss first.
+     * dictionary's first sense; after, the story's sense, its pinned gloss first; either as [Gloss.tidy] leaves it.
      */
     fun row(met: Boolean): Pair<String, String?> {
-        val first = senses.firstOrNull().orEmpty().joinToString("; ")
+        val first = senses.firstOrNull()?.let { Gloss.tidy(it, reading) }.orEmpty().joinToString("; ")
         val story = sense ?: return first to null
         if (!met || (story == 0 && (pinAt ?: 0) == 0)) return first to null
-        return glosses(story).joinToString("; ") to first.takeIf { story != 0 }
+        return Gloss.tidy(glosses(story), reading).joinToString("; ") to first.takeIf { story != 0 }
     }
 
     /**
@@ -138,5 +149,5 @@ class StoryGloss(
      * stories' pins, which say what one line needed (そんな is "such", not "no way!"). A kana lesson's
      * example word says it, without notes (Lesson Planner, #808).
      */
-    fun unmet(): String? = senses.firstOrNull()?.firstOrNull()
+    fun unmet(): String? = senses.firstOrNull()?.let { Gloss.tidy(it, reading) }?.firstOrNull()
 }

@@ -125,4 +125,32 @@ class StoryGlossTest {
         assertNull(StoryGloss(emptyList()).unmet())
         assertEquals(emptyList(), StoryGloss(emptyList()).pane())
     }
+
+    /** 狐 and 寿司, as the dictionary has them (#1785). */
+    private val fox = listOf(listOf("fox (esp. the red fox, Vulpes vulpes)"), listOf("fox (i.e. a sly person)"))
+    private val sushi = listOf(listOf("sushi", "range of dishes made with vinegared rice combined with fish, vegetables, egg, etc."))
+
+    @Test
+    fun `cards, the pane and Dictionary rows show no Latin name or long definition, and the word's page keeps them`() {
+        val gloss = StoryGloss(fox)
+        assertEquals("fox", gloss.brief())
+        assertEquals("fox", gloss.brief(keepNotes = true))
+        assertEquals(listOf(0 to listOf("fox"), 1 to listOf("fox (i.e. a sly person)")), gloss.paneLines())
+        assertEquals("fox" to null, gloss.row(met = false))
+        assertEquals("fox", gloss.unmet())
+        assertEquals(listOf("fox (esp. the red fox, Vulpes vulpes)"), gloss.glosses(0))
+        val rice = StoryGloss(sushi)
+        assertEquals("sushi", rice.brief(keepNotes = true))
+        assertEquals(listOf("sushi"), rice.paneGlosses(0))
+        assertEquals("sushi" to null, rice.row(met = true))
+        assertEquals(sushi[0], rice.glosses(0))
+    }
+
+    @Test
+    fun `a pin keeps matching the dictionary's gloss, and shows without its Latin name`() {
+        val pinned = StoryGloss(fox, pinnedSense = 0, pin = "fox (esp. the red fox, Vulpes vulpes)")
+        assertEquals("fox", pinned.brief(keepNotes = true))
+        assertEquals(listOf("fox"), pinned.paneLines(alone = true).first().second)
+        assertEquals("fox", StoryGloss(fox, pinnedSense = 0, pin = "fox").brief())
+    }
 }
