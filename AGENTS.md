@@ -285,6 +285,12 @@ Study and scheduling:
   take a day off)", pinned in Yuki's Song 8, its day-off
   lines pinned to that sense; 覚える "to remember (also: to memorize)"; and
   いただきます "thank you (said before eating)".
+  Family words in the library's stories say whose relative they mean too
+  (#1738): 息子 "son (usually my own)", 息子さん "son (someone else's)", the
+  same for 娘 and 娘さん; 妻 "wife (usually my own)", 奥さん "(usually someone
+  else's)"; 祖母 "grandmother (usually my own)", おばあさん "(also: old
+  woman)", as おじいさん is "grandfather (also: old man)"; and おばあちゃん
+  "granny; grandma", ばあちゃん "gran (more casual)".
   Every foundation card leads with one plain meaning (#1656, `SenseNotes`,
   where a note may be left out): the word a learner would say (曲 "song (a
   piece of music)", 新しい "new", 寂しい "lonely", not the dictionary's

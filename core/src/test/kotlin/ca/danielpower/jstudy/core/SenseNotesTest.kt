@@ -137,6 +137,27 @@ class SenseNotesTest {
     }
 
     @Test
+    fun `a family word's card says whose relative it is, apart from its polite partner`() {
+        // Skipped without the built dictionary, as StoryPathTest is (#1738).
+        BundledStories.tools().let { tools ->
+            val fronts = mapOf(
+                1404390L to "son (usually my own)", // 息子
+                1404400L to "son (someone else's)", // 息子さん
+                1531190L to "daughter (usually my own)", // 娘
+                1531200L to "daughter (someone else's)", // 娘さん
+                1294330L to "wife (usually my own)", // 妻
+                1179330L to "wife (usually someone else's)", // 奥さん
+                1396860L to "grandmother (usually my own)", // 祖母
+                1002330L to "grandmother (also: old woman)", // おばあさん
+                1002320L to "grandfather (also: old man)", // おじいさん
+                2009460L to "granny; grandma", // おばあちゃん
+                2009465L to "gran (more casual)", // ばあちゃん
+            )
+            for ((id, front) in fronts) assertEquals(front, tools.cardQuestion(id), "word $id")
+        }
+    }
+
+    @Test
     fun `cards ask what the line that teaches them means, and name the other use`() {
         // Skipped without the built dictionary, as StoryPathTest is (#1631, #1625, #1600).
         BundledStories.tools().let { tools ->

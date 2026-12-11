@@ -115,6 +115,20 @@ object SenseNotes {
         1191730L to Note(0, listOf("house", "residence", "dwelling", "home"), "any house", "house; home"), // 家 いえ
         // The sense the stories pin for cards (#1452).
         1227500L to Note(1, listOf("vacation", "holiday", "absence"), "from work or school", "day off; holiday; break"), // 休み
+        // The library's family pairs (#1738). The plain words are said of others too (先生の息子), but 息子さん and 娘さん
+        // only of someone else's.
+        1404390L to Note(0, listOf("son"), "usually my own"), // 息子
+        1404400L to Note(0, listOf("son"), "someone else's"), // 息子さん
+        1531190L to Note(0, listOf("daughter"), "usually my own"), // 娘
+        1531200L to Note(0, listOf("daughter"), "someone else's"), // 娘さん
+        1294330L to Note(0, listOf("wife"), "usually my own"), // 妻
+        1396860L to Note(0, listOf("grandmother"), "usually my own"), // 祖母
+        // おばあさん and おじいさん are as often any old woman or man.
+        1002330L to Note(0, listOf("grandmother"), "also: old woman"), // おばあさん
+        1002320L to Note(0, listOf("grandfather"), "also: old man"), // おじいさん
+        // The dictionary glosses these two alike; ばあちゃん drops the お.
+        2009460L to Note(0, listOf("granny", "grandma"), null), // おばあちゃん
+        2009465L to Note(0, listOf("granny", "grandma", "gran"), "more casual", "gran"), // ばあちゃん
         // お名前 is only ever someone else's (#1168).
         2853328L to Note(0, listOf("name"), "someone else's", "name", "(someone else's) name"), // お名前
         // The foundation card audit's pairs (#1566): cards whose English the dictionary gives alike, or nearly.
@@ -527,7 +541,8 @@ object SenseNotes {
         1159980L to Note(0, listOf("doctor"), null), // 医者
         1598550L to Note(0, listOf("to go out (e.g. on an excursion or outing)"), null, "to go out"), // 出かける
         1577280L to Note(4, listOf("free"), "not busy"), // 暇
-        1179330L to Note(0, listOf("wife"), "someone else's"), // 奥さん
+        // "usually": 木村さん says 僕の奥さん of his own wife.
+        1179330L to Note(0, listOf("wife"), "usually someone else's"), // 奥さん
         1218380L to Note(0, listOf("dangerous"), null), // 危ない
         1390020L to Note(0, listOf("river"), null), // 川
         1171010L to Note(0, listOf("right"), "the side"), // 右
