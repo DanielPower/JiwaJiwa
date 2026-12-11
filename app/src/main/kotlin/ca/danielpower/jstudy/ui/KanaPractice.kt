@@ -73,11 +73,16 @@ internal class KanaPractice(private val host: FlowHost) {
         val kana = repo.kanaCounts(now)
         // A new set closed at its intro today waits for Home's card, unless there's nothing else to do.
         val putOff = kanaSetPutOff == repo.clock().dayOf(now)
+        // Past the day's time the cards keep for tomorrow (#1412): the put-off set is all there is to do, and a way
+        // into the cards all the same is keeping on, as every other one is, so it never ends before its first card.
+        val ends = repo.pace(now).sittingEnds
         when {
-            kana == null -> beginReview()
-            kana.check > 0 -> beginKana(thenCards = true, withSet = !putOff)
-            kana.new > 0 && (!putOff || repo.cardsDue(now) == 0) -> beginKana(thenCards = true)
-            else -> beginReview()
+            kana != null && kana.check > 0 -> beginKana(thenCards = true, withSet = !putOff)
+            kana != null && kana.new > 0 && (!putOff || ends || repo.cardsDue(now) == 0) -> beginKana(thenCards = true)
+            else -> {
+                if (ends) repo.keepReviewing(now)
+                beginReview()
+            }
         }
     }
 
@@ -99,7 +104,8 @@ internal class KanaPractice(private val host: FlowHost) {
             kanaCheckedBefore = 0
             kanaLearnedBefore = 0
             sitting.start()
-            cardsAfter = if (thenCards) repo.session(at).asksLeft(at) else 0
+            // Not past the day's time, where the sitting ends at the kana (#1412).
+            cardsAfter = if (thenCards && !repo.pace(at).sittingEnds) repo.session(at).asksLeft(at) else 0
         }
         if (warmUp == null) kanaThenStory = null
         kanaThenCards = thenCards
@@ -265,7 +271,8 @@ internal class KanaPractice(private val host: FlowHost) {
                 chart = KanaChart(state, today),
                 later = counts.later,
                 more = done.more,
-                cardsNext = if (kanaThenCards) repo.sittingCardsNow(at) else 0,
+                // Not once the kana take the day's time: the cards' sitting would end at once, and they keep for tomorrow (#1412).
+                cardsNext = if (kanaThenCards && !repo.pace(at).sittingEnds) repo.sittingCardsNow(at) else 0,
                 offer = done.offer,
             ),
         )

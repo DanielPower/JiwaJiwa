@@ -91,6 +91,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ca.danielpower.jstudy.core.KEEP_REVIEWING
 import ca.danielpower.jstudy.core.CardCount
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.FuriganaMode
@@ -159,13 +160,14 @@ fun App(vm: AppViewModel, screen: Screen) {
                         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     }
                     is Screen.Home -> HomeScreen(screen.dashboard, vm)
-                    is Screen.ReviewTab -> ReviewTabScreen(screen.summary, vm)
+                    is Screen.ReviewTab -> ReviewTabScreen(screen.summary, vm, screen.keepReviewing)
                     is Screen.Review -> ReviewScreen(
                         screen,
                         ReviewActions(vm::reveal, vm::toggleFurigana, vm::answer, vm::sayWord, vm::openWord, vm::closeReview, vm::undoLast),
                     )
                     is Screen.Waiting -> WaitingScreen(screen, vm)
                     is Screen.Done -> DoneScreen(screen.summary, screen.moreProduction, screen.later, screen.firstKnown, vm::studyMore, vm::goHome)
+                    is Screen.DayEnd -> DayEndScreen(screen, vm::keepReviewing, vm::goHome, if (screen.canUndo) vm::undoLast else null)
                     is Screen.Settings -> SettingsScreen(
                         screen,
                         theme,
@@ -218,7 +220,7 @@ fun App(vm: AppViewModel, screen: Screen) {
 
 /** Today's cards, study days, and the way into a review session. */
 @Composable
-private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
+private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: String? = null) {
     // What the sitting takes, the words just read coming due too, as Home's card and the sitting's header count it (#1696).
     val dueNow = summary.newCards + summary.learning + summary.reviews
     val due = sittingCards(dueNow, summary.learningAhead.total)
@@ -337,7 +339,8 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
             PrimaryButton(onClick = vm::startStudy, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(kanaButton(kanaFirst), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    if (due > 0) Text("Kana first, then ${if (due == 1) "1 card" else "$due cards"}", fontSize = 12.sp)
+                    // Past the day's time the cards keep for tomorrow: the kana sitting ends at the kana (#1412).
+                    if (due > 0 && keepReviewing == null) Text("Kana first, then ${if (due == 1) "1 card" else "$due cards"}", fontSize = 12.sp)
                 }
             }
         } else if (beforeFirst && stop == null) {
@@ -356,8 +359,9 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
         } else if (beforeFirst) {
             // No button: nothing's left to push today.
         } else if (due > 0) {
+            // Past the day's time it's keeping on, so the sitting doesn't end before its first card (#1412).
             PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
-                Text("Start studying", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(keepReviewing ?: "Start studying", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1191,6 +1195,61 @@ internal fun DoneScreen(summary: Summary, moreProduction: Boolean, later: Int, f
             textAlign = TextAlign.Center,
             modifier = Modifier.saidPlainly(studyMoreLine(moreProduction)),
         )
+    }
+}
+
+/**
+ * A sitting ended at the day's time (#1412): Good for today under the 済, the reason and what keeps for tomorrow, the
+ * day's tally, then Home and, quieter, Keep reviewing, as the finish page offers its stop (#1531). The buttons stay at
+ * the foot and the rest scrolls above them, so at large text they're on the first screen as a finish page's main button
+ * is (#1495). The card's Undo stays at the top right while the answer that crossed the day's time can be taken back (#1295).
+ */
+@Composable
+internal fun DayEndScreen(state: Screen.DayEnd, onKeepReviewing: () -> Unit, onHome: () -> Unit, onUndo: (() -> Unit)? = null) {
+    val large = LocalDensity.current.fontScale >= 1.3f
+    Column(Modifier.fillMaxSize()) {
+        if (onUndo != null) {
+            // Where the card's Undo was, so the same tap finds it.
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
+                WashiIconButton(WashiIcons.Undo, "Undo", onUndo)
+            }
+        }
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            // Smaller at large text, so the reason isn't pushed off the first screen.
+            val seal = if (large) 56.dp else 88.dp
+            Box(
+                Modifier.size(seal).border(3.dp, MaterialTheme.colorScheme.primary, WashiShape).clearAndSetSemantics {},
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = if (large) 26.sp else 52.sp, color = MaterialTheme.colorScheme.primary)
+            }
+            // It takes the place of the card that was focused, so TalkBack moves here, not to where Right was (#1151).
+            Text(GOOD_FOR_TODAY, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center, modifier = Modifier.takesFocus().semantics { heading() })
+            state.firstKnown?.let { line ->
+                Text(
+                    wholeNames(line),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.washi.verdigris,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(line) },
+                )
+            }
+            Text(state.line, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            for (line in waitTally(state.summary)) Text(line, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+        }
+        Column(
+            Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 16.dp, top = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PrimaryButton(onClick = onHome, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Home", fontSize = 18.sp) }
+            if (state.left > 0) {
+                SecondaryButton(onClick = onKeepReviewing, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(KEEP_REVIEWING, fontSize = 18.sp) }
+            }
+        }
     }
 }
 

@@ -1090,7 +1090,8 @@ private fun NudgeCard(pace: Pace, onReview: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (pace.reviewsDue > 0) {
-                    SecondaryButton(onClick = onReview, modifier = Modifier.fillMaxWidth()) { Text("Review · ${pace.reviewsLabel}") }
+                    // Past the day's time, keeping on (#1412).
+                    SecondaryButton(onClick = onReview, modifier = Modifier.fillMaxWidth()) { Text(pace.keepReviewingLabel ?: "Review · ${pace.reviewsLabel}") }
                 }
             }
         }

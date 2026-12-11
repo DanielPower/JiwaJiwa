@@ -726,8 +726,13 @@ class HomeTest {
         // The easy read is the line wherever there is one (#1634).
         assertEquals(NextUp.Done(ch5, orRead = easy), Suggest.next(reviewed, 0, ch5, easy, anyRead = true))
         assertEquals(NextUp.Done(ch5, orRead = ch5), Suggest.next(reviewed, 0, ch5, null, anyRead = true))
-        // A few cards due again lead, as at the new-word stop, and the line doesn't blame new words.
-        assertEquals(NextUp.Review(3, backlog = false, orRead = easy, nextWouldPass = false, reason = StopReason.REVIEWS), Suggest.next(reviewed.copy(reviewsDue = 3), 3, ch5, easy, anyRead = true))
+        // Cards still due keep for tomorrow: a sitting started now would end at once (#1412), so Good for today leads.
+        assertEquals(NextUp.Done(ch5, orRead = easy), Suggest.next(reviewed.copy(reviewsDue = 3), 3, ch5, easy, anyRead = true))
+        // Once Keep reviewing is chosen they lead as the stop's card, and the line doesn't blame new words.
+        assertEquals(
+            NextUp.Review(3, backlog = false, orRead = easy, nextWouldPass = false, reason = StopReason.REVIEWS),
+            Suggest.next(reviewed.copy(reviewsDue = 3, keepReviewing = true), 3, ch5, easy, anyRead = true),
+        )
         // An easy read is never held back.
         assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 0), Suggest.next(reviewed, 0, null, easy, anyRead = true))
         // Past the new words as well, the new-word stop's easy read is the "or" line.
@@ -735,8 +740,8 @@ class HomeTest {
         // A little short, or with nothing read today however long the reviews, the chapter leads as ever.
         assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 0), Suggest.next(reviewed.copy(minutesToday = 40.0, readToday = false), 0, ch5, easy, anyRead = true))
         assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 0), Suggest.next(reviewed.copy(minutesToday = 19.9), 0, ch5, easy, anyRead = true))
-        // With a backlog too the reviews lead as the stop's card, so the stop holds on Home (#1620, #1655).
-        assertEquals(NextUp.Review(60, backlog = false, orRead = easy, nextWouldPass = false, reason = StopReason.REVIEWS), Suggest.next(reviewed.copy(reviewsDue = 60), 60, ch5, easy, anyRead = true))
+        // With a backlog too it's Good for today: the pile keeps for tomorrow, the most at risk first (#1412).
+        assertEquals(NextUp.Done(ch5, orRead = easy), Suggest.next(reviewed.copy(reviewsDue = 60), 60, ch5, easy, anyRead = true))
         // Back after days away, they're the welcome back's.
         assertTrue((Suggest.next(reviewed.copy(reviewsDue = 60), 60, ch5, easy, anyRead = true, daysAway = 7) as NextUp.Review).welcomeBack)
         // Short of the stop, a backlog leads as ever.

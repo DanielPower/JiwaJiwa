@@ -47,6 +47,7 @@ import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.ReadLevel
+import ca.danielpower.jstudy.data.Summary
 import ca.danielpower.jstudy.data.FuriganaSegment
 import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.data.RepositoryFixture
@@ -656,6 +657,20 @@ class ScreenSemanticsTest {
         compose.onNodeWithText("Show answer").performClick()
         compose.waitForIdle()
         assertNoUnlabelledTaps("Review card back")
+    }
+
+    @Test
+    fun `a sitting's end at the day's time names everything tappable, its title a heading (#1412)`() {
+        val summary = Summary(
+            newCards = 0, learning = 0, reviews = 0, streak = 3, activeToday = true, daysAhead = 0,
+            reviewedToday = 40, correctToday = 34, today = 100, answersPerDay = emptyMap(), readDays = emptySet(),
+            comingUp = List(7) { 0 }, started = true,
+        )
+        val end = Screen.DayEnd(summary, "You've done a full day's study. The other 12 cards keep for tomorrow.", left = 12)
+        compose.setContent { WithDefaultFonts { JStudyTheme(ThemeMode.LIGHT) { DayEndScreen(end, {}, {}) } } }
+        assertNoUnlabelledTaps("Sitting's end")
+        val heading = nodes().filter { SemanticsProperties.Heading in it.config }.map { it.said() }
+        assertEquals(listOf(GOOD_FOR_TODAY), heading)
     }
 
     @Test

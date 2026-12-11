@@ -21,6 +21,7 @@ import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.NextUp
+import ca.danielpower.jstudy.core.PageTime
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.data.RepositoryFixture
@@ -131,6 +132,29 @@ class SameLeadTest {
     }
 
     @Test
+    fun `past the day's time with reviews due, both stop, and every way into reviews is Keep reviewing and gives cards`() {
+        start(dayMinutes = 1)
+        // Yesterday's words are due, and 見る isn't in today's chapter, so some stay due once it's read: two minutes of
+        // reading take the day's one minute, so a sitting would end before its first card (#1412).
+        read("alpha/one", System.currentTimeMillis() - day)
+        fixture.repo.addReadTime(PageTime("alpha/two", 150, 2 * 60_000L), System.currentTimeMillis())
+        var keep: String? = null
+        assertSameLead("past the day's time, reviews due", finishing = "alpha/two") {
+            assertTrue("not past the day's time with reviews due: $it", it.sittingEnds && it.reviewsDue > 0)
+            keep = it.keepReviewingLabel
+            // The finish page offers them as Keep reviewing.
+            compose.onNodeWithText(keep!!).assertExists()
+        }
+        // The Review tab's button says so too, and gives cards, not Good for today at once.
+        vm.openReviewTab()
+        await<Screen.ReviewTab>()
+        compose.onNodeWithText(keep!!).performClick()
+        compose.waitUntil(5_000) { vm.screen.value !is Screen.ReviewTab }
+        assertTrue("Keep reviewing on the Review tab gave ${vm.screen.value}", vm.screen.value is Screen.Review)
+        assertTrue(fixture.repo.pace(System.currentTimeMillis()).keepReviewing)
+    }
+
+    @Test
     fun `while the story on your path waits on words`() {
         start(RepositoryFixture(waitsOnWords = true, teacher = true))
         read("alpha/one")
@@ -191,7 +215,7 @@ class SameLeadTest {
         if (SemanticsActions.OnClick !in card.config) {
             val said = texts(HOME_CARD)
             assertTrue("Home's card can't be tapped, and isn't the day's stop: $said", GOOD_FOR_TODAY.uppercase() in said)
-            return "$GOOD_FOR_TODAY, " + said.single { it.endsWith(" tomorrow") }
+            return "$GOOD_FOR_TODAY, " + said.single { it.endsWith(" tomorrow") && " keep" !in it }
         }
         compose.onNodeWithTag(HOME_CARD).performClick()
         compose.waitUntil(5_000) { vm.screen.value !is Screen.Home }

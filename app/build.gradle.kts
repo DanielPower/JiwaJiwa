@@ -235,6 +235,10 @@ findProperty("firstDays")?.let { mode ->
 findProperty("reviewLoad")?.let { mode ->
     tasks.withType<Test>().configureEach { systemProperty("jstudy.reviewLoad", mode.toString()) }
 }
+// -PloadDays=60 walks the gauge further, by hand, to see where the review load goes (#1412).
+findProperty("loadDays")?.let { days ->
+    tasks.withType<Test>().configureEach { systemProperty("jstudy.loadDays", days.toString()) }
+}
 
 // -PtesterPace=write walks the testers' two learners at their own paces to the day's stop (#1694), writing where it
 // came to app/build/tester-pace; run by hand.

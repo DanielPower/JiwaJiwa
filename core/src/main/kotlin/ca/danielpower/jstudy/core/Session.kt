@@ -51,6 +51,10 @@ data class Pace(
     val readToday: Boolean = false,
     /** Learning cards not due yet that a sitting started now takes as well ([CardsDue.ahead]): mostly the words just read, later today's too (#1705). */
     val reviewsAhead: Int = 0,
+    /** Keep reviewing was chosen today at a sitting's end ([sittingEnds]): the day's time no longer ends one. */
+    val keepReviewing: Boolean = false,
+    /** Seconds a card answer takes you ([SittingPace.cardSeconds]), with [secondsLeft] for the sitting's plan. */
+    val cardSeconds: Double = SittingPace.DEFAULT.cardSeconds,
 ) {
     /** The cards a review sitting takes now, as the finish page's Review button names them ([reviewCards], #1681). */
     val reviewsLabel get() = reviewCards(reviewsDue, reviewsAhead)
@@ -70,8 +74,11 @@ data class Pace(
     /** Reviews due that would take half the day ([dayMinutes]): about 50 at the default 20 minutes. */
     val pile get() = dayMinutes > 0 && reviewsDue > 0 && dueTime * 2 >= dayMinutes
 
-    /** A [pile] of reviews comes first, once something is read today ([readFirst]). */
-    val backlog get() = !readFirst && pile
+    /**
+     * A [pile] of reviews comes first, once something is read today ([readFirst]), until the day's time is used: then a
+     * sitting would end at once ([sittingEnds]), and what's due keeps for tomorrow.
+     */
+    val backlog get() = !readFirst && pile && !sittingEnds
 
     /**
      * The day's time is used (#1611, #1655): today's kana, word cards and reading together took the day's minutes
@@ -81,6 +88,56 @@ data class Pace(
      */
     val reviewsTookDay get() = dayMinutes > 0 && readToday && minutesToday >= dayMinutes
     val nudge get() = atLimit || backlog
+
+    /**
+     * A review sitting ends at the day's time (#1412): once it's used ([reviewsTookDay]), the sitting stops after the card
+     * being answered, with Good for today, and a sitting started then stops before its first. The stop is soft: Keep
+     * reviewing carries on, for the rest of the day ([keepReviewing]). What's left is due tomorrow, the most at risk
+     * first ([StudySession]). A sitting of 100 answers after the first chapter had run a beginner's day to 35 minutes.
+     * Home and the finish page agree: neither leads with reviews a sitting would end at once ([today]).
+     */
+    val sittingEnds get() = reviewsTookDay && !keepReviewing
+
+    /**
+     * Seconds of the day's time left, by which a sitting asks today's new words still in their learning steps
+     * ([StudySession.next]); null when no day's time will end it (the guide off, nothing read yet, or kept reviewing).
+     */
+    val secondsLeft: Double? get() =
+        if (dayMinutes > 0 && readToday && !keepReviewing) ((dayMinutes - minutesToday) * 60).coerceAtLeast(0.0) else null
+
+    /**
+     * The cards a sitting started now takes, due and ahead ([reviewsLabel]): the one count of what's left that the sitting's
+     * end, Home's Good for today and every Keep reviewing give, in cards. The words just read, still in their learning
+     * steps, count from the start, so Home's count doesn't grow after the end as they come due.
+     */
+    val reviewsLeft get() = reviewsDue + reviewsAhead
+
+    /**
+     * Every way into reviews past the day's time ([sittingEnds]) is Keep reviewing, as choosing reviews then is
+     * (#1412): Home's card and "or" line, the Read tab's nudge, the Review tab and the finish page all say so, and a
+     * sitting started from any of them carries on rather than ending before its first card. Null short of it.
+     */
+    val keepReviewingLabel: String? get() = if (sittingEnds) "$KEEP_REVIEWING · ${cards(reviewsLeft)}" else null
+
+    /**
+     * The line under Good for today when a sitting ends at the day's time ([sittingEnds]), [reviewsLeft] still to do,
+     * giving the reason Home and the finish page give for the stop before the chapter you're on, [adding] new words
+     * ([today], #1649): a full day's study (#1680), or the new words when that chapter would pass the guide. [answered]
+     * is whether the sitting answered a card, so "the other" has something to refer to.
+     */
+    fun sittingEndLine(adding: Int = 0, answered: Boolean = true): String {
+        val reason = today(adding).reason ?: StopReason.REVIEWS
+        val why = if (reason == StopReason.NEW_WORDS) endLine(reason, adding)!!.substringBefore(". ").removeSuffix(".") + "." else "You've done a full day's study."
+        val left = reviewsLeft
+        return when {
+            left == 0 -> why
+            !answered -> "$why ${cards(left)} ${if (left == 1) "keeps" else "keep"} for tomorrow."
+            left == 1 -> "$why The last card keeps for tomorrow."
+            else -> "$why The other $left cards keep for tomorrow."
+        }
+    }
+
+    private fun cards(n: Int) = if (n == 1) "1 card" else "$n cards"
 
     /**
      * The meter's count. The limit is a guide, so within it "5 of about 20 words today" and past it only
@@ -111,7 +168,9 @@ data class Pace(
         // with a backlog or with no Next. Good for today is otherwise the end of the day, so what's under it stays quiet (#1531).
         // With a Next they lead only for a backlog, never for the new-word limit alone (#282).
         val offerReviews = (nudge || stop) && due > 0
-        val reviewsFirst = offerReviews && (!hasNext || backlog)
+        // Once the day's time is used a sitting would end at once ([sittingEnds]), so reviews never lead then: they're
+        // offered as Keep reviewing ([DayStop.keepReviewing]).
+        val reviewsFirst = offerReviews && !sittingEnds && (!hasNext || backlog)
         val lead = when {
             reviewsFirst -> StopLead.REVIEWS
             !hasNext -> StopLead.NONE
@@ -139,12 +198,14 @@ data class Pace(
                 else -> ReviewsAs.OUTLINED
             },
             // Home's card at the stop is the reviews when any are due, not Good for today: the stop is only about new
-            // words, so the two screens differ there on purpose (#1542).
+            // words, so the two screens differ there on purpose (#1542). Not once the day's time is used, where the sitting
+            // would end at once ([sittingEnds]): the reviews keep for tomorrow.
             homeLead = when {
                 !stop -> StopLead.NEXT
-                due > 0 -> StopLead.REVIEWS
+                due > 0 && !sittingEnds -> StopLead.REVIEWS
                 else -> StopLead.GOOD_FOR_TODAY
             },
+            keepReviewing = offerReviews && sittingEnds,
             easyRead = stop && !reviewsFirst && !warmUps,
             adding = adding,
             due = due,
@@ -237,6 +298,9 @@ fun reviewCards(due: Int, ahead: Int): String = if (due > 0 && ahead > 0) "${sit
  */
 fun sittingCards(due: Int, ahead: Int): Int = if (due > 0) due + ahead else due
 
+/** The way into reviews past the day's time ([Pace.keepReviewingLabel]), and the sitting's end's own button. */
+const val KEEP_REVIEWING = "Keep reviewing"
+
 /** What leads: the finish page's main button ([DayStop.lead]) or Home's card ([DayStop.homeLead]). */
 enum class StopLead { NONE, NEXT, GOOD_FOR_TODAY, REVIEWS }
 
@@ -283,6 +347,11 @@ data class DayStop(
     val adding: Int,
     /** The reviews a sitting would show now. */
     val due: Int = 0,
+    /**
+     * The reviews are offered past the day's time ([Pace.sittingEnds]): as "Keep reviewing", which carries on for the
+     * rest of the day, as the sitting's own end offers it.
+     */
+    val keepReviewing: Boolean = false,
 ) {
     /**
      * The over-limit sheet's main button, given whether an easy read is open (#1626): the calm way to stop, never a
@@ -291,7 +360,8 @@ data class DayStop(
      */
     fun sheetLead(easyRead: Boolean): SheetLead = when {
         easyRead -> SheetLead.EASY_READ
-        due > 0 -> SheetLead.REVIEWS
+        // Past the day's time a sitting would end before its first card, so reviews step aside (#1412).
+        due > 0 && !keepReviewing -> SheetLead.REVIEWS
         else -> SheetLead.GOOD_FOR_TODAY
     }
 
@@ -392,6 +462,12 @@ data class DailyLimits(
  * new cards alternate, spread evenly. When only learning cards remain, the
  * next one is shown early if it is due within [learnAheadMillis], as Anki does.
  *
+ * With a [clock], the sitting is planned so that ending it at the day's time ([Pace.sittingEnds], #1412) leaves the
+ * safest cards: reviews most at risk come first, overdue ones (carried over from an earlier day) and lapsed ones, the
+ * lowest retrievability first ([atRisk]); then the rest, the least safe first, with the new cards spread through them.
+ * Today's new words still in their learning steps come before all of them once the day's time left is only enough
+ * for their answers ([next]'s secondsLeft): a gap there costs the most.
+ *
  * With [random], reviews and new words come in a shuffled order, so cards
  * aren't always met in the same order or next to the same neighbours. So do
  * learning cards: each time, one is picked at random from those due (or, with
@@ -408,9 +484,17 @@ class StudySession(
     /** How many learning and relearning steps a card goes through, for [asksLeft]. */
     private val learningSteps: Int = Fsrs().learningStepsMinutes.size,
     private val relearningSteps: Int = Fsrs().relearningStepsMinutes.size,
+    /** Plans the order by risk, as of [startedAt] (see above); without it, reviews in the order given. */
+    private val clock: StudyClock? = null,
+    startedAt: Long = 0,
+    fsrs: Fsrs = Fsrs(),
 ) {
+    private val today = clock?.dayOf(startedAt)
+
     private val main = ArrayDeque(
-        if (random == null) {
+        if (clock != null) {
+            byRisk(reviews, newCards, clock, startedAt, fsrs, random)
+        } else if (random == null) {
             interleave(reviews, newCards)
         } else {
             interleave(reviews.shuffled(random), newCards.shuffled(random))
@@ -485,10 +569,15 @@ class StudySession(
      * The card to show at [now], or null when nothing is due yet. A card just answered is never taken
      * early (#1291), so it's never asked twice in a row: with nothing else to show in between, a missed
      * card waits for its step (the wait screen), and one answered Right leaves the sitting, which ends.
+     *
+     * [secondsLeft] is the day's time left ([Pace.secondsLeft]), at [secondsPerAnswer] a card answer: once it's only
+     * enough for the answers today's new words still in their learning steps need, they're taken ahead of the reviews,
+     * within [learnAheadMillis], so they're asked before the sitting ends at the day's time (#1412).
      */
-    fun next(now: Long): Card? {
+    fun next(now: Long, secondsLeft: Double? = null, secondsPerAnswer: Double = SittingPace.DEFAULT.cardSeconds): Card? {
         val dueLearning = pick(learning.filter { it.dueAt <= now && (it.id != lastShownId || main.isEmpty()) })
         val card = dueLearning
+            ?: reserved(now, secondsLeft, secondsPerAnswer)
             ?: main.firstOrNull()
             ?: pick(learning.filter { it.dueAt <= now + learnAheadMillis && it.id != lastShownId })
         if (card == null) {
@@ -505,6 +594,23 @@ class StudySession(
         comesBackHint = card.id == hintId && !hintAnswered
         return card
     }
+
+    /** Whether [card] is a word started today still in its first learning steps: the ones a gap costs most. */
+    private fun todaysNew(card: Card) = today != null && card.state == CardState.LEARNING && card.introducedDay == today
+
+    /**
+     * Today's new words still in their steps, taken ahead (within [learnAheadMillis]) once the day's time left
+     * ([secondsLeft]) is only enough for the answers they need ([next]); never the card just shown.
+     */
+    private fun reserved(now: Long, secondsLeft: Double?, secondsPerAnswer: Double): Card? {
+        if (secondsLeft == null || main.isEmpty()) return null
+        val todays = learning.filter(::todaysNew)
+        if (todays.isEmpty() || secondsLeft > todays.sumOf(::asks) * secondsPerAnswer) return null
+        return pick(todays.filter { it.dueAt <= now + learnAheadMillis && it.id != lastShownId })
+    }
+
+    /** The cards still in this sitting, for the line saying how many keep for tomorrow when it ends at the day's time. */
+    val cardsLeft get() = main.size + learning.size
 
     /** The earliest of [cards] due, or with [random] any of them, but not the card just shown while another is there. */
     private fun pick(cards: List<Card>): Card? {
@@ -578,6 +684,34 @@ class StudySession(
             return if (due > 0) "$due due now, plus ${coming.total} coming due $by."
             else "${if (coming.total == 1) "This one comes" else "These ${coming.total} come"} due $by."
         }
+
+        /**
+         * [reviews] and [newCards] in the order a sitting that may end at the day's time asks them (#1412): the reviews
+         * [atRisk] first, the least likely to be recalled first; then the rest, the least safe first, with the new cards
+         * spread evenly through them, as they have nothing to forget. Retrievability is rounded to [RISK_STEP], and
+         * cards in a step come in a shuffled order with [random], so words met together don't come back in the order
+         * they were read (#336).
+         */
+        fun byRisk(reviews: List<Card>, newCards: List<Card>, clock: StudyClock, now: Long, fsrs: Fsrs = Fsrs(), random: Random? = null): List<Card> {
+            val today = clock.dayOf(now)
+            fun recall(c: Card): Double {
+                val s = c.stability ?: return 0.0
+                val last = c.lastReviewAt ?: return 0.0
+                return fsrs.retrievability(s, (today - clock.dayOf(last)).toInt())
+            }
+            fun ordered(cards: List<Card>) = (random?.let(cards::shuffled) ?: cards).sortedBy { Math.floor(recall(it) / RISK_STEP) }
+            val (risky, rest) = reviews.partition { atRisk(it, clock.startOf(today)) }
+            return ordered(risky) + interleave(ordered(rest), random?.let(newCards::shuffled) ?: newCards)
+        }
+
+        /**
+         * A review most at risk: overdue, carried over from an earlier day (due before [startOfToday]), or lapsed
+         * once already. These are asked first, so a sitting that ends at the day's time leaves the safest (#1412).
+         */
+        fun atRisk(card: Card, startOfToday: Long) = card.dueAt < startOfToday || card.lapses > 0
+
+        /** The step retrievability is rounded to when ordering by risk ([byRisk]). */
+        const val RISK_STEP = 0.02
 
         /** A learning card due within this long is shown now; the counts use the same window (#940). */
         const val LEARN_AHEAD_MILLIS = 20 * 60_000L

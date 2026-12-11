@@ -74,6 +74,11 @@ sealed interface NextUp<out T> {
          * the reviews: the next chapter is never locked by the stop, as Good for today offers it too (#1661, #1700).
          */
         val readOn: Candidate<T>? = null,
+        /**
+         * The reviews a kana sitting leading Home goes on to ([Suggest.kanaFirst]): none past the day's time, where they'd
+         * end at once and keep for tomorrow ([Pace.sittingEnds], #1412).
+         */
+        val afterKana: Int = due,
     ) : NextUp<T> {
         /** The chapter the card offers to read instead, on its "or" line: the easy read, else [readOn]. */
         val offers: Candidate<T>? get() = orRead ?: readOn
@@ -142,14 +147,17 @@ object Suggest {
         val stop = current?.let { pace.today(it.newWords, due = due) }
         val fits = current?.takeIf { stop?.homeLead == StopLead.NEXT }
         val back = daysAway >= AWAY_DAYS
+        // Past the day's time a kana sitting goes on to no cards: they'd end at once (#1412).
+        val afterTime = if (pace.sittingEnds) 0 else due
         // At the day's stop the reviews are the stop's card even with a backlog, so the stop holds on Home as it does on
         // the finish page (#1620): timed, half the day's 20 minutes is about the 20 words a day just started (#1655).
         val atStop = current != null && fits == null
         if ((pace.backlog && !atStop || back) && due > 0) {
-            return NextUp.Review(due, backlog = true, orRead = fits ?: nothingNew, welcomeBack = back, catchUp = overdue && !back)
+            return NextUp.Review(due, backlog = true, orRead = fits ?: nothingNew, welcomeBack = back, catchUp = overdue && !back, afterKana = afterTime)
         }
-        // Before the day's first chapter the kana sitting stops at the kana, and the chapter comes before the cards (#1412).
-        val afterKana = if (pace.readFirst) 0 else due
+        // Before the day's first chapter the kana sitting stops at the kana, and the chapter comes before the cards (#1412);
+        // so it does once the day's time is used, as a sitting of cards would end at once ([Pace.sittingEnds]).
+        val afterKana = if (pace.readFirst || pace.sittingEnds) 0 else due
         // A pile waiting on that chapter is named under it, in place of the story alongside, so it's never out of sight.
         val aside = alongside?.takeIf { it.item != fits?.item && !pace.pile }
         if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due, aside, afterKana)
@@ -170,7 +178,7 @@ object Suggest {
             }
         }
         if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due, afterKana = afterKana)
-        if (due > 0) return NextUp.Review(due, backlog = false, orRead = null)
+        if (due > 0) return NextUp.Review(due, backlog = false, orRead = null, afterKana = afterTime)
         return if (waiting != null) NextUp.Waiting(waiting) else NextUp.AllRead
     }
 
@@ -194,8 +202,8 @@ object Suggest {
             then = next.takeIf { it is NextUp.Review || it is NextUp.Read || it is NextUp.Done },
             reviews = when (next) {
                 is NextUp.Read -> next.afterKana
-                // Reviews leading go on after the kana in the same sitting (#842).
-                is NextUp.Review -> next.due
+                // Reviews leading go on after the kana in the same sitting (#842), unless past the day's time (#1412).
+                is NextUp.Review -> next.afterKana
                 else -> 0
             },
         )

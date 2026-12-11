@@ -71,6 +71,7 @@ import ca.danielpower.jstudy.core.englishBeside
 import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.FoundationDone
 import ca.danielpower.jstudy.core.KanaCourse
+import ca.danielpower.jstudy.core.KEEP_REVIEWING
 import ca.danielpower.jstudy.core.StoryTotals
 import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.Kana
@@ -242,8 +243,10 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 }
             }
             // At the stop reviews are a quiet link: a second outlined button beside Next made the end a menu (#1531).
+            // Past the day's time they're Keep reviewing, which a sitting started then would offer at once (#1412).
             if (review != null && !reviewFirst) {
-                if (day?.reviews == ReviewsAs.LINK) EndLink(reviewLabel(review), Modifier.align(Alignment.CenterHorizontally), vm::startReview)
+                if (day?.keepReviewing == true) EndLink(keepLabel(review), Modifier.align(Alignment.CenterHorizontally), vm::keepReviewing)
+                else if (day?.reviews == ReviewsAs.LINK) EndLink(reviewLabel(review), Modifier.align(Alignment.CenterHorizontally), vm::startReview)
                 else EndReview(review, vm, main = false)
             }
             // Home's pick past the limit, something with nothing new, and any new story this one opened. With the
@@ -375,6 +378,9 @@ internal fun easyReadButton(e: ChapterEntry) = "Read ${storyChapter(e)} · no ne
 
 /** "Review · 6 due", or "Review · 9 cards" with the words just read coming due too, as Home's card counts them (#1681). */
 private fun reviewLabel(review: Pace?) = "Review · ${review?.reviewsLabel}"
+
+/** The end page's reviews past the day's time ([DayStop.keepReviewing], #1412). */
+private fun keepLabel(review: Pace) = review.keepReviewingLabel ?: KEEP_REVIEWING
 
 /** A quiet way on under the end page's buttons: text alone, in the quieter ink. */
 @Composable
