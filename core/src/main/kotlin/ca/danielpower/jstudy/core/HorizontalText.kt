@@ -537,19 +537,25 @@ data class TextLine(val paragraph: Int, val words: IntRange)
 /**
  * A paragraph's lines, by word index, as [HorizontalText.spoken] breaks it.
  * With its speaker's name [above] the quote, [lines] starts with an empty
- * line, the name's own, so pages count it. [hanging], the quote starts beside
- * the name and its wrapped lines carry on from the margin, a character in.
+ * line, the name's own, so pages count it, and the quote is still set as
+ * speech under it: its 「 a character in from the margin, its wrapped lines a
+ * character further, never at the margin where they'd read as narration (#1752).
+ * [level], they're level with its 「, where a character further in would break
+ * badly (a line starting with って at the largest text).
  */
-data class SpokenLines(val lines: List<IntRange>, val above: Boolean, val hanging: Boolean = false) {
-    /** Where a wrapped line starts, for a name [column] wide in text [em] wide a character. */
-    fun wrapStart(column: Float, em: Float): Float = (if (above || hanging) 0f else column) + em
+data class SpokenLines(val lines: List<IntRange>, val above: Boolean, val level: Boolean = false) {
+    /** Where the quote's first line starts, for a name [column] wide in text [em] wide a character. */
+    fun firstStart(column: Float, em: Float): Float = if (above) em else column
+
+    /** Where a wrapped line starts: a character in from the quote's start, under the text after its 「, unless [level]. */
+    fun wrapStart(column: Float, em: Float): Float = firstStart(column, em) + if (level) 0f else em
 }
 
 /**
  * A paragraph's lines a sentence at a time, as [HorizontalText.sentenceLines] breaks it; the first sentence's
- * start with the name's empty line when it's [above], and later lines start from the margin when it's [hanging].
+ * start with the name's empty line when it's [above], and its wrapped lines are [level] with its 「 as [SpokenLines]'.
  */
-data class SentenceLines(val sentences: List<List<IntRange>>, val above: Boolean, val hanging: Boolean = false)
+data class SentenceLines(val sentences: List<List<IntRange>>, val above: Boolean, val level: Boolean = false)
 
 /** Line and page breaking for horizontal text, with the same rules as [VerticalText]. */
 object HorizontalText {
@@ -639,14 +645,14 @@ object HorizontalText {
 
     /**
      * The narrowest line a word in a paragraph may have to itself, [maxWidth] wide, its speaker's name [column]
-     * wide: the whole width for narration; for a quote, a character ([em]) less, as its wrapped lines start a
-     * character in once its name goes above it ([spoken]), which a word too wide beside the name makes it do.
+     * wide: the whole width for narration; for a quote, two characters ([em]) less, as with its name above it
+     * ([spoken]), which a word too wide beside the name makes it do, its wrapped lines start two characters in.
      * [sentences] (a warm-up's, [sentenceLines]) may stay beside the name, so they keep clear of it too.
      */
     fun wordRoom(maxWidth: Float, column: Float, em: Float, sentences: Boolean = false): Float = when {
         column <= 0f -> maxWidth
         sentences -> maxWidth - column - em
-        else -> maxWidth - em
+        else -> maxWidth - 2 * em
     }
 
     /** Pages of this many lines or fewer are large text's, where a page's leftover room is worth filling (#955); normal pages break between paragraphs only. */
@@ -654,9 +660,9 @@ object HorizontalText {
 
     /**
      * The fewest characters a wrapped line of a quote holds beside its
-     * speaker's name, a first line one more, else the name goes above it.
-     * At the largest text a quote beside ソラ held about six, and its lines
-     * ran on to pages of their own (#1469).
+     * speaker's name before the name may go above it, when that makes the
+     * quote shorter. At the largest text a quote beside ソラ held about six,
+     * and its lines ran on to pages of their own (#1469).
      */
     const val MIN_QUOTE = 8
 
@@ -667,47 +673,41 @@ object HorizontalText {
      * Breaks a line of dialogue whose speaker's name takes [column] of the
      * first line, in text [em] wide a character. As a script prints it, the
      * quote starts beside the name and wrapped lines carry on a character
-     * further in. When that leaves a wrapped line under [MIN_QUOTE]
-     * characters (large text, a narrow phone) and the quote, with the
-     * name's line, is no taller under the name, or breaks badly (a line
-     * ending in 「, a word past the margin, a note's marker alone on a
-     * line, #656, or a wrapped line starting with closing punctuation, a small
-     * kana or ー, as 」 does when it can't hang after a hanging ！, #972)
-     * where the full width wouldn't, the quote's wrapped lines carry on
-     * from the margin, a character in, under the name ([SpokenLines.hanging]),
-     * while its start stays beside the name, so the name never sits on a
-     * line alone, looking like a line with nothing said (#1724). So does a
-     * long name [Speech.nameAbove] sets apart, however much room is left
-     * (#1184), and a quote that breaks badly both ways beside a sliver under
-     * [SLIVER] characters. Only when even the quote's opening word can't
-     * start beside the name does the name go on a line of its own above
-     * the quote ([SpokenLines.above]), the quote starting at the margin.
+     * further in, under the text after its 「, never back at the margin, where
+     * they read as narration (#1752). The name goes on a line of its own above
+     * the quote ([SpokenLines.above]) only when the quote can't be set so:
+     * when it breaks badly beside the name (a line ending in 「, a word past
+     * the margin, a note's marker alone on a line, #656, or a wrapped line
+     * starting with closing punctuation, a small kana or ー, #972) and not
+     * under it; or when wrapped lines beside it would hold under [MIN_QUOTE]
+     * characters (large text, a narrow phone, a long name [Speech.columns]
+     * gives its own width, #1184) and the quote under the name, with the
+     * name's line, takes fewer lines (#1469). Under
+     * its name the quote is still set as speech, its 「 a character in and its
+     * wrapped lines two, or level with the 「 where two would break badly
+     * ([SpokenLines.level]). Breaking badly both ways, a sliver under [SLIVER]
+     * characters beside the name is the worse of the two.
      * Narration (a [column] of 0) is simply [scriptLines]. [margin] is [lines]'.
      */
     fun spoken(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float, margin: Float = 0f): SpokenLines {
         if (column <= 0f || words.isEmpty()) return SpokenLines(scriptLines(words, maxWidth, 0f, em, margin), above = false)
         val hang = em
-        val beside = if (Speech.nameAbove(column, maxWidth)) null else scriptLines(words, maxWidth, column, em, margin)
-        val besideOk = beside != null && !breaksBadly(words, beside, maxWidth, column, column + em, hang)
-        val room = maxWidth - column - em
-        if (besideOk && room >= MIN_QUOTE * em) return SpokenLines(beside!!, above = false)
-        val above = lines(words, maxWidth, wrapIndent = em, hang = hang, margin = margin)
-        val aboveOk = !breaksBadly(words, above, maxWidth, 0f, em, hang)
-        // The quote's start beside the name, the rest from the margin: the name never ends a line alone (#1724).
-        val hanging = lines(words, maxWidth, indent = column, wrapIndent = em, hang = hang, margin = margin)
-        // Its lines past the first break as the name's own line above would leave them, so where those break badly
-        // anyway, the name still keeps the quote's start, as long as that line itself is whole.
-        val hangingOk = !breaksBadly(words, hanging, maxWidth, column, em, hang) ||
-            (!aboveOk && !breaksBadly(words, hanging.take(1), maxWidth, column, em, hang) && (hanging.size == 1 || words[hanging[0].last].text.takeLast(1) !in Kinsoku.OPENING))
-        val under = { fallback: SpokenLines? ->
-            if (hangingOk) SpokenLines(hanging, above = false, hanging = true) else fallback ?: SpokenLines(listOf(0 until 0) + above, above = true)
+        val under = lines(words, maxWidth, indent = em, wrapIndent = 2 * em, hang = hang, margin = margin)
+        val underOk = !breaksBadly(words, under, maxWidth, em, 2 * em, hang)
+        // Where a character further in breaks badly, wrapped lines level with the 「 may not.
+        val above = if (underOk) SpokenLines(listOf(0 until 0) + under, above = true) else {
+            val level = lines(words, maxWidth, indent = em, wrapIndent = em, hang = hang, margin = margin)
+            if (breaksBadly(words, level, maxWidth, em, em, hang)) SpokenLines(listOf(0 until 0) + under, above = true)
+            else SpokenLines(listOf(0 until 0) + level, above = true, level = true)
         }
+        val beside = scriptLines(words, maxWidth, column, em, margin)
+        val besideOk = !breaksBadly(words, beside, maxWidth, column, column + em, hang)
+        val room = maxWidth - column - em
         return when {
-            beside == null -> under(null)
-            // Narrow beside the name: under it, unless the name's own line makes the quote taller (#1469).
-            besideOk -> if (aboveOk && above.size + 1 <= beside.size) under(SpokenLines(beside, above = false)) else SpokenLines(beside, above = false)
+            // Narrow beside the name: above it, only where the name's own line still leaves the quote shorter (#1469).
+            besideOk -> if (room < MIN_QUOTE * em && underOk && under.size + 1 < beside.size) above else SpokenLines(beside, above = false)
             // Breaking badly either way, a sliver beside the name is the worse of the two.
-            aboveOk || room < SLIVER * em -> under(null)
+            underOk || above.level || room < SLIVER * em -> above
             else -> SpokenLines(beside, above = false)
         }
     }
@@ -742,20 +742,20 @@ object HorizontalText {
      * last one. The first sentence is set as [spoken] sets it; the rest
      * start where its wrapped lines do, so a quote's later sentences stay in
      * line after its speaker's name. Each sentence's lines, by word index
-     * in [words], and whether the name is set above them or the lines hang from the margin.
+     * in [words], and whether the name is set above them.
      */
     fun sentenceLines(words: List<FlowWord>, sentences: List<IntRange>, maxWidth: Float, column: Float, em: Float, margin: Float = 0f): SentenceLines {
-        if (sentences.isEmpty()) return spoken(words, maxWidth, column, em, margin).let { SentenceLines(listOf(it.lines), it.above, it.hanging) }
+        if (sentences.isEmpty()) return spoken(words, maxWidth, column, em, margin).let { SentenceLines(listOf(it.lines), it.above, it.level) }
         val ranges = sentences.mapIndexed { k, s -> if (k == sentences.size - 1) s.first until words.size else s }
         var indent = 0f
         var above = false
-        var hanging = false
+        var level = false
         val all = ranges.mapIndexed { k, range ->
             val part = words.subList(range.first, range.last + 1)
             val lines = if (k == 0) {
                 spoken(part, maxWidth, column, em, margin).let { first ->
                     above = first.above
-                    hanging = first.hanging
+                    level = first.level
                     indent = if (column <= 0f) 0f else first.wrapStart(column, em)
                     first.lines
                 }
@@ -764,7 +764,7 @@ object HorizontalText {
             }
             lines.map { r -> if (r.isEmpty()) r else (r.first + range.first)..(r.last + range.first) }
         }
-        return SentenceLines(all, above, hanging)
+        return SentenceLines(all, above, level)
     }
 
     /**

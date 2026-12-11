@@ -9,8 +9,8 @@ import kotlin.test.assertTrue
  * and vertically, at each text size with the system's text at 1.0 and 2.0,
  * with furigana and without, and checks that no line, column or page starts
  * with closing punctuation, a small kana or ー (#972), and, horizontally,
- * that no speaker's name sits on a line of its own over a quote whose
- * opening would fit beside it (#1724).
+ * that no speaker's name sits on a line of its own over a quote that would
+ * fit beside it (#1724, #1752).
  * Widths are estimated
  * (a full-width character one em, others half, furigana at the reader's
  * ratio), so it catches what the rules allow, not a font's exact fit.
@@ -70,8 +70,9 @@ class StoryLayoutTest {
             }
         }
         assertTrue(problems.isEmpty(), "${problems.size} breaks:\n" + problems.take(40).joinToString("\n"))
-        // A name on a line of its own read as a line with nothing said; the quote's start stays beside it, wherever
-        // its opening fits there (「ありがとうございます。」 beside a name at 26 has no room, and its name goes above).
+        // A name on a line of its own read as a line with nothing said; it stays beside its quote wherever the quote
+        // fits there, wrapped a character in (「ソラです！よろしくお願いします！」 beside アレックス's run at 30 has
+        // no room for よろしくお願いします, and its name goes above, the quote set as speech under it, #1752).
         assertTrue(alone.isEmpty(), "${alone.size} names alone on a line:\n" + alone.take(40).joinToString("\n"))
     }
 
@@ -82,7 +83,7 @@ class StoryLayoutTest {
         val spoken = flows.mapIndexed { p, flow -> HorizontalText.spoken(flow, width, columns.getOrNull(p) ?: 0f, em, margin = 24f) }
         for ((p, set) in spoken.withIndex()) {
             val column = columns.getOrNull(p) ?: 0f
-            if (set.above && opens(flows[p], em) <= width - column) alone += "$where: ${speakers[p]} over ${text(flows[p], flows[p].indices)}"
+            if (set.above && fitsBeside(flows[p], column, em)) alone += "$where: ${speakers[p]} over ${text(flows[p], flows[p].indices)}"
         }
         val lines = spoken.map { it.lines }
         for ((p, paragraph) in lines.withIndex()) for ((n, line) in paragraph.withIndex()) {
@@ -100,15 +101,21 @@ class StoryLayoutTest {
     }
 
     /**
-     * How wide a quote's opening is: its 「 and first word, with whatever no line may part from them, closing marks
-     * after it too, less the [em] a closing mark may hang past the line's end. Only a name beside which even that
-     * can't start may sit on a line of its own.
+     * Whether a quote fits beside its speaker's name, wrapped a character in, with room to spare: every line's words fit (less the [em] a closing mark may hang past the end), no line ends
+     * on 「 or starts with closing punctuation, and its wrapped lines hold 8 characters or it's no taller there than
+     * under the name. Only a name beside which it doesn't may sit on a line of its own.
      */
-    private fun opens(flow: List<FlowWord>, em: Float): Float {
-        var end = 0
-        while (end < flow.lastIndex && (flow[end + 1].glued || !Kinsoku.mayBreak(flow[end].text, flow[end + 1].text))) end++
-        val hangs = if (end > 0 && Kinsoku.mayHang(flow[end].text)) minOf(em, flow[end].width) else 0f
-        return (0..end).sumOf { flow[it].width.toDouble() }.toFloat() - hangs
+    private fun fitsBeside(flow: List<FlowWord>, column: Float, em: Float): Boolean {
+        val lines = HorizontalText.scriptLines(flow, width, column, em, margin = 24f)
+        val fits = lines.withIndex().all { (n, line) ->
+            val last = flow[line.last]
+            val room = width - (if (n == 0) column else column + em) + if (Kinsoku.mayHang(last.text)) em else 0f
+            line.sumOf { flow[it].width.toDouble() } + last.overhang <= room + 0.5f &&
+                !(n < lines.size - 1 && last.text.takeLast(1) in Kinsoku.OPENING) && !(n > 0 && starts(flow[line.first].text))
+        }
+        if (!fits) return false
+        val under = HorizontalText.lines(flow, width, indent = em, wrapIndent = 2 * em, hang = em, margin = 24f)
+        return width - column - em >= 8 * em || under.size + 1 >= lines.size
     }
 
     private fun text(flow: List<FlowWord>, line: IntRange) = line.joinToString("") { flow[it].text }
@@ -140,6 +147,7 @@ class StoryLayoutTest {
         val names = Speech.columns(speakers.take(paragraphs.size), longest) { it.length * nameRatio }
         val runs = paragraphs.flatMapIndexed { p, words ->
             var start = true
+            val length = words.sumOf { word -> word.ruby.sumOf { part -> part.base.codePoints().toArray().count { !Character.isWhitespace(it) } } }
             words.flatMap { word ->
                 word.ruby.flatMap { part ->
                     val chars = part.base.codePoints().toArray().map { String(Character.toChars(it)) }.filter { it.isNotBlank() }
@@ -147,7 +155,14 @@ class StoryLayoutTest {
                     pieces.filter { it.isNotEmpty() }.map { piece ->
                         val n = names.getOrNull(p)
                         val indent = n?.let { r -> kotlin.math.ceil(r + nameGap).toInt() }
-                        (if (indent == null) VerticalRun(piece, start) else VerticalRun(piece, start, indent = indent, wrapIndent = if (n > longest) 1 else indent + 1)).also { start = false }
+                        // A long name has a column of its own only when its quote runs past the first column (#1752).
+                        val apart = n != null && n > longest && indent != null && length > rows - indent
+                        // A name too long to set the run by has a column of its own, its quote set as speech in the next (#1752).
+                        (
+                            if (indent == null) VerticalRun(piece, start)
+                            else if (apart) VerticalRun(piece, start, indent = 1, wrapIndent = 2, apart = true)
+                            else VerticalRun(piece, start, indent = indent, wrapIndent = indent + 1)
+                        ).also { start = false }
                     }
                 }
             }

@@ -774,8 +774,8 @@ internal fun HorizontalStory(
         val glossStyle = laid.lines.glossStyle
         val glosses = laid.lines.glosses
         val pages = laid.pages
-        // The English starts where its sentence does: past a speaker's name set beside the quote.
-        val glossStart = { p: Int -> nameColumns[p]?.takeIf { !spoken[p].above } ?: 0f }
+        // The English starts where its sentence does: past a speaker's name set beside the quote, or a character in under it.
+        val glossStart = { p: Int -> nameColumns[p]?.let { spoken[p].firstStart(it, charWidth) } ?: 0f }
         val nameColor = speakerColor()
         val lineDp = with(density) { lineHeight.toDp() }
         val pageOf = { (p, i): Pair<Int, Int> -> pages.indexOfFirst { page -> page.any { it.paragraph == p && i in it.words } }.takeIf { it >= 0 } }
@@ -800,7 +800,7 @@ internal fun HorizontalStory(
                     // Unbounded, so a hanging 」 is drawn past the edge rather than squeezed.
                     Row(Modifier.height(lineDp).wrapContentWidth(Alignment.Start, unbounded = true), verticalAlignment = Alignment.Bottom) {
                         val column = nameColumns[line.paragraph]
-                        // Set above its quote, the name has a line of its own, and the quote starts at the margin.
+                        // Set above its quote, the name has a line of its own, and the quote starts a character in under it.
                         val quote = spoken[line.paragraph]
                         val above = quote.above
                         if (column != null) {
@@ -810,10 +810,11 @@ internal fun HorizontalStory(
                                     reading.labels[line.paragraph].orEmpty(), reading, nameStyle, rubySize.sp, family, nameColor,
                                     if (above) Modifier else Modifier.width(with(density) { column.toDp() }),
                                 )
-                            } else if (!start) {
-                                // A wrapped line carries on a character further in than the quote's start, or than the
-                                // margin where the quote hangs under its name (#1724).
-                                Spacer(Modifier.width(with(density) { quote.wrapStart(column, charWidth).toDp() }))
+                            } else {
+                                // A wrapped line carries on a character further in than the quote's start, so it never
+                                // reads as narration (#1752).
+                                val indent = if (start) quote.firstStart(column, charWidth) else quote.wrapStart(column, charWidth)
+                                Spacer(Modifier.width(with(density) { indent.toDp() }))
                             }
                         }
                         // How each word is drawn beside its neighbours on the line (#1170, #1217), and which of its romaji
@@ -826,7 +827,7 @@ internal fun HorizontalStory(
                             // The room left past the line's last word, where its reading may move (never past a note's marker).
                             val start = when {
                                 column == null -> 0f
-                                line.words.first == 0 -> if (above) 0f else column
+                                line.words.first == 0 -> quote.firstStart(column, charWidth)
                                 else -> quote.wrapStart(column, charWidth)
                             }
                             val room = if (words.last() < line.words.last) 0f else width - start - line.words.sumOf { flows[p][it].width.toDouble() }.toFloat() - flows[p][line.words.last].overhang
@@ -1028,7 +1029,7 @@ private fun lineUp(
         flows.mapIndexed { p, flow -> HorizontalText.sentenceLines(flow, all[p].map { it.words }, width, nameColumns[p] ?: 0f, em = charWidth, margin = margin) }
     }
     // A quote too narrow beside its name (large text, a narrow phone) has the name on a line above it.
-    val spoken = blocks?.map { SpokenLines(it.sentences.flatten(), it.above, it.hanging) } ?: flows.mapIndexed { p, flow ->
+    val spoken = blocks?.map { SpokenLines(it.sentences.flatten(), it.above, it.level) } ?: flows.mapIndexed { p, flow ->
         HorizontalText.spoken(flow, width, nameColumns[p] ?: 0f, em = charWidth, margin = margin)
     }
     val glossStyle = glossStyle(body, size)
@@ -1038,8 +1039,8 @@ private fun lineUp(
             all.forEachIndexed { k, sentence ->
                 val english = sentence.translation ?: return@forEachIndexed
                 val last = blocks[p].sentences[k].lastOrNull()?.takeIf { !it.isEmpty() }?.last ?: return@forEachIndexed
-                // The English starts where its sentence does: past a speaker's name set beside the quote.
-                val start = nameColumns[p]?.takeIf { !spoken[p].above } ?: 0f
+                // The English starts where its sentence does: past a speaker's name set beside the quote, or a character in under it.
+                val start = nameColumns[p]?.let { spoken[p].firstStart(it, charWidth) } ?: 0f
                 val room = (width - start).roundToInt().coerceAtLeast(1)
                 val tall = measurer.measure(english, glossStyle, constraints = Constraints(maxWidth = room)).size.height + glossGap
                 put(p to last, english to tall)
