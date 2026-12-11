@@ -1216,9 +1216,19 @@ internal fun FirstLine(entry: ChapterEntry, line: LinePreview?, style: TextStyle
         if (largeText()) wholeWords(text) else text, style = style, fontFamily = Gothic, color = color, maxLines = if (largeText()) 2 else 1, overflow = TextOverflow.Ellipsis,
         modifier = Modifier.japaneseSpeech(line?.said ?: text),
     )
-    line?.romaji?.let { romaji ->
-        Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
-    }
+    line?.romaji?.let { PreviewRomaji(it) }
+}
+
+/**
+ * The romaji under a chapter's preview ([FirstLine]), on as many lines as the Japanese over it, so at large text it
+ * doesn't end mid-word under a line that doesn't ("shimokitazawa da! tsuini ki…" under ついにきた！).
+ */
+@Composable
+internal fun PreviewRomaji(romaji: String, modifier: Modifier = Modifier) {
+    Text(
+        romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = if (largeText()) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = modifier.clearAndSetSemantics {},
+    )
 }
 
 /** A small capitalised label over a card's title. */
