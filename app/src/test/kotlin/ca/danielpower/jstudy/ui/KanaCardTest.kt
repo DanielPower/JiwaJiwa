@@ -136,10 +136,23 @@ class KanaCardTest {
         assertEquals("22 new words is enough for one day.\n$check", doneSub(stop, Pace(22, 20, 0, 20), check))
         assertEquals("17 new words is enough for one day.", doneSub(stop, Pace(17, 20, 0, 20), null))
         assertEquals("or read Arrival 9 now", doneLineUnder(stop))
-        // With an easy read the card is as it was, and so is a day its reviews filled (#1611).
+        // With an easy read the card is as it was, and with no check so is a day its reviews filled (#1611).
         val easy = chapter("The Wait", 1, chapters = 1).copy(newWords = 0)
         assertEquals(check, doneSub(NextUp.Done(arrival9, easy), Pace(22, 20, 0, 20), check))
         assertEquals("A full day's study, every review done", doneSub(stop, Pace(4, 20, 0, 20, minutesToday = 20.0, readToday = true), null))
+    }
+
+    @Test
+    fun `a full day gives its reason, then the kana check's time (#1698)`() {
+        val full = Pace(4, 20, 0, 20, minutesToday = 20.0, readToday = true)
+        val check = "A quick kana check at 12:05 PM"
+        val wait = chapter("The Wait", 1, chapters = 1).copy(newWords = 0, teachesGrammar = false)
+        // With or without an easy read.
+        for (stop in listOf(NextUp.Done(arrival9, orRead = arrival9), NextUp.Done(arrival9, wait))) {
+            assertEquals("A full day's study.\n$check", doneSub(stop, full, check))
+            assertEquals("A full day's study, every review done", doneSub(stop, full, null))
+            assertEquals("A full day's study. 3 cards keep for tomorrow.\n$check", doneSub(stop, full.copy(reviewsDue = 3), check))
+        }
     }
 
     @Test

@@ -800,10 +800,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         repo.surfaceAdded(path.filter { !it.atLevel || it.series.id == next?.series?.id }.mapNotNull { s -> s.next?.takeIf { it.added } })
         val at = now()
         val opened = repo.libraryOpened(path, at)
+        val pace = repo.pace(at)
         _screen.value = Screen.Stories(
             path = path,
             aside = aside,
-            pace = repo.pace(now()),
+            pace = pace,
+            overdue = pace.backlog && repo.overdue(at),
             nothingNew = nothingNew,
             place = repo.readerPlace(),
             lines = repo.firstLines(lines),

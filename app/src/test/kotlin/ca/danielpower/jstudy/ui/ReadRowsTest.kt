@@ -110,6 +110,28 @@ class ReadRowsTest {
     }
 
     @Test
+    fun `the nudge says to catch up only when reviews are overdue, else keep reading is fine (#1697)`() {
+        val today = backlogNudge(42, overdue = false)
+        assertEquals("42 reviews due today", today.first)
+        assertEquals("Review them now, or keep reading and come back to them later today.", today.second)
+        val late = backlogNudge(42, overdue = true)
+        assertEquals("42 reviews waiting", late.first)
+        assertTrue(late.second.startsWith("Catch up before adding more"))
+        assertEquals("1 review due today", backlogNudge(1, overdue = false).first)
+        val state = Screen.Stories(listOf(share), pace = Pace(0, 20, 80, 20, readToday = true))
+        fun nudge(s: Screen.Stories) = readRows(s, false, false).filterIsInstance<ReadRow.Nudge>().single()
+        assertFalse(nudge(state).overdue)
+        assertTrue(nudge(state.copy(overdue = true)).overdue)
+    }
+
+    @Test
+    fun `an easy read that's a whole story is headed by the story's title (#1702)`() {
+        // The helper titles a chapter "wait 1", its story "wait".
+        assertEquals("wait", easyReadTitle(series("wait", chapters = 1, library = true).chapters[0]))
+        assertEquals("rush 2", easyReadTitle(series("rush", library = true).chapters[1]))
+    }
+
+    @Test
     fun `any chapter read brings the path bar and meter back, a kana warm-up too (#605)`() {
         for (read in listOf(series("warm-ups", read = 1, prologue = true), series("arrival", read = 1, atLevel = true))) {
             val state = Screen.Stories(listOf(read, share), pace = Pace(0, 20, 0, 20))

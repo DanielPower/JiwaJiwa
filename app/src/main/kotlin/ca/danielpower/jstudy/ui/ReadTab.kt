@@ -116,7 +116,7 @@ internal sealed interface ReadRow {
     data object Title : ReadRow { override val key = "title" }
     data object Progress : ReadRow { override val key = "progress" }
     data class PaceMeter(val pace: Pace) : ReadRow { override val key = "pace" }
-    data class Nudge(val pace: Pace) : ReadRow { override val key = "nudge" }
+    data class Nudge(val pace: Pace, val overdue: Boolean) : ReadRow { override val key = "nudge" }
     /** A section's label; [gap] puts a little more space above it. */
     data class Label(val text: String, val gap: Boolean, override val key: String = "label:$text") : ReadRow
     data class NothingNew(val entry: ChapterEntry) : ReadRow { override val key = "nothing-new:${entry.chapter.story.id}" }
@@ -259,7 +259,7 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
     if (nudged) {
         // Past today's limit, behind on reviews, or asked for: what you can read with nothing new comes first.
         // Asked for under the limit, the list says enough on its own.
-        if (pace!!.nudge) add(ReadRow.Nudge(pace))
+        if (pace!!.nudge) add(ReadRow.Nudge(pace, state.overdue))
         if (state.nothingNew.isNotEmpty()) {
             add(ReadRow.Label("Easy reads", gap = pace.nudge))
             state.nothingNew.forEach { add(ReadRow.NothingNew(it)) }
@@ -427,7 +427,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 ReadRow.Title -> Text("Read", style = MaterialTheme.typography.headlineMedium)
                 ReadRow.Progress -> PathProgress(state.path, state.next?.series?.id, state.offMain, state.reading, state.foundationHeading)
                 is ReadRow.PaceMeter -> PaceMeter(row.pace)
-                is ReadRow.Nudge -> NudgeCard(row.pace, onReview = vm::startReview)
+                is ReadRow.Nudge -> NudgeCard(row.pace, row.overdue, onReview = vm::startReview)
                 // Headings, so TalkBack can jump from the path to the library to what's locked.
                 is ReadRow.Label -> SectionLabel(row.text, Modifier.padding(top = if (row.gap) 8.dp else 0.dp).semantics { heading() })
                 is ReadRow.NothingNew -> NothingNewRow(row.entry, state.lines[row.entry.chapter.story.id], state.follows[row.entry.series.id]) {
@@ -1060,9 +1060,23 @@ internal fun PaceMeter(pace: Pace) {
     }
 }
 
+/**
+ * The nudge's title and line over a [Pace.backlog]. "Catch up" only when some reviews were due before today
+ * ([overdue]), as Home's card says (#325): today's alone isn't falling behind, and Home offers "keep reading"
+ * beside them, so this does too (#1697).
+ */
+internal fun backlogNudge(due: Int, overdue: Boolean): Pair<String, String> {
+    val reviews = if (due == 1) "1 review" else "$due reviews"
+    return if (overdue) {
+        "$reviews waiting" to "Catch up before adding more, so the words you've started don't slip. Easy reads help too."
+    } else {
+        "$reviews due today" to "Review them now, or keep reading and come back to them later today."
+    }
+}
+
 /** Why the list leads with stories that have nothing new: reviews piling up, or today's limit reached. */
 @Composable
-private fun NudgeCard(pace: Pace, onReview: () -> Unit) {
+private fun NudgeCard(pace: Pace, overdue: Boolean, onReview: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -1075,9 +1089,10 @@ private fun NudgeCard(pace: Pace, onReview: () -> Unit) {
         Box(Modifier.width(3.dp).fillMaxHeight().background(if (pace.backlog) MaterialTheme.washi.verdigris else MaterialTheme.colorScheme.primary))
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (pace.backlog) {
-                Text(if (pace.reviewsDue == 1) "1 review waiting" else "${pace.reviewsDue} reviews waiting", style = MaterialTheme.typography.titleMedium)
+                val (title, line) = backlogNudge(pace.reviewsDue, overdue)
+                Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Catch up before adding more, so the words you've started don't slip. Easy reads help too.",
+                    line,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1098,6 +1113,9 @@ private fun NudgeCard(pace: Pace, onReview: () -> Unit) {
     }
 }
 
+/** An Easy reads card's title: the chapter's, or a one-chapter story's own, its one name everywhere (#1702). */
+internal fun easyReadTitle(entry: ChapterEntry) = if (entry.series.single) entry.series.title else entry.chapter.story.title
+
 /** An open chapter with nothing new to learn: its story, title and first line. */
 @Composable
 private fun NothingNewRow(entry: ChapterEntry, line: LinePreview?, follows: String?, onClick: () -> Unit) {
@@ -1111,7 +1129,7 @@ private fun NothingNewRow(entry: ChapterEntry, line: LinePreview?, follows: Stri
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (!entry.series.single) Tag("${entry.series.title} · chapter ${entry.chapter.number}", MaterialTheme.colorScheme.primary)
-        Text(entry.chapter.story.title, style = MaterialTheme.typography.titleLarge)
+        Text(easyReadTitle(entry), style = MaterialTheme.typography.titleLarge)
         follows?.let { StoryOrigin(it) }
         FirstLine(entry, line, MaterialTheme.typography.bodyMedium)
         Text(
