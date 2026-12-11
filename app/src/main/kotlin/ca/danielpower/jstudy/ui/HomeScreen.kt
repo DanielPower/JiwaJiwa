@@ -850,7 +850,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 { next.orRead?.let { vm.openStory(it.item.story.id) } },
             )
         } else {
-            // Short of the limit, only the next chapter would pass it, as the meter's "17 of about 20" says (#1472).
+            // Short of the limit, only the next chapter would pass it, so the card doesn't call today's new words a full day (#1472).
             // At the day's stop, a chapter with nothing new is the "or" line (#1528).
             NextContent(
                 reviewsTag(d.pace, next.nextWouldPass, next.reason),

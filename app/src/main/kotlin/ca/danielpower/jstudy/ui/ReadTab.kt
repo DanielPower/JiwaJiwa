@@ -116,7 +116,7 @@ internal sealed interface ReadRow {
 
     data object Title : ReadRow { override val key = "title" }
     data object Progress : ReadRow { override val key = "progress" }
-    data class PaceMeter(val pace: Pace) : ReadRow { override val key = "pace" }
+    data class PaceMeter(val pace: Pace, val stop: DayStop? = null) : ReadRow { override val key = "pace" }
     /** Over a [Pace.backlog], or at the day's [stop], which heads it with Good for today's reason (#1741). */
     data class Nudge(val pace: Pace, val overdue: Boolean, val stop: DayStop? = null) : ReadRow { override val key = "nudge" }
     /** A section's label; [gap] puts a little more space above it. */
@@ -255,7 +255,7 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
     // more to take in ahead of the first story. Any chapter read brings both, a kana warm-up too (#605).
     val begun = state.path.any { e -> e.chapters.any { it.read } }
     if (begun && progressStories(state.path).isNotEmpty()) add(ReadRow.Progress)
-    if (begun && pace != null) add(ReadRow.PaceMeter(pace))
+    if (begun && pace != null) add(ReadRow.PaceMeter(pace, state.stop))
     val lead = state.next?.let { n -> state.path.firstOrNull { it.series.id == n.series.id } }
     // The nudge shows over a pile of reviews, or at the day's stop, the one the finish page and Home show ([Pace.today]),
     // so the Read tab never looks like an ordinary day after Good for today (#1741).
@@ -443,7 +443,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
             when (row) {
                 ReadRow.Title -> Text("Read", style = MaterialTheme.typography.headlineMedium)
                 ReadRow.Progress -> PathProgress(state.path, state.next?.series?.id, state.offMain, state.reading, state.foundationHeading)
-                is ReadRow.PaceMeter -> PaceMeter(row.pace)
+                is ReadRow.PaceMeter -> PaceMeter(row.pace, row.stop)
                 is ReadRow.Nudge -> NudgeCard(row.pace, row.overdue, row.stop, onReview = vm::startReview)
                 // Headings, so TalkBack can jump from the path to the library to what's locked.
                 is ReadRow.Label -> SectionLabel(row.text, Modifier.padding(top = if (row.gap) 8.dp else 0.dp).semantics { heading() })
@@ -1053,23 +1053,26 @@ internal fun whereLine(stories: List<SeriesEntry>, current: Int, title: SpanStyl
     withStyle(title) { append(story.series.title) }
 }
 
-/** Today's new words against the daily limit, in vermilion like new words everywhere, at the limit too. */
+/**
+ * Today's new words against the daily limit, in vermilion like new words everywhere, at the limit too. Once the day's
+ * [stop] has come, just what the day gave, with no bar to look part empty (#1753).
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PaceMeter(pace: Pace) {
+internal fun PaceMeter(pace: Pace, stop: DayStop?) {
     val color = MaterialTheme.colorScheme.primary
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // The count goes under the label when large text won't fit both on a line, rather than breaking the label (#378).
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             SectionLabel("New vocabulary", Modifier.align(Alignment.CenterVertically))
             Text(
-                pace.todayLine,
+                pace.meterLine(stop),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.CenterVertically),
             )
         }
-        Box(Modifier.fillMaxWidth().height(4.dp).clip(WashiShape).background(MaterialTheme.colorScheme.outlineVariant)) {
+        if (stop?.dayDone != true) Box(Modifier.fillMaxWidth().height(4.dp).clip(WashiShape).background(MaterialTheme.colorScheme.outlineVariant)) {
             Box(Modifier.fillMaxWidth((pace.newToday / pace.limit.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)).fillMaxHeight().background(color))
         }
     }

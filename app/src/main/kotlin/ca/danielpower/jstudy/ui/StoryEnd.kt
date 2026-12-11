@@ -87,6 +87,7 @@ import ca.danielpower.jstudy.core.StorySenses
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.finished
+import ca.danielpower.jstudy.core.DayStop
 import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.library
 import ca.danielpower.jstudy.data.libraryStory
@@ -169,7 +170,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                state.impact?.let { WordImpact(it, state.reading.knownWords, state.reading.allWordsKnown, state.reading.spellings, state.reading.senses, state.knewNew, state.pace, state.reading.unclearKana, vm::openWord, vm::toggleKnewNew) }
+                state.impact?.let { WordImpact(it, state.reading.knownWords, state.reading.allWordsKnown, state.reading.spellings, state.reading.senses, state.knewNew, state.pace, day, state.reading.unclearKana, vm::openWord, vm::toggleKnewNew) }
             }
             // Only people new to you: someone met again in a library story, whom you know already, isn't (#684),
             // nor is someone the story's premise introduced before its first line (#1286).
@@ -186,7 +187,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
 
             HorizontalDivider(Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
             // The New list shows the meter when there is one.
-            pace?.takeIf { it.atLimit && state.impact?.seen.isNullOrEmpty() }?.let { PaceMeter(it) }
+            pace?.takeIf { it.atLimit && state.impact?.seen.isNullOrEmpty() }?.let { PaceMeter(it, day) }
             // The main button in place, watched so a copy is pinned at the foot while this one is below it.
             @Composable fun Main() = Box(
                 Modifier.testTag(END_MAIN).onGloballyPositioned {
@@ -541,7 +542,7 @@ internal fun knownWordsLine(count: Int, allKnown: Boolean = true) =
  * Last, quieter, the words you looked up, which reading didn't count.
  */
 @Composable
-private fun WordImpact(impact: ReadImpact, knownWords: Int, allKnown: Boolean, spellings: Map<Long, String>, senses: Map<Long, StorySenses.Use>, knewNew: Set<Long>, pace: Pace?, unclearKana: Set<String>, onWord: (Long) -> Unit, onKnewNew: (Long) -> Unit) {
+private fun WordImpact(impact: ReadImpact, knownWords: Int, allKnown: Boolean, spellings: Map<Long, String>, senses: Map<Long, StorySenses.Use>, knewNew: Set<Long>, pace: Pace?, day: DayStop?, unclearKana: Set<String>, onWord: (Long) -> Unit, onKnewNew: (Long) -> Unit) {
     SectionLabel("Your words", Modifier.padding(top = 8.dp))
     val known = impact.seen.filter { it.id in knewNew } + impact.known
     val groups = listOf(
@@ -568,7 +569,7 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, allKnown: Boolean, s
                 Text(label, style = MaterialTheme.typography.bodyLarge, color = color, modifier = Modifier.weight(1f))
                 Text(count.toString(), style = MaterialTheme.typography.titleMedium)
             }
-            if (isNew && pace != null) Box(Modifier.padding(bottom = 6.dp)) { PaceMeter(pace) }
+            if (isNew && pace != null) Box(Modifier.padding(bottom = 6.dp)) { PaceMeter(pace, day) }
             words.forEachIndexed { i, word ->
                 if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 ImpactWord(
