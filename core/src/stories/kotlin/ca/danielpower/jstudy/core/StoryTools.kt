@@ -366,6 +366,14 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     }
 
     /**
+     * Each grammar point's note and example, read, by [Lessons.pointId], for the word pane's grammar card (#1693). The
+     * points are the app's own, not the stories', so the stories' checks don't read them.
+     */
+    val pointRuns: Map<String, List<List<ReadingWord>>> by lazy {
+        grammarPoints().associate { point -> Lessons.pointId(point) to Lessons.pointRuns(point).map { pinEntries(reader.read(it)).flatten() } }
+    }
+
+    /**
      * Each page's speakers ([Speech.names]), read as its text is, with its
      * pinned readings and names, by [Speech.labelsId]: a run a speaker.
      */

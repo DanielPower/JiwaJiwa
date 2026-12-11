@@ -31,6 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -69,6 +70,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -87,13 +89,16 @@ import ca.danielpower.jstudy.core.StoryGloss
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.GrammarPoint
 import ca.danielpower.jstudy.core.Headword
+import ca.danielpower.jstudy.core.Kinsoku
 import ca.danielpower.jstudy.core.LessonPiece
+import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.NotReviewed
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Romaji
 import ca.danielpower.jstudy.core.RubyFit
 import ca.danielpower.jstudy.core.RubyPiece
+import ca.danielpower.jstudy.core.RubyPlace
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.box
 import ca.danielpower.jstudy.core.drawsRuby
@@ -173,36 +178,7 @@ internal fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fam
             Tag("注 · Note", MaterialTheme.washi.plum)
             for ((n, pieces) in notes.withIndex()) {
                 if (n > 0) Spacer(Modifier.height(8.dp))
-                // One stop a paragraph, not one a word or punctuation mark.
-                val said = remember(pieces, reading.noteRuns) { spokenNote(pieces, reading.noteRuns) }
-                FlowRow(Modifier.fillMaxWidth().readAsOne(said, emptyList(), {})) {
-                    // How much of this piece went with the Japanese before it.
-                    var drop = 0
-                    for ((k, piece) in pieces.withIndex()) {
-                        val words = (piece as? LessonPiece.Japanese)?.let { reading.noteRuns.getOrNull(it.run) }.orEmpty()
-                        val text = ((piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text).drop(drop)
-                        drop = 0
-                        if (words.isEmpty()) {
-                            // A word at a time, so the line breaks between words as text would.
-                            for (w in Regex("\\S+\\s*|\\s+").findAll(text)) {
-                                Text(w.value, fontSize = size, lineHeight = 22.sp, modifier = Modifier.align(Alignment.Bottom))
-                            }
-                            continue
-                        }
-                        // Punctuation right after the Japanese stays on its line ("おお, but").
-                        val tail = (pieces.getOrNull(k + 1) as? LessonPiece.English)?.text?.let { Regex("^\\S*\\s?").find(it)?.value }.orEmpty()
-                        Row(Modifier.align(Alignment.Bottom), verticalAlignment = Alignment.Bottom) {
-                            NoteJapanese(
-                                words.mapIndexed { i, word -> reading.pieces(words, i).map { it to reading.showsRuby(word) } },
-                                size, rubySize, family,
-                                // English on either side: a wide reading may overhang it, as it would a kana (#1170).
-                                before = k > 0, after = tail.isNotEmpty(),
-                            )
-                            if (tail.isNotEmpty()) Text(tail, fontSize = size, lineHeight = 22.sp)
-                        }
-                        drop = tail.length
-                    }
-                }
+                NoteLine(pieces, reading.noteRuns, reading, size, lineHeight = 22.sp, rubySize, family)
             }
         }
         // Not before it's measured, when the furthest it scrolls is still unknown.
@@ -215,15 +191,94 @@ internal fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fam
 }
 
 /**
+ * A paragraph of English with Japanese in it, the Japanese read as the run of [runs] each piece names and drawn with
+ * furigana and romaji as the story's words are ([NoteJapanese]), in plain ink and not tapped: a chapter's note, or a
+ * grammar point's in the word pane (#1693). A screen reader has it as one stop, its Japanese said by its readings.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NoteLine(
+    pieces: List<LessonPiece>,
+    runs: List<List<ReadingWord>>,
+    reading: StoryReading,
+    size: TextUnit,
+    lineHeight: TextUnit,
+    rubySize: TextUnit,
+    family: FontFamily,
+    /** The English's style, at [size] and [lineHeight]: the text's own unless given. */
+    english: TextStyle = LocalTextStyle.current,
+    keepsRoom: Boolean = true,
+    romajiPad: Float = 0f,
+) {
+    val englishStyle = english.merge(fontSize = size, lineHeight = lineHeight)
+    // The Japanese run piece [k] is, read, if any.
+    fun runOf(k: Int) = (pieces.getOrNull(k) as? LessonPiece.Japanese)?.let { runs.getOrNull(it.run) }.orEmpty()
+    // An opening bracket right before the Japanese goes with it, never left at a line's end ("(日本のビル").
+    fun opening(english: String) = OPENING_BRACKETS.find(english)?.value.orEmpty()
+    // One stop a paragraph, not one a word or punctuation mark.
+    val said = remember(pieces, runs) { spokenNote(pieces, runs) }
+    FlowRow(Modifier.fillMaxWidth().readAsOne(said, emptyList(), {})) {
+        // How much of this piece went with the Japanese before it.
+        var drop = 0
+        for ((k, piece) in pieces.withIndex()) {
+            val words = runOf(k)
+            val text = ((piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text).drop(drop)
+            drop = 0
+            if (words.isEmpty()) {
+                val own = if (runOf(k + 1).isNotEmpty()) text.dropLast(opening(text).length) else text
+                // A word at a time, so the line breaks between words as text would.
+                for (w in Regex("\\S+\\s*|\\s+").findAll(own)) {
+                    Text(w.value, style = englishStyle, modifier = Modifier.align(Alignment.Bottom))
+                }
+                continue
+            }
+            // Punctuation right after the Japanese stays on its line ("おお, but").
+            val tail = (pieces.getOrNull(k + 1) as? LessonPiece.English)?.text?.let { Regex("^\\S*\\s?").find(it)?.value }.orEmpty()
+            val lead = (pieces.getOrNull(k - 1) as? LessonPiece.English)?.text?.let(::opening).orEmpty()
+            Row(Modifier.align(Alignment.Bottom), verticalAlignment = Alignment.Bottom) {
+                if (lead.isNotEmpty()) Text(lead, style = englishStyle)
+                NoteJapanese(
+                    words.mapIndexed { i, word -> reading.pieces(words, i).map { it to reading.showsRuby(word) } },
+                    size, rubySize, family,
+                    // English on either side: a wide reading may overhang it, as it would a kana (#1170).
+                    before = k > 0, after = tail.isNotEmpty(),
+                    lineHeight = lineHeight,
+                    keepsRoom = keepsRoom,
+                    romajiPad = romajiPad,
+                )
+                if (tail.isNotEmpty()) Text(tail, style = englishStyle)
+            }
+            drop = tail.length
+        }
+    }
+}
+
+/**
  * A note's Japanese, its [words]' pieces each with its reading over it if it shows ([RubyPiece.drawsRuby]), placed as
  * [RubyFit] places a story word's: a reading wider than its text overhangs the kana beside it, and the
  * English [before] and [after] it, rather than pushing the text apart ("お客様, a guest", #1170). The words are set as a
  * story's line is ([RubyFit.amongEnglish]): two readings that meet make room for each other rather than spread the kanji apart
  * (仕事中, #1511), and a word's last reading keeps clear of the next word's, so two words' romaji never read as one (#1310).
  * Each reading is drawn where that moves it, so a number read a piece at a time (三十万) stays whole (#1692).
+ *
+ * With [wraps], as a grammar point's example in the word pane is (#1693), it breaks between words where its line is
+ * full, by the story's line-break rules ([Kinsoku]), each line set as above. Without, it's one line, as a note's run of
+ * Japanese among English is. Unless it [keepsRoom], a line with no reading showing has no room for one over it, so a
+ * grammar point's note and example are no taller for a reader who needs no readings there.
  */
 @Composable
-private fun NoteJapanese(words: List<List<Pair<RubyPiece, Boolean>>>, size: TextUnit, rubySize: TextUnit, family: FontFamily, before: Boolean, after: Boolean) {
+private fun NoteJapanese(
+    words: List<List<Pair<RubyPiece, Boolean>>>,
+    size: TextUnit,
+    rubySize: TextUnit,
+    family: FontFamily,
+    before: Boolean,
+    after: Boolean,
+    lineHeight: TextUnit = 22.sp,
+    wraps: Boolean = false,
+    keepsRoom: Boolean = !wraps,
+    romajiPad: Float = 0f,
+) {
     val color = LocalContentColor.current
     val pieces = words.flatten()
     Layout({
@@ -238,31 +293,70 @@ private fun NoteJapanese(words: List<List<Pair<RubyPiece, Boolean>>>, size: Text
                 color = if (p.romaji) color else color.softened(RUBY_FADE),
                 modifier = if (p.drawsRuby(showRuby)) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
             )
-            Text(p.base, fontSize = size, lineHeight = 22.sp, fontFamily = family, softWrap = false)
+            Text(p.base, fontSize = size, lineHeight = lineHeight, fontFamily = family, softWrap = false)
         }
-    }) { measurables, _ ->
+    }) { measurables, constraints ->
         val placed = measurables.map { it.measure(Constraints()) }
         val rubies = placed.filterIndexed { k, _ -> k % 2 == 0 }
         val bases = placed.filterIndexed { k, _ -> k % 2 == 1 }
         // English has nothing above it, so a reading may run a whole character over it; a kana still
         // takes only half of its own width ([RubyFit]).
         val reach = size.toPx() * 2
-        val boxes = pieces.mapIndexed { n, (p, showRuby) -> p.box(bases[n].width, rubies[n].width, showRuby) }
+        // Romaji set wider than it's drawn keeps [romajiPad] ems of its own size clear of the readings beside it, so two
+        // words' romaji read as two where the readings are large beside the text (a grammar card's, #1693).
+        val pad = rubySize.toPx() * romajiPad
+        val boxes = pieces.mapIndexed { n, (p, showRuby) -> p.box(bases[n].width, rubies[n].width + if (p.romaji) pad.roundToInt() else 0, showRuby) }
         // The words set as a story's line is, overhanging the bare kana or English either side, and two readings that
         // meet moving apart rather than the kanji under them (#1511).
         val ends = words.runningFold(0) { at, word -> at + word.size }
         val own = words.indices.map { w -> boxes.subList(ends[w], ends[w + 1]) }
-        val places = RubyFit.amongEnglish(own, size.toPx(), before = if (before) reach else 0f, after = if (after) reach else 0f)
-            .flatMap { it.places }
-        val widths = places.map { it.width.roundToInt() }
+        fun set(from: Int, until: Int) = RubyFit.amongEnglish(
+            own.subList(from, until), size.toPx(),
+            before = if (before && from == 0) reach else 0f, after = if (after && until == words.size) reach else 0f,
+        ).flatMap { it.places }
+        // Each line's first and last word, and its pieces placed.
+        val lines = ArrayList<Pair<IntRange, List<RubyPlace>>>()
+        if (!wraps || !constraints.hasBoundedWidth) lines += (words.indices) to set(0, words.size)
+        else {
+            var from = 0
+            while (from < words.size) {
+                var until = from + 1
+                var places = set(from, until)
+                while (until < words.size) {
+                    val longer = set(from, until + 1)
+                    val text = { w: Int -> words[w].joinToString("") { it.first.base } }
+                    // Closing punctuation stays on the line it closes, even past its end, as a story's does.
+                    val fits = longer.sumOf { it.width.toDouble() } <= constraints.maxWidth || Kinsoku.mayHang(text(until))
+                    if (!fits && Kinsoku.mayBreak(text(until - 1), text(until))) break
+                    until++
+                    places = longer
+                }
+                lines += (from until until) to places
+                from = until
+            }
+        }
+        val baseHeight = bases.maxOfOrNull { it.height } ?: 0
         val rubyHeight = rubies.maxOfOrNull { it.height } ?: 0
-        layout(widths.sum(), rubyHeight + (bases.maxOfOrNull { it.height } ?: 0)) {
-            var x = 0
-            pieces.indices.forEach { n ->
-                val baseX = x + places[n].baseAt.roundToInt()
-                rubies[n].placeRelative(baseX + (bases[n].width - rubies[n].width) / 2 + places[n].shift.roundToInt(), 0)
-                bases[n].placeRelative(baseX, rubyHeight)
-                x += widths[n]
+        // A chapter note's run keeps the room over it, so its lines are evenly spaced whatever shows.
+        val rubyRoom = lines.map { (range, _) ->
+            if (keepsRoom || (ends[range.first] until ends[range.last + 1]).any { pieces[it].first.drawsRuby(pieces[it].second) }) rubyHeight else 0
+        }
+        val lineWidths = lines.map { (_, places) -> places.sumOf { it.width.roundToInt() } }
+        // A wrapped line's closing mark may hang past the line's end, as in a story; reported no wider than the line, so
+        // it hangs to the right rather than the whole being centred over the overflow.
+        val width = (lineWidths.maxOrNull() ?: 0).let { if (wraps) it.coerceAtMost(constraints.maxWidth) else it }
+        layout(width, lines.indices.sumOf { rubyRoom[it] + baseHeight }) {
+            var y = 0
+            for ((l, line) in lines.withIndex()) {
+                val (range, places) = line
+                var x = 0
+                for ((i, n) in (ends[range.first] until ends[range.last + 1]).withIndex()) {
+                    val baseX = x + places[i].baseAt.roundToInt()
+                    rubies[n].placeRelative(baseX + (bases[n].width - rubies[n].width) / 2 + places[i].shift.roundToInt(), y + rubyRoom[l] - rubyHeight)
+                    bases[n].placeRelative(baseX, y + rubyRoom[l])
+                    x += places[i].width.roundToInt()
+                }
+                y += rubyRoom[l] + baseHeight
             }
         }
     }
@@ -567,7 +661,7 @@ private fun ParticleCard(points: List<GrammarPoint>, reading: StoryReading, less
             Text(shown, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         PaneBody(large, spacing = 2.dp) {
-            GrammarBody(first)
+            GrammarBody(first, reading)
             for (point in points.drop(1)) GrammarNote(point, reading, lessonFor(point))
         }
     }
@@ -731,7 +825,7 @@ private fun GrammarCard(point: GrammarPoint, reading: StoryReading, back: String
             GrammarLevel(point, onLesson, wraps = large)
         }
         PaneBody(large, spacing = 2.dp) {
-            GrammarBody(point)
+            GrammarBody(point, reading)
         }
     }
 }
@@ -748,7 +842,7 @@ private fun GrammarNote(point: GrammarPoint, reading: StoryReading, onLesson: ((
                 GrammarLevel(point, onLesson, wraps = large)
             }
         }
-        GrammarBody(point)
+        GrammarBody(point, reading)
     }
 }
 
@@ -775,11 +869,47 @@ private fun PatternName(point: GrammarPoint, reading: StoryReading, size: TextUn
     WrittenJapanese(point.pattern, reading.unclearKana, size, Gothic, Modifier.readAsTitle(point.pattern, point.meaning), weight = FontWeight.Bold)
 }
 
+/**
+ * A grammar point's meaning, note, example and the example's English. The Japanese in the note and the example
+ * have furigana and romaji as the reader gives them you ([StoryReading.pointRuns], #1693): the reader's own
+ * words, read at build time, decided by its own rules ([StoryReading.showsRuby], [StoryReading.pieces]).
+ */
 @Composable
-private fun GrammarBody(point: GrammarPoint) {
+private fun GrammarBody(point: GrammarPoint, reading: StoryReading) {
     // Said with the pattern over it ([PatternName]), so not again here.
     Text(point.meaning, fontSize = 16.sp, lineHeight = 21.sp, modifier = Modifier.clearAndSetSemantics {})
-    Text(point.note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Text(point.example, fontFamily = Gothic, fontSize = 15.sp, modifier = Modifier.padding(top = 2.dp))
+    val runs = reading.pointRuns[point.id]
+    if (runs == null) {
+        // Not read for this page (a point no word here carries): as written.
+        Text(point.note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(point.example, fontFamily = Gothic, fontSize = 15.sp, modifier = Modifier.padding(top = 2.dp))
+    } else {
+        val note = remember(point) { Lessons.pointNote(point) }
+        val body = MaterialTheme.typography.bodyMedium
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
+            NoteLine(note, runs, reading, body.fontSize, body.lineHeight, POINT_RUBY, Gothic, english = body, keepsRoom = false, romajiPad = POINT_ROMAJI_PAD)
+        }
+        val example = runs.getOrNull(note.count { it is LessonPiece.Japanese }).orEmpty()
+        val said = remember(example) { spokenWords(example) }
+        Box(Modifier.padding(top = 2.dp).readAsOne(said, emptyList(), {})) {
+            NoteJapanese(
+                example.indices.map { i -> reading.pieces(example, i).map { it to reading.showsRuby(example[i]) } },
+                15.sp, POINT_RUBY, Gothic, before = false, after = false, lineHeight = 20.sp, wraps = true, romajiPad = POINT_ROMAJI_PAD,
+            )
+        }
+    }
     Text(point.exampleMeaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
+
+/** The reading's size over a grammar point's Japanese: as over a note's, larger than a story's ratio, so romaji stays readable. */
+private val POINT_RUBY = 10.sp
+
+/**
+ * Extra room kept between a grammar card's romaji and the reading beside it, in ems of [POINT_RUBY]: about a space.
+ * [RubyFit.GAP] is an eighth of the text's em, enough for a story's small readings, but at two thirds of the text's
+ * size "sakura" and "o" over 桜を read as one word.
+ */
+private const val POINT_ROMAJI_PAD = 0.3f
+
+/** Opening brackets at the end of a note's English, which go on the line of the Japanese after them. */
+private val OPENING_BRACKETS = Regex("[(（「『\\[]+$")
