@@ -33,8 +33,34 @@ internal fun spokenWords(words: List<ReadingWord>): AnnotatedString = japanese(w
 
 /** A lesson's written text, its Japanese (a lone る, ～た) marked as Japanese. */
 internal fun spokenText(written: String): AnnotatedString = buildAnnotatedString {
-    for ((isJapanese, part) in Lessons.split(written)) append(if (isJapanese) japanese(part) else AnnotatedString(part.replace("→", "to")))
+    for ((isJapanese, part) in Lessons.split(written)) {
+        if (isJapanese) append(japanese(part)) else appendNamingPunctuation(part.replace("→", "to"))
+    }
 }
+
+/**
+ * English, with Japanese punctuation it talks about on its own said by its name in Japanese, as a voice says
+ * nothing for a lone 。 (#1795): "。 ends a sentence, like a period, and 、 is a comma." is said "まる ends a
+ * sentence, like a period, and てん is a comma.", and "in 「」" is "in かぎかっこ".
+ */
+private fun AnnotatedString.Builder.appendNamingPunctuation(english: String) {
+    var at = 0
+    for (m in LONE_PUNCTUATION.findAll(english)) {
+        append(english.substring(at, m.range.first))
+        append(japanese(PUNCTUATION_NAMES.getValue(m.value.filterNot(Char::isWhitespace))))
+        at = m.range.last + 1
+    }
+    append(english.substring(at))
+}
+
+private val PUNCTUATION_NAMES = mapOf(
+    "。" to "まる", "、" to "てん",
+    "「」" to "かぎかっこ", "「" to "かぎかっこ", "」" to "かぎかっこ",
+    "『』" to "にじゅうかぎかっこ", "『" to "にじゅうかぎかっこ", "』" to "にじゅうかぎかっこ",
+)
+
+// A pair of brackets is named once, spaced (「 」) or not.
+private val LONE_PUNCTUATION = Regex("「\\s*」|『\\s*』|[。、「」『』]")
 
 /** A line of Japanese as it's said, after its speaker's name. */
 internal fun spokenLine(speaker: String?, words: List<ReadingWord>): AnnotatedString = buildAnnotatedString {

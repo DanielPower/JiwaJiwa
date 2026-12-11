@@ -6,7 +6,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -124,13 +126,20 @@ private val LAST_CARDS = Regex("(?<=\\d) (?=cards?$)")
  * [content] draws [line] with its dots held ([heldDots]), and held together by [hold] at large text, while TalkBack
  * still reads it as written.
  * It puts the modifier it's given on its text; where the line is held, [modifier] goes round it instead.
+ * [properties] are set on whichever node TalkBack reads, such as a section label's heading (#1796).
  */
 @Composable
-internal fun HeldLine(line: String, modifier: Modifier = Modifier, hold: (String) -> String = ::heldLine, content: @Composable (String, Modifier) -> Unit) {
+internal fun HeldLine(
+    line: String,
+    modifier: Modifier = Modifier,
+    hold: (String) -> String = ::heldLine,
+    properties: (SemanticsPropertyReceiver.() -> Unit)? = null,
+    content: @Composable (String, Modifier) -> Unit,
+) {
     val shown = heldDots(if (largeText()) hold(line) else line)
     if (shown == line) {
-        content(line, modifier)
+        content(line, if (properties == null) modifier else modifier.semantics(properties = properties))
     } else {
-        Box(modifier) { Box(Modifier.clearAndSetSemantics { text = AnnotatedString(line) }) { content(shown, Modifier) } }
+        Box(modifier) { Box(Modifier.clearAndSetSemantics { text = AnnotatedString(line); properties?.invoke(this) }) { content(shown, Modifier) } }
     }
 }

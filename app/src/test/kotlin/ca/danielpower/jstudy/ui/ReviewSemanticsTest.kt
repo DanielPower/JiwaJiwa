@@ -12,7 +12,6 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import ca.danielpower.jstudy.core.Card
@@ -126,8 +125,9 @@ class ReviewSemanticsTest {
     private fun assertSpeakerSays(direction: Direction) {
         show(direction, word = achira, storySpelling = "あっち")
         compose.onNodeWithText("Show answer").performClick()
-        compose.onNodeWithContentDescription("Say あちら").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Say あっち").performClick()
+        // Its label is text marked Japanese, so a Japanese voice says the kana (#1792).
+        compose.onNodeWithText("Say あちら").assertDoesNotExist()
+        compose.onNodeWithText("Say あっち").performClick()
         assertEquals(listOf("あっち"), said)
     }
 

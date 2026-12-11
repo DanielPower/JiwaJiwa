@@ -41,6 +41,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -172,10 +173,10 @@ fun WashiChip(selected: Boolean, onClick: () -> Unit, label: String, enabled: Bo
 
 // ------------------------------------------------------------------ labels
 
-/** A small spaced-out heading over a section. */
+/** A small spaced-out heading over a section, a heading to TalkBack too, so heading navigation stops on it (#1796). */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
-    HeldLine(text.uppercase(), modifier, hold = ::heldDots) { shown, held ->
+    HeldLine(text.uppercase(), modifier, hold = ::heldDots, properties = { heading() }) { shown, held ->
         Text(
             shown,
             style = MaterialTheme.typography.labelMedium,
