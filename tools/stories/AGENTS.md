@@ -550,9 +550,16 @@ summary says which kana each chapter introduces.
 ## Splitting a long chapter
 
 A foundation chapter a from-zero beginner takes over 12 minutes to read is a
-warning (`chapter-long`): at 1.2 s a character and 10 s a page, each page set
-as `StoryLayoutTest` sets it at text size 26 and system text 1.0
-(core `ChapterTime`; JWJ Student's pace, the walk's `WalkPace.BEGINNER`).
+warning (`chapter-long`): at 1.2 s a character and 10 s a page, each line set
+as `StoryLayoutTest` sets it at text size 26 and system text 1.0, on the
+reader's page under the word pane (508 dp on the emulator), plus English at
+170 words a minute (core `ChapterTime`; JWJ Student's pace, the walk's
+`WalkPace.BEGINNER`). It counts the whole sitting (#1747): every character the
+pages show, speakers' names included, the chapter's notes, and the lesson of
+each topic it brings in on its story's walk as it opens before it (pattern,
+summary, the chapter's lead line, forms, lines and notes above "More on …").
+It's a warning, never a failure: chapters later on the path are read faster
+than a beginner reads.
 `:core:stories` ends its warnings with the count and the longest. Split one
 at a scene break, a story at a time (#1747):
 

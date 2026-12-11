@@ -142,10 +142,13 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         }
     }
 
-    /** Each foundation chapter's minutes at a beginner's pace ([ChapterTime]), by id, in catalog order. */
+    /**
+     * Each foundation chapter's minutes at a beginner's pace ([StoryTools.minutes]), by id, in catalog order: its
+     * pages and notes, and the lessons it brings in on its story's walk.
+     */
     val minutes: Map<String, Double> by lazy {
-        catalog.series.filter { it.kind == StoryKind.FOUNDATION }.flatMap { it.chapters }.associate { c ->
-            c.story.id to ChapterTime.minutes(tools.text.getValue(c.story.id), Speech.speakers(c.story.body))
+        catalog.series.filter { it.kind == StoryKind.FOUNDATION }.flatMap { s -> tools.walk(s).filter { it.own } }.associate { step ->
+            step.chapter.story.id to tools.minutes(step.chapter.story.id, step.topics)
         }
     }
 
@@ -712,7 +715,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
     private fun splitProblems() {
         // A foundation chapter a beginner reads for most of a day is a warning, to split at a scene break.
         for ((id, m) in minutes) if (m > ChapterTime.LONG_MINUTES)
-            warnings += Problem("chapter-long", id, "about %.1f minutes at a beginner's pace (1.2 s a character, 10 s a page at text size 1.0), over %.0f: split it at a scene break (:core:splitPlan -Pchapter=$id)".format(m, ChapterTime.LONG_MINUTES))
+            warnings += Problem("chapter-long", id, "about %.1f minutes at a beginner's pace (1.2 s a character, 10 s a page at text size 1.0, the lesson before it at 170 English words a minute), over %.0f: split it at a scene break (:core:splitPlan -Pchapter=$id)".format(m, ChapterTime.LONG_MINUTES))
 
         // Each later part follows the chapter it was split from in its story, the parts in a row.
         val storyOf = catalog.series.flatMap { s -> s.chapters.map { it.story.id to s } }.toMap()
@@ -1161,16 +1164,9 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         }
     }
 
-    /** The sentence [line] of chapter [id], as written. */
-    private fun sentence(id: String, line: LeadLine) = tools.text.getValue(id)[line.p].let { p -> line.words.joinToString("") { p[it].surface } }
+    private fun sentence(id: String, line: LeadLine) = tools.sentence(id, line)
 
-    /** [line]'s English in chapter [id], by its place among the chapter's sentences. */
-    private fun translation(id: String, line: LeadLine): String? {
-        val text = tools.text.getValue(id)
-        val before = (0 until line.p).sumOf { sentenceRanges(text[it]).size } + sentenceRanges(text[line.p]).indexOfFirst { it.first == line.words.first }
-        val story = catalog.chapters.first { it.second.story.id == id }.second.story
-        return story.translations.getOrNull(before)
-    }
+    private fun translation(id: String, line: LeadLine) = tools.translation(id, line)
 
     /**
      * #513's rule 3 on [series]'s walk, as a warning: at most [PACE_TOPICS] new topics per 100 new words over

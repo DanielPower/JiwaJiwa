@@ -909,6 +909,42 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         }
     }
 
+    /** The sentence [line] of chapter [id], as written. */
+    fun sentence(id: String, line: LeadLine) = text.getValue(id)[line.p].let { p -> line.words.joinToString("") { p[it].surface } }
+
+    /** [line]'s English in chapter [id], by its place among the chapter's sentences. */
+    fun translation(id: String, line: LeadLine): String? {
+        val text = text.getValue(id)
+        val before = (0 until line.p).sumOf { sentenceRanges(text[it]).size } + sentenceRanges(text[line.p]).indexOfFirst { it.first == line.words.first }
+        return chapter(id).story.translations.getOrNull(before)
+    }
+
+    private fun chapter(id: String) = catalog.chapters.first { it.second.story.id == id }.second
+
+    /**
+     * Minutes for a beginner to read chapter [id] in one sitting ([ChapterTime]): its pages and notes, and the
+     * lesson of each of [topics], the ones it brings in on its story's walk ([Step.topics]), as each opens before
+     * it, with the chapter's lead line. Only its paragraphs [from] until [to] when given, for a part of a split
+     * ([SplitPlan]), its lead lines picked from those.
+     */
+    fun minutes(id: String, topics: List<String>, from: Int = 0, to: Int = text.getValue(id).size): Double {
+        val story = chapter(id).story
+        val all = text.getValue(id)
+        val part = all.subList(from, to)
+        val speakers = Speech.speakers(story.body)
+        val leadLines = if (from == 0 && to == all.size) needs.getValue(id).leads
+        else StoryPath.leads(catalog, part, leads[id].orEmpty()).mapValues { (_, line) -> line.copy(p = line.p + from) }
+        val lessons = topics.mapNotNull(catalog::topic).map { t ->
+            val lead = leadLines[t.id]?.let { line ->
+                listOfNotNull(speakers.getOrNull(line.p)?.let { "$it|" }.orEmpty() + sentence(id, line), translation(id, line))
+            }
+            ChapterTime.lesson(t, lead)
+        }
+        // A note shows after the paragraph before it.
+        val notes = story.notes.filter { it.before in from + 1..to }.map { it.text }
+        return ChapterTime.minutes(part, speakers.drop(from).take(to - from), notes, lessons)
+    }
+
     /** Where each topic is first met ([StoryCatalog.introductions]). */
     val introductions: Map<String, List<String>> by lazy { catalog.introductions(needs) }
 
