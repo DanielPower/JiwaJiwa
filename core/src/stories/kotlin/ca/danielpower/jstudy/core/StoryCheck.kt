@@ -43,7 +43,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
             "page-sentences", "page-unexplained", "lesson-no-point", "lesson-unused", "lesson-layout",
             "lesson-note-no-entry", "lesson-misread", "lesson-skip-line",
         ),
-        NOTE("note-no-entry", "note-reading"),
+        NOTE("note-no-entry", "note-reading", "note-no-reading"),
         SPELLING("spelling"),
         NAME("name-unglossed", "name-unused"),
         CAST("cast-no-voice", "cast-voice-differs", "cast-unknown-voice", "cast-premise", "cast-continues"),
@@ -61,6 +61,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         PATH_ORDER("path-order"),
         MAIN_LINE("main-line"),
         LESSON_WORDS("lesson-words-why", "lesson-words", "lesson-words-unused", "lesson-words-pending"),
+        POPUP_WORDS("popup-words", "popup-words-unused"),
         LEAD_POINT("lead-point", "lead-point-put-off"),
         LESSON_POINTS("lesson-points"),
         TAGS("tag-de-as-te", "tag-deii-as-te", "tag-node-as-n-desu", "tag-ii-as-te", "tag-temasu-as-te", "tag-de-mo-nai", "tag-demo-in-te", "tag-opening", "tag-noni-after-noun"),
@@ -133,13 +134,20 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         catalog.chapters.filter { it.first.kind == StoryKind.LIBRARY }.associate { (s, c) -> c.story.id to s }
     }
 
+    /** Where each word is first met in path order, to say where to borrow a word from. */
+    private val firstMet: Map<Long, String> by lazy {
+        HashMap<Long, String>().also { first ->
+            for ((_, c) in pathOrder()) for (w in tools.needs.getValue(c.story.id).words) w.wordId?.let { first.putIfAbsent(it, c.story.id) }
+        }
+    }
+
     // The checks, a function a rule group ([Group]), run in the order their problems are listed. A new rule goes in
     // the group it fits, or in a new function called from here, and its problems name it by a rule id of its own.
     //   chapterProblems     each chapter's page (pageProblems), dictionary misses, named topic, readingPinProblems
     //   pinProblems         entry and sense pins, a chapter's and a line's
     //   pairProblems        pairs.json: transitive and intransitive verbs' card English
     //   lessonPageProblems  each grammar topic's page (pageProblems), points, lesson layout, notes
-    //   noteProblems        chapters' notes
+    //   noteProblems        chapters' notes, and grammar popups'
     //   spellingProblems    American English
     //   nameProblems        names.json
     //   castProblems        voices
@@ -151,10 +159,11 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
     //   pathOrderProblems   the path read in order from each setup
     //   mainLineProblems    the main line alone, from nothing, each chapter within its allowance (#946)
     //   lessonWordProblems  lessons' words (after walkProblems, whose steps it reads)
+    //   popupWordProblems   the words in foundation grammar popups, met by the time they can open
     //   leadPointProblems   what a lesson shows of its lead lines
     //   lessonPointProblems the grammar a lesson shows above More, met by the time it opens
-    //   tagProblems         grammar tags the text can't support (GrammarTags)
-    //   senseProblems       senses the pane shows that what follows the word doesn't fit (PaneSenses)
+    //   tagProblems         grammar tags the text can't support (GrammarTags), grammar popups' too
+    //   senseProblems       senses the pane shows that what follows the word doesn't fit (PaneSenses), popups' too
     //   planProblems        the zero-to-N5 plan (plan.json) along the foundation in path order (#1350)
     //   solverProblems      every chapter reached from knowing nothing
     init {
@@ -184,6 +193,9 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
 
         // A lesson opens just before the chapter that teaches it, so its lines are words met by then (#284).
         group(Group.LESSON_WORDS) { problems += lessonWordProblems() }
+
+        // A grammar popup opens from a word in a chapter, so its Japanese is words met by then (#1690).
+        group(Group.POPUP_WORDS) { problems += popupWordProblems() }
 
         // A lesson can open before any chapter that uses its topic, led by that chapter's line (#575), so the
         // part above More explains every point a lead line uses, and promises nothing for later.
@@ -414,15 +426,26 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
     }
 
     private fun noteProblems() {
-        // A chapter's notes show their Japanese with furigana or romaji, so it has to be words the dictionary
-        // has, with no reading written after it: the app shows that, and 母 (はは) would read はは as particles.
+        // A chapter's notes and a grammar popup (its note and example, #1693) show their Japanese with furigana
+        // or romaji, so it has to be words the dictionary has, with a reading over every kanji.
         for ((_, c) in catalog.chapters) {
-            for (run in tools.runs[Lessons.notesId(c.story)].orEmpty()) {
-                for (w in run.filter { it.kind == WordKind.WORD && it.wordId == null }) problem("note-no-entry", c.story.id, "${w.lemma} in its notes isn't in the dictionary")
-            }
+            japaneseProblems(c.story.id, "its notes", tools.runs[Lessons.notesId(c.story)].orEmpty())
+            // No reading written after a word, either: the app shows that, and 母 (はは) would read はは as particles.
             for (note in c.story.notes) for (reading in Lessons.writtenReadings(note.text)) {
                 problem("note-reading", c.story.id, "($reading) in its notes is a reading the app shows itself: leave it out")
             }
+        }
+        for (point in grammarPoints()) {
+            val id = Lessons.pointId(point)
+            japaneseProblems(id, "the ${point.pattern} popup", tools.pointRuns.getValue(id))
+        }
+    }
+
+    /** Words in [runs], the Japanese in [where] on [page], that the dictionary doesn't have or that have a kanji with no reading. */
+    private fun japaneseProblems(page: String, where: String, runs: List<List<ReadingWord>>) {
+        for (w in runs.flatten()) {
+            if (w.kind == WordKind.WORD && w.wordId == null) problem("note-no-entry", page, "${w.lemma} in $where isn't in the dictionary")
+            if (w.ruby.any { r -> r.ruby.isNullOrBlank() && r.base.any(Kanjis::isKanji) }) problem("note-no-reading", page, "${w.surface} in $where has no reading")
         }
     }
 
@@ -842,10 +865,6 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
      * past), in plain ink. Example lines are always held to it.
      */
     private fun lessonWordProblems(): List<Problem> {
-        val order = pathOrder()
-        // Where each word is first met, to say where to borrow a word from.
-        val first = HashMap<Long, String>()
-        for ((_, c) in order) for (w in tools.needs.getValue(c.story.id).words) w.wordId?.let { first.putIfAbsent(it, c.story.id) }
         val unmet = StorySource.unmet(tools.root)
         return buildList {
             for (t in catalog.grammar) {
@@ -870,11 +889,11 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
                 var pending = false
                 for ((i, shownRun) in shown.withIndex()) {
                     val (text, where, words) = shownRun
-                    val new = StoryPath.words(listOf(words)).filter { it.wordId != null && it.wordId !in known }
+                    val new = unmetWords(words, known)
                     if (new.isEmpty()) continue
                     if (i >= shown.size - exemptible.size && text in allowed) used += text
                     else (if (t.id in PENDING_LESSONS && new.all { it.wordId in oldKnown }) warnings.also { pending = true } else this)
-                        .add(Problem("lesson-words", page, "$text$where uses " + new.joinToString { w -> w.lemma + (first[w.wordId]?.let { " (first in $it)" } ?: " (in no chapter)") } +
+                        .add(Problem("lesson-words", page, "$text$where uses " + withFirstChapters(new) +
                             ", not met by $opens, which it opens before: use words a reader has by then"))
                 }
                 for (text in allowed - used) add(Problem("lesson-words-unused", page, "unmet: $text isn't a forms cell or note run with words a reader hasn't met; take it out"))
@@ -882,6 +901,47 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
             }
         }
     }
+
+    /**
+     * Words in a foundation grammar popup's note or example that a reader may not have met when it can first open
+     * (#1690): the popup opens from a word that uses its point, so by the first foundation chapter in path order
+     * with one, it may use only the words of the foundation up to and including that chapter. A run of its note
+     * listed in [POPUP_FORMS] may use new words, as it's there for its form; the example never may.
+     */
+    private fun popupWordProblems(): List<Problem> = buildList {
+        val known = HashSet<Long>()
+        val checked = HashSet<String>()
+        for ((s, c) in tools.pathChapters) {
+            if (s.kind != StoryKind.FOUNDATION) continue
+            val id = c.story.id
+            val needs = tools.needs.getValue(id)
+            known += needs.words.mapNotNull { it.wordId }
+            for (point in needs.grammar.mapNotNull(::grammarPoint).sortedBy { it.id }) {
+                if (!checked.add(point.id)) continue
+                val page = Lessons.pointId(point)
+                val forms = POPUP_FORMS[point.id].orEmpty()
+                val used = HashSet<String>()
+                val text = Lessons.pointRuns(point)
+                for ((i, words) in tools.pointRuns.getValue(page).withIndex()) {
+                    val new = unmetWords(words, known)
+                    if (new.isEmpty()) continue
+                    // The example is the run after the note's.
+                    val example = i == text.lastIndex
+                    if (!example && text[i] in forms) used += text[i]
+                    else add(Problem("popup-words", page, "${text[i]} in the ${point.pattern} popup's ${if (example) "example" else "note"} uses " + withFirstChapters(new) +
+                        ", not met by $id, where it can first open: use words a reader has by then"))
+                }
+                for (form in forms - used) add(Problem("popup-words-unused", page, "POPUP_FORMS: $form isn't in the ${point.pattern} popup's note with words a reader hasn't met; take it out"))
+            }
+        }
+    }
+
+    /** The words to learn in [words] that aren't among those [known]. */
+    private fun unmetWords(words: List<ReadingWord>, known: Set<Long>): List<ReadingWord> =
+        StoryPath.words(listOf(words)).filter { it.wordId != null && it.wordId !in known }
+
+    private fun withFirstChapters(words: List<ReadingWord>) =
+        words.joinToString { w -> w.lemma + (firstMet[w.wordId]?.let { " (first in $it)" } ?: " (in no chapter)") }
 
     /**
      * The words a lesson opening before chapter [id] may use: those met by then on its story's walk, or for a
@@ -973,19 +1033,21 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         }
     }
 
-    /** Grammar tags in the stories that their text can't support ([GrammarTags]). */
+    /** Grammar tags in the stories and grammar popups that their text can't support ([GrammarTags]). */
     private fun tagProblems(): List<Problem> = buildList {
-        for ((_, c) in catalog.chapters) {
-            for (p in tools.text.getValue(c.story.id)) for (m in GrammarTags.find(p)) add(Problem(m.rule, c.story.id, m.text))
-        }
+        for ((page, p) in storyAndPopupText()) for (m in GrammarTags.find(p)) add(Problem(m.rule, page, m.text))
     }
 
-    /** Senses the word pane shows that what follows the word doesn't fit ([PaneSenses]). */
+    /** Senses the word pane shows, in the stories and grammar popups, that what follows the word doesn't fit ([PaneSenses]). */
     private fun senseProblems(): List<Problem> = buildList {
-        for ((_, c) in catalog.chapters) {
-            for (p in tools.text.getValue(c.story.id)) for (m in PaneSenses.find(p)) add(Problem(m.rule, c.story.id, m.text))
-        }
+        for ((page, p) in storyAndPopupText()) for (m in PaneSenses.find(p)) add(Problem(m.rule, page, m.text))
     }
+
+    /** Every chapter's paragraphs, then every grammar popup's runs ([StoryTools.pointRuns]), each with its page. */
+    private fun storyAndPopupText(): Sequence<Pair<String, List<ReadingWord>>> =
+        (catalog.chapters.asSequence().map { it.second.story.id }.map { it to tools.text.getValue(it) } +
+            tools.pointRuns.asSequence().map { it.key to it.value })
+            .flatMap { (page, paragraphs) -> paragraphs.map { page to it } }
 
     /** The grammar points [topic]'s page shows above More: in its examples, and in the Japanese of its summary, notes and forms, as read. */
     private fun upTop(topic: GrammarTopic): Set<String> {
@@ -1277,6 +1339,27 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
          * Planner rewrites their lines. Each comes off once it keeps the rule. Add nothing here.
          */
         private val PENDING_LESSONS = emptySet<String>()
+
+        /**
+         * Japanese in grammar popups' notes that may use words a reader hasn't met, by point id, as a lesson's
+         * `unmet` may: it names an ending or shows how a form is built, before a reader has many words (#242, #1691).
+         */
+        private val POPUP_FORMS = mapOf(
+            // How each form is made, with the everyday and irregular verbs.
+            "ta" to setOf("食べる", "食べた", "買った", "すいた", "来る", "する", "来た", "した", "うまい", "うまかった", "いい", "よかった"),
+            "nai" to setOf("食べる", "いる", "食べない", "する", "しない"),
+            "tai" to setOf("いる"),
+            "masu" to setOf("する", "します"),
+            "ku-adverb" to setOf("よく"),
+            "chuu" to setOf("ちゅう", "じゅう", "日本中"),
+            // Endings and other spellings named on their own, which read as words.
+            "te-kudasai" to setOf("ください"),
+            "yori" to setOf("より…"),
+            "kata" to setOf("かた"),
+            "ga-but" to setOf("けど"),
+            "volitional" to setOf("おう", "よう"),
+            "potential" to setOf("られる", "れる"),
+        )
 
         /** The first chapters of the first story, the starter: they may bring in a topic each, back to back. */
         private const val STARTER = 3

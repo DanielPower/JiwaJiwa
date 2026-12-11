@@ -7,6 +7,7 @@ import java.nio.file.Files
 import java.sql.DriverManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * StoryCheck's rules one group at a time, on small story roots, matched by rule id rather than wording, so a reworded
@@ -60,6 +61,22 @@ class StoryCheckRulesTest {
     fun `a reading written in a chapter's note is a problem, as the app shows it itself`() {
         val found = check(Group.NOTE, story("trip", "", "a" to """"paragraphs": [[["母だ。", "It's Mom."]], {"note": "母 (はは) is your own mother."}]"""))
         assertEquals(listOf("note-reading" to "trip/a"), found.problems)
+    }
+
+    @Test
+    fun `a foundation grammar popup using words not met by the chapter it can open in is a problem naming them`() {
+        // が's popup says 人が多い！, which this chapter's reader can't read yet.
+        val found = check(Group.POPUP_WORDS, story("trip", "", "a" to """"paragraphs": [[["猫がいる。", "There's a cat."]]]"""))
+        assertEquals(listOf("popup-words" to "_points/ga"), found.problems)
+        assertTrue(found.texts.single().let { "人が多い！" in it && "が popup" in it && "多い" in it }, found.texts.single())
+    }
+
+    @Test
+    fun `a grammar popup whose words are met by then passes, and one outside the foundation isn't held to it`() {
+        val met = story("trip", "", "a" to """"paragraphs": [[["人が多い。", "So many people."]]]""")
+        assertEquals(emptyList(), check(Group.POPUP_WORDS, met).problems)
+        val core = story("trip", """"kind": "core",""", "a" to """"paragraphs": [[["猫がいる。", "There's a cat."]]]""")
+        assertEquals(emptyList(), check(Group.POPUP_WORDS, core).problems)
     }
 
     @Test
@@ -250,8 +267,8 @@ class StoryCheckRulesTest {
         assertEquals(listOf("plan-file" to null, "plan-file" to null, "plan-file" to null), found.problems)
     }
 
-    /** A check's problems and warnings as (rule, page) pairs, in the order it found them. */
-    private class Found(val problems: List<Pair<String, String?>>, val warnings: List<Pair<String, String?>>)
+    /** A check's problems and warnings as (rule, page) pairs, in the order it found them, and what the problems say. */
+    private class Found(val problems: List<Pair<String, String?>>, val warnings: List<Pair<String, String?>>, val texts: List<String>)
 
     private class Story(val id: String, val extra: String, val chapters: List<Pair<String, String>>)
 
@@ -277,7 +294,7 @@ class StoryCheckRulesTest {
         }
         return StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
             val check = StoryCheck(tools, groups)
-            Found(check.problems.map { it.rule to it.page }, check.warnings.map { it.rule to it.page })
+            Found(check.problems.map { it.rule to it.page }, check.warnings.map { it.rule to it.page }, check.problems.map { it.text })
         }
     }
 

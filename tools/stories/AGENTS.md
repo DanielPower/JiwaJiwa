@@ -494,6 +494,15 @@ hand, rerun it.
 `StoryPathTest` fails on any problem; its report
 (`core/build/reports/story-path.txt`) lists each chapter's new words.
 
+The check also reads every grammar popup: the note and example of each point
+in `core/Grammar.kt` (#1712). Their words need dictionary entries and a
+reading over every kanji, and their grammar tags and pane senses are held to
+the same rules as a chapter's. A popup a foundation chapter can open uses
+only words met by the first one that can, in path order; a note's form that
+has to show others (する, an ending named on its own) is listed in
+`POPUP_FORMS` in `StoryCheck.kt`, never the example. A problem names the
+point as `_points/<id>`.
+
 The app's `IntroPathBundledTest` (Check pull request) walks a new learner
 from setup through the warm-ups, Arrival, Ramen Night and The Share House,
 day by day, and Check pull request compares what happened with
