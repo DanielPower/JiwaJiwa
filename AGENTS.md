@@ -1515,7 +1515,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   count, shows only the rows that open a chapter now (three at most, in path order) and
   folds the other lessons and the word list (#573). Tapping it shows the sheet: what it uses, then a
   row a topic to the nearest open chapter that brings it in on its own
-  ("～たら · The Band 4 · If we win ›", lesson first), or "～なきゃ · comes
+  ("～たら · The Band 5 · If we win ›", lesson first), or "～なきゃ · comes
   later in The Band"; a gated topic first, with the count and no row;
   then the words and the open chapters with the most of them
   (only while the words are listed, #576). Each word's chip is a button

@@ -320,7 +320,7 @@ data class StoryReading(
 }
 
 /**
- * A sentence of a chapter you've read: where it's from (The Band 4 · If we win), who says it, its
+ * A sentence of a chapter you've read: where it's from (The Band 5 · If we win), who says it, its
  * words (their grammar spans counted from its first), its English, and its
  * text and recording to play.
  */
