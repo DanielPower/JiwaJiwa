@@ -71,7 +71,7 @@ class LargeTextSplitTest {
     }
 
     @Test
-    fun `a button under its word stays put when it's tapped`() {
+    fun `a tap leaves the button on its line, with no blank line above Undo`() {
         val words = listOf("ねこ", "ラーメン", "コンビニ", "いらっしゃいませ")
         var knew by mutableStateOf(false)
         var scale by mutableStateOf(1f)
@@ -87,17 +87,43 @@ class LargeTextSplitTest {
                 }
             }
         }
-        // How far under its word's top each button is, for those under their word; null for those beside it.
-        fun drops() = words.map { w ->
-            val button = bounds(if (knew) "Undo, I know $w" else "I know $w")
-            (button.top - bounds(w).top).value.takeIf { button.top >= bounds(w).bottom }
-        }
+        fun button(w: String) = bounds(if (knew) "Undo, I know $w" else "I know $w")
+        fun under() = words.map { button(it).top >= bounds(it).bottom }
         for (size in listOf(1f, 1.3f, 2f)) {
             compose.runOnIdle { scale = size; knew = false }
-            val before = drops()
+            val before = under()
             compose.runOnIdle { knew = true }
-            assertEquals("at text size $size", before, drops())
-            if (size == 2f) assertTrue("ラーメン's button is under it, before and after", before[1] != null)
+            assertEquals("at text size $size", before, under())
+            words.zip(before).filter { it.second }.forEach { (w, _) ->
+                // The button's words sit in its padding, which is less than the hidden meaning's line would be.
+                assertTrue("no blank line between $w and Undo at text size $size", button(w).top - bounds(w).bottom < 16.dp)
+            }
+            if (size == 2f) assertTrue("ラーメン's button is under it", before[1])
+        }
+    }
+
+    @Test
+    fun `at normal text the greetings keep their button beside them, before and after the tap`() {
+        val greetings = listOf("ありがとうございます", "おめでとうございます", "あけましておめでとう")
+        var knew by mutableStateOf(false)
+        compose.setContent {
+            WithAppFonts {
+                JStudyTheme(ThemeMode.LIGHT) {
+                    Column(Modifier.padding(horizontal = 24.dp)) {
+                        Column(Modifier.testTag("short")) { ImpactWord(word(9, null, "ねこ"), null, emptySet(), {}) }
+                        greetings.forEachIndexed { i, w -> ImpactWord(word(i + 1L, null, w), null, emptySet(), {}, knew = knew) }
+                    }
+                }
+            }
+        }
+        val line = height("ねこ")
+        for (tapped in listOf(false, true)) {
+            compose.runOnIdle { knew = tapped }
+            for (w in greetings) {
+                assertEquals("$w is on one line", line, height(w), 1f)
+                val button = bounds(if (tapped) "Undo, I know $w" else "I know $w")
+                assertTrue("$w's button is beside it", button.left >= bounds(w).right)
+            }
         }
     }
 

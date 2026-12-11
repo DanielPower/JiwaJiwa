@@ -34,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.focusProperties
@@ -599,21 +598,26 @@ internal fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, 
     val romaji = Romaji.whole(kana, unclearKana)
     val titleStyle = LocalTextStyle.current.merge(TextStyle(fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp))
     val small = MaterialTheme.typography.labelMedium
-    // The widest of the word, its kana and its romaji, each whole, and the buttons at their widest, "✓ Known" and
-    // Undo: where the two don't fit side by side the buttons go under, or ラーメン is drawn as ラーメ / ン (#1685).
-    // Judged the same before and after "I know this", so a tap never moves the button to another line.
+    // The widest of the word, its kana and its romaji, each whole: where it doesn't fit beside the buttons they go
+    // under, or ラーメン is drawn as ラーメ / ン (#1685). Judged the same before and after "I know this", so a tap never
+    // moves the button to another line: at large text by the wider "✓ Known" and Undo, else by "I know this" itself,
+    // and "✓ Known" goes under the word where it doesn't fit beside it too (#1707).
     val measurer = rememberTextMeasurer()
     fun measured(text: String, style: TextStyle) = measurer.measure(text, style, softWrap = false).size.width
     val widest = listOfNotNull(title to titleStyle, reading?.let { it to small }, romaji?.let { it to small })
         .maxOf { (text, style) -> measured(wholeNames(text), style) }
     val knownText = measured("✓ Known", small)
     val undoText = measured("Undo", MaterialTheme.typography.labelLarge)
+    val askText = measured("I know this", MaterialTheme.typography.labelLarge)
+    val large = largeText()
     BoxWithConstraints(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 3.dp)) {
-        val known = with(LocalDensity.current) {
-            val undo = maxOf(ButtonDefaults.MinWidth.roundToPx(), undoText + 2 * TEXT_BUTTON_SIDE.roundToPx())
-            knownText + 8.dp.roundToPx() + undo
+        val (ask, known) = with(LocalDensity.current) {
+            fun button(text: Int) = maxOf(ButtonDefaults.MinWidth.roundToPx(), text + 2 * TEXT_BUTTON_SIDE.roundToPx())
+            button(askText) to knownText + 8.dp.roundToPx() + button(undoText)
         }
-        val under = knew != null && widest + with(LocalDensity.current) { 8.dp.roundToPx() } + known > constraints.maxWidth
+        val room = constraints.maxWidth - with(LocalDensity.current) { 8.dp.roundToPx() } - widest
+        val under = knew != null && (if (large) known else ask) > room
+        val markUnder = knew == true && !under && known > room
         // A meaning that won't fit on the line beside the word goes under it, up to two lines, rather than being
         // cut short (#302) or squeezed into a narrow column beside it (#378).
         @Composable fun Words(modifier: Modifier) = FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -624,8 +628,8 @@ internal fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, 
                 Text(shown, style = small, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = modifier)
             }
             if (romaji != null) Text(romaji, style = small, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = Modifier.alignByBaseline())
-            // A known word's meaning goes. Above the buttons it keeps its room, unseen, so Undo stays where it was tapped.
-            if (knew != true || under) {
+            // A known word's meaning goes.
+            if (knew != true) {
                 Text(
                     // One meaning to remember, not the whole sense (#608); the word's page has the rest.
                     word.briefGloss(),
@@ -633,9 +637,10 @@ internal fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, 
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.alignByBaseline().then(if (knew == true) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier),
+                    modifier = Modifier.alignByBaseline(),
                 )
             }
+            if (markUnder) KnownMark(Modifier.fillMaxWidth())
         }
         if (under) {
             Column(horizontalAlignment = Alignment.End) {
@@ -645,7 +650,7 @@ internal fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, 
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Words(Modifier.weight(1f))
-                if (knew != null) KnewButtons(knew, title, onKnew)
+                if (knew != null) KnewButtons(knew, title, onKnew, mark = !markUnder)
             }
         }
     }
@@ -654,11 +659,15 @@ internal fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, 
 /** A text button's padding at each side, as [ButtonDefaults.TextButtonContentPadding] has it. */
 private val TEXT_BUTTON_SIDE = 12.dp
 
-/** "I know this" on a new word, or once it's tapped "✓ Known" and Undo. */
 @Composable
-private fun KnewButtons(knew: Boolean, title: String, onKnew: () -> Unit) {
+private fun KnownMark(modifier: Modifier = Modifier) =
+    Text("✓ Known", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
+
+/** "I know this" on a new word, or once it's tapped "✓ Known" (unless the row shows that elsewhere, no [mark]) and Undo. */
+@Composable
+private fun KnewButtons(knew: Boolean, title: String, onKnew: () -> Unit, mark: Boolean = true) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (knew) Text("✓ Known", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (knew && mark) KnownMark()
         // A tap here only changes the button's own words, so its state says what happened too (#1151).
         // Set from what's saved, not the tap, or it would say "not marked" while the mark is being saved.
         var wasKnown by remember { mutableStateOf(false) }
