@@ -1,0 +1,55 @@
+package ca.danielpower.jstudy.core
+
+/**
+ * How a chapter's last page stops being a short tail, the same rule for lines and for vertical columns (#1758,
+ * #1769): a page turn for one line or column felt like a glitch.
+ */
+internal object Widows {
+    /** The fewest lines or columns of text the page before a chapter's last keeps when it gives the last page some. */
+    const val MIN_KEPT = 3
+
+    /**
+     * Where the page before the last ([before], its lines or columns in order) breaks so that the last ([last]) is
+     * more than a short [tail]: 0 folds the tail back, the two pages one; `i` moves [before]'s units from `i` on to
+     * the last page; null leaves the tail. A unit's [text] is empty for a speaker's name set apart, a line or
+     * column of its own that never ends a page. The tail folds back when [folds] lets the two pages be one. Else
+     * the page before gives it its last paragraphs, as few as make it more than a tail and still [fits] one page,
+     * and failing that its last units, where a paragraph too long to give up whole may break ([Kinsoku.mayBreak],
+     * never after a name, keeping [Kinsoku.MIN_HEAD] units of it behind and leaving at least [tailChars] characters
+     * of it for the last page, after a sentence end where one will do). Either way the page before keeps [kept]
+     * units of text, and never fewer than it gives up, so the short page doesn't just move back one.
+     */
+    fun <T> breakAt(
+        before: List<T>,
+        last: List<T>,
+        text: (T) -> String,
+        paragraph: (T) -> Int,
+        tail: (List<T>) -> Boolean,
+        folds: (List<T>) -> Boolean,
+        fits: (List<T>) -> Boolean,
+        kept: Int = MIN_KEPT,
+        tailChars: Int = 0,
+    ): Int? {
+        if (before.isEmpty() || !tail(last)) return null
+        if (folds(before + last)) return 0
+        val texts = before.map(text)
+        fun ok(i: Int): Boolean {
+            val moved = before.subList(i, before.size) + last
+            val keeps = texts.subList(0, i).count { it.isNotEmpty() }
+            return fits(moved) && !tail(moved) && keeps >= kept && keeps >= before.size - i
+        }
+        val paragraphs = (before.lastIndex downTo 1).filter { paragraph(before[it]) != paragraph(before[it - 1]) && ok(it) }
+        // How many units of paragraph [p] stay before [i], and how many characters of it go on to the last page.
+        fun head(i: Int, p: Int) = (0 until i).count { paragraph(before[it]) == p && texts[it].isNotEmpty() }
+        fun tailLength(i: Int, p: Int) = (before.subList(i, before.size) + last).filter { paragraph(it) == p }.sumOf { text(it).let { t -> t.codePointCount(0, t.length) } }
+        return paragraphs.firstOrNull() ?: run {
+            // Inside a paragraph too long to give up whole, as a page may break a long one.
+            val inside = (before.lastIndex downTo 1).filter { i ->
+                val p = paragraph(before[i])
+                p == paragraph(before[i - 1]) && texts[i - 1].isNotEmpty() && Kinsoku.mayBreak(texts[i - 1], texts[i]) &&
+                    head(i, p) >= Kinsoku.MIN_HEAD && tailLength(i, p) >= tailChars && ok(i)
+            }
+            Kinsoku.best(texts, inside) { true }
+        }
+    }
+}
