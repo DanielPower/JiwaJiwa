@@ -554,6 +554,54 @@ class HorizontalTextTest {
     }
 
     @Test
+    fun `at four lines a page, gives a last line a paragraph and keeps two`() {
+        // The largest text with the system's at 2.0 holds four lines a page (#1812). Keeping three of them blocked
+        // every move, so two quotes and a last line ended on the line alone.
+        val pages = pages(listOf(List(2) { "あいうえおか" }, List(2) { "かきくけこさ" }, listOf("きくけこさし")), 10f, 10f, 40f)
+        assertEquals(listOf(listOf(0, 0), listOf(1, 1, 2)), pages.map { page -> page.map { it.paragraph } })
+    }
+
+    @Test
+    fun `counts a speaker's name over its quote as a line the page before keeps`() {
+        // A name set above its quote is a line on screen (#1812): the name and its two lines keep three of the page's
+        // five, and the narration after them goes on to the last page with its last line.
+        val quote = listOf("あいうえおか", "かきくけこさ")
+        val narration = List(3) { "きくけこさし" }
+        val pages = HorizontalText.pages(
+            listOf(quote, narration).map { it.map { w -> FlowWord(w, 1f) } },
+            listOf(listOf(0 until 0, 0..0, 1..1), listOf(0..0, 1..1, 2..2)),
+            10f, 10f, 50f,
+        )
+        assertEquals(listOf(listOf(0, 0, 0), listOf(1, 1, 1)), pages.map { page -> page.map { it.paragraph } })
+    }
+
+    @Test
+    fun `breaks a quote after its first sentence for a last line, its name and that sentence staying behind`() {
+        // The group chat's pages 53 to 55 as the emulator set them (#1812): Largest, the system's text at 2.0, lines
+        // 95 dp on a 434 dp page, four a page, for a learner fresh from the warm-ups. Narration filled page 53, its last
+        // line, アレックス's name and two lines of his quote page 54, and だったから。」 was alone on page 55. The quote
+        // breaks after 「言わないよ。 instead: a name and a whole sentence end page 54.
+        val narration = listOf("アレックスは、", "窓の外の、海を", "見た。カナダの朝", "の空は、", "明るくて、広い。")
+        val quote = listOf("「言わないよ。", "俺も、同じ", "だったから。」")
+        val words = listOf(narration, quote).map { p -> p.map { FlowWord(it, it.length.toFloat()) } }
+        val lines = listOf(narration.indices.map { it..it }, listOf(0 until 0) + quote.indices.map { it..it })
+        val pages = HorizontalText.pages(words, lines, 95.26f, 16f, 434f)
+        assertEquals(listOf(4, 3, 2), pages.map { it.size })
+        assertEquals(listOf(TextLine(1, 1..1), TextLine(1, 2..2)), pages.last())
+    }
+
+    @Test
+    fun `keeps a name and half a sentence together with the rest of the quote`() {
+        // As above, but 「言わないよ、 doesn't end a sentence: a page ending on a name and half of one reads worse
+        // than the last line alone, so the tail stays.
+        val narration = listOf("アレックスは、", "窓の外の、海を", "見た。カナダの朝", "の空は、", "明るくて、広い。")
+        val quote = listOf("「言わないよ、", "俺も、同じ", "だったから。」")
+        val words = listOf(narration, quote).map { p -> p.map { FlowWord(it, it.length.toFloat()) } }
+        val lines = listOf(narration.indices.map { it..it }, listOf(0 until 0) + quote.indices.map { it..it })
+        assertEquals(listOf(4, 4, 1), HorizontalText.pages(words, lines, 95.26f, 16f, 434f).map { it.size })
+    }
+
+    @Test
     fun `puts a line on every page even when it doesn't fit`() {
         assertEquals(listOf(listOf(TextLine(0, 0..0)), listOf(TextLine(0, 1..1))), pages(listOf(listOf("あいうえおか", "きくけこさし")), 10f, 0f, 5f))
     }

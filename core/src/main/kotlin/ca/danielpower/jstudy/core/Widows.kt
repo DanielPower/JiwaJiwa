@@ -9,6 +9,14 @@ internal object Widows {
     const val MIN_KEPT = 3
 
     /**
+     * The fewest lines or columns of text the page before a chapter's last keeps on a page of [perPage]: [MIN_KEPT],
+     * but 2 at 3 or 4 a page, where 3 blocked almost every move (#1769, UX Enthusiast; lines too since #1812, as the
+     * largest text with the system's at 2.0 holds 4 lines a page). Two half pages read as a scene ending, one line or
+     * column after a full page as a glitch. Never 1, which would only move the short page back.
+     */
+    fun kept(perPage: Int) = maxOf(2, minOf(MIN_KEPT, perPage - 2))
+
+    /**
      * Where the page before the last ([before], its lines or columns in order) breaks so that the last ([last]) is
      * more than a short [tail]: 0 folds the tail back, the two pages one; `i` moves [before]'s units from `i` on to
      * the last page; null leaves the tail. A unit's [text] is empty for a speaker's name set apart, a line or
@@ -17,7 +25,10 @@ internal object Widows {
      * and failing that its last units, where a paragraph too long to give up whole may break ([Kinsoku.mayBreak],
      * never after a name, keeping [Kinsoku.MIN_HEAD] units of it behind and leaving at least [tailChars] characters
      * of it for the last page, after a sentence end where one will do). Either way the page before keeps [kept]
-     * units of text, and never fewer than it gives up, so the short page doesn't just move back one.
+     * units of text, and never fewer than it gives up, so the short page doesn't just move back one. With
+     * [namesKept], a name on a line of its own over its quote counts as one it keeps, as it's a line on screen
+     * (#1812: the largest text's pages at 2.0 hold 4 lines, a name and its quote half of one), and towards the
+     * paragraph's [Kinsoku.MIN_HEAD] where the break comes after a sentence end.
      */
     fun <T> breakAt(
         before: List<T>,
@@ -29,18 +40,24 @@ internal object Widows {
         fits: (List<T>) -> Boolean,
         kept: Int = MIN_KEPT,
         tailChars: Int = 0,
+        namesKept: Boolean = false,
     ): Int? {
         if (before.isEmpty() || !tail(last)) return null
         if (folds(before + last)) return 0
         val texts = before.map(text)
         fun ok(i: Int): Boolean {
             val moved = before.subList(i, before.size) + last
-            val keeps = texts.subList(0, i).count { it.isNotEmpty() }
+            val keeps = if (namesKept) i else texts.subList(0, i).count { it.isNotEmpty() }
             return fits(moved) && !tail(moved) && keeps >= kept && keeps >= before.size - i
         }
         val paragraphs = (before.lastIndex downTo 1).filter { paragraph(before[it]) != paragraph(before[it - 1]) && ok(it) }
-        // How many units of paragraph [p] stay before [i], and how many characters of it go on to the last page.
-        fun head(i: Int, p: Int) = (0 until i).count { paragraph(before[it]) == p && texts[it].isNotEmpty() }
+        // How many units of paragraph [p] stay before [i], and how many characters of it go on to the last page. With
+        // [namesKept], a name over its quote counts when what stays ends a sentence: a page ending on a name and a whole
+        // sentence reads better than a last page of one line, where a name and half a sentence doesn't (#1812).
+        fun head(i: Int, p: Int): Int {
+            val names = namesKept && Kinsoku.endsSentence(texts[i - 1])
+            return (0 until i).count { paragraph(before[it]) == p && (names || texts[it].isNotEmpty()) }
+        }
         fun tailLength(i: Int, p: Int) = (before.subList(i, before.size) + last).filter { paragraph(it) == p }.sumOf { text(it).let { t -> t.codePointCount(0, t.length) } }
         return paragraphs.firstOrNull() ?: run {
             // Inside a paragraph too long to give up whole, as a page may break a long one.

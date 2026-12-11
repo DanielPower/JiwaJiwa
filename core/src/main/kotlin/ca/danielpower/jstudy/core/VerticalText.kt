@@ -123,12 +123,8 @@ object VerticalText {
         return widowless(runs, moved, perPage)
     }
 
-    /**
-     * The fewest columns of text the page before a chapter's last keeps when it gives the last some: [Widows.MIN_KEPT],
-     * but 2 at 3 or 4 columns a page, where 3 blocked almost every move (#1769, UX Enthusiast). Two half pages read
-     * as a scene ending, one column after a full page as a glitch. Never 1, which would only move the short page back.
-     */
-    internal fun kept(perPage: Int) = maxOf(2, minOf(Widows.MIN_KEPT, perPage - 2))
+    /** The fewest columns of text the page before a chapter's last keeps when it gives the last some: [Widows.kept]. */
+    internal fun kept(perPage: Int) = Widows.kept(perPage)
 
     /** A column of a page, by its [col]: its [paragraph] and [text], empty for a name set apart. */
     private class Column(val col: Int, val paragraph: Int, val text: StringBuilder = StringBuilder())

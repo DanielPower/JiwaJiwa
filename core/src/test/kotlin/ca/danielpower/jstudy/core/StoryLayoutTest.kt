@@ -11,11 +11,12 @@ import kotlin.test.assertTrue
  * with closing punctuation, a small kana or ー (#972), and, horizontally,
  * that no speaker's name sits on a line of its own over a quote that would
  * fit beside it (#1724, #1752), and that no chapter ends on a page of one
- * short line or column, nor gets round it by leaving the page before nearly
- * empty (#1758, #1769).
+ * short line or column that the page before could have taken back or given
+ * more to, nor gets round it by leaving the page before nearly empty (#1758,
+ * #1769, #1812). Horizontal pages are the reader's real ones (#1812).
  * Widths are estimated
- * (a full-width character one em, others half, furigana at the reader's
- * ratio), so it catches what the rules allow, not a font's exact fit.
+ * (a full-width character one em, others half, furigana at its own size),
+ * so it catches what the rules allow, not a font's exact fit.
  * Skipped where the dictionary isn't built.
  */
 class StoryLayoutTest {
@@ -29,7 +30,8 @@ class StoryLayoutTest {
     /**
      * How tall [sp] is drawn, in dp, with the system's text at [scale]: Android 14
      * and later grow large text less than small, so 34 is about 41. The table is
-     * Android's FontScaleConverterFactory's for 2.0.
+     * Android's FontScaleConverterFactory's for 2.0. Furigana goes through it on its own
+     * (its sp, not the text's dp times RUBY_RATIO), as the reader sizes it.
      */
     private fun dp(sp: Float, scale: Float): Float {
         if (scale == 1.0f) return sp
@@ -41,7 +43,15 @@ class StoryLayoutTest {
 
     // The page and its numbers are ChapterTime's, which the long-chapter warning and the split planner time.
     private val width = ChapterTime.WIDTH
-    private val height = ChapterTime.HEIGHT
+
+    /**
+     * The page heights with the system's text at [scale]: the reader's real page on the 411 × 914 dp emulator, under
+     * the title and the word pane (ChapterTime.PAGE_HEIGHT, LARGE_PAGE_HEIGHT at 2.0, #1812), and a taller phone's.
+     */
+    private fun heights(scale: Float): List<Float> {
+        val page = if (scale == 1.0f) ChapterTime.PAGE_HEIGHT else ChapterTime.LARGE_PAGE_HEIGHT
+        return listOf(page, page + ChapterTime.HEIGHT - ChapterTime.PAGE_HEIGHT)
+    }
     private val rubyRatio = ChapterTime.RUBY_RATIO
     private val nameRatio = ChapterTime.NAME_RATIO
     private val nameGap = ChapterTime.NAME_GAP
@@ -49,6 +59,9 @@ class StoryLayoutTest {
     private val paragraphGap = ChapterTime.PARAGRAPH_GAP
 
     private fun textWidth(text: String, em: Float) = ChapterTime.textWidth(text, em)
+
+    /** The kana a learner fresh from the five warm-ups hasn't practised: all but the あ, か, さ, た and な rows. */
+    private val warmUp = KanaCourse.units.map { it.text }.toSet() - "あいうえおかきくけこさしすせそたちつてとなにぬねの".map { it.toString() }.toSet()
 
     private fun starts(text: String) = text.isNotEmpty() && !Kinsoku.mayBreak("", text)
 
@@ -63,11 +76,28 @@ class StoryLayoutTest {
             for (story in chapters) {
                 val paragraphs = tools.text[story.id] ?: continue
                 val speakers = Speech.speakers(story.body)
-                for (size in sizes) for (scale in scales) for (ruby in listOf(true, false)) {
+                for (size in sizes) for (scale in scales) {
                     val em = dp(size.toFloat(), scale)
-                    val where = "${story.id} at $size × $scale${if (ruby) " with furigana" else ""}"
-                    horizontal(paragraphs, speakers, em, ruby, where)?.let { problems += "$where, horizontal: $it" }
-                    vertical(paragraphs, speakers, em, ruby)?.let { problems += "$where, vertical: $it" }
+                    val label = "${story.id} at $size × $scale"
+                    // Furigana is sized on its own, so at 2.0 it grows more than the text it's over (#1812).
+                    val rubyEm = dp(size * rubyRatio, scale)
+                    for (ruby in listOf(true, false)) {
+                        val furigana = if (ruby) " with furigana" else ""
+                        for ((n, height) in heights(scale).withIndex()) {
+                            val where = "$label, ${height.toInt()} dp tall$furigana"
+                            horizontal(paragraphs, speakers, em, rubyEm, ruby, height, where, names = n == 0)?.let { problems += "$where, horizontal: $it" }
+                        }
+                        // Vertical pages are still set on the old page, 640 dp tall with furigana at the text's ratio:
+                        // on the real one at 2.0, 7 rows a column at 34, some columns start with 」 (#1818).
+                        vertical(paragraphs, speakers, em, ruby)?.let { problems += "$label$furigana, vertical: $it" }
+                    }
+                    // A beginner just past the warm-ups reads romaji over most kana, which breaks lines elsewhere: the
+                    // issue's own short last page was one (#1812). Set where pages are short enough for the widow rule
+                    // to bite, at 2.0.
+                    if (scale == 2.0f) for (height in heights(scale)) {
+                        val where = "$label, ${height.toInt()} dp tall with romaji"
+                        horizontal(paragraphs, speakers, em, rubyEm, true, height, where, names = false, unread = warmUp)?.let { problems += "$where, horizontal: $it" }
+                    }
                 }
             }
         }
@@ -79,38 +109,64 @@ class StoryLayoutTest {
     }
 
     /** The first line or page that starts with closing punctuation, as the horizontal reader sets it. */
-    private fun horizontal(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float, ruby: Boolean, where: String): String? {
-        val flows = ChapterTime.flows(paragraphs, em, ruby)
+    private fun horizontal(
+        paragraphs: List<List<ReadingWord>>,
+        speakers: List<String?>,
+        em: Float,
+        rubyEm: Float,
+        ruby: Boolean,
+        height: Float,
+        where: String,
+        names: Boolean,
+        unread: Set<String> = emptySet(),
+    ): String? {
+        val flows = ChapterTime.flows(paragraphs, em, ruby, rubyEm, unread)
         val columns = Speech.columns(speakers.take(paragraphs.size), Speech.longestName(width)) { textWidth(it, em * nameRatio) + em * nameGap }
         val spoken = flows.mapIndexed { p, flow -> HorizontalText.spoken(flow, width, columns.getOrNull(p) ?: 0f, em, margin = 24f) }
         for ((p, set) in spoken.withIndex()) {
             val column = columns.getOrNull(p) ?: 0f
-            if (set.above && fitsBeside(flows[p], column, em)) alone += "$where: ${speakers[p]} over ${text(flows[p], flows[p].indices)}"
+            if (names && set.above && fitsBeside(flows[p], column, em)) alone += "$where: ${speakers[p]} over ${text(flows[p], flows[p].indices)}"
         }
         val lines = spoken.map { it.lines }
         for ((p, paragraph) in lines.withIndex()) for ((n, line) in paragraph.withIndex()) {
             if (n == 0 || line.isEmpty() || !starts(flows[p][line.first].text) || nothingToCarry(flows[p], paragraph[n - 1])) continue
             return "a line starts with ${text(flows[p], line)}: " + paragraph.joinToString(" / ") { text(flows[p], it) }
         }
-        val lineHeight = ChapterTime.lineHeight(em)
+        val lineHeight = ChapterTime.lineHeight(em, rubyEm)
         val pages = HorizontalText.pages(flows, lines, lineHeight, paragraphGap, height)
-        // A last page of one line, or two shorter than a line, turned a page for almost nothing (#1758).
-        pages.last().filter { !it.words.isEmpty() }.takeIf { pages.size > 1 && it.size <= 2 }?.let { tail ->
-            val column = columns.getOrNull(tail.first().paragraph) ?: 0f
-            if (tail.size == 1 || tail.sumOf { line -> line.words.sumOf { flows[line.paragraph][it].width.toDouble() } } < width - column) {
-                return "it ends on a page of ${tail.joinToString(" / ") { text(flows[it.paragraph], it.words) }}"
-            }
+        // A last page of one line, or two shorter than a line, turned a page for almost nothing (#1758), where the page
+        // before could fold it back or give it a paragraph and keep Widows.kept lines, a name over its quote among
+        // them (#1812). At the largest text a page holds 4 lines, and short quotes often leave no such split.
+        val perPage = (height / lineHeight).toInt()
+        val floor = Widows.kept(perPage)
+        val least = if (perPage <= HorizontalText.LARGE_TEXT_LINES) 0f else paragraphGap
+        fun texts(page: List<TextLine>) = page.filter { !it.words.isEmpty() }
+        fun short(page: List<TextLine>) = texts(page).let { tail ->
+            tail.size <= 1 || tail.size == 2 &&
+                tail.sumOf { line -> line.words.sumOf { flows[line.paragraph][it].width.toDouble() } } < width - (columns.getOrNull(tail.first().paragraph) ?: 0f)
         }
-        // Nor does the page before it give the last its lines and keep two or fewer: the short page would only move
+        fun fits(page: List<TextLine>, gap: Float) = page.size * lineHeight + page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } * gap <= height
+        fun show(page: List<TextLine>) = texts(page).joinToString(" / ") { text(flows[it.paragraph], it.words) }
+        if (pages.size > 1 && short(pages.last())) {
+            val before = pages[pages.size - 2]
+            val last = pages.last()
+            if (fits(before + last, minOf(least, paragraphGap / 2))) return "it ends on a page of ${show(last)}, which fits on the page before"
+            val gives = (1 until before.size).firstOrNull { i ->
+                val moved = before.drop(i) + last
+                before[i].paragraph != before[i - 1].paragraph && i >= floor && i >= before.size - i && fits(moved, least) && !short(moved)
+            }
+            if (gives != null) return "it ends on a page of ${show(last)}, though the page before could give it ${show(before.drop(gives))}"
+        }
+        // Nor does the page before it give the last its lines and keep fewer than that: the short page would only move
         // back one. A short page is fine where the paragraph after it was too tall to join it, as pages always broke.
         if (pages.size > 2) {
             val before = pages[pages.size - 2]
             val next = pages.last().first()
             val opens = lines[next.paragraph].first() == next.words
-            if (before.count { !it.words.isEmpty() } <= 2 && opens) {
+            if (before.size < floor && opens) {
                 val gaps = before.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } + 1
                 if ((before.size + lines[next.paragraph].size) * lineHeight + gaps * paragraphGap <= height) {
-                    return "the page before its last keeps only ${before.joinToString(" / ") { text(flows[it.paragraph], it.words) }}"
+                    return "the page before its last keeps only ${show(before)}"
                 }
             }
         }
@@ -166,6 +222,7 @@ class StoryLayoutTest {
      * vertical reader sets it on each of [phones].
      */
     private fun vertical(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float, ruby: Boolean): String? {
+        val height = ChapterTime.HEIGHT
         // VerticalStory's cells: 1.15 of the text and of its furigana, and 0.45 of a cell between columns.
         val cell = em * 1.15f
         val rubyCell = em * rubyRatio * 1.15f
