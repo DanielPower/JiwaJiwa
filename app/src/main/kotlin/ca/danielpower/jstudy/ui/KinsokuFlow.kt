@@ -51,13 +51,13 @@ internal fun KinsokuFlow(modifier: Modifier = Modifier, quoteSize: TextUnit = Te
  * Given a [hangSize], its Japanese's size, closing marks hang past a line's end by up to a character in that size,
  * as the reader hangs them, with their ink at most [hangRoom] past its edge (a lesson card's padding), and a word
  * shrunk to fit a line leaves the 。」 after it full size, hung (#1798). A mark that would hang further shrinks the
- * rest of its line until it doesn't ([HorizontalText.keepHung]), so nothing draws past the card. A spoken line's
- * size is its [quoteSize].
+ * rest of its line until it doesn't ([HorizontalText.keepHung]), so nothing draws past the card. Without one, marks
+ * hang only as a spoken line always hung them.
  */
 @Composable
 internal fun KinsokuLines(
     modifier: Modifier = Modifier, quoteSize: TextUnit = TextUnit.Unspecified, shrinks: Boolean = false,
-    hangSize: TextUnit = quoteSize, hangRoom: Dp = 0.dp, content: @Composable (FlowLines?) -> Unit,
+    hangSize: TextUnit = TextUnit.Unspecified, hangRoom: Dp = 0.dp, content: @Composable (FlowLines?) -> Unit,
 ) {
     SubcomposeLayout(modifier) { constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
