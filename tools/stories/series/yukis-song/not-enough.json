@@ -1,6 +1,6 @@
 {
   "title": "Not enough",
-  "plot": "Winter comes and the live house says hardly any tickets have sold, even after all the flyers; Daichi goes quiet, Rin reminds him of the night in the park, and Yuki still has no last line.",
+  "plot": "Winter comes and the live house says hardly any tickets have sold, even after all the flyers; Daichi goes quiet, and Rin reminds him of the night in the park.",
   "paragraphs": [
     [["冬が来た。", "Winter came."], ["ライブの日まで、あと少し。", "Not long now till the show.", {"senses": {"少し": 2}}]],
     [["スタジオで、ダイチが電話をしている。", "At the studio, Daichi was on the phone."], ["ダイチの顔が、ちょっと怖い。", "His face looked a bit scary."]],
@@ -20,28 +20,6 @@
     [["リン|「…全部の顔が、見える。」", "\"…We'll see every face.\""]],
     [["ダイチ|「リン、優しい！」", "\"Rin, you're so kind!\""], ["リン|「…優しくない。」", "\"…I'm not.\""]],
     [["でも、私は、まだ困っている。", "But I'm still stuck."]],
-    [["毎晩、ノートに書いている。", "I've been writing in my notebook every night."], ["でも、最後の言葉が、まだない。", "But there are still no last words."]],
-    [["家に帰った。", "I went home."]],
-    [["ソラ|「ユキさん！今日も、チラシ、たくさん渡したよ！」", "\"Yuki! I handed out lots of flyers again today!\""]],
-    [["冬なのに、ソラの顔に、汗。", "Even though it's winter, Sora's face is sweaty."]],
-    [["ソラ|「でも、取ってくれた人は、少ない…」", "\"But not many people took one…\""]],
-    [["ユキ|「ソラ、寒いのに、毎日、ありがとう。」", "\"Sora, thanks for going out every day, in this cold.\""]],
-    [["ソラ|「…僕が送った動画で、ライブが決まったから…」", "\"…The show only got booked because I sent that video…\""]],
-    [["ソラ|「お客さんが少なかったら、僕は…」", "\"If hardly anyone comes, I'll…\""]],
-    [["ユキ|「ソラ。」", "\"Sora.\""], ["ユキ|「お客さんが少ない日も、私たちは歌う。」", "\"Even on a night with hardly anyone there, we'll sing.\""]],
-    [["ユキ|「ソラが送ってくれたから、歌えるんだよ。」", "\"We get to sing because you sent it.\""]],
-    [["ソラ|「…うん。」", "\"…Okay.\""]],
-    [["ケンタが、仕事から帰った。", "Kenta came home from work."], ["ケンタ|「ただいま…何？みんな、静かだね。」", "\"I'm home… What? You're all quiet.\""]],
-    [["ユキ|「お客さんが、少ないんだって。」", "\"They say hardly anyone's booked.\""]],
-    [["ケンタ|「…会社のみんな、『行く』って言ってたけど。」", "\"…Everyone at work said they'd come, though.\""]],
-    [["ケンタ|「でも、田中さんは、もう、買ったよ。」", "\"But Tanaka-san's already bought hers.\""]],
-    [["ケンタ|「ダイチさんのドラムを、一番前で見たいって。」", "\"She says she wants to watch Daichi's drumming from the very front.\"", {"senses": {"前": 3}}]],
-    [["ユキ|「…ダイチに、言わないで。」", "\"…Don't tell Daichi.\""], ["ケンタ|「もう、言った。」", "\"Already did.\""]],
-    [["ダイチから、メッセージが来た。", "A message came from Daichi."], ["ダイチ|「田中さん！一番前！俺、頑張る！」", "\"Tanaka-san! The very front! I'll do my best!\"", {"senses": {"前": 3}}]],
-    [["ケンタ|「…元気になったね。」", "\"…He's cheered up.\"", {"senses": {"元気": 1}}]],
-    [["その夜、ミホから、メッセージが来た。", "That night, a message came from Miho."]],
-    [["ミホ|「佐藤さんが、出版社のみんなにも、チラシを渡してくれたって！」", "\"Sato handed out flyers to people at the publisher too!\""]],
-    [["ミホ|「『マンガの主人公のライブです』って！」", "\"She told them, 'It's the manga heroine's show!'\""]],
-    [["ユキ|「…主人公じゃない。」", "\"…I'm not the heroine.\""]]
+    [["毎晩、ノートに書いている。", "I've been writing in my notebook every night."], ["でも、最後の言葉が、まだない。", "But there are still no last words."]]
   ]
 }

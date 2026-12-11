@@ -229,7 +229,7 @@ object SenseNotes {
         // Foundation cards that didn't fit the line that teaches them (#1631, #1625). もう is pinned "already", but the
         // path meets it first in もう一回, "more"; the note names that use in English, as Japanese would give the card away.
         1012480L to Note(0, listOf("already", "yet", "by now"), "also: more, as in once more"), // もう
-        // 休む is first met as ユキさん、今日は、休んで, "rest"; Yuki's Song 8 pins the sense, and day-off lines pin theirs.
+        // 休む is first met as ユキさん、今日は、休んで, "rest"; Yuki's Song 13 pins the sense, and day-off lines pin theirs.
         1227560L to Note(1, listOf("to rest", "to have a break"), "also: to take a day off", "to rest"), // 休む
         // 覚える is first met as 今も、覚えている, "remember", the last of its first sense's glosses.
         1206050L to Note(0, listOf("to memorize", "to commit to memory", "to learn by heart", "to bear in mind", "to remember"), "also: to memorize", "to remember"), // 覚える

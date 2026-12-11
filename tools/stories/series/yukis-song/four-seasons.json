@@ -1,0 +1,19 @@
+{
+  "title": "Four seasons",
+  "plot": "Daichi arrives late and hears about Tanaka-san's drums; after practice Yuki walks home in the cold and writes a line for each season.",
+  "split_from": "the-words",
+  "paragraphs": [
+    [["ダイチ|「おはよう！遅れて、ごめん！電車が遅れて…」", "\"Morning! Sorry I'm late! The train was late, so…\""]],
+    [["ユキ|「ダイチ、ケンタの会社の田中さん、昔、ドラムをやっていたって。」", "\"Daichi, Tanaka-san from Kenta's office used to play drums.\""]],
+    [["ダイチ|「本当に！？どんなドラム！？会いたい！」", "\"Seriously?! What kind of drums?! I want to meet her!\""]],
+    [["リン|「…うるさい。」", "\"…You're loud.\""]],
+    [["三人で、練習した。", "The three of us practiced."], ["『雪』と、『桜』と、『夏の夜』。", "'Snow', 'Cherry Blossoms', and 'Summer Night'."]],
+    [["夜、一人で、道を歩いた。", "That night, I walked home alone."], ["寒い夜だ。", "A cold night."], ["空が、きれい。", "The sky was clear.", {"senses": {"きれい": 2}}]],
+    [["カナダも、今、寒いかな。", "I wonder if it's cold in Canada now, too."], ["アレックスは、今、何をしているかな。", "I wonder what Alex is doing right now."]],
+    [["私の声は、カナダまで届くかな。", "I wonder if my voice can reach as far as Canada."]],
+    [["家に戻って、ノートに書いた。", "I got home and wrote in my notebook."]],
+    [["『春の桜、夏の花火』", "'Spring cherry blossoms, summer fireworks.'"]],
+    [["『秋のラーメン、冬の駅』", "'Autumn ramen, the station in winter.'"]],
+    [["最後の言葉は、まだ。", "The last words, not yet."], ["でも、もうちょっとだ。", "But I'm nearly there."]]
+  ]
+}

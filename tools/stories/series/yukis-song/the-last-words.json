@@ -1,0 +1,21 @@
+{
+  "title": "The last words",
+  "plot": "The cold is gone, the first snow falls, and Yuki finds the last words of her song, and its name.",
+  "split_from": "three-days",
+  "paragraphs": [
+    [["その次の日。", "The day after that."]],
+    [["風邪が、治った。", "My cold had gone."], ["喉も、もう痛くない。", "My throat didn't hurt any more."], ["でも、今日は、まだ歌わない。", "But I'm still not singing today."]],
+    [["窓の外に、雪が降っている。", "Outside the window, snow was falling."], ["今年、最初の雪だ。", "The first snow of the year."]],
+    [["去年の冬を、思い出した。", "I remembered last winter."]],
+    [["アレックスと、駅で、最後の写真を撮った。", "Taking that last photo with Alex at the station."]],
+    [["私は、『来年も来てね』って言った。", "I said, 'Come back next year.'"], ["アレックスは、『来る！本当に！』って言った。", "Alex said, 'I will! Really!'"]],
+    [["ノートを持った。", "I picked up my notebook."]],
+    [["声は、まだ出さない。", "I'm not using my voice yet."], ["歌えないのに、言葉が来た。", "I can't sing, and still the words came."]],
+    [["『また、来年』", "'Again, next year.'"]],
+    [["『ここで、待ってる』", "'I'll be waiting here.'"]],
+    [["最後の言葉。", "The last words."], ["やっと、できた。", "Finally, done.", {"senses": {"できる": "to be finished"}}]],
+    [["曲の名前も、決まった。", "The song's name was decided too."], ["『来年』。", "'Next Year'."]],
+    [["ソラ|「ユキさん、何？うれしそう。」", "\"Yuki, what is it? You look happy.\""]],
+    [["ユキ|「…秘密。」", "\"…It's a secret.\""], ["ソラ|「…この家は、秘密が多いね。」", "\"…This house has a lot of secrets.\""]]
+  ]
+}

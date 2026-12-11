@@ -1,0 +1,23 @@
+{
+  "title": "Free ramen",
+  "plot": "Sora leaves flyers in the shops, and at night the manager puts the poster up and gives Sora a bowl of ramen for making them.",
+  "split_from": "the-flyers",
+  "paragraphs": [
+    [["次は、マンガの店に入った。", "Next, I went into a manga shop."]],
+    [["ソラ|「すみません。このチラシ、置いてもいいですか？」", "\"Excuse me. Could I leave some of these flyers here?\""]],
+    [["店員|「小さい店なので、ポスターは、ちょっと…」", "\"We're a small shop, so a poster's a bit…\"", {"senses": {"ちょっと": 6}}], ["店員|「でも、チラシは、いいですよ。ここに置きますね。」", "\"But flyers are fine. I'll put them here.\""]],
+    [["ソラ|「ありがとうございます！」", "\"Thank you!\""]],
+    [["ほかの店にも、チラシを置いた。", "I left flyers at other shops too."]],
+    [["夜、店長の店に行った。", "In the evening, I went to the manager's shop."], ["ダイチさんもいる。", "Daichi was there too."]],
+    [["ダイチ|「ソラ！チラシ、どう？」", "\"Sora! How'd the flyers go?\""], ["ソラ|「…一人、取ってくれた。」", "\"…One person took one.\""]],
+    [["ダイチ|「一人！？すごい！」", "\"One?! That's great!\""]],
+    [["店長が、ポスターを見た。", "The manager looked at the poster."], ["店長|「いいポスターだね。ここに置こう。」", "\"Nice poster. Let's put it up here.\""]],
+    [["店長|「ミホの絵か。きれいだし、ソラのチラシもいい。」", "\"Miho's art, huh. It's lovely, and your flyers are good too.\""]],
+    [["店長|「ケンタは？」", "\"And Kenta?\""], ["ソラ|「ケンタさんは、明日、会社でチラシを渡すって。」", "\"Kenta says he's handing out flyers at work tomorrow.\""]],
+    [["店長|「ケンタが？」", "\"Kenta is?\""], ["店長が、大きい声で笑った。", "The manager laughed out loud."]],
+    [["ダイチ|「ソラ、寒いから、ラーメン食べよう！」", "\"Sora, it's cold, let's have ramen!\""], ["ソラ|「僕、お金が…」", "\"I don't have any money…\""]],
+    [["店長|「チラシを作ってくれたから、今日はいいよ。」", "\"You made the flyers, so it's on me today.\""]],
+    [["熱いラーメンを食べた。", "I ate a hot bowl of ramen."], ["外は寒い。", "It's cold outside."], ["でも、店の中は、暑いくらいだ。", "But inside the shop, it's almost too hot."]],
+    [["明日も、チラシを渡しに行こう。", "I'll go and hand out more flyers tomorrow."]]
+  ]
+}

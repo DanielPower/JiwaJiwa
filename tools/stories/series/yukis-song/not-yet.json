@@ -1,0 +1,29 @@
+{
+  "title": "Not yet",
+  "plot": "Yuki won't rest even after a sleepless night for Kenta, and when Sora messages Alex, Alex asks him to look after her, for now.",
+  "senses": {"休む": 2},
+  "split_from": "every-night",
+  "paragraphs": [
+    [["次の朝。", "The next morning."]],
+    [["ケンタ|「…ユキ、夜、ずっと歌ってたね。」", "\"…Yuki, you were singing all night.\""]],
+    [["ケンタ|「今日は、大事な仕事があるのに、寝られなかった。」", "\"I've got something important at work today, and I couldn't sleep.\""]],
+    [["ユキ|「ケンタは、いつも、夜にゲームしてるじゃん。」", "\"You're always up gaming at night.\""], ["ケンタ|「…それは、それ。」", "\"…That's different.\""]],
+    [["ユキさんは、コーヒーを飲んでいる。", "Yuki was drinking a coffee."], ["でも、ちょっとしか飲まない。", "But only a sip."]],
+    [["ソラ|「ユキさん、今日は、休んで。」", "\"Yuki, rest today.\""]],
+    [["ユキ|「休まない。ライブまで、あと少しだから。」", "\"No. The show's nearly here.\"", {"senses": {"少し": 2}}]],
+    [["ソラ|「じゃあ、行く前に、ご飯は食べて。僕が作ったから。」", "\"Then at least eat before you go. I made breakfast.\""]],
+    [["ユキ|「…ありがとう。でも、時間がない。」", "\"…Thanks. But I don't have time.\""], ["ソラ|「食べて！」", "\"Eat!\""]],
+    [["ユキさんは、ご飯をちょっとだけ食べた。", "Yuki ate a little of it."], ["ユキ|「…うまい。」", "\"…It's good.\""]],
+    [["ユキさんは、ベースを持って、スタジオに行った。", "Yuki took her bass and went to the studio."]],
+    [["窓から、寒い道を一人で歩くユキさんを見た。", "From the window, I watched Yuki walk off alone down the cold street."]],
+    [["その夜も、隣の部屋から、声が聞こえた。", "That night too, I could hear her voice from next door."]],
+    [["毎晩、同じ歌。", "The same song, every night."], ["でも、毎晩、声が小さくなる。", "But every night, her voice gets smaller."]],
+    [["僕は、アレックスさんに、メッセージを送った。", "I sent Alex a message."]],
+    [["ソラ|「アレックスさん、ユキさんが、毎晩、遅くまで練習してる。」", "\"Alex, Yuki's practicing late every night.\""], ["ソラ|「声も、ちょっと変。」", "\"Her voice sounds a bit off, too.\""]],
+    [["アレックス|「…ユキは、いつもそう。頑張る人だから。」", "\"…That's Yuki. She always pushes herself.\""]],
+    [["アレックス|「ソラ、ユキを、見ててあげて。」", "\"Sora, keep an eye on her for me.\"", {"senses": {"見る": 3}}], ["アレックス|「俺は、遠いから。」", "\"I'm too far away.\""]],
+    [["アレックス|「…今は、まだ。」", "\"…For now.\""]],
+    [["今は、まだ？", "For now?"]],
+    [["僕は、ちょっと考えた。", "I thought about that for a bit."]]
+  ]
+}
