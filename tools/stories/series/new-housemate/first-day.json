@@ -15,6 +15,7 @@
     [["ユキ|「アレックスも、来た日は、一人だったよ。」", "\"Alex was on his own when he first got here, too.\""], ["ユキ|「でも、今はみんなの友達でしょ。」", "\"But now everyone's his friend, right?\""]],
     [["ユキ|「ソラも、大丈夫。」", "\"You'll be fine too.\""]],
     [["ソラ|「…うん。ありがとう。」", "\"…Yeah. Thanks.\""]],
-    [["ユキ|「あ！今、『うん』！」", "\"Oh! You just said 'yeah'!\""], ["ソラ|「あ…すみません！」", "\"Ah… sorry!\""]]
+    [["ユキ|「あ！今、『うん』！」", "\"Oh! You just said 'yeah'!\""], ["ソラ|「あ…すみません！」", "\"Ah… sorry!\""]],
+    {"note": "Sora talks politely to everyone, with はい and です. うん is the casual yes, and this is his first. Yuki is pleased, but Sora says sorry anyway."}
   ]
 }
