@@ -27,7 +27,7 @@ import ca.danielpower.jstudy.core.Speech
  * ([HorizontalText.scriptLines]): the first child is the speaker's name, and
  * the quote after it, in text that size, wraps a character in from where it
  * started rather than under the name. A name [Speech.nameAbove] sets apart
- * has the quote under it instead, as in the reader (#1184).
+ * has the quote's wrapped lines from the margin instead, as in the reader (#1184, #1724).
  */
 @Composable
 internal fun KinsokuFlow(modifier: Modifier = Modifier, quoteSize: TextUnit = TextUnit.Unspecified, content: @Composable () -> Unit) {
@@ -76,7 +76,7 @@ internal class FlowLines(val lines: List<IntRange>, val widths: List<Int>, val c
     override fun hashCode() = (31 * lines.hashCode() + widths.hashCode()) * 31 + column
 }
 
-private class Flow(val lines: List<IntRange>, val spoken: Boolean, val above: Boolean, val column: Int, val em: Int)
+private class Flow(val lines: List<IntRange>, val spoken: Boolean, val above: Boolean, val column: Int, val em: Int, val hanging: Boolean = false)
 
 /** Where the flow's children break into lines, from their [placeables]' widths and the text [measurables] say they show. */
 private fun MeasureScope.flow(measurables: List<Measurable>, placeables: List<Placeable>, constraints: Constraints, quoteSize: TextUnit): Flow {
@@ -86,13 +86,13 @@ private fun MeasureScope.flow(measurables: List<Measurable>, placeables: List<Pl
     val first = if (spoken) 1 else 0
     val words = placeables.drop(first).mapIndexed { i, p -> FlowWord((measurables[first + i].parentData as? FlowText)?.text.orEmpty(), p.width.toFloat()) }
     val maxWidth = if (constraints.hasBoundedWidth) constraints.maxWidth.toFloat() else Float.MAX_VALUE
-    val above = spoken && Speech.nameAbove(column.toFloat(), maxWidth)
-    val lines = when {
-        words.isEmpty() -> emptyList()
-        above -> HorizontalText.spoken(words, maxWidth, column.toFloat(), em.toFloat()).lines.drop(1)
-        else -> HorizontalText.scriptLines(words, maxWidth, column.toFloat(), em.toFloat())
+    val apart = spoken && words.isNotEmpty() && Speech.nameAbove(column.toFloat(), maxWidth)
+    if (apart) {
+        val set = HorizontalText.spoken(words, maxWidth, column.toFloat(), em.toFloat())
+        return Flow(if (set.above) set.lines.drop(1) else set.lines, spoken, set.above, column, em, set.hanging)
     }
-    return Flow(lines, spoken, above, column, em)
+    val lines = if (words.isEmpty()) emptyList() else HorizontalText.scriptLines(words, maxWidth, column.toFloat(), em.toFloat())
+    return Flow(lines, spoken, above = false, column, em)
 }
 
 /** The [placeables] laid out on [flow]'s lines, the first the speaker's name when it's spoken. */
@@ -104,7 +104,7 @@ private fun MeasureScope.place(flow: Flow, placeables: List<Placeable>, constrai
     val quote = placeables.drop(if (flow.spoken) 1 else 0)
     // Where the quote starts: under a long name, else on the name's own line.
     val top = if (above) name!!.height else 0
-    fun indent(n: Int) = if (!flow.spoken) 0 else (if (above) 0 else column) + if (n > 0) flow.em else 0
+    fun indent(n: Int) = if (!flow.spoken) 0 else if (n == 0) (if (above) 0 else column) else (if (above || flow.hanging) 0 else column) + flow.em
     // A hung 」 is drawn past the edge, without widening the layout.
     val widest = maxOf(lines.mapIndexed { n, line -> indent(n) + line.sumOf { quote[it].width } }.maxOrNull() ?: column, if (above) column else 0)
     val width = widest.coerceIn(constraints.minWidth, constraints.maxWidth)

@@ -171,23 +171,25 @@ class HorizontalTextTest {
     }
 
     @Test
-    fun `puts the name above a quote that would be a sliver beside it`() {
-        // Large text: a name column of 4 in a line of 9 leaves wrapped lines 4 characters.
+    fun `wraps a quote that would be a sliver beside its name from the margin`() {
+        // Large text: a name column of 4 in a line of 9 leaves wrapped lines 4 characters. The quote starts
+        // beside the name, and its wrapped lines carry on from the margin, a character in (#1724).
         val words = quote("「", "ここ", "が", "部屋", "だよ", "。", "」")
-        val lines = HorizontalText.spoken(words, 9f, 4f, em = 1f).lines
-        assertEquals(0 until 0, lines.first())
-        assertEquals(HorizontalText.lines(words, 9f, wrapIndent = 1f, hang = 1f), lines.drop(1))
+        val spoken = HorizontalText.spoken(words, 9f, 4f, em = 1f)
+        assertEquals(SpokenLines(listOf(0..2, 3..6), above = false, hanging = true), spoken)
+        assertEquals(HorizontalText.lines(words, 9f, indent = 4f, wrapIndent = 1f, hang = 1f), spoken.lines)
+        assertEquals(1f, spoken.wrapStart(4f, 1f))
     }
 
     @Test
-    fun `puts the name above a quote that would get six characters a line beside it`() {
+    fun `wraps a quote that would get six characters a line beside its name from the margin`() {
         // Text at 2.0 (#1469): ケンタ's column of 3 in a line of 10 leaves wrapped lines 6, and the quote
         // ran down the page a few characters at a time: 「…いつも、/ユキがやる/から。」
         val words = quote("「", "…", "いつも", "、", "ユキ", "が", "やる", "から", "。", "」")
         assertEquals(listOf(0..3, 4..6, 7..9), HorizontalText.scriptLines(words, 10f, 3f, em = 1f))
-        // Under the name it gets the full width, and with the name's line it's no taller.
+        // Its wrapped lines get the full width under the name, and the name keeps the quote's start (#1724).
         val lines = HorizontalText.spoken(words, 10f, 3f, em = 1f).lines
-        assertEquals(listOf(0 until 0, 0..5, 6..9), lines)
+        assertEquals(listOf(0..3, 4..9), lines)
         // Two characters wider, wrapped lines hold 8 and the quote stays beside the name.
         assertEquals(HorizontalText.scriptLines(words, 12f, 3f, em = 1f), HorizontalText.spoken(words, 12f, 3f, em = 1f).lines)
     }
@@ -224,37 +226,51 @@ class HorizontalTextTest {
     }
 
     @Test
-    fun `puts the name above rather than run a word past the margin`() {
+    fun `wraps from the margin rather than run a word past it`() {
         val words = quote("「", "ここ", "は", "いらっしゃいませ", "」")
-        // Beside the name it would end up on a wrapped line of 6.5; under it, it fits.
-        assertEquals(listOf(0 until 0, 0..2, 3..4), HorizontalText.spoken(words, 12f, 4.5f, em = 1f).lines)
+        // Beside the name it would end up on a wrapped line of 6.5; wrapped from the margin, it fits.
+        assertEquals(listOf(0..2, 3..4), HorizontalText.spoken(words, 12f, 4.5f, em = 1f).lines)
     }
 
     @Test
-    fun `puts the name above rather than leave a note's marker alone on a line`() {
+    fun `wraps from the margin rather than leave a note's marker alone on a line`() {
         // Arrival 10's 「駅、わからなかった！」 beside アレックス: the 」 hangs, and the 注 after it
         // has nothing to carry down with it, so it would sit on a line of its own (#656).
         val words = quote("「", "駅", "、", "わからなかった", "！", "」") + FlowWord("注", 2f, glued = true)
         assertEquals(listOf(0..2, 3..5, 6..6), HorizontalText.scriptLines(words, 14f, 5f, em = 1f))
-        assertEquals(listOf(0 until 0, 0..6), HorizontalText.spoken(words, 14f, 5f, em = 1f).lines)
+        assertEquals(listOf(0..2, 3..6), HorizontalText.spoken(words, 14f, 5f, em = 1f).lines)
     }
 
     @Test
-    fun `puts the name above rather than start a line with a closing bracket`() {
+    fun `wraps from the margin rather than start a line with a closing bracket`() {
         // Kenta's Team 10 beside ノゾミ (#972): 言ってほしかったです fills a wrapped line, its ！ hangs,
         // and the 」 after it can neither hang too nor carry anything down, so it would wrap alone.
         val words = quote("「", "…", "最初", "から", "、", "そう", "言ってほしかったです", "！", "」")
         assertEquals(listOf(0..5, 6..7, 8..8), HorizontalText.scriptLines(words, 14.5f, 3f, em = 1f))
-        assertEquals(listOf(0 until 0, 0..5, 6..8), HorizontalText.spoken(words, 14.5f, 3f, em = 1f).lines)
+        assertEquals(listOf(0..5, 6..8), HorizontalText.spoken(words, 14.5f, 3f, em = 1f).lines)
     }
 
     @Test
-    fun `puts a long name above its quote even with room beside it`() {
-        // モモのばあちゃん takes 6 of 14 (#1184): a wrapped line would still hold 7, but the quote gets the page.
+    fun `wraps a long name's quote from the margin even with room beside it`() {
+        // モモのばあちゃん takes 6 of 14 (#1184): a wrapped line would still hold 7, but the quote gets the page,
+        // its start beside the name (#1724).
         val words = quote("「", "ここ", "が", "部屋", "だよ", "。", "」")
-        val lines = HorizontalText.spoken(words, 14f, 6f, em = 1f).lines
-        assertEquals(0 until 0, lines.first())
-        assertEquals(HorizontalText.lines(words, 14f, wrapIndent = 1f, hang = 1f), lines.drop(1))
+        val spoken = HorizontalText.spoken(words, 14f, 6f, em = 1f)
+        assertTrue(spoken.hanging)
+        assertEquals(HorizontalText.lines(words, 14f, indent = 6f, wrapIndent = 1f, hang = 1f), spoken.lines)
+    }
+
+    @Test
+    fun `puts the name above only when the quote's first word can't start beside it`() {
+        // 「 alone would end the name's line, before いらっしゃいませ; the name goes above.
+        assertTrue(HorizontalText.spoken(quote("「", "いらっしゃいませ", "」"), 12f, 4.5f, em = 1f).above)
+        // Every other case keeps the name with the quote's start.
+        val cases = listOf(
+            Triple(quote("「", "ここ", "が", "部屋", "だよ", "。", "」"), 9f, 4f),
+            Triple(quote("「", "ここ", "は", "いらっしゃいませ", "」"), 12f, 4.5f),
+            Triple(quote("「", "ここ", "が", "部屋", "だよ", "。", "」"), 14f, 6f),
+        )
+        for ((words, width, column) in cases) assertTrue(HorizontalText.spoken(words, width, column, em = 1f).lines.first().first == 0)
     }
 
     @Test
@@ -275,7 +291,7 @@ class HorizontalTextTest {
             assertEquals(spoken.lines.first().isEmpty(), spoken.above)
             spoken.above
         }
-        assertEquals(listOf(false, true, true, true, true, true, true, false, false), above)
+        assertEquals(listOf(false, false, true, false, false, false, false, false, false), above)
     }
 
     @Test
@@ -876,10 +892,12 @@ class HorizontalTextTest {
         val lines = HorizontalText.sentenceLines(words, listOf(0..2, 3..5), 12f, column = 3f, em = 1f)
         assertEquals(listOf(listOf(0..2), listOf(3..5)), lines.sentences)
         assertFalse(lines.above)
-        // Too narrow beside the name: it goes above, the first line empty, and the later sentence starts a character in.
-        val above = HorizontalText.sentenceLines(words, listOf(0..2, 3..5), 7f, column = 3f, em = 1f)
-        assertEquals(listOf(listOf(0 until 0, 0..2), listOf(3..5)), above.sentences)
-        assertTrue(above.above)
+        // Too narrow beside the name: the first sentence stays beside it, and the later one starts a character
+        // in from the margin, where its wrapped lines would (#1724).
+        val under = HorizontalText.sentenceLines(words, listOf(0..2, 3..5), 7f, column = 3f, em = 1f)
+        assertEquals(listOf(listOf(0..2), listOf(3..5)), under.sentences)
+        assertFalse(under.above)
+        assertTrue(under.hanging)
     }
 
     @Test

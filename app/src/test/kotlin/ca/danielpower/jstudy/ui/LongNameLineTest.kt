@@ -15,20 +15,27 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** A lesson's line of dialogue gives a long speaker name a line of its own, as the reader does (#1184). */
+/**
+ * A lesson's line of dialogue sets a long speaker name as the reader does (#1184): its quote's wrapped lines carry on
+ * from the margin, its start beside the name (#1724), unless even that can't fit there.
+ */
 @RunWith(RobolectricTestRunner::class)
 class LongNameLineTest {
     @get:Rule
     val compose = composeRuleWithActivity()
 
-    private fun show(nameWidth: Int) = compose.setContent {
+    /** A name [nameWidth] wide, then 「 and words [words] wide, each 20 tall, in a line 200 wide. */
+    private fun show(nameWidth: Int, vararg words: Int) = compose.setContent {
         KinsokuFlow(Modifier.width(200.dp), quoteSize = 20.sp) {
             Box(Modifier.size(nameWidth.dp, 20.dp).testTag("name"))
             Box(Modifier.size(20.dp, 20.dp).testTag("quote").flowText("「"))
+            words.forEachIndexed { i, w -> Box(Modifier.size(w.dp, 20.dp).testTag("word$i").flowText("あ".repeat(w / 20))) }
         }
     }
 
-    private fun quote() = compose.onNodeWithTag("quote").getUnclippedBoundsInRoot().let { it.left to it.top }
+    private fun at(tag: String) = compose.onNodeWithTag(tag).getUnclippedBoundsInRoot().let { it.left to it.top }
+
+    private fun quote() = at("quote")
 
     @Test
     fun `a short name has its quote beside it`() {
@@ -37,8 +44,17 @@ class LongNameLineTest {
     }
 
     @Test
-    fun `a long name has its quote under it, from the margin`() {
-        show(100)
+    fun `a long name keeps its quote's start beside it, and the rest wraps from the margin`() {
+        show(100, 40, 40, 40)
+        assertEquals(100.dp to 0.dp, quote())
+        assertEquals(120.dp to 0.dp, at("word0"))
+        // Past the margin's first line, a character (20) in.
+        assertEquals(20.dp to 20.dp, at("word2"))
+    }
+
+    @Test
+    fun `a long name has its quote under it, from the margin, when even its first word can't start beside it`() {
+        show(150, 80)
         assertEquals(0.dp to 20.dp, quote())
     }
 }
