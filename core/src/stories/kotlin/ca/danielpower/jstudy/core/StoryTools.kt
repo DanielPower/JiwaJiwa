@@ -73,6 +73,9 @@ fun main(args: Array<String>) {
             chapter != null -> print(check.chapter(StoryCheck.pageId(chapter)))
             else -> {
                 if (check.warnings.isNotEmpty()) println("Warnings:\n" + check.warnings.distinct().joinToString("\n"))
+                // The long chapters, worst first, as a count to watch fall as they're split (#1747).
+                val long = check.minutes.filterValues { it > ChapterTime.LONG_MINUTES }.entries.sortedByDescending { it.value }
+                if (long.isNotEmpty()) println("%d foundation chapters over %.0f minutes at a beginner's pace; the longest: %s".format(long.size, ChapterTime.LONG_MINUTES, long.take(5).joinToString { "%s (%.1f)".format(it.key, it.value) }))
                 println("Each lesson's lead line, to look over: ${leads.relativeTo(File(args[0]))}")
                 println("Where each topic goes quiet: ${gaps.relativeTo(File(args[0]))}")
                 println("Each library story's start and room to spare: ${library.relativeTo(File(args[0]))}")
@@ -393,6 +396,9 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
 
     /** The lines chapters name to open a topic's lesson with, by chapter id and topic id (`leads`). */
     val leads: Map<String, Map<String, String>> by lazy { StorySource.leads(root) }
+
+    /** Each later part of a split chapter to the chapter it was split from, by id ([StorySource.splitFrom], #1747). */
+    val splitFrom: Map<String, String> by lazy { StorySource.splitFrom(root) }
 
     /** Each grammar topic's lines in the chapters (stories/lines.json). */
     val lines: Map<String, List<TopicLine>> by lazy { TopicLines.of(catalog, skipLines) { text.getValue(it) } }

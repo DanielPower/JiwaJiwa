@@ -56,6 +56,27 @@ jobs:
           echo "::error::Restore them, or add a line starting 'Deletes tests:' to the description saying why."
           exit 1
 
+      # A chapter's id is its file's path, which saved progress keeps (tools/stories/AGENTS.md): deleting or
+      # renaming one loses every learner's place in it. Splitting a chapter keeps its file as the first part.
+      - name: Fail on deleted or renamed chapters without a reason
+        if: ${{ !cancelled() }}
+        run: |
+          [ -f files.tsv ] || exit 1
+          chapter='^tools/stories/series/[^/]+/[^/]+\\.json$'
+          gone=$(awk -F'\t' -v c="$chapter" '
+            $1 == "removed" && $2 ~ c && $2 !~ /\/story\.json$/ { print $2 }
+            $1 == "renamed" && $3 ~ c && $3 !~ /\/story\.json$/ { print $3 " (now " $2 ")" }' files.tsv)
+          [ -z "$gone" ] && { echo "No chapter files deleted or renamed."; exit 0; }
+          echo "This pull request deletes or renames chapter files, so learners lose their place in them:"
+          echo "$gone" | sed 's/^/  /'
+          if printf '%s\n' "$BODY" | tr -d '\r' | grep -qE '^\s*Removes chapters:\s*\S'; then
+            echo "The description explains it (Removes chapters: ...)."
+            exit 0
+          fi
+          echo "$gone" | while read -r f _; do echo "::error file=$f::Deleted or renamed chapter"; done
+          echo "::error::Keep the file and its id (a split keeps it as the first part), or add a line starting 'Removes chapters:' to the description saying why."
+          exit 1
+
       # Warning only: app UI files the change touches that its description
       # never names, the way #717 touched KanaScreen.kt and Screens.kt.
       - name: Warn on UI files the description doesn't mention

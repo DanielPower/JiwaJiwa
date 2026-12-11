@@ -461,6 +461,22 @@ object StorySource {
     }
 
     /**
+     * The chapters split off another (`split_from`, #1747): each later part's id to the id of the chapter it was
+     * split from, which keeps its id as the first part. A slug alone names a chapter in the part's own folder.
+     * Only the story check reads it, to hold what named the whole chapter to its last part.
+     */
+    fun splitFrom(root: File): Map<String, String> {
+        val out = LinkedHashMap<String, String>()
+        for (folder in File(dir(root), "series").listFiles { f -> f.isDirectory }.orEmpty().sortedBy { it.name }) {
+            for (file in folder.listFiles { f -> f.name.endsWith(".json") && f.name != "story.json" }.orEmpty().sortedBy { it.name }) {
+                val from = read(file).jsonObject["split_from"]?.jsonPrimitive?.content ?: continue
+                out["${folder.name}/${file.name.removeSuffix(".json")}"] = if ('/' in from) from else "${folder.name}/$from"
+            }
+        }
+        return out
+    }
+
+    /**
      * A chapter's sentence: `[Japanese, English]`, then optionally the sentence's own pins, `{"senses": {…}}`
      * shaped as a chapter's (#888): a word on the line to a sense's number or one of its glosses.
      */

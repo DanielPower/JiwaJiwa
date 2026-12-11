@@ -67,6 +67,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         TAGS("tag-de-as-te", "tag-deii-as-te", "tag-node-as-n-desu", "tag-ii-as-te", "tag-temasu-as-te", "tag-de-mo-nai", "tag-demo-in-te", "tag-opening", "tag-noni-after-noun"),
         SENSES("sense-sugoku", "sense-loud", "sense-soft", "sense-most", "sense-end", "sense-yatta"),
         PLAN("plan-file", "plan-n5-late", "plan-n4-early", "plan-lessons", "plan-ramp", "plan-known"),
+        SPLIT("chapter-long", "split-from", "split-ref", "split-reading", "split-meets"),
         SOLVER("solver");
 
         /** The ids of the rules the group checks, which its problems and warnings name. */
@@ -141,6 +142,13 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         }
     }
 
+    /** Each foundation chapter's minutes at a beginner's pace ([ChapterTime]), by id, in catalog order. */
+    val minutes: Map<String, Double> by lazy {
+        catalog.series.filter { it.kind == StoryKind.FOUNDATION }.flatMap { it.chapters }.associate { c ->
+            c.story.id to ChapterTime.minutes(tools.text.getValue(c.story.id), Speech.speakers(c.story.body))
+        }
+    }
+
     // The checks, a function a rule group ([Group]), run in the order their problems are listed. A new rule goes in
     // the group it fits, or in a new function called from here, and its problems name it by a rule id of its own.
     //   chapterProblems     each chapter's page (pageProblems), dictionary misses, named topic, readingPinProblems
@@ -165,6 +173,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
     //   tagProblems         grammar tags the text can't support (GrammarTags), grammar popups' too
     //   senseProblems       senses the pane shows that what follows the word doesn't fit (PaneSenses), popups' too
     //   planProblems        the zero-to-N5 plan (plan.json) along the foundation in path order (#1350)
+    //   splitProblems       long foundation chapters, and what splitting one at a scene break leaves to do by hand (#1747)
     //   solverProblems      every chapter reached from knowing nothing
     init {
         group(Group.CHAPTER) { chapterProblems() }
@@ -213,6 +222,9 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         // The plan Daniel approved for the first months (#1273), read along the path a learner takes, which no
         // story's own walk is: Kenta's First Job is read before The Band, but isn't on The Band's walk.
         group(Group.PLAN) { tools.plan?.let(::planProblems) }
+
+        // A long chapter takes a beginner's whole day; one split at a scene break leaves references to it to move (#1747).
+        group(Group.SPLIT) { splitProblems() }
 
         stuck = group(Group.SOLVER) { solverProblems() } ?: emptyList()
     }
@@ -692,6 +704,74 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
      * chapter between two that bring one in (the starter excepted); and, a warning only, no chapter longer than
      * `ramp` allows. What `known` lists is a warning naming its issue, and a problem once it passes.
      */
+    /**
+     * Splitting a long chapter at a scene break (#1747): the first part keeps the chapter's id, so saved progress keeps
+     * it, and each later part names it in `split_from`. What's derived from the text (new words, lessons, kana,
+     * allowances, who's met) the other rules check already; these catch what a split leaves to do by hand.
+     */
+    private fun splitProblems() {
+        // A foundation chapter a beginner reads for most of a day is a warning, to split at a scene break.
+        for ((id, m) in minutes) if (m > ChapterTime.LONG_MINUTES)
+            warnings += Problem("chapter-long", id, "about %.1f minutes at a beginner's pace (1.2 s a character, 10 s a page at text size 1.0), over %.0f: split it at a scene break (:core:splitPlan -Pchapter=$id)".format(m, ChapterTime.LONG_MINUTES))
+
+        // Each later part follows the chapter it was split from in its story, the parts in a row.
+        val storyOf = catalog.series.flatMap { s -> s.chapters.map { it.story.id to s } }.toMap()
+        val parts = tools.splitFrom.entries.groupBy({ it.value }, { it.key })
+        for ((part, whole) in tools.splitFrom) {
+            val story = storyOf[part] ?: continue
+            if (whole !in storyOf) { problem("split-from", part, "split_from: no chapter $whole"); continue }
+            if (storyOf[whole] != story) { problem("split-from", part, "split_from: $whole is in ${storyOf[whole]!!.id}, not ${story.id}; a part stays in its chapter's story"); continue }
+            if (whole in tools.splitFrom) problem("split-from", part, "split_from: $whole is itself a later part; name the chapter it was split from, ${tools.splitFrom[whole]}")
+        }
+        for ((whole, later) in parts) {
+            val story = storyOf[whole]?.takeIf { s -> later.all { storyOf[it] == s } } ?: continue
+            val ids = story.chapters.map { it.story.id }
+            val at = ids.indexOf(whole)
+            val run = ids.subList(at + 1, minOf(ids.size, at + 1 + later.size))
+            if (run.toSet() != later.toSet())
+                problem("split-from", whole, "its parts ${later.joinToString()} come right after it in ${story.id}'s chapters, in reading order; ${story.id} has ${run.joinToString().ifEmpty { "nothing" }} there")
+        }
+
+        // What named the whole chapter named where it ended: its last part now, or a story starts or ends too early.
+        val last = parts.mapNotNull { (whole, later) ->
+            val ids = storyOf[whole]?.chapters?.map { it.story.id } ?: return@mapNotNull null
+            whole to (later.maxByOrNull { ids.indexOf(it) } ?: return@mapNotNull null)
+        }.toMap()
+        fun named(ref: String?, where: String, page: String?) {
+            val end = last[ref ?: return] ?: return
+            problem("split-ref", page, "$where names $ref, which was split: name its last part, $end, where $ref used to end")
+        }
+        for (s in catalog.series) {
+            named(s.from, "from", s.id)
+            // A library story's `from` is its `after` too.
+            for (a in s.after) if (a != s.from) named(a, "after", s.id)
+        }
+        for ((name, at) in StorySource.points(tools.root)) named(at, "stories.json's checkpoint $name", null)
+        tools.plan?.let { plan ->
+            named(plan.n5By, "plan.json's n5_by", null)
+            named(plan.n4From, "plan.json's n4_from", null)
+        }
+
+        // A chapter's readings hold only in it, so the part that lost a pin reads the word the reader's way.
+        for ((whole, later) in parts) {
+            val group = listOf(whole) + later
+            val chapters = group.mapNotNull { id -> catalog.chapters.firstOrNull { it.second.story.id == id }?.second?.story }
+            for (pinned in chapters) for ((text, reading) in pinned.readings) for (other in chapters) {
+                if (other === pinned || text in other.readings) continue
+                val misread = tools.text.getValue(other.id).flatten().firstOrNull { it.surface == text && it.reading != reading } ?: continue
+                problem("split-reading", other.id, "reads $text as ${misread.reading}; ${pinned.id} pins it ${reading}: pin it here too (\"readings\": {\"$text\": \"$reading\"}) if it means the same")
+            }
+        }
+
+        // Someone a chapter meets is in it: a part that kept the `meets` of someone who's only in a later part
+        // would show them as a new face too early.
+        for ((whole, later) in parts) for (id in listOf(whole) + later) {
+            val c = catalog.chapters.firstOrNull { it.second.story.id == id }?.second ?: continue
+            for (m in c.meets) if (!m.premise && m.name !in c.story.body)
+                problem("split-meets", id, "meets ${m.name}, who isn't in it: move the meeting to the part where they first appear")
+        }
+    }
+
     private fun planProblems(plan: StoryPlan) {
         val main = tools.pathChapters.filter { it.first.kind != StoryKind.LIBRARY }
         val endAt = tools.foundationEnd?.let { end -> main.indexOfFirst { it.second.story.id == end } } ?: -1

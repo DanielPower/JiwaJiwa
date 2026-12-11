@@ -267,6 +267,99 @@ class StoryCheckRulesTest {
         assertEquals(listOf("plan-file" to null, "plan-file" to null, "plan-file" to null), found.problems)
     }
 
+    @Test
+    fun `a foundation chapter a beginner reads for over 12 minutes is a warning, and a library one isn't held to it`() {
+        // 300 lines of 猫が好きだ。: 1,800 characters, about 40 minutes at 1.2 s a character.
+        val long = """"paragraphs": [${(1..300).joinToString { """[["猫が好きだ。", "I like cats."]]""" }}]"""
+        val short = """"paragraphs": [${(1..20).joinToString { """[["猫が好きだ。", "I like cats."]]""" }}]"""
+        val found = check(Group.SPLIT, story("trip", "", "a" to short, "b" to long), story("side", """"kind": "library", "from": "trip/a",""", "x" to long))
+        assertEquals(listOf("chapter-long" to "trip/b"), found.warnings)
+        assertEquals(emptyList(), found.problems)
+    }
+
+    @Test
+    fun `a beginner's minutes are 1·2 s a character and 10 s a page, and a longer chapter takes more pages`() {
+        assertEquals((100 * 1.2 + 10 + 50 * 1.2 + 10) / 60, ChapterTime.minutes(listOf(100, 50)), 1e-9)
+        tools(story("trip", "", "a" to CAT)) { tools ->
+            val line = tools.text.getValue("trip/a")
+            val one = ChapterTime.pages(List(5) { line.first() }, List(5) { null })
+            val many = ChapterTime.pages(List(200) { line.first() }, List(200) { null })
+            assertEquals(1, one.size)
+            assertTrue(many.size > 1, "$many")
+            assertEquals(200 * line.first().sumOf { it.surface.length }, many.sum())
+        }
+    }
+
+    @Test
+    fun `a split's later part names a chapter of its story that it follows, the parts in a row`() {
+        val ok = story("trip", "", "a" to CAT, "b" to """"split_from": "a", $CAT_DESU""", "c" to """"split_from": "a", $CAT""")
+        assertEquals(emptyList(), check(Group.SPLIT, ok).problems)
+        // Misordered: a part listed before the chapter it was split from.
+        val misordered = story("trip", "", "b" to """"split_from": "a", $CAT_DESU""", "a" to CAT)
+        assertEquals(listOf("split-from" to "trip/a"), check(Group.SPLIT, misordered).problems)
+        // Another chapter between the chapter and its part.
+        val apart = story("trip", "", "a" to CAT, "x" to CAT, "b" to """"split_from": "a", $CAT_DESU""")
+        assertEquals(listOf("split-from" to "trip/a"), check(Group.SPLIT, apart).problems)
+        // A part naming a chapter that isn't there, or one in another story.
+        val nowhere = story("trip", "", "a" to CAT, "b" to """"split_from": "gone", $CAT_DESU""")
+        assertEquals(listOf("split-from" to "trip/b"), check(Group.SPLIT, nowhere).problems)
+        val elsewhere = arrayOf(story("trip", "", "a" to CAT), story("next", """"after": ["trip"],""", "b" to """"split_from": "trip/a", $CAT_DESU"""))
+        assertEquals(listOf("split-from" to "next/b"), check(Group.SPLIT, *elsewhere).problems)
+    }
+
+    @Test
+    fun `a library story, checkpoint or after left on a split chapter's first part is a problem, and its last part passes`() {
+        val split = story("trip", "", "a" to CAT, "b" to """"split_from": "a", $CAT_DESU""", "c" to """"split_from": "a", $CAT""")
+        fun library(from: String) = story("side", """"kind": "library", "from": "$from",""", "x" to CAT)
+        assertEquals(listOf("split-ref" to "side"), check(Group.SPLIT, split, library("trip/a")).problems)
+        assertEquals(emptyList(), check(Group.SPLIT, split, library("trip/c")).problems)
+        assertEquals(emptyList(), check(Group.SPLIT, split, library("trip")).problems)
+        val after = story("next", """"after": ["trip/a"],""", "y" to CAT)
+        assertEquals(listOf("split-ref" to "next"), check(Group.SPLIT, split, after).problems)
+        val point = check(Group.SPLIT, split, files = mapOf("points" to """{"trip-end": "trip/a"}"""))
+        assertEquals(listOf("split-ref" to null), point.problems)
+        assertTrue("trip/c" in point.texts.single(), point.texts.single())
+    }
+
+    @Test
+    fun `a reading pinned in one part of a split and read otherwise in another is a problem, and pinned in both passes`() {
+        val pin = """"readings": {"家": "うち"}, "paragraphs": [[["家に帰った。", "I went home."]]]"""
+        val bare = """"paragraphs": [[["家に帰った。", "I went home."]]]"""
+        val lost = check(Group.SPLIT, story("trip", "", "a" to pin, "b" to """"split_from": "a", $bare"""))
+        assertEquals(listOf("split-reading" to "trip/b"), lost.problems)
+        assertEquals(emptyList(), check(Group.SPLIT, story("trip", "", "a" to pin, "b" to """"split_from": "a", $pin""")).problems)
+        // Chapters that aren't parts of one split may read a word their own ways.
+        assertEquals(emptyList(), check(Group.SPLIT, story("trip", "", "a" to pin, "b" to bare)).problems)
+    }
+
+    @Test
+    fun `a part of a split that meets someone who's only in another part is a problem`() {
+        val left = check(Group.SPLIT, story("trip", "", "a" to """"meets": [$yuki], $CAT""", "b" to """"split_from": "a", "paragraphs": [[["ユキ|「猫だ。」", "A cat."]]]"""))
+        assertEquals(listOf("split-meets" to "trip/a"), left.problems)
+        val moved = check(Group.SPLIT, story("trip", "", "a" to CAT, "b" to """"split_from": "a", "meets": [$yuki], "paragraphs": [[["ユキ|「猫だ。」", "A cat."]]]"""))
+        assertEquals(emptyList(), moved.problems)
+    }
+
+    @Test
+    fun `the split planner reads each part on the walk, the second knowing the first's words, and names what a part fails`() {
+        // Eleven lines with no new word after the first, then three new words in the last line.
+        val lines = (List(10) { """[["猫だ。", "A cat."]]""" } + """[["犬と鳥と魚だ。", "A dog, a bird and a fish."]]""").joinToString()
+        tools(story("trip", "", "a" to """"paragraphs": [$lines]""")) { tools ->
+            val plan = SplitPlan(tools, "trip/a")
+            val whole = plan.parts(emptyList()).single()
+            val (first, second) = plan.parts(listOf(10))
+            assertEquals(whole.running, first.running + second.running)
+            assertEquals(listOf("猫"), first.newWords)
+            // 猫 again in the second part isn't new: the first taught it.
+            assertEquals(listOf("犬", "鳥", "魚"), second.newWords)
+            assertEquals(whole.minutes, first.minutes + second.minutes, 0.5)
+            // The last line alone is a fifth of the first part's length.
+            assertTrue(second.fails.any { it.startsWith("walk-short") }, "${second.fails}")
+            assertTrue("✓" !in plan.report(listOf(10)).lines().first { "paragraphs 10" in it })
+            assertTrue(plan.report(null).lines().count { it.trimStart().firstOrNull()?.isDigit() == true || it.startsWith("✓") } == 10)
+        }
+    }
+
     /** A check's problems and warnings as (rule, page) pairs, in the order it found them, and what the problems say. */
     private class Found(val problems: List<Pair<String, String?>>, val warnings: List<Pair<String, String?>>, val texts: List<String>)
 
@@ -278,24 +371,29 @@ class StoryCheckRulesTest {
         check(setOf(group), *stories, grammar = grammar, files = files)
 
     /** [stories] in a temporary root, in that order, with [grammar] as grammar.json and [files] beside it, checked for [groups] alone. */
-    private fun check(groups: Set<Group>, vararg stories: Story, grammar: String = "[]", files: Map<String, String> = emptyMap()): Found {
+    private fun check(groups: Set<Group>, vararg stories: Story, grammar: String = "[]", files: Map<String, String> = emptyMap()): Found =
+        tools(*stories, grammar = grammar, files = files) { tools ->
+            val check = StoryCheck(tools, groups)
+            Found(check.problems.map { it.rule to it.page }, check.warnings.map { it.rule to it.page }, check.problems.map { it.text })
+        }
+
+    /** [block] with the story tools over [stories] in a temporary root, as [check] writes it. */
+    private fun <T> tools(vararg stories: Story, grammar: String = "[]", files: Map<String, String> = emptyMap(), block: (StoryTools) -> T): T {
         val db = StoryTools.dictionary(File(".."))
         assumeTrue(db.exists(), "dictionary not built")
         val root = Files.createTempDirectory("stories").toFile()
         val dir = File(root, "tools/stories")
         val series = File(dir, "series").apply { mkdirs() }
-        File(dir, "stories.json").writeText(stories.joinToString(prefix = "[", postfix = "]") { "\"${it.id}\"" })
+        val points = files["points"]
+        File(dir, "stories.json").writeText(stories.joinToString(prefix = "[", postfix = "]") { "\"${it.id}\"" }.let { if (points == null) it else """{"stories": $it, "points": $points}""" })
         File(dir, "grammar.json").writeText(grammar)
-        for ((name, text) in files) File(dir, name).writeText(text)
+        for ((name, text) in files - "points") File(dir, name).writeText(text)
         for (s in stories) {
             val folder = File(series, s.id).apply { mkdirs() }
             File(folder, "story.json").writeText("""{"title": "T", "blurb": "B", ${s.extra} "chapters": [${s.chapters.joinToString { "\"${it.first}\"" }}]}""")
             for ((slug, body) in s.chapters) File(folder, "$slug.json").writeText("""{"title": "T", "plot": "P", $body}""")
         }
-        return StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
-            val check = StoryCheck(tools, groups)
-            Found(check.problems.map { it.rule to it.page }, check.warnings.map { it.rule to it.page }, check.problems.map { it.text })
-        }
+        return StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use(block)
     }
 
     private companion object {
