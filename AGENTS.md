@@ -135,6 +135,19 @@ Study and scheduling:
   rollover, past any Study more that day (never the same day; not one in
   its steps or due by then), where
   a miss brings the reading back as any miss does (#1751, `Reviewer.retest`).
+  A Right there answers the Japanese → English card too (#1820,
+  Orchestrator's option 5): FSRS gives that card a Right, so mastery moves
+  and the reading is freed, logged as `LogKind.PRODUCED`, which answer
+  counts, recall and the review cap leave out (`Reviewer.produced`; Undo
+  takes it back). A new English → Japanese card's first Right takes it
+  straight to review from half its Japanese → English card's stability and
+  that card's difficulty (option 3c, `Reviewer.seeded`, `PRODUCTION_SEED`),
+  so it's one answer, not its steps; a miss takes the steps, and so does a
+  word your level, an import or "I know this" started, whose stability is
+  a guess (#793). It stays a new card until then, so the day's new-card
+  limits ration it as before. A word known both ways had climbed two
+  ladders: a fast learner's reviews filled three quarters of the day by
+  week 4 and carried a pile (#1820's model; `ReviewLoadTest` walks one word).
 - Target retention and the mastery thresholds (furigana and production)
   are fixed constants (`MasteryRules`), not settings, so users aren't
   overwhelmed with choices. Don't add them back unless Daniel asks.

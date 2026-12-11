@@ -14,9 +14,11 @@ data class Undo(
     val fillBefore: ProgressStore.FillRow? = null,
     /**
      * The word's Japanese → English card as it was, when an English → Japanese answer changed it: a Right that freed its
-     * reading ([Reviewer.freesReading]), or a Wrong that brought it due ([Reviewer.retest]).
+     * reading and answered it ([Reviewer.produced]), or a Wrong that brought it due ([Reviewer.retest]).
      */
     val recognitionBefore: Card? = null,
+    /** The log of the Japanese → English Right an English → Japanese Right gave ([Reviewer.produced], #1820). */
+    val producedLogId: Long? = null,
 )
 
 /** The daily reminder. There's no default time: [minuteOfDay] is null until you pick one. */

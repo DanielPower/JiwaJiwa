@@ -146,6 +146,15 @@ class SittingPaceTest {
     }
 
     @Test
+    fun `a new English to Japanese card takes one answer and its misses' steps, as one Right takes it to review`() {
+        // #1820: Reviewer.seeded. Missed, it goes through the steps as one in them does.
+        val pace = SittingPace.DEFAULT
+        val steps = pace.cardAnswers(CardsDue(fresh = 1, knownFresh = 1))
+        assertEquals(1 + 0.125 * steps, pace.cardAnswers(CardsDue(fresh = 1, knownFresh = 1, knownNew = 1)), 1e-9)
+        assertEquals(1.31, pace.cardAnswers(CardsDue(fresh = 1, knownFresh = 1, knownNew = 1)), 0.01)
+    }
+
+    @Test
     fun `JWJ Returning Student's mornings come within 10% of what their cards take, where Home said 1·3 to 1·4 times it`() {
         // #1782, from the Student's save (v0.1.990 to 993, days 9 to 14, 7 s an answer): each morning's due count on Home
         // and its minutes there; of those, the reviews and relearning and the words met yesterday still in their steps,

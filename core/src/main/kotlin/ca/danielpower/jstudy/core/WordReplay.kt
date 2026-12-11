@@ -20,9 +20,10 @@ class WordReplay private constructor() {
         /**
          * Whether a row of [kind] is your own use of it. Counting it differently means bumping [RULES].
          * Reading a word your level filled in isn't: a story
-         * shows hundreds of them in a few days, which looked like that many learned (#1187).
+         * shows hundreds of them in a few days, which looked like that many learned (#1187). Its English → Japanese
+         * Right answering it ([LogKind.PRODUCED], #1820) is.
          */
-        fun used(kind: LogKind) = if (filled) kind == LogKind.ANSWER else kind != LogKind.KNOWN
+        fun used(kind: LogKind) = if (filled) kind == LogKind.ANSWER || kind == LogKind.PRODUCED else kind != LogKind.KNOWN
 
         /** The day it counts from, null while it doesn't. */
         fun start(): Long? = when {

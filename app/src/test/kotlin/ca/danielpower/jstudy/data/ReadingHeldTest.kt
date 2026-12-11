@@ -198,6 +198,33 @@ class ReadingHeldTest {
     }
 
     @Test
+    fun `an english to japanese right answers the japanese to english card too, outside the answer counts, and undo takes it all back`() {
+        // #1820: both cards climbed their own ladders, so a word known both ways came up about twice as often.
+        reviewCard(10.0, daysAgo = 2)
+        store.writableDatabase.execSQL("UPDATE card SET due_at = ${now + 8 * day} WHERE word_id = $cat AND direction = 0")
+        val before = card()
+        val masteryBefore = mastery()
+        val production = production()
+        val answers = store.answersPerDay(0).values.sum()
+        val (right, undo) = repo.answer(production, correct = true, now = now)
+        // A new card whose word a story started goes straight to review, from half the other card's stability.
+        assertEquals(CardState.REVIEW, right.card.state)
+        assertEquals(5.0, right.card.stability!!, 1e-9)
+        assertTrue(card().stability!! > 10.0)
+        assertTrue(card().dueAt > before.dueAt)
+        assertTrue(mastery() > masteryBefore)
+        assertEquals(mastery(), right.progress.mastery)
+        assertEquals("only the English → Japanese answer is counted", answers + 1, store.answersPerDay(0).values.sum())
+
+        repo.undo(undo)
+        assertEquals(before, card())
+        assertEquals(masteryBefore, mastery())
+        assertEquals(answers, store.answersPerDay(0).values.sum())
+        assertEquals(0, store.count("SELECT COUNT(*) FROM review_log WHERE kind = ${ca.danielpower.jstudy.core.LogKind.PRODUCED.value}"))
+        assertEquals(CardState.NEW, store.cards("id = ${production.id}", emptyArray(), "id").single().state)
+    }
+
+    @Test
     fun `an english to japanese wrong keeps it held`() {
         shownRightAcross()
         repo.answer(production(), correct = false, now = now + day)
