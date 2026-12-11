@@ -10,7 +10,8 @@ import kotlin.test.assertTrue
  * with furigana and without, and checks that no line, column or page starts
  * with closing punctuation, a small kana or ー (#972), and, horizontally,
  * that no speaker's name sits on a line of its own over a quote that would
- * fit beside it (#1724, #1752).
+ * fit beside it (#1724, #1752), and that no chapter ends on a page of one
+ * short line, nor gets round it by leaving the page before nearly empty (#1758).
  * Widths are estimated
  * (a full-width character one em, others half, furigana at the reader's
  * ratio), so it catches what the rules allow, not a font's exact fit.
@@ -91,7 +92,28 @@ class StoryLayoutTest {
             return "a line starts with ${text(flows[p], line)}: " + paragraph.joinToString(" / ") { text(flows[p], it) }
         }
         val lineHeight = ChapterTime.lineHeight(em)
-        HorizontalText.pages(flows, lines, lineHeight, paragraphGap, height).forEachIndexed { k, page ->
+        val pages = HorizontalText.pages(flows, lines, lineHeight, paragraphGap, height)
+        // A last page of one line, or two shorter than a line, turned a page for almost nothing (#1758).
+        pages.last().filter { !it.words.isEmpty() }.takeIf { pages.size > 1 && it.size <= 2 }?.let { tail ->
+            val column = columns.getOrNull(tail.first().paragraph) ?: 0f
+            if (tail.size == 1 || tail.sumOf { line -> line.words.sumOf { flows[line.paragraph][it].width.toDouble() } } < width - column) {
+                return "it ends on a page of ${tail.joinToString(" / ") { text(flows[it.paragraph], it.words) }}"
+            }
+        }
+        // Nor does the page before it give the last its lines and keep two or fewer: the short page would only move
+        // back one. A short page is fine where the paragraph after it was too tall to join it, as pages always broke.
+        if (pages.size > 2) {
+            val before = pages[pages.size - 2]
+            val next = pages.last().first()
+            val opens = lines[next.paragraph].first() == next.words
+            if (before.count { !it.words.isEmpty() } <= 2 && opens) {
+                val gaps = before.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } + 1
+                if ((before.size + lines[next.paragraph].size) * lineHeight + gaps * paragraphGap <= height) {
+                    return "the page before its last keeps only ${before.joinToString(" / ") { text(flows[it.paragraph], it.words) }}"
+                }
+            }
+        }
+        pages.forEachIndexed { k, page ->
             val first = page.firstOrNull { !it.words.isEmpty() } ?: return@forEachIndexed
             // A paragraph may open with …; only a page breaking one may not.
             val opens = lines[first.paragraph].first { !it.isEmpty() } == first.words

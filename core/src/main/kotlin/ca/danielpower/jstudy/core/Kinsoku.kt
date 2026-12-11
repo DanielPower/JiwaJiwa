@@ -55,7 +55,7 @@ object Kinsoku {
      * that leaves at least [half] lines before it, else the latest such after
      * a pause, else simply the latest.
      */
-    private fun best(lines: List<String>, ok: List<Int>, half: (Int) -> Boolean): Int? =
+    internal fun best(lines: List<String>, ok: List<Int>, half: (Int) -> Boolean): Int? =
         ok.firstOrNull { b -> half(b) && endsSentence(lines[b - 1]) }
             ?: ok.firstOrNull { b -> half(b) && lines[b - 1].takeLast(1) in PAUSES }
             ?: ok.firstOrNull()
