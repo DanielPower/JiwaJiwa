@@ -117,6 +117,8 @@ class FirstWeekA11yTest {
         assertEquals("まる ends a sentence, like a period, and てん is a comma.", said.text)
         assertEquals(listOf("まる", "てん"), japanese(said))
         assertEquals("A line in かぎかっこ with no name", spokenText("A line in 「」 with no name").text)
+        assertEquals("A line in かぎかっこ with no name", spokenText("A line in 「 」 with no name").text)
+        assertEquals("A title goes in にじゅうかぎかっこ", spokenText("A title goes in 『』").text)
         // Punctuation in a Japanese line is said with it, as before.
         assertEquals("行けたら、行く", spokenText("行けたら、行く").text)
     }

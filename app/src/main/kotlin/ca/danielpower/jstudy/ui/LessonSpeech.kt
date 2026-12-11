@@ -47,15 +47,20 @@ private fun AnnotatedString.Builder.appendNamingPunctuation(english: String) {
     var at = 0
     for (m in LONE_PUNCTUATION.findAll(english)) {
         append(english.substring(at, m.range.first))
-        append(japanese(PUNCTUATION_NAMES.getValue(m.value)))
+        append(japanese(PUNCTUATION_NAMES.getValue(m.value.filterNot(Char::isWhitespace))))
         at = m.range.last + 1
     }
     append(english.substring(at))
 }
 
-private val PUNCTUATION_NAMES = mapOf("。" to "まる", "、" to "てん", "「」" to "かぎかっこ", "「" to "かぎかっこ", "」" to "かぎかっこ")
+private val PUNCTUATION_NAMES = mapOf(
+    "。" to "まる", "、" to "てん",
+    "「」" to "かぎかっこ", "「" to "かぎかっこ", "」" to "かぎかっこ",
+    "『』" to "にじゅうかぎかっこ", "『" to "にじゅうかぎかっこ", "』" to "にじゅうかぎかっこ",
+)
 
-private val LONE_PUNCTUATION = Regex("「」|[。、「」]")
+// A pair of brackets is named once, spaced (「 」) or not.
+private val LONE_PUNCTUATION = Regex("「\\s*」|『\\s*』|[。、「」『』]")
 
 /** A line of Japanese as it's said, after its speaker's name. */
 internal fun spokenLine(speaker: String?, words: List<ReadingWord>): AnnotatedString = buildAnnotatedString {
