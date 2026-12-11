@@ -612,7 +612,10 @@ version 9 deleted the old kana cards):
   answers in a sitting over the last 14 days (gaps over a minute and the one
   before a kana's first answer, its set's pages, left out; the mean, as the
   median left out the slow answers a sitting adds up, #1321) and the share
-  you missed (core `SittingPace`, #927), each starting from 4.6 s a kana
+  you missed (core `SittingPace`, #927; a word just met's misses before
+  its first Right apart from the rest, each leaning on the other, as a
+  returning learner who missed 2 in 3 of those and 1 in 8 of the rest saw
+  19 minutes for 14, #1782), each starting from 4.6 s a kana
   question (5 s more to read a missed one's answer, 1 in 8), 10 s a card
   answer (5 s more for a Wrong) and 1 in 8 missed, worth 5 answers, and a
   minute for each new set's pages, which aren't measured (#1321: 7 s and

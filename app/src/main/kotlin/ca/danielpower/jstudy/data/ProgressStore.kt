@@ -9,6 +9,7 @@ import androidx.annotation.VisibleForTesting
 import ca.danielpower.jstudy.core.KnownCrossing
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardAnswer
+import ca.danielpower.jstudy.core.LoggedAnswer
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.EntryMoves
@@ -1092,10 +1093,17 @@ class ProgressStore(
     /** Each card answered (not read or marked known) from [sinceDay] on, in order, for [SittingPace.measure]. */
     fun cardAnswers(sinceDay: Long): List<CardAnswer> =
         readableDatabase.rawQuery(
-            "SELECT reviewed_at, correct FROM review_log WHERE kind = ? AND day >= ? ORDER BY reviewed_at",
-            arrayOf(LogKind.ANSWER.value.toString(), sinceDay.toString()),
+            "SELECT l.card_id, l.reviewed_at, l.correct, l.state_before, c.direction = ? FROM review_log l JOIN card c ON c.id = l.card_id " +
+                "WHERE l.kind = ? AND l.day >= ? ORDER BY l.reviewed_at, l.id",
+            arrayOf(Direction.RECOGNITION.value.toString(), LogKind.ANSWER.value.toString(), sinceDay.toString()),
         ).use { c ->
-            buildList { while (c.moveToNext()) add(CardAnswer(c.getLong(0), c.getInt(1) != 0)) }
+            CardAnswer.of(
+                buildList {
+                    while (c.moveToNext()) {
+                        add(LoggedAnswer(c.getLong(0), c.getLong(1), c.getInt(2) != 0, CardState.of(c.getInt(3)), c.getInt(4) != 0))
+                    }
+                },
+            )
         }
 
     fun kanaProgress(): Map<String, KanaProgress> {

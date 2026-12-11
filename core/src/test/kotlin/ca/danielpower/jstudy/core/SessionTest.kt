@@ -71,7 +71,7 @@ class SessionTest {
         // As Repository.cardSteps sorts them: step 0 and new are fresh, a later step stepped, the rest settled;
         // card 6, hours off, in none.
         val due = CardsDue(fresh = 2, stepped = 1, settled = 3)
-        val sure = SittingPace.DEFAULT.copy(cardMisses = 0.0)
+        val sure = SittingPace.DEFAULT.copy(cardMisses = 0.0, newWordMisses = 0.0)
         assertEquals(sure.cardAnswers(due), s.asksLeft(now).toDouble(), 1e-9)
     }
 
