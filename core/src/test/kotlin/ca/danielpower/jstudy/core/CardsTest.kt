@@ -104,6 +104,75 @@ class CardsTest {
     }
 
     @Test
+    fun `an english to japanese miss brings the japanese to english card due at the next rollover, once, and changes no mastery`() {
+        // #1751: a word missed only that way kept its furigana hidden however often it was missed (来年 at 77).
+        val now = at("2026-10-14T12:00")
+        val tomorrow = clock.startOf(clock.dayOf(now) + 1)
+        val stability = MasteryRules.stabilityFor(77)
+        val recognition = Card(
+            id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = stability, difficulty = 5.0,
+            lastReviewAt = at("2026-10-01T12:00"), dueAt = clock.startOf(clock.dayOf(now) + 20),
+        )
+        val production = Card(id = 2, wordId = 7, direction = Direction.PRODUCTION, state = CardState.REVIEW, stability = 3.0, difficulty = 5.0, lastReviewAt = at("2026-10-11T12:00"))
+        val progress = WordProgress(7, mastery = 77, productionUnlocked = true)
+
+        val missed = reviewer.answer(production, progress, correct = false, now = now)
+        assertEquals(progress, missed.progress)
+        val retest = reviewer.retest(production, correct = false, recognition = recognition, now = now)!!
+        assertEquals(tomorrow, retest.dueAt)
+        assertEquals(recognition.copy(dueAt = tomorrow), retest)
+        // A second miss before the rollover, or later that evening, changes nothing more.
+        assertNull(reviewer.retest(production, correct = false, recognition = retest, now = at("2026-10-14T23:30")))
+        assertNull(reviewer.retest(production, correct = false, recognition = retest, now = at("2026-10-15T02:00")))
+        // A Right, or a miss on the Japanese → English card itself, moves nothing.
+        assertNull(reviewer.retest(production, correct = true, recognition = recognition, now = now))
+        assertNull(reviewer.retest(recognition, correct = false, recognition = recognition, now = now))
+        // Already due today or by the rollover, or in its steps: left alone, never brought into the same day.
+        assertNull(reviewer.retest(production, correct = false, recognition = recognition.copy(dueAt = clock.startOf(clock.dayOf(now))), now = now))
+        assertNull(reviewer.retest(production, correct = false, recognition = recognition.copy(dueAt = tomorrow), now = now))
+        val learning = recognition.copy(state = CardState.RELEARNING, step = 0, dueAt = now + 10 * 60_000)
+        assertNull(reviewer.retest(production, correct = false, recognition = learning, now = now))
+        assertNull(reviewer.retest(production, correct = false, recognition = learning.copy(state = CardState.LEARNING), now = now))
+        // After Study more, a card due within its pull is in today's queue, so the retest goes past it.
+        assertEquals(clock.startOf(clock.dayOf(now) + 2), reviewer.retest(production, correct = false, recognition = recognition, now = now, extraDays = 1)!!.dueAt)
+        // A miss before the 4am rollover is on the day before: its retest is at 4am that morning, the next study day.
+        val late = at("2026-10-15T02:00")
+        assertEquals(at("2026-10-15T04:00"), reviewer.retest(production, correct = false, recognition = recognition, now = late)!!.dueAt)
+    }
+
+    @Test
+    fun `an english to japanese miss leaves the word's furigana, and a miss on the japanese to english card it brings due shows it again`() {
+        val now = at("2026-10-14T12:00")
+        val word = ReadingWord("来年", "来年", "らいねん", WordKind.WORD, 7, emptyList(), listOf(Ruby("来年", "らいねん")))
+        val met = ReadingsMet(emptySet(), mapOf(7L to listOf(Ruby("来年", "らいねん"))))
+        fun shows(progress: WordProgress, card: Card) = Furigana.shows(word, progress.mastery, isNew = false, readings = met, held = card.readingHeld)
+        val stability = MasteryRules.stabilityFor(77)
+        val recognition = Card(
+            id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = stability, difficulty = 5.0,
+            lastReviewAt = at("2026-10-01T12:00"), dueAt = clock.startOf(clock.dayOf(now) + 20),
+        )
+        val production = Card(id = 2, wordId = 7, direction = Direction.PRODUCTION, state = CardState.REVIEW, stability = 3.0, difficulty = 5.0, lastReviewAt = at("2026-10-11T12:00"))
+        val progress = WordProgress(7, mastery = 77, productionUnlocked = true)
+        assertFalse(shows(progress, recognition))
+
+        val missed = reviewer.answer(production, progress, correct = false, now = now)
+        val due = reviewer.retest(production, correct = false, recognition = recognition, now = now)!!
+        assertFalse(shows(missed.progress, due), "an English → Japanese miss changes no furigana")
+        assertFalse(due.readingHeld)
+
+        // The next morning it's due, and a bare miss there brings the reading back as any miss does.
+        val morning = at("2026-10-15T09:00")
+        assertTrue(due.dueAt <= morning)
+        val wrong = reviewer.answer(due, missed.progress, correct = false, now = morning, bare = true)
+        assertTrue(wrong.progress.mastery < MasteryRules.HIDE_AT)
+        assertTrue(shows(wrong.progress, wrong.card))
+        // A Right there is an ordinary review, with no penalty.
+        val right = reviewer.answer(due, missed.progress, correct = true, now = morning, bare = true)
+        assertTrue(right.progress.mastery >= MasteryRules.HIDE_AT)
+        assertFalse(shows(right.progress, right.card))
+    }
+
+    @Test
     fun `a hold remembers when it was set, so a story lets it go a week on`() {
         val now = at("2026-10-14T12:00")
         val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = 5.0, difficulty = 5.0, lastReviewAt = at("2026-10-09T12:00"))

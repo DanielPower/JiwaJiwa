@@ -225,6 +225,23 @@ class Reviewer(
      */
     fun freesReading(card: Card, correct: Boolean): Boolean = correct && card.direction == Direction.PRODUCTION
 
+    /**
+     * The word's Japanese → English [recognition] card after an answer to its English → Japanese [card], or null when it
+     * stays as it was (#1751). A Wrong there doesn't prove you can't read the word, so it changes no mastery or
+     * furigana; it brings the Japanese → English card due at the next rollover instead, and a miss there brings the
+     * reading back as any miss does. Never the same day, as the answer was just shown, and never later than it was due:
+     * a card in its steps, or due by then, is left alone, so more misses before the rollover change nothing. [extraDays]
+     * is Study more's pull on today ([StudyAhead.extraOn]): a card due within it is in today's queue, so the retest goes
+     * past it. Study more tapped after the miss pulls it in as it does any card due tomorrow, as asked.
+     */
+    fun retest(card: Card, correct: Boolean, recognition: Card, now: Long, extraDays: Int = 0): Card? {
+        if (correct || card.direction != Direction.PRODUCTION) return null
+        require(recognition.wordId == card.wordId && recognition.direction == Direction.RECOGNITION)
+        val tomorrow = clock.startOf(clock.dayOf(now) + 1 + extraDays)
+        if (recognition.state != CardState.REVIEW || recognition.dueAt <= tomorrow) return null
+        return recognition.copy(dueAt = tomorrow)
+    }
+
     /** Whether [answer] takes the word from under [MasteryRules.HIDE_AT] to it or past. */
     private fun crosses(before: WordProgress, answer: Answer) =
         before.mastery < MasteryRules.HIDE_AT && answer.progress.mastery >= MasteryRules.HIDE_AT
