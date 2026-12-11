@@ -270,6 +270,10 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: S
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (!summary.nothingDueYet) DoneSeal()
                     Text(reviewDoneTitle(summary), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    // Learning cards due later today are today's: they come back here then (#1717).
+                    StudySession.comingBackLine(summary.learningAhead)?.let {
+                        Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                    }
                     answered?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     kanaCheckLine(summary.kana)?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     // Its words only come here once it's finished, as Home says too.
@@ -1120,8 +1124,9 @@ internal fun doneTitle(kana: KanaCounts?): String = if ((kana?.later ?: 0) > 0) 
 /** [doneTitle], but "Nothing due yet" on a day with nothing answered: there's nothing to have finished (#1188). */
 internal fun reviewDoneTitle(summary: Summary, later: Int = 0): String = when {
     summary.nothingDueYet -> "Nothing due yet"
-    // A card still to come back today: the day isn't done, as with a kana check to come (#1291).
-    later > 0 -> "Done for now"
+    // A card still to come back today: the day isn't done, as with a kana check to come (#1291), nor while learning
+    // cards come due later today (#1717).
+    later > 0 || summary.learningAhead.total > 0 -> "Done for now"
     else -> doneTitle(summary.kana)
 }
 
@@ -1174,7 +1179,8 @@ internal fun DoneScreen(summary: Summary, moreProduction: Boolean, later: Int, f
             )
         }
         kanaCheckLine(summary.kana)?.let { Text(it, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center) }
-        laterLine(later)?.let {
+        // Else any learning cards due later today, which come back then, not tomorrow (#1717).
+        (laterLine(later) ?: StudySession.comingBackLine(summary.learningAhead))?.let {
             Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         if (summary.reviewedToday > 0) {

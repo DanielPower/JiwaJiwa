@@ -1059,7 +1059,7 @@ internal fun PaceMeter(pace: Pace) {
 }
 
 /**
- * The nudge's title and line over a [Pace.backlog]. "Catch up" only when some reviews were due before today
+ * The nudge's title and line over a [Pace.backlog]. "Catch up" only when some reviews have waited more than a day
  * ([overdue]), as Home's card says (#325): today's alone isn't falling behind, and Home offers "keep reading"
  * beside them, so this does too (#1697).
  */

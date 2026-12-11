@@ -57,11 +57,13 @@ class ReviewCardTimeTest {
     }
 
     @Test
-    fun `the time counts the cards the sitting takes ahead, though the due count doesn't`() {
-        // Day 2 after reading (#1635): 16 due, and 6 words just read that the sitting asks as well.
+    fun `the time and the count take the cards the sitting takes ahead`() {
+        // Day 2 after reading (#1635): 16 due, and 6 words just read that the sitting asks as well, counted as the sitting's
+        // header counts them, now that reviews lead after a chapter (#1681, #1706, #1714).
         val next = NextUp.Review<Unit>(16, backlog = true, orRead = null)
         assertEquals("16 due today · About 7 minutes", line(next, CardsDue(fresh = 16)))
-        assertEquals("16 due today · About 10 minutes", line(next, CardsDue(fresh = 16, ahead = CardsDue(fresh = 6))))
+        assertEquals("22 cards today · About 10 minutes", line(next, CardsDue(fresh = 16, ahead = CardsDue(fresh = 6))))
+        assertEquals("22 cards today · 512 more after that · About 10 minutes", line(next, CardsDue(fresh = 16, ahead = CardsDue(fresh = 6)), later = 512))
     }
 
     @Test

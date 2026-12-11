@@ -1008,6 +1008,13 @@ class ProgressStore(
             arrayOf(from.toString(), until.toString()),
         ).use { c -> buildList { while (c.moveToNext()) add(c.getString(0)) } }
 
+    /** When the last chapter finished in [from, until) was, or null: [Pace.reviewedSinceRead] (#1714). */
+    fun lastReadBetween(from: Long, until: Long): Long? =
+        readableDatabase.rawQuery(
+            "SELECT MAX(read_at) FROM story WHERE read_at >= ? AND read_at < ? AND path_id IS NOT NULL",
+            arrayOf(from.toString(), until.toString()),
+        ).use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
+
     /** Every time a chapter was finished: each one's latest, and the earlier ones rereads replaced (#1272). */
     fun storyReadTimes(): List<Long> =
         readableDatabase.rawQuery("SELECT read_at FROM story WHERE read_at IS NOT NULL", null).use { c ->

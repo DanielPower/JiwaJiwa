@@ -313,8 +313,9 @@ internal fun reviewCardLine(next: NextUp.Review<*>, later: Int, pace: Pace, sitt
         // Past the day's time the title counts the cards ([Pace.keepReviewingLabel]): the line gives the reason alone (#1412).
         pace.keepReviewingLabel != null -> FULL_DAY
         !next.backlog -> reviewsLine(pace, next.nextWouldPass, next.reason)
-        later > 0 -> "${next.due} today · $later more after that"
-        else -> "${next.due} due today"
+        // The cards the sitting takes, the words just read coming due too, as the "or review" line counts them (#1681, #1706).
+        later > 0 -> "${reviewCards(next.due, due.ahead?.words ?: 0).removeSuffix(" due")} today · $later more after that"
+        else -> "${reviewCards(next.due, due.ahead?.words ?: 0)} today"
     }
     return "$why · ${reviewTime(next.due, sittingPace, due)}"
 }
@@ -800,14 +801,19 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
         }
         is NextUp.Review -> if (next.backlog) {
             NextContent(
-                if (next.welcomeBack) "Welcome back" else "Reviews waiting",
+                // Falling behind is only for reviews that waited more than a day; an ordinary day's are just next (#1715).
+                when {
+                    next.welcomeBack -> "Welcome back"
+                    next.catchUp -> "Reviews waiting"
+                    else -> "Next"
+                },
                 verdigris,
                 when {
                     // Past the day's time, keeping on, as every way into reviews then says (#1412).
                     d.pace.keepReviewingLabel != null -> d.pace.keepReviewingLabel!!
                     next.welcomeBack -> "Start with your reviews"
                     next.catchUp -> "Catch up on reviews"
-                    else -> "Today's reviews"
+                    else -> REVIEW_TODAYS_WORDS
                 },
                 reviewCardLine(next, d.reviewsLater, d.pace, d.sittingPace, d.cardsDue),
                 vm::startReview,
@@ -1375,6 +1381,9 @@ private const val TODAYS_NEW_WORDS = "That's today's new words"
  */
 private const val FULL_DAY = "A full day's study"
 
+/** Home's reviews card on an ordinary day, once a chapter is read: plain, as nothing has slipped (#1715). */
+internal const val REVIEW_TODAYS_WORDS = "Review today's words"
+
 /**
  * The heading over Home's reviews card at the day's stop: the new words, or when the day's time is what stopped it,
  * where the reviews come, as its line says why (#1663). Not "Nearly done": after reading, the sitting is mostly the
@@ -1408,7 +1417,7 @@ internal fun doneSub(done: NextUp.Done<ChapterEntry>, pace: Pace, kanaCheck: Str
     // The day's time stopping it has its own line (#1611), which a check still to come goes under, not over (#1698).
     if (stop == StopReason.REVIEWS) {
         if (kanaCheck == null) return doneLine(pace, stop)
-        // With cards left, what keeps for tomorrow stays beside the reason (#1412).
+        // With cards left, what keeps for tomorrow, or comes back today, stays beside the reason (#1412, #1717).
         val why = if (pace.reviewsLeft == 0) FULL_DAY else doneLine(pace, stop)
         return "$why.\n$kanaCheck"
     }
@@ -1421,13 +1430,14 @@ internal fun doneSub(done: NextUp.Done<ChapterEntry>, pace: Pace, kanaCheck: Str
 
 /**
  * Under Good for today: why the day's done, the new words or the day's time that filled it ([reason], #1611, #1649),
- * and every review done, or once the day's time is used what keeps for tomorrow, as a sitting ending then says (#1412).
+ * and every review done, or once the day's time is used what keeps for tomorrow, as a sitting ending then says (#1412),
+ * else the learning cards that come back later today (#1717).
  */
 internal fun doneLine(pace: Pace, reason: StopReason?): String {
     val why = if (reason == StopReason.REVIEWS) FULL_DAY else newWords(pace.newToday)
-    // In cards, as the sitting's end counts what keeps ([Pace.reviewsLeft]).
-    val left = pace.reviewsLeft
-    return if (left == 0) "$why, every review done" else "$why. ${if (left == 1) "1 card keeps" else "$left cards keep"} for tomorrow"
+    // In cards, as the sitting's end counts what keeps ([Pace.reviewsLeft]); short of the day's time, learning cards come
+    // back later today, not tomorrow (#1717).
+    return pace.leftLine?.let { "$why. $it" } ?: "$why, every review done"
 }
 
 /**

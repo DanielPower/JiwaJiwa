@@ -94,10 +94,14 @@ class DayStopTest {
         // Reviews lead the finish page only with a backlog, not for the new-word limit alone (#282), nor with the guide off.
         Case("past the limit, one short of a backlog", pace(25, due = 49), adding = 3, stopped = true, reason = StopReason.NEW_WORDS, passes = true, reviews = ReviewsAs.LINK, homeLead = StopLead.REVIEWS),
         Case("past the limit, the guide off", pace(25, due = 500, day = 0), adding = 3, stopped = true, reason = StopReason.NEW_WORDS, passes = true, reviews = ReviewsAs.LINK, homeLead = StopLead.REVIEWS),
-        // At the limit with an easy read Next, reviews are offered under it, outlined.
-        Case("at the limit, an easy read Next and reviews due", pace(20, due = 10), adding = 0, stopped = false, reviews = ReviewsAs.OUTLINED),
-        // Short of a backlog and the stop, reviews due aren't offered on the finish page.
-        Case("reviews due within the limit", pace(17, due = 10), adding = 3, stopped = false),
+        // Short of the stop, once a chapter is read today, reviews due lead, however few, Next outlined under them (#1714).
+        Case("at the limit, an easy read Next and reviews due", pace(20, due = 10), adding = 0, stopped = false, lead = StopLead.REVIEWS, next = NextAs.OUTLINED, reviews = ReviewsAs.MAIN),
+        Case("reviews due within the limit", pace(17, due = 10), adding = 3, stopped = false, lead = StopLead.REVIEWS, next = NextAs.OUTLINED, reviews = ReviewsAs.MAIN),
+        Case("one review due within the limit", pace(5, due = 1), adding = 3, stopped = false, lead = StopLead.REVIEWS, next = NextAs.OUTLINED, reviews = ReviewsAs.MAIN),
+        // Before the day's first chapter (a finish page always has one; a sheet before a chapter needn't), they wait for it (#1412).
+        Case("reviews due, nothing read today", pace(5, due = 10, read = false), adding = 3, stopped = false),
+        // With the guide off, no review-first nudge, as before.
+        Case("reviews due within the limit, the guide off", pace(17, due = 10, day = 0), adding = 3, stopped = false),
         // No Next: reviews lead when any are due, else nothing does.
         Case("no Next, reviews due", pace(20, due = 10), adding = 0, stopped = false, lead = StopLead.REVIEWS, next = NextAs.NONE, reviews = ReviewsAs.MAIN, hasNext = false),
         // Held with no Next: nothing to put under Good for today, and Home still holds it.
@@ -251,8 +255,8 @@ class DayStopTest {
     @Test
     fun `Home's card and the finish page agree with reviews due and after a break`() {
         // #1666: the loop above runs with nothing due. With reviews due, a backlog or days away, Home's card is the
-        // finish page's state as #1542 and #1649 say: a return leads with reviews whatever the stop says, and a backlog
-        // short of the stop; at the stop its reviews are the stop's card, backlog or not, so it holds (#1655); else Read
+        // finish page's state as #1542 and #1649 say: a return leads with reviews whatever the stop says, and after a
+        // chapter today any due short of the stop (#1714); at the stop its reviews are the stop's card, backlog or not, so it holds (#1655); else Read
         // within the day, reviews at the stop when any are due (naming the finish page's reason), else Good for today
         // with the easy read under it.
         val easy = Candidate("Late Practice", newWords = 0, teachesGrammar = false)
@@ -270,8 +274,13 @@ class DayStopTest {
                     assertFalse(pace.backlog, label)
                     if (home is NextUp.Read) assertEquals(0, Suggest.kanaFirst(home, away).reviews, label)
                 }
+                // Short of the stop, after a chapter, any reviews due lead both (#1714), Next under them on the finish page.
+                if (stop.homeLead == StopLead.NEXT && !stop.stopped && read && due > 0 && minutes < 20) {
+                    assertTrue(pace.reviewsLead(due), label)
+                    assertEquals(listOf(StopLead.REVIEWS, NextAs.OUTLINED, ReviewsAs.MAIN), listOf(stop.lead, stop.next, stop.reviews), label)
+                }
                 when {
-                    (pace.backlog && stop.homeLead == StopLead.NEXT || back) && due > 0 -> {
+                    (pace.reviewsLead(due) && stop.homeLead == StopLead.NEXT || back) && due > 0 -> {
                         val r = assertIs<NextUp.Review<String>>(home, label)
                         assertEquals(listOf(true, back, overdue && !back, null), listOf(r.backlog, r.welcomeBack, r.catchUp, r.reason), label)
                         // The "or" line keeps the chapter while it fits, else the easy read, never a chapter past the stop.
@@ -372,16 +381,11 @@ class DayStopTest {
             // The over-limit sheet and the finish page aren't moved: neither comes before a chapter is read.
             assertEquals(StopLead.NEXT, morning.today(next.newWords, due = due).homeLead)
 
-            // Once a chapter is read, the reviews come as before: a backlog leads, and kana go on to the reviews in one sitting.
+            // Once a chapter is read, the reviews lead however few (#1714), and kana go on to them in one sitting.
             val read = pace(3, minutes = 4.0, due = due)
             val after = Suggest.next(read, due, next, easy, anyRead = true)
-            if (read.backlog) {
-                assertEquals(NextUp.Review(due, backlog = true, orRead = next), after, "$due due")
-                assertEquals(due, Suggest.kanaFirst(after, daysAway = 0).reviews)
-            } else {
-                assertEquals(NextUp.Read(next, ReadKind.NEXT, due), after, "$due due")
-                assertEquals(due, Suggest.kanaFirst(after, daysAway = 0).reviews)
-            }
+            assertEquals(NextUp.Review(due, backlog = true, orRead = next), after, "$due due")
+            assertEquals(due, Suggest.kanaFirst(after, daysAway = 0).reviews)
         }
         // A return after days away still starts with what's slipping, as it did.
         val back = Suggest.next(pace(0, due = 57, read = false), 57, next, easy, anyRead = true, daysAway = Suggest.AWAY_DAYS)

@@ -1,6 +1,7 @@
 package ca.danielpower.jstudy.ui
 
 import ca.danielpower.jstudy.core.KanaCounts
+import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.data.Summary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,6 +23,17 @@ class ReviewTabTest {
         assertFalse(dayOne.studyDaysShown)
         assertEquals("Practice kana", kanaButton(dayOne.kanaBeforeWords))
         assertEquals("Word reviews start after your first story", beforeFirstLine(null, dayOne.learnsKana))
+    }
+
+    @Test
+    fun `with only learning cards coming due today, the tab says they come back, not done for today (#1717)`() {
+        // Left a sitting with 29 learning cards due in 4 to 9 minutes and none due now.
+        val left = dayOne.copy(started = true, kana = null, reviewedToday = 40, correctToday = 30, learningAhead = StudySession.ComingDue(29, 0))
+        assertEquals("Done for now", reviewDoneTitle(left))
+        assertEquals("29 cards you're learning come back in the next few minutes.", StudySession.comingBackLine(left.learningAhead))
+        assertEquals("1 card you're learning comes back later today.", StudySession.comingBackLine(StudySession.ComingDue(0, 1)))
+        // With none to come, the day's done.
+        assertEquals("Done for today", reviewDoneTitle(left.copy(learningAhead = StudySession.ComingDue(0, 0))))
     }
 
     @Test

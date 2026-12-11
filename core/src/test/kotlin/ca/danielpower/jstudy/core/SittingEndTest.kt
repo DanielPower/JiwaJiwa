@@ -173,8 +173,10 @@ class SittingEndTest {
         val next = Suggest.next(pace(21.0, due = 30), due = 30, current = null, nothingNew = read, anyRead = true)
         assertEquals(0, (next as NextUp.Read).afterKana)
         assertEquals(0, Suggest.kanaFirst(next, 0).reviews)
+        // Short of it, after a chapter, the reviews lead and the kana go on to them (#1714).
         val before = Suggest.next(pace(12.0, due = 30), due = 30, current = null, nothingNew = read, anyRead = true)
-        assertEquals(30, (before as NextUp.Read).afterKana)
+        assertEquals(30, (before as NextUp.Review).afterKana)
+        assertEquals(30, Suggest.kanaFirst(before, 0).reviews)
     }
 
     // ------------------------------------------------------------------ the order

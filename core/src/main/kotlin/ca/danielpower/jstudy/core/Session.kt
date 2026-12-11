@@ -55,6 +55,13 @@ data class Pace(
     val keepReviewing: Boolean = false,
     /** Seconds a card answer takes you ([SittingPace.cardSeconds]), with [secondsLeft] for the sitting's plan. */
     val cardSeconds: Double = SittingPace.DEFAULT.cardSeconds,
+    /**
+     * A word card has been answered since the last chapter finished today: the reviews after it are done, or begun, so the
+     * next chapter leads again ([reviewsLead]), and a card left for later isn't put back in front of it a minute on.
+     */
+    val reviewedSinceRead: Boolean = false,
+    /** Of the [reviewsAhead], those due past the next few minutes, later today ([StudySession.ComingDue.later], #1717). */
+    val aheadLater: Int = 0,
 ) {
     /** The cards a review sitting takes now, as the finish page's Review button names them ([reviewCards], #1681). */
     val reviewsLabel get() = reviewCards(reviewsDue, reviewsAhead)
@@ -79,6 +86,16 @@ data class Pace(
      * sitting would end at once ([sittingEnds]), and what's due keeps for tomorrow.
      */
     val backlog get() = !readFirst && pile && !sittingEnds
+
+    /**
+     * Reviews due lead once the day's first chapter is read (#1714), however few: reading starts the day, then what's
+     * due, with the next chapter the quieter choice. Waiting for a [pile] left a learner who followed Home days on end
+     * with no word reviewed. Not before the day's first chapter ([readFirst]), nor once the day's time is used, where a
+     * sitting would end at once ([sittingEnds]); the day's stop ([today]) keeps its own rule. Once after each chapter:
+     * with a card answered since ([reviewedSinceRead]) the next chapter leads again, so a card a sitting left for later
+     * doesn't come back as "Review 1 due" over it. The guide off (0) turns it off, as it does a [backlog].
+     */
+    fun reviewsLead(due: Int = reviewsDue) = dayMinutes > 0 && !readFirst && !reviewedSinceRead && due > 0 && !sittingEnds
 
     /**
      * The day's time is used (#1611, #1655): today's kana, word cards and reading together took the day's minutes
@@ -137,6 +154,20 @@ data class Pace(
         }
     }
 
+    /**
+     * What Good for today says of the [reviewsLeft] (#1717), null with none: past the day's time they keep for tomorrow,
+     * as a sitting ending then says ([sittingEnds]); short of it they're learning cards on today's steps, which come back
+     * later the same day and are offered then, so "keep for tomorrow" was wrong: 29 of them were asked 12 minutes on.
+     */
+    val leftLine: String? get() {
+        val left = reviewsLeft
+        return when {
+            left == 0 -> null
+            sittingEnds -> "${cards(left)} ${if (left == 1) "keeps" else "keep"} for tomorrow"
+            else -> "${cards(left)} ${if (left == 1) "comes" else "come"} back ${if (aheadLater == 0) "in the next few minutes" else "later today"}"
+        }
+    }
+
     private fun cards(n: Int) = if (n == 1) "1 card" else "$n cards"
 
     /**
@@ -166,11 +197,13 @@ data class Pace(
         }
         // The finish page: reviews due are offered at the stop, as Home then leads with them (#1528), and lead it only
         // with a backlog or with no Next. Good for today is otherwise the end of the day, so what's under it stays quiet (#1531).
-        // With a Next they lead only for a backlog, never for the new-word limit alone (#282).
-        val offerReviews = (nudge || stop) && due > 0
+        // Short of the stop, once a chapter is read today, any due lead, as on Home, Next under them (#1714); never for the
+        // new-word limit alone (#282).
+        // The warm-ups' stop holds over them as the words' stop does, only a backlog leading it.
+        val offerReviews = (nudge || stop || !warmUps && reviewsLead(due)) && due > 0
         // Once the day's time is used a sitting would end at once ([sittingEnds]), so reviews never lead then: they're
         // offered as Keep reviewing ([DayStop.keepReviewing]).
-        val reviewsFirst = offerReviews && !sittingEnds && (!hasNext || backlog)
+        val reviewsFirst = offerReviews && !sittingEnds && (!hasNext || backlog || !stopped && reviewsLead(due))
         val lead = when {
             reviewsFirst -> StopLead.REVIEWS
             !hasNext -> StopLead.NONE
@@ -677,10 +710,22 @@ class StudySession(
          * the header's "19 learning" add up; the Review tab counts and says it as the header does (#1397, #1696).
          * Null when every card counted is due.
          */
+            /**
+         * Under the Review tab's and a done screen's title while nothing is due but learning cards come due later
+         * today (#1717): they're today's, not tomorrow's. Null with none.
+         */
+        fun comingBackLine(coming: ComingDue): String? = when (coming.total) {
+            0 -> null
+            1 -> "1 card you're learning comes back ${coming.by}."
+            else -> "${coming.total} cards you're learning come back ${coming.by}."
+        }
+
+        private val ComingDue.by get() = if (later == 0) "in the next few minutes" else "later today"
+
         fun comingDueLine(counted: Int, coming: ComingDue): String? {
             if (coming.total == 0) return null
             val due = counted - coming.total
-            val by = if (coming.later == 0) "in the next few minutes" else "later today"
+            val by = coming.by
             return if (due > 0) "$due due now, plus ${coming.total} coming due $by."
             else "${if (coming.total == 1) "This one comes" else "These ${coming.total} come"} due $by."
         }
