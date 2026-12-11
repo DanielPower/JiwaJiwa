@@ -12,7 +12,7 @@
     [["ケンタ|「あのー…友達にも、ですか？」", "\"Um… not even friends?\""], ["田中|「はい。友達にも、です。」", "\"Yes. Not even friends.\""]],
     [["田中|「ケンタさん。」", "\"Kenta.\""], ["ケンタ|「はい！」", "\"Yes!\""]],
     [["田中|「仕事中に、寝ないでください。」", "\"Please don't sleep during work.\""], ["ケンタ|「…すみません。」", "\"…Sorry.\""]],
-    [["お昼だ。", "Lunchtime."], ["田中|「ケンタさん、お昼に行きませんか？」", "\"Kenta, would you like to go to lunch?\""]],
+    [["お昼だ。", "Lunchtime."], ["田中|「ケンタさん、お昼を食べに行きませんか？」", "\"Kenta, would you like to go get lunch?\""]],
     [["ケンタ|「今日は、いいです。仕事をします。」", "\"I'll pass today. I'll keep working.\""]],
     {"note": "いいです, \"it's fine\", can also turn something down politely: \"I'm fine without it.\""},
     [["田中|「朝は、食べましたか？」", "\"Did you eat this morning?\""], ["ケンタ|「…朝も、食べないで会社に来ました。」", "\"…I came in without eating this morning, too.\""]],
