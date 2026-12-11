@@ -100,6 +100,13 @@ class DayStopTest {
         Case("one review due within the limit", pace(5, due = 1), adding = 3, stopped = false, lead = StopLead.REVIEWS, next = NextAs.OUTLINED, reviews = ReviewsAs.MAIN),
         // Before the day's first chapter (a finish page always has one; a sheet before a chapter needn't), they wait for it (#1412).
         Case("reviews due, nothing read today", pace(5, due = 10, read = false), adding = 3, stopped = false),
+        // The day's first chapter is always offered, however many new words it brings (#1742, Lesson Planner's option (b)):
+        // at about 5 a day, a 7-word chapter is read, then the day stops. Not a stop held from another study day either.
+        Case("nothing read, a chapter past about 5 a day", pace(0, due = 12, limit = 5, read = false), adding = 7, stopped = false, passes = true),
+        Case("nothing read, a chapter bigger than the whole guide", pace(0, read = false), adding = 25, stopped = false, passes = true),
+        Case("nothing read, words started by hand past the guide", pace(20, read = false), adding = 4, stopped = false, passes = true),
+        // Once it's read, the stop works as before.
+        Case("that chapter read, the next past the guide", pace(7, due = 12, limit = 5), adding = 3, stopped = true, reason = StopReason.NEW_WORDS, passes = true, reviews = ReviewsAs.LINK, homeLead = StopLead.REVIEWS),
         // With the guide off, no review-first nudge, as before.
         Case("reviews due within the limit, the guide off", pace(17, due = 10, day = 0), adding = 3, stopped = false),
         // No Next: reviews lead when any are due, else nothing does.
@@ -421,5 +428,22 @@ class DayStopTest {
         // No stop, no title; the warm-ups' stop gives the kana's reason, not this.
         assertNull(pace(5).today(3).title)
         assertNull(pace(0).today(0, warmUps = true).title)
+    }
+
+    @Test
+    fun `the day's first chapter leads Home and stops the kana card at the kana, however many new words it brings (#1742)`() {
+        // About 5 a day, a morning with nothing done, 12 reviews due and a 7-word chapter next: it leads, the reviews its
+        // "or" line, and a kana card leading goes on to the chapter, not the cards (afterKana 0), as any morning does.
+        val morning = pace(0, due = 12, limit = 5, read = false)
+        val ch = Candidate("kenta/6", newWords = 7, teachesGrammar = false)
+        val easy = Candidate("wait", newWords = 0, teachesGrammar = false)
+        assertEquals(NextUp.Read(ch, ReadKind.NEXT, 12, afterKana = 0), Suggest.next(morning, 12, ch, easy, anyRead = true))
+        // No over-limit sheet before it, as nothing stops the day.
+        assertNull(morning.today(7).sheet)
+        // Read, the next one past the guide waits for tomorrow and the reviews lead, as before.
+        val after = pace(7, due = 12, limit = 5)
+        val next = Suggest.next(after, 12, Candidate("kenta/7", newWords = 3, teachesGrammar = false), easy, anyRead = true)
+        assertIs<NextUp.Review<String>>(next)
+        assertEquals(StopReason.NEW_WORDS, next.reason)
     }
 }

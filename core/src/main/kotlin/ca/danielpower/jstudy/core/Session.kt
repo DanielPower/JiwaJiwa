@@ -272,8 +272,13 @@ data class Pace(
      * taken from the stop's "or" line could make a one-word chapter Next, and the stop lifted for a chapter, then came
      * back. A day with no new words yet and reviews that didn't take it has nothing to hold: there only a chapter bigger
      * than the whole limit stopped it.
+     *
+     * Never before the day's first chapter ([readFirst], #1742, Lesson Planner's option (b)): it's always offered, however
+     * many new words it brings, as the day's time never stops a day with nothing read (#1655). "About 5 a day" is a
+     * guide, one chapter over it is within "about", and a stop before any reading put the reviews and the kana card's
+     * cards ahead of it. After that chapter the stop works as before.
      */
-    private fun stopsBefore(adding: Int) = over(adding) || adding > 0 && reviewsTookDay || holds
+    private fun stopsBefore(adding: Int) = !readFirst && (over(adding) || adding > 0 && reviewsTookDay || holds)
 
     /** The stop came earlier today and holds ([stopsBefore]). */
     private val holds get() = stopShown && (newToday > 0 || reviewsTookDay)

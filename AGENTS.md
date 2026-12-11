@@ -1311,7 +1311,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   `DayStop`: whether it shows, what leads, how Next and the reviews are offered,
   whether the over-limit sheet asks and why; tested in `DayStopTest`): Next would take today's
   new words past the limit, so the stop comes before the overshoot and a day
-  may end at 17 of about 20. Once it has come it holds on both until the next
+  may end at 17 of about 20. Never before the day's first chapter (#1742, Lesson Planner's option (b)):
+  it's always offered, however many new words it brings, as the day's time never stops a day with
+  nothing read, so a learner at about 5 a day reads a 7-word chapter, then stops; the reviews and the
+  kana card wait for it as on any morning (`Pace.readFirst`). Once it has come it holds on both until the next
   study day, whatever Next adds (#1620): an easy read from its "or" line that made
   a chapter that fits Next lifted it for a chapter (Pace's `stopShown`, the
   `stop_day` value, so a restart keeps it; not on a day with no new words yet
