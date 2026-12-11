@@ -1,6 +1,6 @@
 {
   "title": "Summer Night",
-  "plot": "Summer Snow plays its last song as the fireworks begin; another band comes first, and it doesn't matter as much as they thought.",
+  "plot": "Summer Snow plays its last song as the fireworks begin, and this year Yuki is up on the stage.",
   "paragraphs": [
     [["ステージの上は、まだ暑い。", "It's still hot up on the stage."]],
     [["ユキ|「リンが作って、私が言葉を書いた。三人の曲です。」", "\"Rin wrote it, and I wrote the words. It's a song for the three of us.\""]],
@@ -17,19 +17,6 @@
     [["曲が、終わった。", "The song ended."]],
     [["空に、花火！", "Fireworks in the sky!"]],
     [["大きい花火だ。", "Big fireworks."], ["去年と、同じ花火。", "The same fireworks as last year."]],
-    [["でも、今年の私は、ステージの上にいる。", "But this year, I'm up on the stage."]],
-    [["ダイチ|「…花火！最高！」", "\"…Fireworks! Amazing!\""], ["ダイチ|「俺たち、勝ったかな？」", "\"Do you think we won?\""], ["ユキ|「…勝ったかも。」", "\"…We might have.\""]],
-    [["花火が終わった。", "The fireworks ended."], ["みんなが、ステージの前を見た。", "Everyone looked to the stage.", {"senses": {"前": 1}}]],
-    [["男の人|「今年の一番は…」", "\"And this year's winner is…\""]],
-    [["一番は、あの上手なバンドだった。", "First place went to that skilled band."], ["私たちじゃなかった。", "Not us."]],
-    [["ダイチが、静かになった。", "Daichi went quiet."]],
-    [["ダイチ|「…負けた。」", "\"…We lost.\""], ["ダイチ|「でも、また来年がある！」", "\"But there's always next year!\""]],
-    [["リン|「…勝たなくてもいい。」", "\"…We don't have to win.\""], ["リン|「…楽しかった。それだけ。」", "\"…It was fun. That's all.\""]],
-    [["ダイチ|「俺のドラムは？」", "\"What about my drumming?\""], ["リン|「…悪くなかった。」", "\"…Not bad.\""], ["ユキ|「最高だったじゃん。」", "\"It was amazing, come on.\""]],
-    [["ダイチ|「来年も、ここでやろう！」", "\"Let's play here again next year!\""], ["リンが、笑った。", "Rin laughed."], ["大きい声で、笑った。", "A big laugh."]],
-    [["私も、笑った。", "I laughed too."]],
-    [["一番じゃなかった。", "We didn't come first."], ["ノートの、最後の曲も、まだできていない。", "The last song in my notebook isn't finished either."]],
-    [["でも、今夜、私の声は出た。", "But tonight, my voice came."], ["今は、三人の夏だ。", "And right now, it's a summer for three."]],
-    [["一人の夜じゃない。", "It's not a lonely night."]]
+    [["でも、今年の私は、ステージの上にいる。", "But this year, I'm up on the stage."]]
   ]
 }

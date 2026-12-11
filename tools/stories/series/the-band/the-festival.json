@@ -1,6 +1,6 @@
 {
-  "title": "The last band",
-  "plot": "Evening at the festival in the park: everyone turns up, Kenta included, the other bands are good, and at last Summer Snow's name is called.",
+  "title": "Festival night",
+  "plot": "Evening at the festival in the park: everyone turns up but Kenta, and the band on stage before them is really good.",
   "paragraphs": [
     [["夜になった。", "Night fell."], ["祭りが始まった。", "The festival began."]],
     [["公園は、人が本当に多い。", "The park is seriously packed."], ["みんな、楽しそうだ。", "Everyone looks happy."]],
@@ -13,21 +13,6 @@
     [["『行けたら、行く』。", "'I'll go if I can.'"], ["私は、ちょっと笑った。", "I laughed a little."]],
     [["公園の、あの子供もいる。", "The kid from the park is here too."], ["子供が、こっちを見て笑った。", "The kid looked at us and grinned.", {"senses": {"笑う": 2}}]],
     [["ステージの上で、ほかのバンドが歌っている。", "Up on the stage, another band is playing."]],
-    [["上手だ。", "They're skilled."], ["すごく上手だ。", "Really skilled."]],
-    [["ダイチ|「…あのバンド、うまい。」", "\"…That band's good.\"", {"senses": {"うまい": 1}}], ["ダイチ|「俺たち、勝てる…？」", "\"Can we win…?\""]],
-    [["静かなダイチは、ちょっと怖い。", "A quiet Daichi is a little scary."]],
-    [["リン|「…勝てなくてもいい。」", "\"…It's fine even if we can't win.\""], ["リン|「…でも、いい音で、やりたい。」", "\"…But I want us to sound good.\""], ["リン|「私たちの音。」", "\"Our sound.\""]],
-    [["ダイチ|「…うん！」", "\"…Yeah!\""], ["ダイチの声が、また大きくなった。", "Daichi's voice was loud again."]],
-    [["リンが、ギターの弦を見ている。", "Rin is checking her guitar strings."], ["ユキ|「切れたら、ダイチの弦があるよ。」", "\"If one snaps, Daichi's got strings.\""], ["ダイチ|「三本だけだけど！」", "\"Only three, though!\""]],
-    [["私たちの前のバンドが、終わった。", "The band before us finished."]],
-    [["ケンタ|「ユキ！」", "\"Yuki!\""]],
-    [["ケンタだ。", "It's Kenta."], ["スーツで、汗がすごい。", "In his suit, dripping with sweat.", {"senses": {"すごい": 1}}]],
-    [["ケンタ|「来たよ。『行けたら』じゃない。来た。」", "\"I'm here. Not 'if I can'. I came.\""], ["ユキ|「…ありがとう、ケンタ。」", "\"…Thanks, Kenta.\""]],
-    [["ステージの前で、みんなが待っている。", "In front of the stage, everyone is waiting.", {"senses": {"前": 1}}], ["ソラ、ミホ、ケンタ、店長。", "Sora, Miho, Kenta, the manager."]],
-    [["ステージの人が、私たちを呼んだ。", "The stage crew called us."]],
-    [["男の人|「最後のバンドです！『夏の雪』！」", "\"And the last band! Summer Snow!\""]],
-    [["ダイチが、私を見た。", "Daichi looked at me."], ["リンも、私を見た。", "Rin looked at me too."]],
-    [["ユキ|「…行こう。」", "\"…Let's go.\""]],
-    [["三人で、ステージの上に出た。", "The three of us went up onto the stage."]]
+    [["上手だ。", "They're skilled."], ["すごく上手だ。", "Really skilled."]]
   ]
 }

@@ -1,7 +1,6 @@
 {
   "title": "The night before",
-  "plot": "The night before the festival, Yuki can't sleep: Sora brings ice cream, Kenta swears he's coming, Alex calls about the park video, and Rin can't sleep either.",
-  "senses": {"おやすみ": 3},
+  "plot": "The night before the festival, Yuki can't sleep: Sora brings ice cream, Kenta swears he's coming, and Alex calls about the park video.",
   "paragraphs": [
     [["祭りの前の夜。", "The night before the festival."]],
     [["部屋で、ベースを見ている。", "I'm in my room, looking at my bass."], ["寝なきゃ。", "I have to get some sleep."], ["でも、寝られない。", "But I can't."], ["もう、三時間くらい。", "It's been about three hours.", {"senses": {"時間": 2}}]],
@@ -16,15 +15,6 @@
     [["アレックス|「ユキ！公園の動画、見たよ！」", "\"Yuki! I saw the video from the park!\""], ["アレックス|「『夏の夜』、すごくいい曲だね。」", "\"'Summer Night' is a really good song.\""]],
     [["ユキ|「…ソラが、送っちゃったから。」", "\"…Because Sora went and sent it.\""], ["ソラ|「ごめん！」", "\"Sorry!\""]],
     [["アレックス|「明日、勝たなくてもいいよ。」", "\"You don't have to win tomorrow.\""], ["アレックス|「楽しく歌って。」", "\"Just have fun singing.\""]],
-    [["電話が終わった。", "The call ended."]],
-    [["ノートの、最後の曲。", "The last song in my notebook."], ["アレックスの曲は、まだできていない。", "Alex's song still isn't finished."], ["明日は、三人の曲を歌う。", "Tomorrow, I sing our songs, the three of us."]],
-    [["また、電話が来た。", "My phone rang again."], ["リンだ。", "It's Rin."]],
-    [["リン|「…寝られない。」", "\"…I can't sleep.\""], ["ユキ|「私も。」", "\"Me neither.\""]],
-    [["リン|「…ダイチは、もう寝てるみたい。」", "\"…Looks like Daichi's already asleep.\""], ["ユキ|「ダイチだから。」", "\"That's Daichi.\""]],
-    [["リン|「…明日、弦が切れたら…」", "\"…What if a string snaps tomorrow…\""], ["ユキ|「ダイチが、弦を三本買ったじゃん。」", "\"Daichi bought you three, remember?\""]],
-    [["リンが、笑った。", "Rin laughed."], ["電話の声で、わかる。", "I could hear it in her voice."]],
-    [["リン|「…ユキ、おやすみ。」", "\"…Good night, Yuki.\""], ["ユキ|「おやすみ、リン。」", "\"Good night, Rin.\""]],
-    [["外は、静かな夏の夜だ。", "Outside, it's a quiet summer night."]],
-    [["一人の夜じゃない。", "It's not a lonely night."]]
+    [["電話が終わった。", "The call ended."]]
   ]
 }
