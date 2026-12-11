@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import ca.danielpower.jstudy.core.Streak
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -33,18 +34,17 @@ import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.ceil
 
-private val CELL = 13.dp
-private val GAP = 3.dp
 private val SHAPE = RoundedCornerShape(2.dp)
-// A few weeks drawn as a calendar have room for bigger squares.
-private val CALENDAR_CELL = 28.dp
-private val CALENDAR_GAP = 4.dp
+private val CELL_HEIGHT = 28.dp
+private val CELL_MIN_WIDTH = 13.dp
+// Wide enough to fill a phone's row, short of a stretched tile on a tablet.
+private val CELL_MAX_WIDTH = 48.dp
+private val GAP = 4.dp
 
 /**
- * Word card answers each study day, one column per week ending with this week,
- * Sunday at the top. A day with only reading or kana shows lightest, so the
- * map agrees with the streak and Stats (#1250). Tap a day to see its count: the one nearest the
- * tap, as the squares are too small to aim at.
+ * Word card answers each study day, as a calendar: a row a week, Monday to Sunday as Home's streak, the latest
+ * [CALENDAR_WEEKS] of them (#1807). A day with only reading or kana shows lightest, so the map agrees with the streak
+ * and Stats (#1250). Tap a day to see its count: the one nearest the tap.
  */
 @Composable
 fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: Set<Long>, today: Long) {
@@ -63,68 +63,54 @@ fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: S
         return full.copy(alpha = level / 4f)
     }
 
-    @Composable
-    fun DayCell(day: Long, size: Dp) {
-        if (day > today || (first != null && day < first)) {
-            Spacer(Modifier.size(size))
-        } else {
-            Cell(
-                color = color(answersPerDay[day] ?: 0, day in readDays || day in kanaDays),
-                outlined = day == selected || (selected == null && day == today),
-                size = size,
-            )
-        }
-    }
-
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val fit = ((maxWidth + GAP) / (CELL + GAP)).toInt().coerceIn(1, 53)
-            val window = heatmapWindow(first, today, fit)
+            val window = heatmapWindow(first, today)
             val weeks = window.weeks
             val firstDay = window.firstDay
             val days = (today - firstDay).toInt() + 1
             val studied = (firstDay..today).count { (answersPerDay[it] ?: 0) > 0 || it in readDays || it in kanaDays }
-            val summary = studyDaysSummary(studied, window.shownWeeks)
-            if (window.calendar) {
-                // A few weeks: a row each, as a calendar, rather than a thin strip of columns at the left (#1778).
-                val size = ((maxWidth - CALENDAR_GAP * 6) / 7).coerceIn(CELL, CALENDAR_CELL)
-                val chart = Modifier.chart(summary) { at, _ ->
-                    val pitch = (size + CALENDAR_GAP).toPx()
-                    val day = firstDay + nearestCalendarDay(at.x, at.y, pitch, CALENDAR_GAP.toPx(), weeks, (first ?: today) - firstDay, days - 1)
-                    selected = if (selected == day) null else day
-                }
-                Column(Modifier.wholeAtFold(), verticalArrangement = Arrangement.spacedBy(CALENDAR_GAP)) {
-                    // The days' initials, which a screen reader isn't given: the chart says what it shows.
-                    Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(CALENDAR_GAP)) {
-                        for (row in 0 until 7) {
-                            Text(
-                                DayOfWeek.SUNDAY.plus(row.toLong()).getDisplayName(TextStyle.NARROW, Locale.ENGLISH),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                maxLines = 1,
-                                modifier = Modifier.width(size),
-                            )
-                        }
-                    }
-                    Column(chart, verticalArrangement = Arrangement.spacedBy(CALENDAR_GAP)) {
-                        for (week in 0 until weeks) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(CALENDAR_GAP)) {
-                                for (row in 0 until 7) DayCell(firstDay + week * 7L + row, size)
-                            }
-                        }
+            val summary = studyDaysSummary(studied, weeks)
+            // The row filled, so the calendar never sits in a corner of it (#1807).
+            val width = ((maxWidth - GAP * 6) / 7).coerceIn(CELL_MIN_WIDTH, CELL_MAX_WIDTH)
+            val chart = Modifier.chart(summary) { at, _ ->
+                val day = firstDay + nearestCalendarDay(
+                    at.x, at.y, (width + GAP).toPx(), (CELL_HEIGHT + GAP).toPx(), GAP.toPx(), weeks,
+                    (first ?: today) - firstDay, days - 1,
+                )
+                selected = if (selected == day) null else day
+            }
+            // Whole or not at all at a page's foot: at large text the Review tab's fold cut it to a row or two (#1732).
+            Column(Modifier.wholeAtFold(), verticalArrangement = Arrangement.spacedBy(GAP)) {
+                // The days' initials, which a screen reader isn't given: the chart says what it shows.
+                Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(GAP)) {
+                    for (column in 0 until 7) {
+                        Text(
+                            DayOfWeek.MONDAY.plus(column.toLong()).getDisplayName(TextStyle.NARROW, Locale.ENGLISH),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            modifier = Modifier.width(width),
+                        )
                     }
                 }
-            } else {
-                val chart = Modifier.fillMaxWidth().chart(summary) { at, _ ->
-                    val day = firstDay + nearestDay(at.x, at.y, (CELL + GAP).toPx(), GAP.toPx(), days)
-                    selected = if (selected == day) null else day
-                }
-                // Whole or not at all at a page's foot: at large text the Review tab's fold cut it to a row or two (#1732).
-                Row(chart.wholeAtFold(), horizontalArrangement = Arrangement.spacedBy(GAP)) {
+                Column(chart, verticalArrangement = Arrangement.spacedBy(GAP)) {
                     for (week in 0 until weeks) {
-                        Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
-                            for (row in 0 until 7) DayCell(firstDay + week * 7L + row, CELL)
+                        Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
+                            for (column in 0 until 7) {
+                                val day = firstDay + week * 7L + column
+                                if (day > today || (first != null && day < first)) {
+                                    Spacer(Modifier.size(width, CELL_HEIGHT))
+                                } else {
+                                    Cell(
+                                        color = color(answersPerDay[day] ?: 0, day in readDays || day in kanaDays),
+                                        outlined = day == selected || (selected == null && day == today),
+                                        width = width,
+                                        height = CELL_HEIGHT,
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -149,7 +135,7 @@ fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: S
                 Text("Less", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(4.dp))
                 for (level in 0..4) {
-                    Cell(if (level == 0) empty else full.copy(alpha = level / 4f), outlined = false, size = 10.dp)
+                    Cell(if (level == 0) empty else full.copy(alpha = level / 4f), outlined = false, width = 10.dp, height = 10.dp)
                     Spacer(Modifier.width(2.dp))
                 }
                 Spacer(Modifier.width(2.dp))
@@ -160,8 +146,8 @@ fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: S
 }
 
 @Composable
-private fun Cell(color: Color, outlined: Boolean, size: Dp) {
-    var modifier = Modifier.size(size).background(color, SHAPE)
+private fun Cell(color: Color, outlined: Boolean, width: Dp, height: Dp) {
+    var modifier = Modifier.size(width, height).background(color, SHAPE)
     if (outlined) modifier = modifier.border(1.5.dp, MaterialTheme.colorScheme.onSurface, SHAPE)
     Spacer(modifier)
 }
@@ -192,39 +178,32 @@ internal fun studyDaysSummary(studied: Int, weeks: Int): String {
     return "Chart: $days in $span"
 }
 
-/**
- * The weeks the study days grid draws: [weeks] columns from the Sunday [firstDay], [shownWeeks] of them up to this week
- * and any others still to come; or, with [calendar], just the weeks so far, a row each.
- */
-internal data class HeatmapWindow(val firstDay: Long, val weeks: Int, val shownWeeks: Int, val calendar: Boolean = false)
-
-/** Most weeks drawn as a calendar, a row a week; past them, the columns. */
-internal const val CALENDAR_WEEKS = 4
-
-/** Fewest weeks drawn while there's less history than that. */
-internal const val MIN_HEATMAP_WEEKS = 8
+/** The weeks the study days calendar draws: [weeks] rows from the Monday [firstDay], the last of them this week. */
+internal data class HeatmapWindow(val firstDay: Long, val weeks: Int)
 
 /**
- * Starts at the week of the first study day, [first], until there are [MIN_HEATMAP_WEEKS] to show, so a new
- * learner isn't given months of empty squares; after that the latest [fit] weeks, ending with this one (#1330).
- * Up to [CALENDAR_WEEKS] it's just those weeks as a calendar, as a column or two of squares read as broken (#1778).
+ * Most weeks drawn, a row each. Past them the calendar keeps to the latest, so it never turns into a block of
+ * unlabelled columns (#1807); Stats has the longer view.
  */
-internal fun heatmapWindow(first: Long?, today: Long, fit: Int): HeatmapWindow {
-    // Sunday = 0, so a day's row is its day of week.
-    fun sunday(day: Long) = day - LocalDate.ofEpochDay(day).dayOfWeek.value % 7
-    val thisWeek = sunday(today)
-    val span = if (first == null) 1 else ((thisWeek - sunday(first)) / 7).toInt() + 1
-    if (span <= CALENDAR_WEEKS) return HeatmapWindow(thisWeek - 7L * (span - 1), span, span, calendar = true)
-    val weeks = maxOf(span, MIN_HEATMAP_WEEKS).coerceAtMost(fit)
-    val shown = span.coerceAtMost(weeks)
-    return HeatmapWindow(if (shown == span) thisWeek - 7L * (span - 1) else thisWeek - 7L * (weeks - 1), weeks, shown)
+internal const val CALENDAR_WEEKS = 6
+
+/**
+ * From the week of the first study day, [first], to this week, so a new learner isn't given months of empty squares,
+ * and at most the latest [CALENDAR_WEEKS]. Weeks start on Monday, as Home's streak does ([Streak.weekOf]).
+ */
+internal fun heatmapWindow(first: Long?, today: Long): HeatmapWindow {
+    val thisWeek = Streak.weekOf(today)
+    val span = if (first == null) 1 else ((thisWeek - Streak.weekOf(first)) / 7).toInt() + 1
+    val weeks = span.coerceIn(1, CALENDAR_WEEKS)
+    return HeatmapWindow(thisWeek - 7L * (weeks - 1), weeks)
 }
 
 /**
- * The index from the first Sunday of the day nearest ([x], [y]) in a calendar of [weeks] rows of seven, [pitch] apart
- * with [gap] between them: never before the first study day, [from], or after today, [to].
+ * The index from the first Monday of the day nearest ([x], [y]) in a calendar of [weeks] rows of seven, [xPitch]
+ * apart across and [yPitch] down, with [gap] between them: never before the first study day, [from], or after today,
+ * [to].
  */
-internal fun nearestCalendarDay(x: Float, y: Float, pitch: Float, gap: Float, weeks: Int, from: Long, to: Int): Int {
-    val day = nearestCell(y, pitch, gap, weeks) * 7 + nearestCell(x, pitch, gap, 7)
+internal fun nearestCalendarDay(x: Float, y: Float, xPitch: Float, yPitch: Float, gap: Float, weeks: Int, from: Long, to: Int): Int {
+    val day = nearestCell(y, yPitch, gap, weeks) * 7 + nearestCell(x, xPitch, gap, 7)
     return day.coerceIn(from.toInt().coerceAtMost(to), to)
 }

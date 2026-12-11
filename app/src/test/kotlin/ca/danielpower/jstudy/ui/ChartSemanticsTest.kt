@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -14,6 +15,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -42,16 +44,19 @@ class ChartSemanticsTest {
 
     private val today = LocalDate.of(2026, 12, 5).toEpochDay() // a Saturday, so the last week is full
 
-    // Older than the grid, so it's full width rather than starting at the first study week (#1330).
+    // Older than the calendar's six weeks, so it shows the latest of them (#1807).
     private val old = today - 7 * 30
+
+    // A phone's row, which the calendar fills: seven days of 40 dp, 4 apart, 44 across and 32 down.
+    private val row = 304.dp
 
     private fun show(content: @Composable () -> Unit) =
         compose.setContent { MaterialTheme { content() } } // not JStudyTheme, whose fonts unit tests lack
 
     @Test
     fun `the study days are one item with no buttons`() {
-        show { Box(Modifier.width(317.dp)) { StudyHeatmap(mapOf(today - 1 to 3, old to 1), setOf(today), emptySet(), today) } }
-        compose.onNodeWithContentDescription("Chart: 2 study days in the last 20 weeks").assertExists()
+        show { Box(Modifier.width(row)) { StudyHeatmap(mapOf(today - 1 to 3, old to 1), setOf(today), emptySet(), today) } }
+        compose.onNodeWithContentDescription("Chart: 2 study days in the last 6 weeks").assertExists()
         compose.onAllNodes(hasClickAction()).assertCountEquals(0)
         compose.onNodeWithText("Some reading today").assertExists()
         // The colour key means nothing unseen.
@@ -60,10 +65,10 @@ class ChartSemanticsTest {
 
     @Test
     fun `a tap between squares picks the nearest day`() {
-        show { Box(Modifier.width(317.dp)) { StudyHeatmap(mapOf(today - 7 to 3, old to 1), emptySet(), emptySet(), today) } }
-        // The gap just right of last Saturday's square, nearer to it than to today's.
-        compose.onNodeWithContentDescription("Chart: 1 study day in the last 20 weeks").performTouchInput {
-            click(Offset((18 * 16 + 13.5f).dp.toPx(), (6 * 16 + 6).dp.toPx()))
+        show { Box(Modifier.width(row)) { StudyHeatmap(mapOf(today - 7 to 3, old to 1), emptySet(), emptySet(), today) } }
+        // The gap just right of last Saturday's square, in the fifth of six weeks, nearer to it than to that Sunday's.
+        compose.onNodeWithContentDescription("Chart: 1 study day in the last 6 weeks").performTouchInput {
+            click(Offset((5 * 44 + 41.5f).dp.toPx(), (4 * 32 + 14).dp.toPx()))
         }
         compose.onNodeWithText("3 answers on", substring = true).assertExists()
     }
@@ -87,17 +92,17 @@ class ChartSemanticsTest {
         var picked: Int? = null
         show {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                Column(Modifier.width(317.dp)) {
+                Column(Modifier.width(row)) {
                     Bars(List(30) { it to it }, Color.Black, picked, "the bars") { picked = it }
                     StudyHeatmap(mapOf(today - 7 to 3, old to 1), emptySet(), emptySet(), today)
                 }
             }
         }
-        // The first bar and the oldest week are on the right.
+        // The first bar and Monday are on the right.
         compose.onNodeWithContentDescription("the bars").performTouchInput { click(Offset(width - 2f, 1f)) }
         compose.runOnIdle { assertEquals(0, picked) }
-        compose.onNodeWithContentDescription("Chart: 1 study day in the last 20 weeks").performTouchInput {
-            click(Offset(width - (18 * 16 + 6).dp.toPx(), (6 * 16 + 6).dp.toPx()))
+        compose.onNodeWithContentDescription("Chart: 1 study day in the last 6 weeks").performTouchInput {
+            click(Offset(width - (5 * 44 + 20).dp.toPx(), (4 * 32 + 14).dp.toPx()))
         }
         compose.onNodeWithText("3 answers on", substring = true).assertExists()
     }
@@ -115,20 +120,20 @@ class ChartSemanticsTest {
 
     @Test
     fun `a few days' study is a calendar a week a row, said as the weeks so far (#1778)`() {
-        show { Box(Modifier.width(317.dp)) { StudyHeatmap(mapOf(today - 1 to 3), setOf(today), emptySet(), today) } }
+        show { Box(Modifier.width(row)) { StudyHeatmap(mapOf(today - 1 to 3), setOf(today), emptySet(), today) } }
         val chart = compose.onNodeWithContentDescription("Chart: 2 study days in the last week")
-        // Wider than one column of small squares: seven of 28 dp, 4 apart.
-        chart.assertWidthIsEqualTo((7 * 28 + 6 * 4).dp)
+        // The whole row, not a column of small squares at its left.
+        chart.assertWidthIsEqualTo(row)
         compose.onAllNodes(hasClickAction()).assertCountEquals(0)
-        // Yesterday, Friday, is the sixth square of the week's row.
-        chart.performTouchInput { click(Offset((5 * 32 + 14).dp.toPx(), 14.dp.toPx())) }
+        // Yesterday, Friday, is the fifth square of the week's row, Monday first.
+        chart.performTouchInput { click(Offset((4 * 44 + 20).dp.toPx(), 14.dp.toPx())) }
         compose.onNodeWithText("3 answers on", substring = true).assertExists()
     }
 
     @Test
     fun `a day of kana alone is a study day on the map`() {
-        show { Box(Modifier.width(317.dp)) { StudyHeatmap(emptyMap(), emptySet(), setOf(today, old), today) } }
-        compose.onNodeWithContentDescription("Chart: 1 study day in the last 20 weeks").assertExists()
+        show { Box(Modifier.width(row)) { StudyHeatmap(emptyMap(), emptySet(), setOf(today, old), today) } }
+        compose.onNodeWithContentDescription("Chart: 1 study day in the last 6 weeks").assertExists()
         compose.onNodeWithText("Some kana today").assertExists()
     }
 
@@ -146,16 +151,20 @@ class ChartSemanticsTest {
     }
 
     @Test
-    fun `the nearest day is never one still to come`() {
-        // 16 apart with 13 drawn; two weeks, the second stopping after its second day.
-        fun at(week: Int, row: Int) = nearestDay(week * 16 + 6f, row * 16 + 6f, 16f, 3f, days = 9)
-        assertEquals(3, at(0, 3))
-        assertEquals(8, at(1, 1))
-        assertEquals(6, at(1, 6))
-        assertEquals(7, at(5, 0))
-        assertEquals(0, nearestDay(-5f, -5f, 16f, 3f, days = 9))
-        // In the first week nothing's to the left.
-        assertEquals(1, nearestDay(6f, 90f, 16f, 3f, days = 2))
+    fun `six months of study days are still a calendar that fills the row, its latest six weeks (#1807)`() {
+        val days = (0L until 182L).associate { today - it to 1 + (it % 5).toInt() }
+        show { Box(Modifier.width(row)) { StudyHeatmap(days, emptySet(), emptySet(), today) } }
+        val chart = compose.onNodeWithContentDescription("Chart: 41 study days in the last 6 weeks")
+        chart.assertWidthIsEqualTo(row).assertHeightIsEqualTo((6 * 28 + 5 * 4).dp)
+        // Its first square is the Monday six weeks back.
+        chart.performTouchInput { click(Offset(20.dp.toPx(), 14.dp.toPx())) }
+        compose.onNodeWithText("on Oct 26, 2026", substring = true).assertExists()
+    }
+
+    @Test
+    fun `on a wide screen the calendar's days stop at 48 dp`() {
+        show { Box(Modifier.requiredWidth(600.dp)) { StudyHeatmap(mapOf(today to 1), emptySet(), emptySet(), today) } }
+        compose.onNodeWithContentDescription("Chart: 1 study day in the last week").assertWidthIsEqualTo((7 * 48 + 6 * 4).dp)
     }
 
     @Test
