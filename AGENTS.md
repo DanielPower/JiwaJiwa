@@ -1637,7 +1637,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   way (core `FoundationDone`, the `foundation_done` value). Until then, and
   for the rest of the study day Home says it, the Read tab's path bar reads
   "N5 stories done · Now in The Letter" (the `foundation_done_day` value,
-  #1533). Next naming a
+  #1533). While it does, and the core story Next names has no chapter read,
+  Read leads with that story even past the day's new words or with a pile of
+  reviews, over the nudge and Easy reads, which otherwise come first; not when
+  Easy reads were asked for from the over-limit sheet (#1737). Next naming a
   library story names it as the Read tab heads it: "Next on your path:
   The Bakery on the Hill", or "Next to read: …" once the path's read
   (#1425; it was "Library: …", #951). When the story's next chapter is

@@ -256,18 +256,33 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
     if (begun && pace != null) add(ReadRow.PaceMeter(pace))
     val lead = state.next?.let { n -> state.path.firstOrNull { it.series.id == n.series.id } }
     val nudged = pace != null && (pace.nudge || state.nothingNewFirst)
+    fun leadStory(entry: SeriesEntry) {
+        val origin = if (entry.library) libraryLine(entry.series, state.genres, state.showLevel) else state.follows[entry.series.id]
+        add(ReadRow.Story(entry, "lead", next = state.next, origin = origin, lead = true))
+    }
     if (nudged) {
+        // Just after the foundation, the story the path goes on to leads even so, until it's started: the finish
+        // page and Home have just pointed to it, and a long list of easy reads buried it (#1737). Not when easy
+        // reads were asked for.
+        val newPath = lead?.takeIf { e ->
+            state.foundationHeading != null && !state.nothingNewFirst && e.series.kind == StoryKind.CORE && e.chapters.none { it.read }
+        }
+        if (newPath != null) {
+            add(ReadRow.Label("Next on your path", gap = false))
+            leadStory(newPath)
+        }
         // Past today's limit, behind on reviews, or asked for: what you can read with nothing new comes first.
         // Asked for under the limit, the list says enough on its own.
         if (pace!!.nudge) add(ReadRow.Nudge(pace, state.overdue))
-        if (state.nothingNew.isNotEmpty()) {
+        val easy = state.nothingNew.filter { it.series.id != newPath?.series?.id }
+        if (easy.isNotEmpty()) {
             add(ReadRow.Label("Easy reads", gap = pace.nudge))
-            state.nothingNew.forEach { add(ReadRow.NothingNew(it)) }
+            easy.forEach { add(ReadRow.NothingNew(it)) }
         } else {
             add(ReadRow.NoneWithNothingNew)
         }
-        val listed = state.nothingNew.filter { it.series.single }.map { it.series.id }.toSet()
-        val onPath = shown.filter { !it.library && it.series.id !in listed }
+        val listed = easy.filter { it.series.single }.map { it.series.id }.toSet()
+        val onPath = shown.filter { !it.library && it.series.id !in listed && it.series.id != newPath?.series?.id }
         if (onPath.isNotEmpty()) {
             add(ReadRow.Label("Your path", gap = true))
             // Stories with a chapter open come first here too (#516).
@@ -287,10 +302,7 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
         val main = progressStories(state.path)
         val pathDone = main.isNotEmpty() && main.all { it.finished }
         if (lead != null || upNext.isNotEmpty() || waiting.isNotEmpty()) add(ReadRow.Label(if (pathDone) "Next to read" else "Next on your path", gap = false))
-        if (lead != null) {
-            val origin = if (lead.library) libraryLine(lead.series, state.genres, state.showLevel) else state.follows[lead.series.id]
-            add(ReadRow.Story(lead, "lead", next = state.next, origin = origin, lead = true))
-        }
+        if (lead != null) leadStory(lead)
         (upNext + waiting).forEach { add(ReadRow.Story(it, "main", origin = state.follows[it.series.id])) }
         val (above, open) = shown.filter { it.library }.partition { it.series.id == lead?.series?.id }
         library(state, view, open, above, finishedPath, dimmed = false)

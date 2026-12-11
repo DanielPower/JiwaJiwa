@@ -42,11 +42,12 @@ class ReadRowsTest {
         from: String? = null,
         readAt: Long = 1L,
         learn: Boolean = false,
+        core: Boolean = false,
     ): SeriesEntry {
         val stories = (1..chapters).map { PathStory("$id/$it", "$id $it", "", emptyList()) }
         val path = PathSeries(
             id, id, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) }, prologue = prologue,
-            kind = if (library) StoryKind.LIBRARY else if (prologue) StoryKind.PROLOGUE else StoryKind.FOUNDATION,
+            kind = if (library) StoryKind.LIBRARY else if (prologue) StoryKind.PROLOGUE else if (core) StoryKind.CORE else StoryKind.FOUNDATION,
             from = from, genres = genres, level = "N4", earlyTier = early, setInFoundation = setInFoundation,
         )
         return SeriesEntry(path, path.chapters.mapIndexed { n, c ->
@@ -411,6 +412,50 @@ class ReadRowsTest {
         val sora = series("sora", library = true)
         val state = Screen.Stories(listOf(done, sora, share), pace = Pace(20, 20, 0, 20))
         assertEquals(listOf("path:share", "path:done", "library:sora"), keys(state).filter { it.startsWith("path:") || it.startsWith("library:") })
+    }
+
+    /** The foundation just finished, with reviews piled up: the core's first story is next, and [rush] is an easy read. */
+    private fun justDone(letter: SeriesEntry = series("letter", core = true, learn = true)): Screen.Stories {
+        val rush = series("rush", chapters = 1, library = true)
+        return Screen.Stories(
+            listOf(series("share", read = 2), letter, rush), next = letter.chapters[letter.readCount], genres = genres,
+            pace = Pace(0, 20, 80, 20, readToday = true), nothingNew = listOf(rush.chapters[0]),
+            foundationHeading = "N5 stories done",
+        )
+    }
+
+    private fun top(state: Screen.Stories) = keys(state).drop(3).take(4)
+
+    @Test
+    fun `just after the foundation, the next path story leads over the reviews nudge and easy reads (#1737)`() {
+        val state = justDone()
+        assertEquals(listOf("label:Next on your path", "lead:letter", "nudge", "label:Easy reads"), top(state))
+        val rows = readRows(state, false, false)
+        val lead = rows.filterIsInstance<ReadRow.Story>().first()
+        assertTrue(lead.lead && !lead.dimmed)
+        // Listed once: not again under Your path.
+        assertEquals(1, rows.count { it is ReadRow.Story && it.entry.series.id == "letter" })
+        // At the day's new words too, with no reviews waiting.
+        assertEquals("lead:letter", top(state.copy(pace = Pace(20, 20, 0, 20)))[1])
+    }
+
+    @Test
+    fun `once the next path story is started, or the milestone's day is over, easy reads come first again (#1737)`() {
+        val usual = listOf("nudge", "label:Easy reads", "nothing-new:rush/1", "label:Your path")
+        assertEquals(usual, top(justDone().copy(foundationHeading = null)))
+        assertEquals(usual, top(justDone(series("letter", read = 1, core = true))))
+    }
+
+    @Test
+    fun `easy reads asked for still come first just after the foundation (#1737)`() {
+        assertEquals("nudge", top(justDone().copy(nothingNewFirst = true)).first())
+    }
+
+    @Test
+    fun `just after the foundation, a library story Home picks doesn't jump the easy reads (#1737)`() {
+        val state = justDone()
+        val sora = series("sora", library = true)
+        assertEquals("nudge", top(state.copy(path = state.path + sora, next = sora.chapters[0])).first())
     }
 
     @Test
