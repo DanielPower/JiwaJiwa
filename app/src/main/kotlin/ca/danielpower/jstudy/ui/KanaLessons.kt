@@ -276,7 +276,7 @@ private fun PairRow(plain: String, marked: String, label: String, line: String?,
             if (line != null) Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.saidPlainly(line))
         }
         // By their sounds: a label can't be marked as Japanese, and an English voice skips kana (ka, ga).
-        SayButton(label = "Say ${KanaCourse.unit(plain)!!.romaji}, ${KanaCourse.unit(marked)!!.romaji}", onClick = say)
+        SayButton(label = "Say ${KanaCourse.unit(plain)?.romaji ?: plain}, ${KanaCourse.unit(marked)?.romaji ?: marked}", onClick = say)
     }
 }
 
