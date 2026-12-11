@@ -5,7 +5,10 @@ package ca.danielpower.jstudy.core
  * furigana, which shouldn't break across columns. A paragraph's first run
  * says where the paragraph starts: [indent] cells down its first column, and
  * [wrapIndent] cells down the columns it runs on to. A [glued] run never
- * starts a column, like closing punctuation (a note's marker).
+ * starts a column, like closing punctuation (a note's marker). A paragraph
+ * whose first run is [apart] leaves its first column empty for its speaker's
+ * name, too long to sit at the top of the quote's own column ([Speech.nameAbove]), and
+ * the quote starts in the next (#1752).
  */
 class VerticalRun(
     val chars: List<String>,
@@ -13,6 +16,7 @@ class VerticalRun(
     val indent: Int = 1,
     val wrapIndent: Int = 0,
     val glued: Boolean = false,
+    val apart: Boolean = false,
 )
 
 /** A run's column (0 is the first, rightmost one) and the row its first character sits in. */
@@ -34,6 +38,8 @@ object VerticalText {
         runs.forEachIndexed { k, run ->
             if (run.paragraphStart) {
                 if (k > 0) col++
+                // A name set apart has the paragraph's first column to itself.
+                if (run.apart) col++
                 // Paragraphs start one cell down, as in print, unless they say otherwise.
                 row = run.indent
                 wrapRow = run.wrapIndent
@@ -96,8 +102,10 @@ object VerticalText {
         while (k < runs.size) {
             var end = k + 1
             while (end < runs.size && !runs[end].paragraphStart) end++
-            val first = spots[k].col
-            val texts = (k until end).groupBy { spots[it].col - first }.toSortedMap().values
+            // A name set apart is an empty column before the quote's, which no page may end on.
+            val name = if (runs[k].apart) 1 else 0
+            val first = spots[k].col - name
+            val texts = List(name) { "" } + (k until end).groupBy { spots[it].col - first }.toSortedMap().values
                 .map { ks -> ks.joinToString("") { runs[it].chars.joinToString("") } }
             var start = first + shift
             if (start % perPage + texts.size > perPage && start % perPage > 0) start = (start / perPage + 1) * perPage

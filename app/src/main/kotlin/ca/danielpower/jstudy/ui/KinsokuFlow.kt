@@ -27,7 +27,7 @@ import ca.danielpower.jstudy.core.Speech
  * ([HorizontalText.scriptLines]): the first child is the speaker's name, and
  * the quote after it, in text that size, wraps a character in from where it
  * started rather than under the name. A name [Speech.nameAbove] sets apart
- * has the quote's wrapped lines from the margin instead, as in the reader (#1184, #1724).
+ * goes above the quote, which is still set as speech, a character in, as in the reader (#1184, #1752).
  */
 @Composable
 internal fun KinsokuFlow(modifier: Modifier = Modifier, quoteSize: TextUnit = TextUnit.Unspecified, content: @Composable () -> Unit) {
@@ -76,7 +76,7 @@ internal class FlowLines(val lines: List<IntRange>, val widths: List<Int>, val c
     override fun hashCode() = (31 * lines.hashCode() + widths.hashCode()) * 31 + column
 }
 
-private class Flow(val lines: List<IntRange>, val spoken: Boolean, val above: Boolean, val column: Int, val em: Int, val hanging: Boolean = false)
+private class Flow(val lines: List<IntRange>, val spoken: Boolean, val above: Boolean, val column: Int, val em: Int, val level: Boolean = false)
 
 /** Where the flow's children break into lines, from their [placeables]' widths and the text [measurables] say they show. */
 private fun MeasureScope.flow(measurables: List<Measurable>, placeables: List<Placeable>, constraints: Constraints, quoteSize: TextUnit): Flow {
@@ -89,7 +89,7 @@ private fun MeasureScope.flow(measurables: List<Measurable>, placeables: List<Pl
     val apart = spoken && words.isNotEmpty() && Speech.nameAbove(column.toFloat(), maxWidth)
     if (apart) {
         val set = HorizontalText.spoken(words, maxWidth, column.toFloat(), em.toFloat())
-        return Flow(if (set.above) set.lines.drop(1) else set.lines, spoken, set.above, column, em, set.hanging)
+        return Flow(if (set.above) set.lines.drop(1) else set.lines, spoken, set.above, column, em, set.level)
     }
     val lines = if (words.isEmpty()) emptyList() else HorizontalText.scriptLines(words, maxWidth, column.toFloat(), em.toFloat())
     return Flow(lines, spoken, above = false, column, em)
@@ -102,9 +102,9 @@ private fun MeasureScope.place(flow: Flow, placeables: List<Placeable>, constrai
     val above = flow.above
     val lines = flow.lines
     val quote = placeables.drop(if (flow.spoken) 1 else 0)
-    // Where the quote starts: under a long name, else on the name's own line.
+    // Where the quote starts: under a long name, a character in, else on the name's own line; its wrapped lines a character further.
     val top = if (above) name!!.height else 0
-    fun indent(n: Int) = if (!flow.spoken) 0 else if (n == 0) (if (above) 0 else column) else (if (above || flow.hanging) 0 else column) + flow.em
+    fun indent(n: Int) = if (!flow.spoken) 0 else (if (above) flow.em else column) + if (n == 0 || flow.level) 0 else flow.em
     // A hung 」 is drawn past the edge, without widening the layout.
     val widest = maxOf(lines.mapIndexed { n, line -> indent(n) + line.sumOf { quote[it].width } }.maxOrNull() ?: column, if (above) column else 0)
     val width = widest.coerceIn(constraints.minWidth, constraints.maxWidth)

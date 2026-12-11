@@ -133,4 +133,25 @@ class VerticalTextTest {
         // The second paragraph would straddle the page, so it starts page two with its marker.
         assertEquals(listOf(3, 3, 3, 4, 4, 4), spots.drop(5).map { it.col })
     }
+
+    @Test
+    fun `gives a name set apart a column of its own, its quote set as speech in the next`() {
+        // A long name's quote starts a cell down the column after the name's and wraps two cells down, never at the
+        // top where it would read as narration (#1752).
+        val runs = "「あいうえ」".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 1, wrapIndent = 2, apart = true) }
+        val spots = VerticalText.place(runs, 5)
+        assertEquals(listOf(VerticalSpot(1, 1), VerticalSpot(1, 2), VerticalSpot(1, 3), VerticalSpot(1, 4), VerticalSpot(2, 2), VerticalSpot(2, 3)), spots)
+    }
+
+    @Test
+    fun `keeps a name set apart on its quote's page`() {
+        // Three columns a page: narration fills two, and the name's column and the quote's would straddle the page,
+        // so both start page two.
+        val narration = "あいうえお".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 0) }
+        val quote = "「かき」".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 1, wrapIndent = 2, apart = true) }
+        val runs = narration + quote
+        val spots = VerticalText.paginate(runs, VerticalText.place(runs, 3), 3)
+        // The quote's first column is the page's second, the name's the first.
+        assertEquals(listOf(4, 4, 5, 5), spots.drop(5).map { it.col })
+    }
 }

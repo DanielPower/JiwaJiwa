@@ -165,8 +165,11 @@ fun VerticalStory(
         val perPage = ((width + gap) / (colWidth + gap)).toInt().coerceAtLeast(1)
         // Script style: a line of dialogue starts with its speaker's name at the
         // top of the column, and the quotes in a run of dialogue all start level,
-        // below its longest name. A quote that runs on carries on a cell lower,
-        // or near the top after a name too long to set the run by (#1184).
+        // below its longest name. A quote that runs on carries on a cell lower.
+        // A name too long to set the run by (#1184) whose quote runs past the
+        // rest of its column has a column of its own, and its quote starts a cell
+        // down the next, carrying on two cells down, so it never reads as
+        // narration (#1752).
         val nameParts = remember(reading) { reading.labels.map { it?.let(reading::nameParts) } }
         val longestName = Speech.longestName(rows.toFloat(), NAME_GAP)
         val nameLengths = remember(nameParts, longestName) {
@@ -174,13 +177,19 @@ fun VerticalStory(
             Speech.columns(reading.speakers, longestName) { lengths[it] ?: 0f }
         }
         val nameRows = remember(nameLengths) { nameLengths.map { it?.let { r -> ceil(r + NAME_GAP).toInt() } } }
-        val spots = remember(pieces, rows, perPage) {
+        val apart = remember(pieces, nameLengths, nameRows, rows) {
+            val lengths = pieces.filter { !it.note }.groupBy { it.p }.mapValues { (_, ps) -> ps.sumOf { it.chars.size } }
+            nameLengths.mapIndexed { p, name ->
+                name != null && Speech.nameAbove(name, rows.toFloat(), NAME_GAP) && (lengths[p] ?: 0) > rows - nameRows[p]!!
+            }
+        }
+        val spots = remember(pieces, rows, perPage, apart) {
             val runs = pieces.map { piece ->
                 val names = nameRows[piece.p]
                 if (names == null) VerticalRun(piece.chars, piece.paragraphStart, glued = piece.note)
                 else {
-                    val wrap = if (Speech.nameAbove(nameLengths[piece.p]!!, rows.toFloat(), NAME_GAP)) 1 else names + 1
-                    VerticalRun(piece.chars, piece.paragraphStart, indent = names, wrapIndent = wrap, glued = piece.note)
+                    if (apart[piece.p]) VerticalRun(piece.chars, piece.paragraphStart, indent = 1, wrapIndent = 2, glued = piece.note, apart = true)
+                    else VerticalRun(piece.chars, piece.paragraphStart, indent = names, wrapIndent = names + 1, glued = piece.note)
                 }
             }
             VerticalText.paginate(runs, VerticalText.place(runs, rows), perPage)
@@ -329,8 +338,10 @@ fun VerticalStory(
                     // left over, keeping the gap after the longest one at NAME_GAP.
                     nameables.forEachIndexed { n, placeable ->
                         val line = pieces[names[n]].p
-                        val x = left(spots[names[n]])
-                        val drop = (nameRows[line]!! - nameLengths[line]!! - NAME_GAP) * cell
+                        // A name set apart has the column before its quote's to itself, from the top.
+                        val spot = spots[names[n]]
+                        val x = left(if (apart[line]) spot.copy(col = spot.col - 1) else spot)
+                        val drop = if (apart[line]) 0f else (nameRows[line]!! - nameLengths[line]!! - NAME_GAP) * cell
                         placeable.place(x.roundToInt(), drop.roundToInt())
                     }
                 }
