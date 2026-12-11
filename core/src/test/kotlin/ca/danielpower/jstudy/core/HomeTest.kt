@@ -588,11 +588,28 @@ class HomeTest {
     }
 
     @Test
-    fun `the welcome back's line says the reviews come after, a pile spread over the next few days (#1721)`() {
-        assertEquals("Your 207 reviews come after, spread over the next few days.", Suggest.welcomeBackLine(207, pile = true))
-        assertEquals("Your 12 reviews come after.", Suggest.welcomeBackLine(12, pile = false))
-        assertEquals("Your 1 review comes after.", Suggest.welcomeBackLine(1, pile = false))
-        assertNull(Suggest.welcomeBackLine(0, pile = false))
+    fun `the welcome back's line only spreads the reviews over days when they won't fit today (#1763)`() {
+        // The issue's learner: 60 due, about 15 minutes of a 20-minute day. A pile, but one that fits today.
+        val fits = Pace(newToday = 0, limit = 20, reviewsDue = 60, dayMinutes = 20, dueMinutes = 15.0)
+        assertTrue(fits.pile)
+        assertEquals("About 60 reviews come after, later today.", Suggest.welcomeBackLine(fits))
+        // Longer than the day, or than what's left of it, they really are spread.
+        val long = fits.copy(reviewsDue = 207, dueMinutes = 50.0)
+        assertEquals("About 207 reviews come after, spread over the next few days.", Suggest.welcomeBackLine(long))
+        assertEquals("About 60 reviews come after, spread over the next few days.", Suggest.welcomeBackLine(fits.copy(minutesToday = 6.0)))
+        // So are they with more waiting past today's review limit.
+        assertEquals("About 60 reviews come after, spread over the next few days.", Suggest.welcomeBackLine(fits, later = 12))
+        // With the day's guide off nothing keeps for another day.
+        assertEquals("About 207 reviews come after, later today.", Suggest.welcomeBackLine(long.copy(dayMinutes = 0)))
+    }
+
+    @Test
+    fun `the welcome back counts the cards a sitting takes, as the screens after it do (#1763)`() {
+        val pace = Pace(newToday = 0, limit = 20, reviewsDue = 12, dayMinutes = 20, dueMinutes = 3.0, reviewsAhead = 3)
+        assertEquals(15, pace.sittingCards)
+        assertEquals("About 15 reviews come after, later today.", Suggest.welcomeBackLine(pace))
+        assertEquals("1 review comes after, later today.", Suggest.welcomeBackLine(pace.copy(reviewsDue = 1, reviewsAhead = 0)))
+        assertNull(Suggest.welcomeBackLine(pace.copy(reviewsDue = 0)))
     }
 
     @Test

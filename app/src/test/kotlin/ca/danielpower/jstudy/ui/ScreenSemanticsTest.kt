@@ -17,6 +17,8 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
@@ -627,9 +629,9 @@ class ScreenSemanticsTest {
         assertTrue("the new words' count: ${nodes().map { it.said() }}", nodes().any { it.said() == "3 new words" })
         val buttons = nodes().map { it.said() }.filter { it.startsWith("I know ") }
         assertEquals("a button a word: $buttons", 3, buttons.distinct().size)
-        compose.onAllNodes(hasText("I know ", substring = true)).onFirst().performClick()
+        compose.onAllNodes(hasText("I know ", substring = true)).onFirst().performScrollTo().performClick()
         compose.waitUntil(5_000) { "Marked as known" in states() }
-        compose.onNode(hasText("Undo, I know ", substring = true)).performClick()
+        compose.onNode(hasText("Undo, I know ", substring = true)).performScrollTo().performClick()
         compose.waitUntil(5_000) { "Not marked as known" in states() }
     }
 
@@ -649,6 +651,22 @@ class ScreenSemanticsTest {
         val label = (composed as Screen.StoryReader).next!!.label
         assertEquals(1, nodes().count { it.said() == label })
         assertNoUnlabelledTaps("End page")
+    }
+
+    @Test
+    fun `the end page's new-word meter stands apart from the word list (#1765)`() {
+        start()
+        openAlphaOne()
+        vm.finishStory()
+        compose.waitUntil(5_000) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+            (composed as? Screen.StoryReader)?.impact != null
+        }
+        compose.waitForIdle()
+        val label = compose.onNodeWithText(wordGroupSaid("New", 3, true), useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val meter = compose.onNodeWithTag(END_METER, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        // The meter's own box starts below its padding, so this is the space between the New row and its heading.
+        assertTrue("meter at ${meter.top}, New row ends at ${label.bottom}", meter.top - label.bottom >= 12.dp)
     }
 
     @Test

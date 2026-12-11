@@ -353,7 +353,7 @@ internal fun warmUpsDoneContent(done: WarmUpsDone, kana: KanaCounts?, pine: Colo
     listOfNotNull(
         warmUpStopLine(done.newKana, done.offer.kind),
         // After a break nothing new has come yet, so there are no new kana to check tomorrow (#1247).
-        kanaCheckLine(kana) ?: "Today's kana come back tomorrow for a quick check".takeIf { done.offer.kind != KanaOffer.Kind.AWAY },
+        kanaCheckLine(kana)?.let { "$it." } ?: "Today's kana come back tomorrow for a quick check.".takeIf { done.offer.kind != KanaOffer.Kind.AWAY },
     ).joinToString("\n"),
     null,
     stopWayOn(done)?.replaceFirstChar { it.lowercase() },
@@ -384,8 +384,8 @@ internal fun kanaCard(
     pace: SittingPace = SittingPace.DEFAULT,
     due: CardsDue = CardsDue(),
     done: WarmUpsDone? = null,
-    /** Whether the reviews due are a pile ([Pace.pile]), for the welcome back's line ([Suggest.welcomeBackLine]). */
-    pile: Boolean = false,
+    /** The welcome back's line about the reviews that waited ([Suggest.welcomeBackLine]). */
+    welcomeLine: String? = null,
 ): KanaCard {
     val cards = first.reviews
     val read = when (val then = first.then) {
@@ -411,7 +411,7 @@ internal fun kanaCard(
             kanaTimeLine(kana, pace, cards, due),
             done?.offer?.line,
             // Back after a break, the kana then the chapter, and the reviews that waited after it (#1721).
-            (first.then as? NextUp.Read)?.takeIf { first.welcomeBack && cards == 0 }?.let { Suggest.welcomeBackLine(it.orReview, pile) },
+            welcomeLine.takeIf { first.welcomeBack && cards == 0 && first.then is NextUp.Read },
         ).joinToString("\n"),
         cards,
         read?.item,
@@ -472,7 +472,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         ?: nextContent(d.next, d, vm).naming(d.branch, d.branchGenre) { vm.openStory(it) }
     val kana = kanaLeading(d)
     val base = if (kana == null) story else {
-        val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone, d.pace.pile)
+        val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone, Suggest.welcomeBackLine(d.pace, d.reviewsLater))
         NextContent(
             card.tag,
             // Ochre, the colour of what you're still learning, like the learning count.
@@ -563,7 +563,7 @@ internal fun keptLine(r: Returning): String? {
         r.chapters.takeIf { it > 0 }?.let { if (it == 1) "1 chapter read" else "$it chapters read" },
         r.words.takeIf { it > 0 }?.let { if (it == 1) "1 word started" else "$it words started" },
     )
-    return if (kept.isEmpty()) null else "Nothing lost: " + kept.joinToString(", ")
+    return if (kept.isEmpty()) null else "Nothing lost: " + kept.joinToString(", ") + "."
 }
 
 /** The chapter [next] offers to read, on the card or its "or" line. */
@@ -826,7 +826,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 )
             }
             // Back after a break, the chapter still comes first, and the reviews that waited after it (#1721).
-            if (next.welcomeBack) content.welcomedBack(Suggest.welcomeBackLine(next.orReview, d.pace.pile)) else content
+            if (next.welcomeBack) content.welcomedBack(Suggest.welcomeBackLine(d.pace, d.reviewsLater)) else content
         }
         is NextUp.Review -> if (next.backlog) {
             NextContent(
@@ -1436,22 +1436,23 @@ internal fun reviewsLine(pace: Pace, nextWouldPass: Boolean, reason: StopReason?
  * Good for today's lines. A day that its time filled gives that reason, then any [kanaCheck] time (#1698). So does
  * the new-word stop, as the kana stop's does (#1639), with an easy read or without (#1731); only with an easy read,
  * no check and some new words started today is it why the day's done ([doneLine]). The reason is the finish page's, from the same [Pace.today]
- * the card was built from ([DayStop.reason], #1649).
+ * the card was built from ([DayStop.reason], #1649). Each is a sentence, closed with a full stop (#1764).
  */
 internal fun doneSub(done: NextUp.Done<ChapterEntry>, pace: Pace, kanaCheck: String?): String {
     val stop = pace.today(done.tomorrow.newWords).reason
+    val check = kanaCheck?.let { "$it." }
     // The day's time stopping it has its own line (#1611), which a check still to come goes under, not over (#1698).
     if (stop == StopReason.REVIEWS) {
-        if (kanaCheck == null) return doneLine(pace, stop)
+        if (check == null) return doneLine(pace, stop)
         // With cards left, what keeps for tomorrow, or comes back today, stays beside the reason (#1412, #1717).
-        val why = if (pace.reviewsLeft == 0) FULL_DAY else doneLine(pace, stop)
-        return "$why.\n$kanaCheck"
+        val why = if (pace.reviewsLeft == 0) "$FULL_DAY." else doneLine(pace, stop)
+        return "$why\n$check"
     }
     // With none started today, only a chapter bigger than the whole limit stops the day, and "0 new words" isn't why: the
     // line says it as the finish page and the over-limit sheet do.
     if (done.orRead.easy && kanaCheck == null && pace.newToday > 0) return doneLine(pace, stop)
     val reason = "${pace.stopTitle(StopReason.NEW_WORDS)}."
-    return listOfNotNull(reason, kanaCheck).joinToString("\n")
+    return listOfNotNull(reason, check).joinToString("\n")
 }
 
 /**
@@ -1463,7 +1464,7 @@ internal fun doneLine(pace: Pace, reason: StopReason?): String {
     val why = if (reason == StopReason.REVIEWS) FULL_DAY else newWords(pace.newToday)
     // In cards, as the sitting's end counts what keeps ([Pace.reviewsLeft]); short of the day's time, learning cards come
     // back later today, not tomorrow (#1717).
-    return pace.leftLine?.let { "$why. $it" } ?: "$why, every review done"
+    return pace.leftLine?.let { "$why. $it." } ?: "$why, every review done."
 }
 
 /**

@@ -88,6 +88,13 @@ data class Pace(
     val pile get() = dayMinutes > 0 && reviewsDue > 0 && dueTime * 2 >= dayMinutes
 
     /**
+     * The reviews due would take longer than what's left of the day's time, so a sitting would end with some kept for
+     * another day ([sittingEnds]). A [pile] is only half the day, and can still be done today (#1763). Never with the
+     * guide off.
+     */
+    val reviewsOutlastDay get() = dayMinutes > 0 && reviewsDue > 0 && dueTime > dayMinutes - minutesToday
+
+    /**
      * A [pile] of reviews comes first, once something is read today ([readFirst]), until the day's time is used: then a
      * sitting would end at once ([sittingEnds]), and what's due keeps for tomorrow.
      */

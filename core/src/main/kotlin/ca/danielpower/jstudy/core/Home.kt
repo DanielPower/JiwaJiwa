@@ -328,16 +328,18 @@ object Suggest {
     }
 
     /**
-     * The line under the welcome-back chapter (#1721), or under the kana leading it, when [due] reviews waited: they come
-     * after the chapter. A [pile] (more than half the day's time) is "spread over the next few days", as each day's
-     * sitting ends at the day's time and the rest keep, the most at risk asked first ([StudySession.byRisk]); no number of
-     * days, which turns on how many you answer and miss. Null with none due.
+     * The line under the welcome-back chapter (#1721), or under the kana leading it: the reviews that waited come after
+     * it, counted as every screen counts a sitting ([Pace.sittingCards]); "about", as reading the chapter first counts
+     * some of them as reviewed and starts new ones. They're "spread over the next few days" only when they really are
+     * (#1763): [later] more wait past today's review limit, or they'd take longer than the day's time left
+     * ([Pace.reviewsOutlastDay]). No number of days, which turns on how many you answer and miss. Null with none due.
      */
-    fun welcomeBackLine(due: Int, pile: Boolean): String? = when {
-        due <= 0 -> null
-        pile -> "Your $due reviews come after, spread over the next few days."
-        due == 1 -> "Your 1 review comes after."
-        else -> "Your $due reviews come after."
+    fun welcomeBackLine(pace: Pace, later: Int = 0): String? {
+        val cards = pace.sittingCards
+        if (cards <= 0) return null
+        val reviews = if (cards == 1) "1 review comes" else "About $cards reviews come"
+        val whenDone = if (later > 0 || pace.reviewsOutlastDay) "spread over the next few days" else "later today"
+        return "$reviews after, $whenDone."
     }
 
     /** Chapters a started story may have left with nothing new and still be offered: a quick end to its arc. */
