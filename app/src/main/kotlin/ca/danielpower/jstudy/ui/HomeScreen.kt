@@ -260,6 +260,12 @@ internal class NextContent(
     /** The easy read the line under the card names, at the day's stop (#1634), over [alt]; [onTimeLeft] opens it. */
     val timeLeft: String? = null,
     val onTimeLeft: () -> Unit = {},
+    /**
+     * Under Good for today once the day's time is used with cards left ([doneKeepLine], #1802): reviewing more, the
+     * quieter way on, as every way into reviews then is Keep reviewing; [onKeep] starts it.
+     */
+    val keep: String? = null,
+    val onKeep: () -> Unit = {},
 )
 
 /**
@@ -549,6 +555,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         Column {
             // At the day's stop the easy read comes first, then the next chapter, never locked (#1634, #1661).
             c.timeLeft?.let { TimeLeftLine(it, c.onTimeLeft) }
+            c.keep?.let { OrLine(it, c.onKeep) }
             if (c.alt != null) OrLine(c.alt, c.onAlt)
             reread?.let { e -> OrLine(rereadLine(e, offered(d.next))) { vm.openStory(e.story.id) } }
         }
@@ -596,6 +603,7 @@ internal fun NextContent.welcomedBack(line: String?): NextContent {
     val welcomed = NextContent(
         heading, tagColor, title, sub, onClick, alt, onAlt,
         progress = progress, clickLabel = clickLabel, unreadKana = unreadKana, premise = premise, timeLeft = timeLeft, onTimeLeft = onTimeLeft,
+        keep = keep, onKeep = onKeep,
     )
     return line?.let { welcomed.withLine(it) } ?: welcomed
 }
@@ -606,6 +614,7 @@ internal const val WELCOME_BACK = "Welcome back"
 internal fun NextContent.withLine(line: String) = NextContent(
     tag, tagColor, title, listOf(sub, line).filter { it.isNotEmpty() }.joinToString("\n"), onClick, alt, onAlt,
     progress = progress, clickLabel = clickLabel, unreadKana = unreadKana, premise = premise, timeLeft = timeLeft, onTimeLeft = onTimeLeft,
+    keep = keep, onKeep = onKeep,
 )
 
 /** The quiet "or …" line under the next-step card, its link indigo. */
@@ -883,6 +892,9 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             { doneReadOn(next)?.let { vm.openStory(it.item.story.id, anyway = true) } },
             timeLeft = next.orRead.takeIf { it.easy }?.let { storyChapter(it.item) },
             onTimeLeft = { vm.openStory(next.orRead.item.story.id) },
+            keep = doneKeepLine(d.pace),
+            // Choosing it is keeping on, so the sitting doesn't end before its first card (#1412).
+            onKeep = vm::startReview,
         )
         // Nothing open, and a story waits on its next chapter: say why, and open its lock sheet (#800).
         is NextUp.Waiting -> {
@@ -1455,7 +1467,10 @@ internal fun doneSub(done: NextUp.Done<ChapterEntry>, pace: Pace, kanaCheck: Str
     // With none started today, only a chapter bigger than the whole limit stops the day, and "0 new words" isn't why: the
     // line says it as the finish page and the over-limit sheet do.
     if (done.orRead.easy && kanaCheck == null && pace.newToday > 0) return doneLine(pace, stop)
-    val reason = "${pace.stopTitle(StopReason.NEW_WORDS)}."
+    // Once the day's time is used too, the cards left keep for tomorrow, and the card says so beside the reason, as at
+    // the time's own stop (#1802): "19 new words is enough for one day." alone left 4 cards unaccounted for.
+    val kept = pace.leftLine?.takeIf { pace.sittingEnds }?.let { " $it." } ?: ""
+    val reason = "${pace.stopTitle(StopReason.NEW_WORDS)}.$kept"
     return listOfNotNull(reason, check).joinToString("\n")
 }
 
@@ -1475,9 +1490,21 @@ internal fun doneLine(pace: Pace, reason: StopReason?): String {
  * The lines under Good for today, as Home draws them: the easy read ([timeLeftLine], #1634), then tomorrow's chapter
  * itself, "or read Kenta's Village 6 now", as the warm-ups' stop offers it (#1597, #1611, #1639, #1661).
  */
-internal fun doneLineUnder(done: NextUp.Done<ChapterEntry>): String? =
-    listOfNotNull(done.orRead.takeIf { it.easy }?.let { timeLeftLine(storyChapter(it.item)) }, doneReadOn(done)?.let { "or ${orReadNowLine(it)}" })
-        .joinToString("\n").ifEmpty { null }
+internal fun doneLineUnder(done: NextUp.Done<ChapterEntry>, pace: Pace? = null): String? =
+    listOfNotNull(
+        done.orRead.takeIf { it.easy }?.let { timeLeftLine(storyChapter(it.item)) },
+        pace?.let(::doneKeepLine)?.let { "or $it" },
+        doneReadOn(done)?.let { "or ${orReadNowLine(it)}" },
+    ).joinToString("\n").ifEmpty { null }
+
+/**
+ * Good for today's way into the cards left once the day's time is used ([Pace.sittingEnds], #1802): "keep reviewing ·
+ * 58 cards", as every way into reviews then says ([Pace.keepReviewingLabel]). The card has just said they keep for
+ * tomorrow ([doneLine]), so it's the quieter choice, under any easy read and over reading on. A learner who stopped by
+ * the clock otherwise had only the next chapter to tap, with new words, after a full day. Null with none due.
+ */
+internal fun doneKeepLine(pace: Pace): String? =
+    pace.keepReviewingLabel?.takeIf { pace.reviewsDue > 0 }?.replaceFirstChar { it.lowercase() }
 
 /**
  * The chapter Good for today offers to read now: tomorrow's, as the finish page's Next is a quiet link under its easy

@@ -39,6 +39,7 @@ import kotlin.random.Random
 import java.util.TimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -207,21 +208,25 @@ class IntroPathBundledTest {
     }
 
     @Test
-    fun `no kana, every answer right`() = walk(Setup("neither", KanaKnown.NONE, stories = STORIES + "new-housemate", kanaBy = KANA_BY, endPages = true))
+    fun `no kana, every answer right`() { walk(Setup("neither", KanaKnown.NONE, stories = STORIES + "new-housemate", kanaBy = KANA_BY, endPages = true)) }
 
     @Test
     // It ends with Arrival on day 7, before its first fade (#1412 put the day's reviews after its reading, so a word a
     // review takes over 40 fades from the next day's reading): the walk above checks the fade.
-    fun `no kana, one miss in each new kana set`() = walk(Setup("neither-misses", KanaKnown.NONE, missEachSet = true, stories = listOf("arrival"), fadesBy = null))
+    fun `no kana, one miss in each new kana set`() { walk(Setup("neither-misses", KanaKnown.NONE, missEachSet = true, stories = listOf("arrival"), fadesBy = null)) }
 
     @Test
-    fun `hiragana only`() = walk(Setup("hiragana", KanaKnown.HIRAGANA))
+    fun `hiragana only`() {
+        val walk = walk(Setup("hiragana", KanaKnown.HIRAGANA))
+        // JWJ Student's way in: its days run out of time with cards left, and Home and the Read tab must say so (#1802).
+        assertTrue("the day's time never ran out with a chapter read, so Home and the Read tab were never checked as done (#1802)", walk.daysDone > 0)
+    }
 
     @Test
-    fun `both kana, no level`() = walk(Setup("both", KanaKnown.BOTH))
+    fun `both kana, no level`() { walk(Setup("both", KanaKnown.BOTH)) }
 
     @Test
-    fun `both kana, N5`() = walk(Setup("n5", KanaKnown.BOTH, level = 5, fadesBy = null))
+    fun `both kana, N5`() { walk(Setup("n5", KanaKnown.BOTH, level = 5, fadesBy = null)) }
 
     @Test
     fun `first days, reading to each day's stop`() = firstDays(Setup("first-days", KanaKnown.NONE, missEachSet = true, fadesBy = null, firstDays = FIRST_DAYS))
@@ -354,7 +359,7 @@ class IntroPathBundledTest {
         walk(setup)
     }
 
-    private fun walk(setup: Setup) {
+    private fun walk(setup: Setup): Walk {
         BundledAssets.assume()
         val walk = Walk(setup)
         walk.run()
@@ -370,6 +375,7 @@ class IntroPathBundledTest {
             assertEquals("${misses.size} end page(s) without their main button on the first screen\n" + misses.joinToString("\n"), emptyList<String>(), misses)
         }
         if (setup.firstDays == null) compare(setup.name, walk.out.toString())
+        return walk
     }
 
     /**
@@ -536,6 +542,9 @@ class IntroPathBundledTest {
         // (#1649). How many times they were compared, so the check can't pass by never running.
         private var endReason: StopReason? = null
         private var reasonsCompared = 0
+        /** Days whose time ran out with a chapter read, on which Home and the Read tab were checked to read as done (#1802). */
+        var daysDone = 0
+        private var doneChecked = false
         private var readOn = 0
         private var tookMore = false
         private var lastRead = "nothing"
@@ -610,6 +619,7 @@ class IntroPathBundledTest {
             setUp()
             while (setup.firstDays?.let { day <= it } ?: (day <= DAYS && !pathRead())) {
                 chaptersToday = 0
+                doneChecked = false
                 stopSince = null
                 stopWhy = null
                 homeStop = false
@@ -705,6 +715,7 @@ class IntroPathBundledTest {
             repeat(steps) {
                 val d = home()
                 val kana = kanaLeading(d.next, d.kana, d.warmUpsDone != null, d.warmUpRow > 0)
+                if (kana == null) checkDayDone(d)
                 if (setup.firstDays != null) firstDaysHome(d, kana)
                 if (d.warmUpsDone != null && kana == null) {
                     if (readOn >= setup.readsOn) return
@@ -854,6 +865,33 @@ class IntroPathBundledTest {
             // A chapter whose "or" line names another story's chapter offers no reviews on Home, so has no time to give for them.
             if (kana == null && next is NextUp.Read && next.orRead != null) return
             if (sub == null || !MINUTES.containsMatchIn(sub)) problem("Home's first card this morning gives no time for its reviews: ${describe(d)}")
+        }
+
+        /**
+         * Once the day's time is used with a chapter read ([Pace.sittingEnds], #1802), Home and the Read tab read as done,
+         * once a day: Home's Good for today says the cards left keep for tomorrow, with keeping on reviewing the quieter
+         * "or" choice while any are due, and the Read tab's meter says what the day gave, with no "of about 20" (#1753).
+         * A chapter with no new words still leads, as the day's time stops only one with new words (#1611). The Read
+         * tab's stop is the one it's built from ([Repository.endNext]), so the walk changes nothing by looking.
+         */
+        private fun checkDayDone(d: Dashboard) {
+            if (doneChecked || !d.pace.sittingEnds) return
+            val next = d.next
+            if (next is NextUp.Read && next.chapter.newWords == 0) return
+            if (next !is NextUp.Done) {
+                // With nothing to read, the reviews are all Home has; they're offered as keeping on.
+                if (next is NextUp.Review && next.orRead == null) return
+                problem("the day's time is used, but Home's card isn't Good for today: ${describe(d)}")
+                return
+            }
+            doneChecked = true
+            daysDone++
+            val sub = doneSub(next, d.pace, null)
+            if (d.pace.reviewsLeft > 0 && "keep for tomorrow" !in sub && "keeps for tomorrow" !in sub) problem("the day's time is used with ${d.pace.reviewsLeft} cards left, but Good for today doesn't say they keep for tomorrow: $sub")
+            if (d.pace.reviewsDue > 0 && doneLineUnder(next, d.pace)?.contains("or keep reviewing") != true) problem("the day's time is used with ${d.pace.reviewsDue} due, but Good for today has no \"or keep reviewing\": ${describe(d)}")
+            val stop = repo.endNext(t).stop?.takeIf { it.stopped }
+            val meter = d.pace.meterLine(stop)
+            if (stop?.dayDone != true || "of about" in meter) problem("the day's time is used, but the Read tab's meter says \"$meter\" (#1753)")
         }
 
         /** The reason Home's card gives for the words' or reviews' stop, in the line it draws under the card, if any (#1649). */
@@ -1038,7 +1076,7 @@ class IntroPathBundledTest {
                 is NextUp.Review -> "Review ${next.due} due" + (if (next.backlog) " (reviews first)" else "") +
                     (next.orRead?.let { " · or ${orKeepReadingLine(it)}" } ?: "") + waits
                 is NextUp.Done -> "Good for today" + " · ${storyChapter(next.tomorrow.item)} tomorrow" +
-                    (doneLineUnder(next)?.let { " · " + it.replace("\n", " · ") } ?: "") + waits
+                    (doneLineUnder(next, d.pace)?.let { " · " + it.replace("\n", " · ") } ?: "") + waits
                 is NextUp.Waiting -> "Waiting · ${storyChapter(next.chapter)}"
                 NextUp.AllRead -> "All read"
             }

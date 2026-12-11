@@ -1414,7 +1414,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   page. One rule in core `Pace` (`sittingEnds`, `secondsLeft`,
   `sittingEndLine`, `keepReviewingLabel`): once it holds, neither Home nor a
   finish page leads with reviews (Home is Good for today, "A full day's
-  study. 34 cards keep for tomorrow."), a pile is no backlog, the kana card's
+  study. 34 cards keep for tomorrow.", or at the new-word stop "19 new words is enough for one
+  day. 4 cards keep for tomorrow.", with "or keep reviewing · 34 cards" under any easy read and
+  over "or read … now", #1802), a pile is no backlog, the kana card's
   sitting and the Review tab's kana-first one stop at the kana, the
   over-limit sheet never offers reviews, and every other way into them is
   "Keep reviewing · 34 cards", counted as the end counts what keeps
