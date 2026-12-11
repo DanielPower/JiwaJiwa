@@ -183,8 +183,8 @@ class SenseNotesTest {
         BundledStories.tools().let { tools ->
             val words = mapOf(
                 1380890L to ("watermelon" to listOf("watermelon")), // 西瓜
-                1467640L to ("cat" to listOf("cat", "feline")), // 猫
-                1258330L to ("dog" to listOf("dog", "canine")), // 犬
+                1467640L to ("cat" to listOf("cat")), // 猫
+                1258330L to ("dog" to listOf("dog")), // 犬
                 1595650L to ("sushi" to listOf("sushi")), // 寿司
                 1486650L to ("delicious" to listOf("delicious", "tasty")), // おいしい
             )

@@ -460,8 +460,8 @@ object SenseNotes {
         2020680L to Note(0, listOf("hour", "o'clock"), null, "o'clock"), // 時
         // The warm-ups' dictionary leftovers (#1775): Latin names, and すし's definition ending in "etc.".
         1380890L to Note(0, listOf("watermelon (Citrullus lanatus)"), null, "watermelon"), // 西瓜
-        1467640L to Note(0, listOf("cat (esp. the domestic cat, Felis catus)"), null, "cat"), // 猫
-        1258330L to Note(0, listOf("dog (Canis (lupus) familiaris)"), null, "dog"), // 犬
+        1467640L to Note(0, listOf("cat (esp. the domestic cat, Felis catus)", "feline"), null, "cat", replaces = true), // 猫
+        1258330L to Note(0, listOf("dog (Canis (lupus) familiaris)", "canine"), null, "dog", replaces = true), // 犬
         1595650L to Note(0, listOf("sushi", "range of dishes made with vinegared rice combined with fish, vegetables, egg, etc."), null, "sushi", replaces = true), // 寿司
         1579840L to Note(0, listOf("ten"), null), // 十
         1160790L to Note(0, listOf("one"), null), // 一
