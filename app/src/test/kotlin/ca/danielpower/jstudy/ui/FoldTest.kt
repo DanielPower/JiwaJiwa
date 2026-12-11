@@ -85,4 +85,19 @@ class FoldTest {
         // The map starts at the top: a foot through its third row stops the page above it.
         assertEquals(0, foldCut(lines.spans.values, (40 * px).toInt()))
     }
+
+    @Test
+    fun `a few weeks' calendar waits below the foot whole too`() {
+        val lines = FoldLines()
+        var px = 0f
+        compose.setContent {
+            px = LocalDensity.current.density
+            FoldColumn(ScrollState(0), Modifier.size(320.dp), lines = lines) {
+                StudyHeatmap(mapOf(100L to 5, 80L to 2), emptySet(), emptySet(), today = 100L)
+            }
+        }
+        compose.waitForIdle()
+        // Its days' initials and four weeks: a foot through its third week stops the page above it all.
+        assertEquals(0, foldCut(lines.spans.values, (90 * px).toInt()))
+    }
 }

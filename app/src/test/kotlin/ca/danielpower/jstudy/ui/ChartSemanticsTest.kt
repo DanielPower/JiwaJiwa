@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
@@ -110,6 +111,18 @@ class ChartSemanticsTest {
         assertEquals("Some kana today", studyDayLine(0, read = false, kana = true, "today"))
         assertEquals("Some reading today", studyDayLine(0, read = true, kana = false, "today"))
         assertEquals("Nothing studied today", studyDayLine(0, read = false, kana = false, "today"))
+    }
+
+    @Test
+    fun `a few days' study is a calendar a week a row, said as the weeks so far (#1778)`() {
+        show { Box(Modifier.width(317.dp)) { StudyHeatmap(mapOf(today - 1 to 3), setOf(today), emptySet(), today) } }
+        val chart = compose.onNodeWithContentDescription("Chart: 2 study days in the last week")
+        // Wider than one column of small squares: seven of 28 dp, 4 apart.
+        chart.assertWidthIsEqualTo((7 * 28 + 6 * 4).dp)
+        compose.onAllNodes(hasClickAction()).assertCountEquals(0)
+        // Yesterday, Friday, is the sixth square of the week's row.
+        chart.performTouchInput { click(Offset((5 * 32 + 14).dp.toPx(), 14.dp.toPx())) }
+        compose.onNodeWithText("3 answers on", substring = true).assertExists()
     }
 
     @Test
