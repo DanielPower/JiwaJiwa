@@ -31,6 +31,8 @@ data class Summary(
     val newCards: Int,
     val learning: Int,
     val reviews: Int,
+    /** Learning cards not due yet that a sitting started now takes too (#1297's window), mostly the words just read; not in [learning]. */
+    val learningAhead: Int = 0,
     val streak: Int,
     /** Whether today already counts towards the streak: a review answered, a chapter finished or kana practised. */
     val activeToday: Boolean,

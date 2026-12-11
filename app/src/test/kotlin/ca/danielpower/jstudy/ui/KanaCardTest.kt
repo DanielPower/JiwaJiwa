@@ -146,6 +146,22 @@ class KanaCardTest {
     }
 
     @Test
+    fun `at the day's stop with reviews due and no easy read, the next chapter is the or line (#1700)`() {
+        // Reviews still lead, as the stop names them; the chapter is a quiet link, never locked (#1661).
+        val pace = Pace(22, 20, 40, 20)
+        val next = Suggest.next(pace, 40, arrival9, null, anyRead = true) as NextUp.Review
+        assertEquals("read Arrival 9 now", reviewsOrLine(next))
+        assertEquals(arrival9.item, offered(next))
+        // Under kana leading at the stop, the same chapter.
+        assertEquals("read Arrival 9 first", card(next).alt)
+        // With an easy read, it's that, as before (#1634).
+        val easy = chapter("The Wait", 1, chapters = 1).copy(newWords = 0, teachesGrammar = false)
+        assertEquals("read The Wait · Easy read", reviewsOrLine(Suggest.next(pace, 40, arrival9, easy, anyRead = true) as NextUp.Review))
+        // Reviews with nothing to read have no line.
+        assertNull(reviewsOrLine(NextUp.Review(40, backlog = false, orRead = null)))
+    }
+
+    @Test
     fun `a card that only brings in one new set is titled with the set's name (#1327)`() {
         val fresh = KanaCounts(new = 5, check = 0, clear = 0, total = 105, sets = 1, setName = "Katakana · the vowels")
         val next = NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0)

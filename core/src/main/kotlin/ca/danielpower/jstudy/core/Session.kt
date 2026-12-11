@@ -228,7 +228,14 @@ enum class StopReason {
  * it saying "6 due now, plus 3 coming due in the next few minutes." ([StudySession.comingDueLine]). With none due the
  * sitting isn't offered, so [ahead] alone counts nothing.
  */
-fun reviewCards(due: Int, ahead: Int): String = if (due > 0 && ahead > 0) "${due + ahead} cards" else "$due due"
+fun reviewCards(due: Int, ahead: Int): String = if (due > 0 && ahead > 0) "${sittingCards(due, ahead)} cards" else "$due due"
+
+/**
+ * How many cards a review sitting started now takes: the [due] count and, while any are due, the learning cards it
+ * takes [ahead] too ([reviewCards]). The Review tab's Today and its badge count this, so they say what Home's card
+ * and the sitting's header say (#1696); with none due there's no sitting, so it's 0.
+ */
+fun sittingCards(due: Int, ahead: Int): Int = if (due > 0) due + ahead else due
 
 /** What leads: the finish page's main button ([DayStop.lead]) or Home's card ([DayStop.homeLead]). */
 enum class StopLead { NONE, NEXT, GOOD_FOR_TODAY, REVIEWS }
@@ -561,7 +568,7 @@ class StudySession(
         /**
          * The line under a sitting's counts before its first answer, when it counts learning cards not due yet
          * ([comingDue]): "14 due now, plus 5 coming due in the next few minutes", so Home's "Review 14 due" and
-         * the header's "19 learning" add up, and the Review tab's count a minute later sits between them (#1397).
+         * the header's "19 learning" add up; the Review tab counts and says it as the header does (#1397, #1696).
          * Null when every card counted is due.
          */
         fun comingDueLine(counted: Int, coming: ComingDue): String? {
