@@ -1208,11 +1208,12 @@ private fun WordsSection(words: List<WordDay>, waiting: String?, afterWarmUps: S
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val last = words.lastOrNull()
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionLabel("Words", Modifier.weight(1f))
-            RangeToggle(all) { all = it }
+            // Only once there's a graph to range over: over "15 kana so far" it was a switch that changed nothing.
+            if (last != null && last.seen > 0) RangeToggle(all) { all = it }
         }
-        val last = words.lastOrNull()
         if ((last == null || last.seen == 0) && kana > 0) {
             // In ink, as the totals are once words come: a kana has no colour of its own (#1447).
             Column(
