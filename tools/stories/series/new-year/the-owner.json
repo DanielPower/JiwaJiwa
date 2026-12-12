@@ -1,6 +1,6 @@
 {
   "title": "The owner",
-  "plot": "Kimura-san, the old teacher who owns the house and lives next door, comes by during the clean, remembers Alex from trash day, and hears he's sleeping beside the table.",
+  "plot": "Kimura-san, the old teacher who owns the house and lives next door, comes by during the clean, remembers Alex from trash day, and says he isn't a teacher anymore.",
   "paragraphs": [
     [["午後、隣の家から、木村さんが来た。", "In the afternoon, Kimura-san came over from next door."], ["木村さんは、この家の隣に住んでいて、この家も、木村さんの家だ。", "He lived next door, and this house was his, too."]],
     [["木村さん|「みんな、掃除、頑張ってるね。」", "\"You're all working hard on the cleaning.\""], ["木村さん|「今年も、窓がきれいだ。」", "\"The windows are clean again this year.\"", {"senses": {"きれい": 2}}]],
@@ -9,6 +9,6 @@
     [["木村さん|「アレックスさんの話は、ユキちゃんから、よく聞いたよ。」", "\"Yuki's told me a lot about you.\"", {"senses": {"よく": 2, "話": 1}}], ["ユキの顔が、また赤くなった。", "Yuki went red again."]],
     [["木村さん|「ホテルじゃなくて、ここにいるの？」", "\"You're staying here, not at a hotel?\""], ["アレックス|「はい。机の横に。」", "\"Yes. Beside the table.\""]],
     [["木村さん|「机の横！？」", "\"Beside the table?!\""], ["ミホ|「狭いけど、いいの！」", "\"It's cramped, but it's fine!\""]],
-    [["木村さんは、昔、学校の先生だった。", "Kimura-san used to be a school teacher."], ["だから、みんな、先生と呼んでいる。", "So everyone called him Sensei."]]
+    [["木村さんは、昔、学校の先生だった。", "Kimura-san used to be a school teacher."], ["だから、みんな、先生と呼んでいる。", "So everyone called him Sensei."], ["木村さん|「もう、先生じゃないよ。」", "\"I'm not a teacher anymore.\""]]
   ]
 }

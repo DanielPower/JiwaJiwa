@@ -1,9 +1,9 @@
 {
-  "title": "All day",
-  "plot": "The last week of the year: Miho works from morning till night at the busy manga shop, and Yuki and Alex go shopping for the new year's first meal, where every fish is too expensive.",
+  "title": "Shopping for New Year",
+  "plot": "The last week of the year: Miho is at the busy manga shop from the morning, and Yuki and Alex go shopping for the new year's first meal, where every fish is too expensive.",
   "senses": {"肉": 2},
   "paragraphs": [
-    [["今年も、あと少しだ。", "The year was nearly over.", {"senses": {"少し": 2}}], ["ミホは、今日、朝から夜まで、仕事だ。", "Miho was working from morning till night today."], ["朝、ミホから、眠そうな顔の写真とメッセージが来た。", "In the morning, a message came from Miho, with a photo of her sleepy face."]],
+    [["今年も、あと少しだ。", "The year was nearly over.", {"senses": {"少し": 2}}], ["ミホは、今日、朝から、仕事だ。", "Miho had been at work since the morning."], ["朝、ミホから、眠そうな顔の写真とメッセージが来た。", "In the morning, a message came from Miho, with a photo of her sleepy face."]],
     [["ミホ|「今年の最後は、マンガの店も、すごく忙しいの。」", "\"The manga shop gets really busy at the end of the year.\""], ["ミホ|「今日も、夜まで仕事…」", "\"Work till night again today…\""]],
     [["ユキ|「アレックス、買い物に行こう。」", "\"Alex, let's go shopping.\""], ["アレックス|「何を買うの？」", "\"What are we buying?\""]],
     [["ユキ|「来年の、最初の日の料理。」", "\"Food for the first day of next year.\""], ["ユキ|「この家では、みんなで作って、みんなで食べるの。」", "\"In this house, we all make it and we all eat it.\""], ["ユキ|「今日は、肉や魚を買うの。」", "\"Today we're buying meat and fish and things.\""]],

@@ -3,7 +3,6 @@
   "plot": "Kimura-san asks everyone his yearly questions, shows Alex the trick to the window that won't open, and says he was born in this house.",
   "split_from": "the-owner",
   "paragraphs": [
-    [["木村さん|「もう、先生じゃないよ。」", "\"I'm not a teacher anymore.\""]],
     [["木村さん|「ケンタさん、彼女は、できた？」", "\"Kenta, got a girlfriend yet?\""], ["ケンタ|「…まだです。」", "\"…Not yet.\""], ["ミホ|「先生、いつも、それを聞くよね。」", "\"Sensei, you always ask him that.\"", {"senses": {"聞く": 3}}]],
     [["木村さん|「部屋は、きれいになった？」", "\"Is your room clean now?\"", {"senses": {"きれい": 2}}], ["ケンタ|「…ちょっと。」", "\"…A bit.\""]],
     [["木村さん|「ソラさんは、大学、楽しい？」", "\"Sora, are you enjoying university?\""], ["ソラ|「はい！楽しいです。」", "\"Yes! It's fun.\""], ["ソラ|「でも、北海道の両親に、よく電話します。」", "\"But I call my parents in Hokkaido a lot.\"", {"senses": {"よく": 2}}], ["ケンタ|「…俺も、今夜、電話する。」", "\"…I'm calling mine tonight, too.\""]],

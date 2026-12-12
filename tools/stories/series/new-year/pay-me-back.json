@@ -3,7 +3,7 @@
   "plot": "Yuki sees Alex off without answering his promise to pay back her coin, and on the plane her present tells him how.",
   "split_from": "narita-again",
   "paragraphs": [
-    [["ユキは、答えないで、笑っている。", "Yuki didn't answer. She was smiling.", {"senses": {"笑う": 2}}]],
+    [["アレックス|「ありがとう。ユキが貸したお金、来年、返すね。」", "\"Thank you. I'll pay you back that coin next year.\""], ["ユキは、答えないで、笑っている。", "Yuki didn't answer. She was smiling.", {"senses": {"笑う": 2}}]],
     [["空港には、人がたくさんいる。", "The airport was full of people."], ["アレックスがここに来た時は、一人だった。", "When Alex first came here, he was alone."], ["今日は、ユキが横にいる。", "Today, Yuki was beside him."]],
     [["アレックス|「ユキ、ありがとう。全部。」", "\"Yuki, thank you. For everything.\""], ["アレックス|「じゃあ、また。」", "\"See you, then.\""], ["ユキ|「うん、また。」", "\"Yeah. See you.\""]],
     [["ユキは、アレックスを、軽く押した。", "Yuki gave Alex a light push."], ["ユキ|「ほら、行って。」", "\"Go on, go.\""]],
