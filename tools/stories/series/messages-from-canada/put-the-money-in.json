@@ -1,0 +1,27 @@
+{
+  "title": "Put the money in",
+  "plot": "The ticket box holds far less than the ticket costs, Alex's mom offers to do the cooking so he can save, and Kenta nearly lets the secret slip to Yuki.",
+  "split_from": "how-much",
+  "paragraphs": [
+    [["部屋の窓の前の箱を見た。", "I looked at the box by my window.", {"senses": {"前": 1}}], ["『チケット』の箱。", "The 'ticket' box."]],
+    [["箱のお金は、円で、三万円だけ。", "In yen, there's only 30,000 in it."]],
+    [["あと十万円。", "100,000 to go."]],
+    [["毎日、千円入れたら、いつ？", "If I put in a thousand every day, when would that be?"], ["考えて、ちょっと怖くなった。", "I worked it out, and got a bit scared."]],
+    [["でも、毎日働いたら、できる。", "But if I work every day, I can do it."]],
+    [["母が、部屋に来た。", "Mom came into my room."]],
+    [["母|「アレックス、明日も、働くの？」", "\"Alex, are you working tomorrow too?\""]],
+    [["アレックス|「うん。明日も、次の日も。」", "\"Yeah. Tomorrow, and the day after.\""]],
+    [["母|「何のお金？」", "\"What's the money for?\""], ["アレックス|「…秘密！」", "\"…Secret!\""]],
+    [["母は、箱を見て、何も言わなかった。", "Mom looked at the box and didn't say anything."]],
+    [["母|「…じゃあ、料理は、お母さんがする。」", "\"…Then I'll do the cooking.\""], ["母|「お金、入れて。」", "\"Put the money in.\""]],
+    [["アレックス|「…ありがとう。」", "\"…Thanks.\""]],
+    [["夜、またメッセージが来た。", "That night, more messages came."]],
+    [["ユキ|「アレックス、カナダは、今、何時？」", "\"Alex, what time is it in Canada?\""]],
+    [["アレックス|「夜の十一時。東京は、午後一時でしょ？」", "\"Eleven at night. It's one in the afternoon in Tokyo, right?\""]],
+    [["ユキ|「うん。まだ寝ないの？」", "\"Yeah. Aren't you going to bed?\""], ["アレックス|「今日のお金を、箱に入れてから。」", "\"After I put today's money in the box.\""]],
+    [["ケンタ|「アレックス、秘密のお金、頑張って。」", "\"Alex, good luck with the secret money.\""]],
+    [["ユキ|「秘密？何の？」", "\"A secret? What secret?\""]],
+    [["ケンタ|「…言えない。」", "\"…Can't say.\""], ["アレックス|「ケンタ！」", "\"Kenta!\""]],
+    [["箱に、今日のお金を入れた。", "I put today's money in the box."], ["窓の外は、また雪だ。", "Outside the window, more snow."]]
+  ]
+}
