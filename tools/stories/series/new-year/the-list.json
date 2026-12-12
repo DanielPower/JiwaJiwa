@@ -1,6 +1,6 @@
 {
   "title": "The list",
-  "plot": "Yuki writes out the order for the year-end clean; Alex doesn't see the point, Kenta's room is the dirtiest and he suddenly has an errand on Saturday, and nobody lets him off.",
+  "plot": "Yuki writes out the order for the year-end clean, and Alex doesn't see the point: in Canada, the big clean comes in spring.",
   "paragraphs": [
     [["次の日の夜、ユキが、机でノートに何か書いている。", "The next night, Yuki was writing something in a notebook at the table."]],
     [["アレックス|「何、書いてるの？新しい歌？」", "\"What are you writing? A new song?\""], ["ユキ|「歌じゃない。掃除の順番。」", "\"Not a song. The order for the cleaning.\""]],
@@ -8,29 +8,6 @@
     {"note": "At the end of the year, homes, offices and schools in Japan have 大掃除, the big clean: everything gets cleaned, top to bottom, so the new year starts fresh."},
     [["ユキ|「来年を、きれいな家で始めたいから。」", "\"Because we want to start next year in a clean house.\"", {"senses": {"きれい": 2}}], ["ユキ|「窓も、机の下も、部屋の中も、全部。」", "\"The windows, under the table, inside our rooms, all of it.\""]],
     [["アレックス|「カナダでは、春に、大きい掃除をするよ。」", "\"In Canada, we do a big clean in spring.\""], ["アレックス|「冬が長いから、冬が終わったら、家を全部掃除する。」", "\"Winter's long, so when it's over, we clean the whole house.\""]],
-    [["ユキ|「じゃあ、日本は冬で、カナダは春だね。」", "\"So Japan does it in winter, and Canada in spring.\""], ["アレックス|「じゃあ、俺は、冬も春も、掃除だね。」", "\"So I get to clean in winter and in spring.\""]],
-    [["店の仕事の後で来ていたミホが、ノートを見た。", "Miho, who'd come over after work at the shop, looked at the notebook."], ["ミホ|「土曜日、朝から。窓は、アレックスとユキ。」", "\"Saturday, from the morning. Windows: Alex and Yuki.\""], ["ミホ|「…二人で、一緒に？」", "\"…The two of you, together?\""]],
-    [["ユキ|「…窓は、二人がいいの。」", "\"…Windows need two people.\""], ["ユキの顔が、また赤くなった。", "Yuki went red again."]],
-    [["ソラ|「僕は、何をしますか？」", "\"What do I do?\""], ["ユキ|「ソラとミホは、外の窓や、家の前の道。」", "\"You and Miho do the outside windows and the street in front of the house.\"", {"senses": {"前": 1}}], ["ミホ|「外！？寒いじゃん！」", "\"Outside?! But it's cold!\""]],
-    [["ソラ|「外の掃除、頑張ります！」", "\"I'll do my best outside!\""], ["ミホ|「ソラは、北海道の人だから、いいよね…」", "\"You're from Hokkaido, so you're fine…\""]],
-    [["ケンタ|「俺は？」", "\"And me?\""], ["ユキ|「ケンタは、自分の部屋。」", "\"You do your own room.\""]],
-    [["ケンタ|「俺の部屋は、いいよ。きれいだから。」", "\"My room's fine. It's clean.\"", {"senses": {"きれい": 2}}], ["ミホ|「嘘！ケンタの部屋が、この家で一番汚い！」", "\"Liar! Your room's the dirtiest in the house!\"", {"senses": {"嘘": 4}}]],
-    [["アレックス|「狭いし、汚い。」", "\"It's cramped, and it's dirty.\""], ["アレックス|「ゲームの横で寝たから、よく知ってる。」", "\"I slept next to the games, so I'd know.\""]],
-    [["ケンタ|「…ゲームは、汚くない。」", "\"…The games aren't dirty.\""], ["ミホ|「ゲームの下が、汚いの！」", "\"It's under the games that's dirty!\""]],
-    [["ケンタは、ちょっと考えてから、言った。", "Kenta thought for a moment, then said,"], ["ケンタ|「あ…俺、土曜日は、用事がある。」", "\"Oh… I've got something to do on Saturday.\""]],
-    [["ソラ|「どんな用事ですか？」", "\"What kind of errand?\""], ["ケンタ|「えっと…大事な用事。」", "\"Um… an important one.\""], ["ミホ|「ゲームでしょ。」", "\"Games, right?\""]],
-    [["ケンタ|「…掃除は、嫌だ。」", "\"…I hate cleaning.\""], ["ケンタ|「ゲームを全部出すの？大変じゃん。」", "\"Take all my games out? That's a ton of work.\""]],
-    [["ミホ|「だめ！」", "\"Nope!\""], ["ソラ|「だめです。」", "\"Nope.\""], ["アレックス|「だめ。」", "\"Nope.\""]],
-    [["ケンタ|「…みんな、怖い。」", "\"…You're all scary.\""]],
-    [["ソラ|「僕は、掃除、好きです。」", "\"I like cleaning.\""], ["ソラ|「北海道の家でも、毎日やりました。」", "\"I did it every day at home in Hokkaido, too.\""]],
-    [["ケンタ|「…ソラ、俺の部屋、やって。」", "\"…Sora, do my room.\""], ["ミホ|「だめ！自分の部屋は、自分で！」", "\"No! Your own room, yourself!\""]],
-    [["ミホは、ノートに、大きい字で書いた。", "Miho wrote in the notebook in big letters."], ["『ケンタ：自分の部屋。用事は、だめ。』", "'Kenta: his own room. No errands.'"]],
-    [["ユキ|「さあ、土曜日は、朝九時から、みんなで掃除！」", "\"Right, Saturday, we all clean, from nine in the morning!\""], ["ケンタ|「九時！？…嫌だ。」", "\"Nine?! …No way.\""]],
-    [["アレックス|「掃除は、すぐ終わる？」", "\"Will the cleaning be over quickly?\""], ["ユキ|「…夜まで。」", "\"…It goes till night.\""], ["アレックス|「夜まで！？」", "\"Till night?!\""]],
-    [["ミホ|「でも、ケンタの部屋は、終わるかな。」", "\"But will Kenta's room ever be done, I wonder.\""]],
-    [["ユキ|「掃除の後は、みんなで、店長の店に行こう。」", "\"After the cleaning, let's all go to the manager's shop.\""], ["ケンタ|「ラーメン！…じゃあ、やる。」", "\"Ramen! …Fine, I'll do it.\""]],
-    [["みんなが、笑った。", "Everyone laughed."]],
-    [["夜、アレックスは、机の横で、もう一度ノートを見た。", "That night, beside the table, Alex looked at the notebook again."], ["『窓：アレックス・ユキ』", "'Windows: Alex, Yuki.'"]],
-    [["ユキの部屋から、ベースの音が、小さく聞こえる。", "The sound of Yuki's bass came quietly from her room."], ["アレックスは、ちょっと笑った。", "Alex smiled a little.", {"senses": {"笑う": 2}}], ["土曜日が、ちょっと楽しみだ。", "He was looking forward to Saturday, a little."]]
+    [["ユキ|「じゃあ、日本は冬で、カナダは春だね。」", "\"So Japan does it in winter, and Canada in spring.\""], ["アレックス|「じゃあ、俺は、冬も春も、掃除だね。」", "\"So I get to clean in winter and in spring.\""]]
   ]
 }

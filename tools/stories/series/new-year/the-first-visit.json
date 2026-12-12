@@ -1,6 +1,6 @@
 {
   "title": "The first visit",
-  "plot": "Before dawn on the first day of the year, the house goes with Rin and Daichi to a crowded shrine; Alex has forgotten his money and Yuki lends him a coin, nobody will say what they wished for, and the sun comes up as they wish each other a happy new year.",
+  "plot": "Before dawn on the first day of the year, Daichi and Rin wake the house, and they all take the train to a crowded shrine to make the year's first wish.",
   "readings": {"家": "うち"},
   "paragraphs": [
     [["今年の、最初の朝。", "The first morning of the year."], ["外は、まだ夜だ。", "Outside, it was still night."]],
@@ -12,27 +12,6 @@
     [["氷川神社の前には、夜から、人がたくさん並んでいる。", "Lots of people had been lined up in front of the shrine since the night before.", {"senses": {"前": 1}}], ["男の人も、女の人も、小さい子供も、若い人も、静かに待っている。", "Men, women, little children, young people, all waiting quietly."], ["道の横には、祭りみたいに、小さい店が並んでいる。", "Along the path, little stalls were lined up, like at a festival."]],
     [["ケンタ|「あ、店！何か食べたい！」", "\"Oh, stalls! I want something to eat!\""], ["ミホ|「お願いの後で！」", "\"After the wish!\"", {"senses": {"お願い": "wish"}}]],
     [["アレックス|「すごい人だね。みんな、何を待ってるの？」", "\"So many people. What's everyone waiting for?\""], ["ソラ|「みんな、今年の最初のお願いをするんです。」", "\"Everyone's making the first wish of the year.\"", {"senses": {"お願い": "wish"}}]],
-    {"note": "初詣 is the year's first visit to a shrine, often in the first hours of January 1. You toss a coin into the offering box, bow twice, clap twice, make a wish, and bow once more."},
-    [["風が、すごく冷たい。", "The wind was freezing."], ["アレックスは、コートの中で、小さくなった。", "Alex hunched down into his coat."]],
-    [["ユキ|「カナダの人なのに、寒いの？」", "\"You're from Canada, and you're cold?\""], ["アレックス|「カナダの風と、違うんだ。」", "\"It's a different wind from Canada's.\""]],
-    [["ソラ|「北海道では、雪の中で並びます。」", "\"In Hokkaido, you line up in the snow.\""], ["ケンタ|「寒い…家に帰りたい…」", "\"So cold… I want to go home…\""]],
-    [["リン|「…ユキ、アレックスさんと、どう？」", "\"…Yuki, how are things with Alex?\""], ["ユキ|「…どうって？」", "\"…How are what?\""], ["リン|「…何も。」", "\"…Nothing.\""]],
-    [["一時間くらい並んで、やっと前に来た。", "After about an hour in line, they finally reached the front.", {"senses": {"時間": 2, "前": 3}}], ["前には、古くて大きな建物があって、その前に、大きな箱がある。", "In front of them stood a big old building, and in front of that, a big box.", {"senses": {"前": 1}}]],
-    [["ソラ|「この箱に、お金を入れます。」", "\"You put money in this box.\""]],
-    [["アレックス|「…あ。」", "\"…Oh.\""], ["アレックス|「お金、家に忘れた。」", "\"I left my money at home.\""]],
-    [["ユキは、何も言わないで、アレックスにお金を貸した。", "Without a word, Yuki lent Alex a coin."], ["小さくて、軽いお金だ。", "A small, light coin."]],
-    [["アレックス|「ありがとう。」", "\"Thanks.\""], ["アレックス|「また、箱にお金を入れるね。」", "\"Me, putting money in a box again.\""], ["アレックス|「カナダの、チケットの箱みたいだ。」", "\"Like my ticket box back in Canada.\""], ["ユキは、ちょっと笑った。", "Yuki smiled a little.", {"senses": {"笑う": 2}}]],
-    [["みんなで、箱にお金を入れて、お願いをした。", "They all put their coins in the box and made their wishes.", {"senses": {"お願い": "wish"}}], ["静かな時間だ。", "A quiet moment."]],
-    [["それから、ダイチが大きな声で聞いた。", "Then Daichi asked loudly,", {"senses": {"聞く": 3}}], ["ダイチ|「何をお願いした？俺は、三つ！」", "\"What did you wish for? I made three!\"", {"senses": {"お願いした": "wish"}}]],
-    [["リン|「…多い。私は、言わない。」", "\"…That's a lot. I'm not telling.\""], ["ケンタ|「俺は、肉。」", "\"Meat.\""], ["ミホ|「ケンタ、いつも肉じゃん！お願いの意味がない！」", "\"It's always meat with you, Kenta! That's not what a wish is for!\"", {"senses": {"お願い": "wish"}}]],
-    [["ダイチ|「アレックスさんは？」", "\"Alex?\""], ["アレックス|「…秘密。」", "\"…It's a secret.\""]],
-    [["ダイチ|「ユキは？」", "\"Yuki?\""], ["ユキ|「…私も、秘密。」", "\"…Mine's a secret too.\""], ["ユキ|「大切なお願いだから。」", "\"It's a precious wish.\"", {"senses": {"お願い": "wish"}}]],
-    [["その時、空が、ちょっと白くなった。", "Just then, the sky turned a little white."], ["今年の、最初の朝だ。", "The first morning of the year."]],
-    [["ダイチ|「あけましておめでとう！」", "\"Happy New Year!\""], ["ソラ|「あけましておめでとうございます！」", "\"Happy New Year!\""]],
-    [["アレックス|「…あけましておめでとう、ユキ。」", "\"…Happy New Year, Yuki.\""], ["ユキ|「…あけましておめでとう。」", "\"…Happy New Year.\""]],
-    [["家に帰る電車で、みんな、また寝た。", "On the train home, everyone fell asleep again."], ["アレックスとユキだけ、起きている。", "Only Alex and Yuki were awake."]],
-    [["アレックス|「ユキのお願い、やっぱり秘密？」", "\"Your wish is really a secret?\"", {"senses": {"お願い": "wish"}}], ["ユキ|「秘密。」", "\"A secret.\""], ["ユキ|「アレックスのも、秘密でしょ。」", "\"So is yours, isn't it?\""]],
-    [["アレックス|「…うん。」", "\"…Yeah.\""], ["二人は、ちょっと笑った。", "They both smiled a little.", {"senses": {"笑う": 2}}]],
-    [["風は、まだ冷たい。", "The wind was still cold."], ["でも、今年の最初の空は、きれいだ。", "But the year's first sky was beautiful."], ["ユキは、アレックスの横で、窓の外を見て、笑っている。", "Beside Alex, Yuki was looking out the window, smiling.", {"senses": {"笑う": 2}}]]
+    {"note": "初詣 is the year's first visit to a shrine, often in the first hours of January 1. You toss a coin into the offering box, bow twice, clap twice, make a wish, and bow once more."}
   ]
 }

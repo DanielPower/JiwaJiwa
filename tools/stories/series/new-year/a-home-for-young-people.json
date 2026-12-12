@@ -1,0 +1,18 @@
+{
+  "title": "A home for young people",
+  "plot": "Kimura-san tells them why he made his parents' house a home for young people, and shows Alex how to close the old window.",
+  "split_from": "the-owner",
+  "senses": {"大切": 2},
+  "paragraphs": [
+    [["みんなが、窓の外を見た。", "They all looked out the window."], ["隣の庭は、冬で、静かだ。", "The garden next door lay quiet in the winter."]],
+    [["木村さん|「両親が死んで、この家には、誰もいなくなった。」", "\"When my parents died, there was no one left in this house.\""], ["木村さん|「でも、ホテルや会社には、したくなかった。」", "\"But I didn't want it to become a hotel or an office.\""], ["木村さん|「若い人が住む家に、したかったんだ。」", "\"I wanted it to be a home for young people.\""]],
+    [["木村さん|「だから、ここは、みんなの家だ。」", "\"So it's your home now.\""], ["木村さん|「僕の、大切な家だよ。」", "\"And my precious house.\""]],
+    [["みんな、ちょっと静かになった。", "Everyone went a little quiet."]],
+    [["ユキ|「…先生、ありがとう。」", "\"…Thank you, Sensei.\""], ["ユキ|「私たちも、この家、大好きです。」", "\"We love this house too.\""]],
+    [["木村さん|「うん、知ってる。」", "\"I know.\""], ["木村さん|「窓が、いつもきれいだからね。」", "\"The windows are always clean.\"", {"senses": {"きれい": 2}}]],
+    [["木村さんは、帰る前に、アレックスに言った。", "Before he left, Kimura-san said to Alex,"], ["木村さん|「窓を閉める時も、同じだよ。」", "\"Closing it works the same way.\""]],
+    [["アレックス|「最初に、上を押して…」", "\"First push the top…\""], ["木村さん|「そう。上手だね。」", "\"That's it. Well done.\""]],
+    [["木村さんは、隣の家に、ゆっくり帰った。", "Kimura-san made his way slowly back next door."], ["アレックスは、古い窓を見た。", "Alex looked at the old window."], ["古いけど、すごくきれいな窓だ。", "Old, but really clean.", {"senses": {"きれい": 2}}]],
+    [["ユキ|「木村さんの庭は、春に、すごくきれいなの。」", "\"Kimura-san's garden is really pretty in spring.\""], ["アレックス|「春も、来たいな。」", "\"I'd like to come in spring too.\""], ["ユキ|「…うん。」", "\"…Yeah.\""]]
+  ]
+}

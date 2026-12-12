@@ -1,0 +1,18 @@
+{
+  "title": "Before games",
+  "plot": "Kenta puts the letter away, tidies a little, and says he'll call his parents tonight, before games. The game boxes go back in the box.",
+  "split_from": "kentas-box",
+  "paragraphs": [
+    [["ケンタは、手紙を、もう一度ゆっくり最後まで読んで、窓の外を見た。", "Kenta read the letter again, slowly, all the way to the end, and looked out the window."]],
+    [["部屋の外から、掃除をしているみんなの声が聞こえる。", "He could hear everyone cleaning outside his room."], ["ユキとアレックスが、何かで笑っている。", "Yuki and Alex were laughing about something."]],
+    [["ケンタは、ちょっと笑った。", "Kenta smiled a little.", {"senses": {"笑う": 2}}], ["友達は、ちゃんとできた。", "He'd made friends, all right."]],
+    [["ケンタは、手紙を、また、ゆっくり箱に入れた。", "Kenta slowly put the letter back in the box."], ["それから、ゲームの箱を、全部出した。", "Then he took out all the game boxes."]],
+    [["ちょっとして、アレックスが戻った。", "A little later, Alex came back."], ["ケンタの部屋は、前より、ちょっときれいになっている。", "Kenta's room was a little cleaner than before.", {"senses": {"きれい": 2}}]],
+    [["アレックス|「…ケンタ、大丈夫？」", "\"…Kenta, you OK?\""], ["ケンタ|「うん、もう大丈夫。」", "\"Yeah, I'm fine now.\""]],
+    [["ケンタ|「アレックス、今夜、両親に電話する。」", "\"Alex, I'm going to call my parents tonight.\""], ["ケンタ|「…ゲームの前に。」", "\"…Before games.\""], ["アレックス|「…うん、いいね。」", "\"…Yeah. Good.\""]],
+    [["ユキが、部屋の前に来た。", "Yuki came to the door.", {"senses": {"前": 1}}], ["ユキ|「ケンタ、掃除、終わった？」", "\"Kenta, done cleaning?\""]],
+    [["ケンタ|「まだ。」", "\"Not yet.\""], ["ケンタ|「…ユキ、窓の洗い方、教えて。」", "\"…Yuki, show me how to wash a window.\""]],
+    [["ユキ|「…ケンタも？」", "\"…You too?\""], ["ケンタは、アレックスを見て、笑った。", "Kenta looked at Alex and grinned.", {"senses": {"笑う": 2}}]],
+    [["ケンタ|「でも、ゲームの箱は、また箱に入れる。」", "\"But the game boxes are going back in the box.\""], ["アレックス|「…やっぱり。」", "\"…Figures.\""]]
+  ]
+}
