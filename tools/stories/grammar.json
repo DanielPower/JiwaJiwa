@@ -116,9 +116,9 @@
   },
   {
     "id": "no", "title": "の", "title_en": "'s, of", "points": ["no"],
-    "summary": "の joins two nouns, like 's or \"of\": アレックスの部屋, Alex's room.",
+    "summary": "の joins two nouns, like 's or \"of\": ユキの部屋, Yuki's room.",
     "parts": [
-      ["アレックスの部屋。", "Alex's room."],
+      ["ここ、ユキの部屋？", "Is this Yuki's room?"],
       "The first noun owns or describes the second.",
       ["ここのコンビニ。", "The konbini here."],
       "ここ works like a noun in Japanese, \"this place\", so it takes の too."

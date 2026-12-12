@@ -52,7 +52,7 @@ Day 4
     Home: next Arrival 10 · Yuki (0 new words) · or review 2 due
     Read Arrival 10 · Yuki (arrival/yuki): 0 new cards; furigana on 1 of 9
     Home: next Arrival 11 · The room (0 new words)
-    Read Arrival 11 · The room (arrival/the-room): 0 new cards; furigana on 0 of 7
+    Read Arrival 11 · The room (arrival/the-room): 0 new cards; furigana on 0 of 6
     Home: next Arrival 12 · Wrong room (0 new words)
     Read Arrival 12 · Wrong room (wrong-room/wrong-room): 0 new cards; furigana on 0 of 6
     Home: next Arrival 13 · Hungry (1 new word)

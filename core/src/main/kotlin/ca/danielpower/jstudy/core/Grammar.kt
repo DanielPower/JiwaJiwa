@@ -230,8 +230,8 @@ internal object Grammar {
         )
         point(
             "no", "の", 5, "'s, of",
-            "Links two nouns: the first describes the second, often as owner (アレックスの部屋, Alex's room) or kind (日本のビル, Japanese buildings). In a description before a noun it can say who or what it's about, as が would: 人の多い駅, a station with lots of people.",
-            "ここ、アレックスの部屋。", "This one's Alex's room.",
+            "Links two nouns: the first describes the second, often as owner (ユキの部屋, Yuki's room) or kind (日本のビル, Japanese buildings). In a description before a noun it can say who or what it's about, as が would: 人の多い駅, a station with lots of people.",
+            "ここ、ユキの部屋？", "Is this Yuki's room?",
             listOf(particle("の", pos2 = "連体化")),
             // The の of ソラの笑う声, standing for が.
             listOf(particle("の", pos2 = "格助詞")),
