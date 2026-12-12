@@ -34,6 +34,8 @@ data class SimConfig(
     val readRight: Boolean = false,
     /** With [readRight]: only cards due within this many days (0: any). */
     val readRightWithin: Int = 0,
+    /** Reading as review as PR #1881 builds it: Reviewer.readCredits and readCredit, in place of [readRight]'s rule. */
+    val built: Boolean = false,
     /** Lever: the E→J card unlocks at this mastery (40 today). */
     val productionAt: Int = 40,
     /** Lever: cards whose stability before the answer is under [earlyUpTo] days are scheduled at this retention. */
@@ -72,6 +74,7 @@ data class SimConfig(
                 fun num(prefix: String) = p.removePrefix(prefix).toDouble()
                 c = when {
                     p == "rr" -> c.copy(readRight = true)
+                    p == "built" -> c.copy(built = true)
                     p.startsWith("rrw") -> c.copy(readRight = true, readRightWithin = num("rrw").toInt())
                     p.startsWith("pa") -> c.copy(productionAt = num("pa").toInt())
                     p.startsWith("er") -> c.copy(earlyRetention = num("er"))
@@ -470,7 +473,9 @@ class ReplaySim(val cfg: SimConfig, val dir: File) {
         val before = prog(shown.wordId)
         val recognition = if (cfg.seedFirstRight && shown.direction == Direction.PRODUCTION && shown.state == CardState.NEW) rec(shown.wordId) else null
         val r = if ((shown.stability ?: 0.0) < cfg.earlyUpTo && cfg.earlyRetention != 0.9) early else reviewer
-        val a = r.answer(shown, before, correct, t, random, recognition = recognition)
+        // The front hides the reading from known on, as the app's card does, so that answer is bare (it lets a held reading go).
+        val bare = shown.direction == Direction.RECOGNITION && before.mastery >= MasteryRules.HIDE_AT
+        val a = r.answer(shown, before, correct, t, random, recognition = recognition, bare = bare)
         put(a.card)
         progress[shown.wordId] = a.progress
         row.answers++
@@ -500,7 +505,7 @@ class ReplaySim(val cfg: SimConfig, val dir: File) {
         return cards[a.card.id]!!
     }
 
-    /** After an answer or read that may unlock the E→J card ([Reviewer.grade]'s unlock at 40): the lever's own threshold. */
+    /** After an answer or read that may unlock the E→J card (at [MasteryRules.PRODUCTION_AT] as built): a lower lever threshold can't bring it earlier. */
     private fun unlocked(p: WordProgress, word: Long, unlockedNow: Boolean) {
         if (!unlockedNow) return
         if (p.mastery < cfg.productionAt) {
@@ -546,7 +551,13 @@ class ReplaySim(val cfg: SimConfig, val dir: File) {
             val card = rec(w) ?: continue
             if (tapped) continue
             val before = prog(w)
-            if (cfg.readRight && card.state == CardState.REVIEW && clock.dayOf(card.lastReviewAt ?: 0) < today &&
+            if (cfg.built && reviewer.readCredits(card, t, tapped = false)) {
+                val a = reviewer.readCredit(card, before, t, random)
+                put(a.card)
+                progress[w] = a.progress
+                row.readRights++
+                unlocked(a.progress, w, a.unlockedProduction)
+            } else if (!cfg.built && cfg.readRight && card.state == CardState.REVIEW && clock.dayOf(card.lastReviewAt ?: 0) < today &&
                 (cfg.readRightWithin == 0 || card.dueAt < clock.startOf(today + cfg.readRightWithin + 1))
             ) {
                 val r = if ((card.stability ?: 0.0) < cfg.earlyUpTo && cfg.earlyRetention != 0.9) early else reviewer
