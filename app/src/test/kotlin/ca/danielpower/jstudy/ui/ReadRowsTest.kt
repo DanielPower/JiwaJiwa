@@ -323,6 +323,11 @@ class ReadRowsTest {
         // Opened, each has its line again.
         val open = readRows(state, false, false, LibraryView(open = setOf(LibraryFold.ABOVE))).map { it.key }
         assertEquals(listOf("fold:ABOVE", "above:rush", "above:off", "above:wait"), open.takeLast(4))
+
+        // One alone is the Library's one story, a line of its own, never a fold of one.
+        val one = state.copy(path = listOf(share, rush), nothingNew = listOf(rush.chapters[0]))
+        assertEquals(listOf("label:Library", "picks", "above:rush"), keys(one).takeLast(3))
+        assertTrue(readRows(one, false, false).filterIsInstance<ReadRow.Fold>().none { it.kind == LibraryFold.ABOVE })
     }
 
     @Test
