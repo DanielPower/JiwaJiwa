@@ -1,0 +1,15 @@
+{
+  "title": "Not a town",
+  "plot": "Kenta's mother calls back, glad he's coming. Then Kenta admits his town is really a village up in the hills, without even a convenience store.",
+  "split_from": "what-to-bring",
+  "meets": [
+    {"name": "ケンタの母", "about": "Kenta's mother, late fifties; warm, talks fast, and keeps count of how rarely Kenta calls", "voice": "woman", "pitch": 0.95}
+  ],
+  "paragraphs": [
+    [["家に戻ったら、ケンタのスマホに、電話が来た。", "Back at the house, Kenta's phone rang."]],
+    [["ケンタの母|「ケンタ？本当に、帰ってくるの？」", "\"Kenta? Are you really coming home?\""], ["ケンタ|「うん。友達の車で、帰る。」", "\"Yeah. A friend's driving me.\""], ["ケンタの母|「お父さんにも、昨日、もう言ったよ。何も言わなかったけど、うれしいんだよ。」", "\"I told your father yesterday. He didn't say anything, but he's happy.\""]],
+    [["ケンタの母|「今年、電話、一回だけだったね。」", "\"You only called once this year, you know.\""], ["ケンタ|「…ごめん。」", "\"…Sorry.\""], ["ケンタの母|「お父さんは、毎日、家で、ずっとテレビを見てるよ。」", "\"Your father sits at home watching TV all day.\""], ["ケンタ|「…父が、テレビ？」", "\"…Dad? Watching TV?\""], ["ケンタの母|「いいの、いいの。じゃあ、待ってるね！」", "\"Never mind, never mind. We'll be waiting!\""]],
+    [["電話が終わって、ソラが聞いた。", "When the call was over, Sora asked:", {"senses": {"聞く": 3}}], ["ソラ|「ケンタさんの町は、どんな町ですか？」", "\"What's your town like, Kenta?\""]],
+    [["ケンタ|「…町じゃない。村。」", "\"…It's not a town. It's a village.\""], ["ケンタ|「山の上の、小さい村だよ。コンビニも、ない。」", "\"A little village up in the hills. There isn't even a convenience store.\""], ["ユキ|「コンビニが、ない！」", "\"No convenience store!\""], ["ソラ|「北海道の僕の町も小さいですが、コンビニは、ありますよ。」", "\"My town in Hokkaido is small too, but it has a convenience store.\""]]
+  ]
+}

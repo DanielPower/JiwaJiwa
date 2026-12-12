@@ -1,0 +1,11 @@
+{
+  "title": "Sweets from the station",
+  "plot": "Kenta's father is lying down in his room with his bad leg. Yuki gives his mother the sweets from the station, and she hurries off to make dinner. Kenta says his father hardly talks at all.",
+  "split_from": "the-gate",
+  "paragraphs": [
+    [["家の中から、テレビの音が聞こえる。", "They could hear a TV somewhere in the house."], ["ケンタの母|「お父さんは、部屋で寝てるよ。足が、まだ痛いみたい。」", "\"Your father's lying down in his room. His leg still hurts, it seems.\"", {"senses": {"足": 2}}], ["ケンタの母|「後で、会ってあげてね。」", "\"Go and see him later.\""]],
+    [["ケンタ|「…うん。後で。」", "\"…Yeah. Later.\""], ["ケンタは、家の中を、少しだけ見た。", "Kenta glanced down the hall."]],
+    [["ユキは、駅で買った箱を出した。", "Yuki took out the box they'd bought at the station."], ["ユキ|「あの、これ、みなさんで食べてください。お菓子です。」", "\"Um, these are for all of you. Some sweets.\""], ["ケンタの母|「ありがとう！甘い物、大好き！」", "\"Thank you! I love sweets!\""], ["ケンタの母|「お腹すいたでしょう。すぐ、ご飯にするね。」", "\"You must be hungry. I'll get dinner on.\""]],
+    [["ケンタの母は、家の中に、走っていった。", "Kenta's mother hurried off into the house."], ["ソラ|「ケンタさんのお母さん、元気ですね。」", "\"Your mom has so much energy.\"", {"senses": {"元気": 1}}], ["ケンタ|「うん。昔から、ずっとあれ。」", "\"Yeah. She's always been like that.\""], ["ケンタ|「父は、全然話さない人だけど。」", "\"Dad hardly talks at all, though.\""]]
+  ]
+}

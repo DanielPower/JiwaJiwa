@@ -1,0 +1,11 @@
+{
+  "title": "One lit window",
+  "plot": "Only one window is lit below: their father's room. He never talks about Kenta, Tetsu says, but when a picture of him comes, he looks at it for a long time. Go and see him tomorrow.",
+  "split_from": "when-summer-comes",
+  "paragraphs": [
+    [["ケンタは、下の家を見た。", "Kenta looked down at the house."], ["一つの窓だけ、明るい。", "Only one window was lit."], ["ケンタ|「…父の部屋。」", "\"…Dad's room.\""], ["ケンタ|「父の足、どう？」", "\"How's Dad's leg?\"", {"senses": {"足": 2}}], ["テツ|「歩けるけど、運転は、まだだめだって。だから、毎日、怒ってる。」", "\"He can walk, but he's not allowed to drive yet. So he's in a mood every day.\""]],
+    [["テツ|「父は、ケンタの話は、全然しない。」", "\"Dad never talks about you.\"", {"senses": {"話": 1}}], ["テツ|「でも、ケンタの写真が来ると、ずっと見てるよ。」", "\"But when a picture of you comes, he looks at it for ages.\""], ["ケンタは、何も言わなかった。", "Kenta didn't say anything."], ["テツ|「母も、毎日、ケンタの話をしてたよ。電話、もっとしてあげて。」", "\"Mom talked about you every day, too. Call her more.\"", {"senses": {"話": 1}}], ["ケンタ|「…うん。」", "\"…Yeah.\""]],
+    [["下から、ケンタの母の声が聞こえた。", "From below came Kenta's mother's voice."], ["ケンタの母|「ご飯よ！」", "\"Dinner!\""], ["テツ|「もうすぐ暗くなる。道が危ないから、帰ろう。」", "\"It'll be dark soon. The path gets dangerous, so let's head back.\""], ["テツ|「明日は、父の部屋にも、行ってあげて。」", "\"And go see Dad tomorrow.\""], ["ケンタ|「…わかってる。行かなきゃって、思ってる。」", "\"…I know. I know I need to.\""]],
+    [["ケンタは、最後に、もう一回、村を見た。", "Kenta took one last look at the village."], ["それから、兄の後ろを、ゆっくり歩いていった。", "Then he walked slowly down behind his brother."]]
+  ]
+}

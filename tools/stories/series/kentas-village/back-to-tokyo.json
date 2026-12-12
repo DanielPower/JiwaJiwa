@@ -1,0 +1,12 @@
+{
+  "title": "Back to Tokyo",
+  "plot": "On the road back to Tokyo, Sora can dance a little now, and Kenta thinks he might visit the grave next year. He finds the old photo in his pocket and falls asleep with it in the back seat, as he did in his father's car.",
+  "split_from": "the-back-seat",
+  "senses": {"付ける": 13},
+  "paragraphs": [
+    [["車は、東京に走っていった。", "The car headed off toward Tokyo.", {"senses": {"走る": 2}}], ["ソラ|「みんな、優しかったですね。マイクのあの方も。」", "\"Everyone was so kind. Even the man with the microphone.\""], ["ソラ|「村の人が、何人も、踊り方を教えてくれました。」", "\"So many people showed me how to dance.\""], ["ソラ|「最後は、少しだけ、踊れるようになりました。」", "\"By the end, I could dance a little.\""], ["ケンタ|「ソラ、鼻、まだ赤いじゃん。」", "\"Sora, your nose is still red.\""], ["ソラ|「はい。でも、楽しかったです。」", "\"Yes. But it was worth it.\""], ["ユキ|「また、みんなで踊りたいね。」", "\"I want to dance with everyone again.\""], ["ソラ|「次は、ケンタさんのお姉さんにも、会いたいです。」", "\"Next time, I'd like to meet your sister too.\""]],
+    [["ケンタ|「…来年も、墓に、行こうかな。」", "\"…Maybe I'll go to the grave next year too.\""]],
+    [["ケンタは、ポケットに手を入れた。", "Kenta put his hand in his pocket."], ["あの映画の日の写真だ。", "It was the photo from the movie day."], ["ケンタ|「村と東京の間、思ったより、近いな。」", "\"The village isn't as far from Tokyo as I thought.\""]],
+    [["少しして、後ろが、静かになった。", "After a while, the back seat went quiet."], ["ケンタは、写真を手に、寝ていた。", "Kenta was asleep, the photo in his hand."], ["ユキは、音楽を付けないで、静かに運転した。", "Yuki left the music off and drove gently."], ["子供の頃の、父の車と、同じように。", "Just like his father's car, when he was a boy."]]
+  ]
+}

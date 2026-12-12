@@ -1,0 +1,11 @@
+{
+  "title": "Animals at night",
+  "plot": "Animals come down from the hill at night, his father says. Then the news comes on, and he tells Kenta what the woman on TV said: drink enough water. He asks if it was Yuki who drove, and would like to meet her.",
+  "split_from": "dad",
+  "paragraphs": [
+    [["窓の外に、山が見える。", "Through the window, they could see the hill."], ["ケンタの父|「夜になると、山から、動物が来る。」", "\"At night, animals come down from the hill.\""], ["ケンタ|「動物？」", "\"Animals?\""], ["ケンタの父|「庭まで来る。昨日の夜も、来た。ここから、毎晩、見てる。」", "\"Right into the yard. One came last night too. I watch them from here every night.\""], ["ケンタ|「子供の頃、兄と、夜の庭で待ったよね。」", "\"When I was a kid, I used to wait out in the yard at night with Tetsu.\""], ["ケンタの父|「ケンタは、いつも、すぐ寝た。」", "\"And you always fell asleep right away.\""]],
+    [["また、二人は、何も話さなかった。", "Again, neither of them spoke."], ["テレビで、ニュースが始まった。", "The news came on the TV."], ["ニュースの女の人|「今日も、暑い一日でした。水を、ちゃんと飲んでください。」", "\"Another hot day today. Be sure to drink enough water.\""], ["ケンタの父|「…東京も、暑いのか。」", "\"…Is it hot in Tokyo too?\""], ["ケンタ|「うん。毎日、すごく暑い。」", "\"Yeah. Really hot, every day.\""], ["ケンタの父|「水は、ちゃんと飲んでるか。」", "\"Are you drinking enough water?\""], ["ケンタ|「…飲んでる。」", "\"…I am.\""], ["ケンタの父|「村の水のほうが、おいしいけどな。」", "\"The water's better here, mind you.\""], ["ケンタ|「…知ってる。」", "\"…I know.\""]],
+    [["ケンタは、少しだけ笑った。", "Kenta smiled, just a little.", {"senses": {"笑う": 2}}], ["父も、ニュースの女の人と、同じ話をした。", "Dad had said the same thing as the woman on the news.", {"senses": {"話": 1}}]],
+    [["テレビを見ていた父が、小さい声で言った。", "His father, still watching the TV, said quietly:"], ["ケンタの父|「…ここまでの運転は、ユキさんか。」", "\"…So Yuki drove you up here?\""], ["ケンタ|「うん。免許の話、したでしょ。」", "\"Yeah. I told you about her license, remember?\"", {"senses": {"話": 1}}], ["ケンタ|「東京から、ずっと運転してくれた。」", "\"She drove the whole way from Tokyo.\""], ["ケンタの父|「…若葉マークの。そうか。会ってみたいな。」", "\"…The one with the beginner's mark. I see. I'd like to meet her.\""]]
+  ]
+}

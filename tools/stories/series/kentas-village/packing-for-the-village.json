@@ -1,0 +1,14 @@
+{
+  "title": "Packing for the village",
+  "plot": "That night they pack: Sora's camera, drinks for the road, and something sweet for Kenta's mother. Before bed, his sister writes: talk to Dad properly.",
+  "split_from": "what-to-bring",
+  "paragraphs": [
+    [["その夜、みんなで、旅行の準備をした。", "That night, they all got ready for the trip."], ["ソラ|「カメラ、持っていきます！村の写真、たくさん撮りたいです。」", "\"I'm bringing my camera! I want to take lots of pictures of the village.\""], ["ソラ|「ケンタさんの子供のときの写真も、見たいです。」", "\"I want to see pictures of you as a kid, too.\""], ["ケンタ|「…それは、だめ。」", "\"…No way.\""]],
+    [["ユキ|「道が長いから、水と飲み物も、買っていこう。」", "\"It's a long drive, so let's pick up water and drinks on the way.\""], ["ケンタ|「…俺は、車で、ゲームをしてる。」", "\"…I'll be in the car, playing games.\""], ["ユキ|「ケンタは、後ろで寝るでしょ。」", "\"You'll be asleep in the back.\""]],
+    [["ソラ|「ケンタさん、服は？」", "\"Kenta, what about clothes?\""], ["ケンタ|「…あ。」", "\"…Oh.\""]],
+    [["ユキ|「ケンタのお母さんに、何か持っていかない？」", "\"Shouldn't we bring your mom something?\""], ["ケンタ|「…母は、甘い物が好き。」", "\"…She likes sweets.\""], ["ユキ|「じゃあ、明日の朝、駅の店で、買っておこう。」", "\"Then let's get some at the station shop tomorrow morning.\""]],
+    [["ソラは、カメラを箱に入れて、また出した。", "Sora put his camera in a box, then took it out again."], ["ソラ|「やっぱり、カメラは、手で持ちます。」", "\"Actually, I'll carry the camera myself.\""]],
+    [["ケンタは、窓から、夜の空を見た。", "Kenta looked out the window at the night sky."], ["ケンタ|「村の夜は、もっと暗いよ。空が、すごくきれいなんだ。」", "\"Nights in the village are much darker. The sky's really beautiful.\""], ["ユキ|「楽しみだね。」", "\"I can't wait.\""]],
+    [["寝る前に、姉から、メッセージが来た。", "Before bed, a message came from his sister."], ["「お父さんと、ちゃんと話してね。写真も、たくさん送って！」", "\"Talk to Dad properly, okay? And send lots of pictures!\""]]
+  ]
+}

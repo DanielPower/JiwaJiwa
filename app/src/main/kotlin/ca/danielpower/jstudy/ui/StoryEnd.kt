@@ -312,13 +312,14 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
 
 /**
  * The head of the end page that finishes the foundation (#1486), said that once: a 済 seal, "N5 stories done" in
- * the pine of things finished, and what you read to get there. The seal sits beside the title, and above it at
- * large text, where the title needs the whole width; it's a mark, so it doesn't grow with the text.
+ * the pine of things finished, and what you read to get there. The seal sits beside the title, at large text a
+ * little smaller: above it, it pushed the line under the title past the fold when Review leads in two lines (#1747).
+ * It's a mark, so it doesn't grow with the text.
  */
 @Composable
 internal fun FoundationDoneHeading(done: FoundationDone, modifier: Modifier = Modifier) {
     val large = largeText()
-    val size = if (large) 56.dp else 64.dp
+    val size = if (large) 48.dp else 64.dp
     val kanji = with(LocalDensity.current) { (size * 0.6f).toSp() }
     // A line no taller than the seal, so the kanji sits in its middle.
     @Composable fun Seal() = DoneSeal(size, kanji, Modifier.rotate(-6f), line = 1.2.em)
@@ -330,14 +331,9 @@ internal fun FoundationDoneHeading(done: FoundationDone, modifier: Modifier = Mo
         color = MaterialTheme.washi.pine,
     )
     Column(modifier.testTag(END_FOUNDATION), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (large) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (large) 12.dp else 16.dp)) {
             Seal()
-            Title()
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Seal()
-                Title(Modifier.weight(1f))
-            }
+            Title(Modifier.weight(1f))
         }
         Text(done.line, style = MaterialTheme.typography.bodyLarge)
     }

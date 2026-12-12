@@ -1,0 +1,10 @@
+{
+  "title": "The grave on the hill",
+  "plot": "The family climbs to the grave on the hill with flowers, Kenta's father holding his hand. His father tells the grave that Kenta has come home, then takes an old photo from his pocket.",
+  "split_from": "the-grave-on-the-hill",
+  "paragraphs": [
+    [["昼の前に、みんなで、山の上の墓に登った。", "Before noon, they all climbed to the grave on the hill."], ["ケンタの母は、きれいな花を持っている。", "Kenta's mother carried pretty flowers."], ["ケンタの父|「…俺も、行く。」", "\"…I'm coming too.\""], ["ケンタは、父の手を取って、ゆっくり登った。", "Kenta took his father's hand, and they climbed slowly."]],
+    [["山の上に、古い墓が並んでいる。", "Old graves stood in rows on the hill."], ["テツが、墓を水で洗った。", "Tetsu washed the grave with water."], ["ケンタの母が、花を置いた。", "Kenta's mother laid the flowers."], ["みんな、静かに、墓の前に立った。", "They all stood quietly in front of it.", {"senses": {"前": 1}}], ["父が、墓に、小さい声で言った。", "Kenta's father spoke to the grave, quietly."], ["ケンタの父|「…ケンタが、帰ってきたよ。」", "\"…Kenta's come home.\""]],
+    [["それから、父は、服のポケットに、手を入れた。", "Then his father put a hand in his pocket."], ["ケンタの父|「…ポケットに、写真がある。」", "\"…There's a photo in my pocket.\""], ["父は、ポケットから、古い写真を出した。", "He took out an old photo."]]
+  ]
+}

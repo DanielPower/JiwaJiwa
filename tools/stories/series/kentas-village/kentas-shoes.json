@@ -1,0 +1,15 @@
+{
+  "title": "Kenta's shoes",
+  "plot": "Kenta's mother runs out to welcome them, talking fast. Shoes come off in the entryway, and Kenta's are as messy as when he was a boy.",
+  "split_from": "the-gate",
+  "senses": {"いらっしゃい": 2},
+  "paragraphs": [
+    [["そのとき、門の中から、女の人が走ってきた。", "Just then, a woman came running out through the gate."], ["ケンタの母|「ケンタ！おかえり！」", "\"Kenta! Welcome home!\""], ["ケンタ|「…ただいま。」", "\"…I'm home.\""]],
+    [["ケンタの母は、ユキとソラを見て、笑った。", "Kenta's mother looked at Yuki and Sora and smiled.", {"senses": {"笑う": 2}}], ["ケンタの母|「いらっしゃい！遠かったでしょう。」", "\"Welcome! What a long way you've come.\""], ["ユキ|「はじめまして。ユキです。」", "\"Nice to meet you. I'm Yuki.\""], ["ソラ|「はじめまして。ソラです。よろしくお願いします。」", "\"Nice to meet you. I'm Sora.\""]],
+    [["ケンタの母|「運転は、ユキさん？東京から、一人で？すごいね！」", "\"You drove, Yuki? All the way from Tokyo, by yourself? Amazing!\""], ["ケンタの母|「ソラさんは、写真の人ね。ケンタの写真で、見たことがあるよ。」", "\"And Sora, you're the one in the photos. I've seen you in Kenta's pictures.\""], ["ケンタの母|「ケンタは、電話は全然しないけど、写真は、ときどき送ってくれるの。」", "\"Kenta never calls, but he sends me a picture now and then.\""]],
+    [["ケンタ|「…話が、長いよ。」", "\"…You're going on and on, Mom.\"", {"senses": {"話": 1}}], ["ケンタの母|「ごめん、ごめん。さあ、入って、入って！」", "\"Sorry, sorry. Come in, come in!\""]],
+    [["玄関は、広くて、少し暗い。", "The entryway was wide and a little dark."], ["古い靴が、たくさん並んでいる。", "Lots of old shoes stood in a row."], ["ケンタの母|「靴は、ここで脱いでね。」", "\"Take your shoes off here.\""]],
+    [["ソラは、靴を脱いで、きれいに並べた。", "Sora took off his shoes and lined them up neatly.", {"senses": {"きれい": 2}}], ["ユキも、靴を、ソラの横に並べた。", "Yuki put hers beside Sora's."], ["ケンタの靴だけ、玄関で、横になっている。", "Only Kenta's shoes lay on their sides in the entryway."]],
+    [["ケンタの母|「ケンタ！靴！子供のときと、同じ！」", "\"Kenta! Your shoes! Just like when you were little!\""], ["ケンタは、何も言わないで、靴を並べた。", "Kenta lined them up without a word."], ["ソラとユキは、笑わないようにした。", "Sora and Yuki tried not to laugh."]]
+  ]
+}
