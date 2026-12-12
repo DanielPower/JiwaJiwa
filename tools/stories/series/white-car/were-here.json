@@ -1,0 +1,13 @@
+{
+  "title": "We're here",
+  "plot": "Back on the road: a sign for the sea, the first sight of the water and a white boat on it, and they reach the festival town.",
+  "split_from": "to-the-sea",
+  "senses": {"消す": 2},
+  "paragraphs": [
+    [["木村さん|「ユキちゃん、疲れてない？」", "\"Not tired, Yuki-chan?\""], ["ユキ|「少し。でも、大丈夫です。」", "\"A little. But I'm fine.\""]],
+    [["また、車に乗った。", "They got back in the car."], ["道の横に、「海まで、500メートル」。", "By the road, a sign: \"Sea, 500 meters.\""]],
+    [["ダイチ|「海だ！」", "\"The sea!\""], ["青い海の上に、白い船が見える。", "There was a white boat out on the blue sea."], ["リン|「…船、きれい。」", "\"…Pretty boat.\""], ["船は、ゆっくり、海の上を進んでいる。", "The boat was moving slowly across the water."]],
+    [["祭りの町に、着いた。", "They reached the festival town."], ["ユキは、車を止めて、音楽を消した。", "Yuki stopped the car and turned off the music."], ["ユキ|「…着いた。」", "\"…We're here.\""], ["ユキは、ドアを開けて、ゆっくり降りた。", "Yuki opened the door and slowly got out."], ["ダイチ|「ユキ、ありがとう！」", "\"Thanks, Yuki!\""]],
+    [["木村さん|「いかがでしたか？」", "\"And how was it?\""], ["ユキ|「小林さんみたい！」", "\"You sound like Kobayashi-san!\""], ["ユキ|「楽しかったです。どうも。」", "\"It was fun. Thanks.\""]]
+  ]
+}

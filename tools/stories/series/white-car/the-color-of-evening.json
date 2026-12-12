@@ -1,0 +1,15 @@
+{
+  "title": "The color of evening",
+  "plot": "Daichi runs straight into the waves; Yuki, tired, watches. The others arrive by train, and on the sand Kimura-san thinks of his wife and thanks Yuki for a lovely drive.",
+  "split_from": "to-the-sea",
+  "paragraphs": [
+    [["ダイチは、すぐ、海に走って、泳いだ。", "Daichi ran straight into the sea and swam."], ["ダイチ|「冷たい！でも、最高！」", "\"It's cold! But it's the best!\""], ["ダイチ|「ユキも、泳ごう！」", "\"Come swim, Yuki!\""], ["ユキ|「私は、見てるのがいい。運転で、疲れたから。」", "\"I'd rather watch. I'm tired from the drive.\""], ["リンも、少しだけ泳いだ。", "Rin swam a little too."]],
+    [["ユキは、海の前で、白い車を、少し見ていた。", "Yuki stood by the sea for a while, looking at the white car.", {"senses": {"前": 1}}], ["ここまで、自分で運転した。", "She had driven it all the way here herself."], ["ユキ|「…できた。」", "\"…I did it.\""]],
+    [["夕方、ミホとケンタとソラも、電車で着いた。", "In the evening, Miho, Kenta and Sora arrived by train."], ["ミホ|「海だ！私も、泳ぎたい！」", "\"The sea! I want to swim too!\""], ["ケンタ|「俺は、飲み物を買いに行く。」", "\"I'm going to get drinks.\""], ["ケンタ|「ユキ、運転、どうだった？」", "\"Yuki, how was the drive?\""], ["ユキ|「車は、便利だよ。帰るとき、ケンタも乗る？」", "\"Cars are handy. Want a ride back, Kenta?\""]],
+    [["ケンタ|「乗る！父にも、写真、送ろう。」", "\"Yes! I'll send my dad a picture too.\""]],
+    [["木村さんとマルは、海の前に座っていた。", "Kimura-san and Maru were sitting by the sea.", {"senses": {"前": 1}}], ["ユキも、横に座った。", "Yuki sat beside them."], ["海の上の船が、小さくなった。", "The boat out on the sea grew small."]],
+    [["木村さん|「奥さんも、この旅行、好きだったと思うよ。」", "\"I think my wife would have loved this trip.\""], ["木村さん|「素敵な運転だった。ありがとう、ユキちゃん。」", "\"That was lovely driving. Thank you, Yuki-chan.\""]],
+    [["木村さん|「次の旅行は、どこに行こうか。」", "\"Where shall we go on our next trip?\""], ["ユキ|「山にも、行きたいです。」", "\"I'd like to go to the mountains too.\""]],
+    [["ユキは、時計を見た。", "Yuki looked at the clock."], ["ライブまで、あと少しだ。", "The gig was almost here.", {"senses": {"少し": 2}}], ["海が、夕方の色になっていた。", "The sea had turned the color of evening."]]
+  ]
+}

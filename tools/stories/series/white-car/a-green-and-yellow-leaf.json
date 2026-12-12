@@ -1,0 +1,16 @@
+{
+  "title": "A green and yellow leaf",
+  "plot": "It's a beginner's mark, and Yuki puts it on the back and front of the white car. Kimura-san's wife had one too, and loved its colors.",
+  "split_from": "the-beginners-mark",
+  "paragraphs": [
+    [["木村さん|「若葉マークだよ。」", "\"It's a beginner's mark.\""]],
+    {"note": "For their first year with a license, new drivers in Japan put a 若葉マーク, a green and yellow leaf, on the front and back of the car. Other drivers know to give them room."},
+    [["木村さん|「初めは、車の前と後ろに、貼るんだよ。」", "\"When you're starting out, you put it on the front and back of the car.\"", {"senses": {"前": 3}}]],
+    [["ユキは、白い車の後ろに、若葉マークを貼った。", "Yuki put the beginner's mark on the back of the white car."], ["次は、前にも貼った。", "Then on the front too.", {"senses": {"前": 3}}]],
+    [["ソラ|「白い車に、緑と黄色。素敵です。」", "\"Green and yellow on a white car. It looks great.\""], ["リン|「…かわいい。」", "\"…Cute.\""], ["ケンタ|「俺も、貼りたい！」", "\"I want to put one on too!\""]],
+    [["マルが、車の横に来て、若葉マークを見た。", "Maru came over beside the car and looked at the mark."], ["木村さん|「マルも、いいねって。」", "\"Maru says she likes it too.\""]],
+    [["木村さん|「奥さんも、初めは、若葉マークだったよ。」", "\"My wife had a beginner's mark too, at first.\""], ["木村さん|「奥さんは、この緑と黄色が、好きだったよ。」", "\"She loved this green and yellow.\""]],
+    [["ユキは、車の鍵を、手に持った。", "Yuki held the car key in her hand."], ["夏の海まで、あと少しだ。", "The summer sea wasn't far off now.", {"senses": {"少し": 2}}]],
+    [["その夜、ユキは、窓から、白い車を見た。", "That night, Yuki looked out the window at the white car."], ["後ろの若葉マークが、小さく見えた。", "The beginner's mark on the back looked very small.", {"senses": {"見える": 2}}]]
+  ]
+}

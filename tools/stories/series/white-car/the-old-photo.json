@@ -1,0 +1,18 @@
+{
+  "title": "The old photo",
+  "plot": "Kimura-san shows Yuki an old photo of his wife, laughing in front of the white car. She failed her first test too, and the seat beside her was always his. That night Yuki reads her driving book again.",
+  "split_from": "her-first-drive",
+  "senses": {"夕方": "early evening"},
+  "paragraphs": [
+    [["木村さんは、古い写真を出した。", "Kimura-san brought out an old photo."], ["白い車の前に、若い女の子が立っている。", "A young woman stood in front of a white car.", {"senses": {"前": 1}}], ["口を開けて、大きく笑っている。", "She was laughing, her mouth wide open."]],
+    [["ユキ|「奥さんですか？素敵！」", "\"Is that your wife? She's lovely!\""], ["木村さん|「うん。素敵な人だった。」", "\"Yes. She was a lovely person.\""]],
+    [["ユキ|「奥さん、試験は、すぐ…？」", "\"Did she pass the test right away…?\""], ["木村さん|「ううん。最初の試験は、だめだった。でも、次で、免許を取った。」", "\"No. She failed the first one. But she got her license on the next try.\"", {"senses": {"だめ": 1}}]],
+    [["ユキ|「この車…あの白の車ですか？」", "\"This car… is it the white one?\""], ["木村さん|「そう。この車で、初めての海に行った。」", "\"That's right. We took it to the sea for the first time.\""]],
+    [["ユキ|「先生も、この車を、運転したことがありますか？」", "\"Did you ever drive this car yourself, Sensei?\""], ["木村さん|「ううん。奥さんの横が、いつも僕の席だった。」", "\"No. The seat beside her was always mine.\""]],
+    [["木村さん|「だから、ユキちゃんの横も、楽しみだよ。」", "\"So I'm looking forward to sitting beside you too.\""], ["ユキ|「先生、怖くないですか？」", "\"Won't you be scared, Sensei?\""]],
+    [["木村さん|「大丈夫。奥さんで、慣れたから。」", "\"I'll be fine. I'm used to it, after her.\""], ["ユキは、また笑った。", "Yuki laughed again."]],
+    [["外は、もう、少し暗い。", "Outside, it was already getting dark."], ["夕方の空が、赤くなっている。", "The evening sky had turned red."], ["マルが、写真の前に座った。", "Maru sat down in front of the photo.", {"senses": {"前": 1}}]],
+    [["ユキ|「先生、お茶、ありがとうございます。明日も、教習所で頑張ります。」", "\"Thanks for the tea, Sensei. I'll do my best at driving school tomorrow too.\""], ["木村さん|「うん。でも、急がないで、ゆっくりね。」", "\"Good. But don't rush. Take it slow.\""]],
+    [["その夜、ユキは、教習所の本を、また読んだ。", "That night, Yuki read her driving school book again."], ["ユキ|「『簡単に言わないで』…か。」", "\"'Don't say it like it's easy,' huh.\""]]
+  ]
+}

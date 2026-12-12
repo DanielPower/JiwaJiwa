@@ -1,0 +1,18 @@
+{
+  "title": "It moved!",
+  "plot": "In the car with Kobayashi-san: the seat, the pedals (press here and the car stops) and the key. The car moves, then Yuki stops it much too hard.",
+  "split_from": "the-first-class",
+  "paragraphs": [
+    [["ユキは、車のドアを開けて、前の右の席に座った。", "Yuki opened the car door and sat in the front right seat.", {"senses": {"前": 3}}], ["小林さんは、左の席に座った。", "Kobayashi-san sat on the left."]],
+    [["小林さん|「席は、前と後ろに動きます。足は、届きますか？」", "\"The seat moves forward and back. Can your feet reach?\"", {"senses": {"前": 4}}], ["ユキ|「…ちょっと遠いです。私、小さいから。」", "\"…It's a little far. I'm small.\""], ["小林さん|「じゃあ、前に。」", "\"Then forward a bit.\"", {"senses": {"前": 4}}]],
+    [["小林さん|「今日は、ゆっくり、少しだけ動きます。」", "\"Today we'll move slowly, just a little.\""], ["ユキ|「はい。」", "\"Okay.\""]],
+    [["小林さん|「最初は、足です。」", "\"First, your feet.\""], ["小林さん|「右の足で、ここを押せば、車が止まります。」", "\"Press here with your right foot, and the car stops.\""]],
+    [["ユキ|「ここを押せば、止まる…。」", "\"Press here, and it stops…\""], ["小林さん|「そうですね。動くときは、こっちです。」", "\"That's right. To move, it's this one.\""]],
+    [["小林さんが、鍵を入れた。", "Kobayashi-san put the key in."], ["車の小さい音が、聞こえた。", "The car made a small sound."]],
+    [["小林さん|「前を、よく見てください。」", "\"Keep your eyes on the road ahead, please.\"", {"senses": {"前": 4}}], ["ユキは、まっすぐ前を見た。", "Yuki looked straight ahead.", {"senses": {"前": 4}}]],
+    [["小林さん|「じゃあ、ゆっくり、こっちを押してみてください。」", "\"Now, slowly, try pressing this one.\""]],
+    [["車が、動いた。", "The car moved."], ["ユキ|「動いた！動きました！」", "\"It moved! It's moving!\""], ["小林さん|「そうですね。動きました。」", "\"Yes. It's moving.\""]],
+    [["小林さん|「じゃあ、止めてください。」", "\"Now, please stop.\""], ["ユキは、強く押した。", "Yuki pressed down hard."], ["車が、すぐ止まった。", "The car stopped dead."], ["二人の体が、前に飛んだ。", "They both lurched forward.", {"senses": {"前": 4}}]],
+    [["小林さん|「…止めるときは、ゆっくり押してください。」", "\"…When you stop, press slowly, please.\""], ["ユキ|「すみません！」", "\"I'm sorry!\""], ["小林さん|「大丈夫です。最初は、みんな同じです。」", "\"It's all right. Everyone's the same at first.\""]]
+  ]
+}

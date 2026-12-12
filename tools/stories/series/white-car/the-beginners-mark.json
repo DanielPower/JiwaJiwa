@@ -1,27 +1,14 @@
 {
-  "title": "The beginner's mark",
-  "plot": "Yuki takes her road test with Kobayashi-san and passes. At home the whole house is waiting, and Kimura-san has a little green and yellow mark for the back of the white car.",
+  "title": "The road test",
+  "plot": "The road test with Kobayashi-san, at four again, but today Yuki doesn't watch the clock. Red lights, corners, a bridge, a car stopping suddenly ahead and a cat by the road: she takes them all calmly.",
   "readings": {"角": "かど"},
   "paragraphs": [
     [["道のテストの日が、来た。", "The day of the road test came."], ["テストは、また、四時からだ。", "It started at four again."], ["でも、今日は、ユキは、時計を見なかった。", "But today Yuki didn't watch the clock."]],
     [["教習所の前で、小林さんが待っていた。", "Kobayashi-san was waiting in front of the school.", {"senses": {"前": 1}}], ["小林さん|「ユキさん、こんにちは。今日は、外の道を走ります。」", "\"Hello, Yuki. Today we'll drive on the roads outside.\"", {"senses": {"走る": 2}}], ["ユキ|「はい。もう、少し慣れました。」", "\"Okay. I'm a little more used to it now.\""], ["小林さん|「じゃあ、行きましょう。」", "\"Let's go, then.\""]],
     [["外の道には、車も人も、たくさんいる。", "The roads outside were full of cars and people."], ["でも、ユキは、もう怖くなかった。", "But Yuki wasn't scared anymore."], ["毎日、運転するようにしていた。", "She'd been making a point of driving every day."], ["木村さんが、いつも、横に座ってくれたから。", "Kimura-san had always sat beside her."]],
-    [["信号が、赤になった。", "The light turned red."], ["ユキは、ゆっくり止まった。", "Yuki came to a slow stop."], ["角では、右と左をよく見て、曲がった。", "At the corners she looked carefully right and left, then turned."]], [["小林さん|「次の角を、左に曲がってください。」", "\"Please turn left at the next corner.\""], ["ユキ|「はい。」", "\"Okay.\""], ["小林さん|「橋の前で、止まってください。」", "\"Please stop before the bridge.\"", {"senses": {"前": 1}}], ["ユキ|「はい。」", "\"Okay.\""], ["ユキは、橋の前で、きれいに止まった。", "Yuki stopped neatly before the bridge.", {"senses": {"きれい": 2, "前": 1}}]],
-    [["前の車が、急に止まった。", "The car ahead stopped suddenly.", {"senses": {"前": 4}}], ["ユキも、すぐ止まった。", "Yuki stopped right away too."], ["小林さんは、何も言わなかった。", "Kobayashi-san didn't say a word."]], [["道の横を、猫が歩いている。", "A cat was walking along the side of the road."], ["ユキは、猫にも注意して、ゆっくり進んだ。", "Yuki kept an eye on the cat too and went on slowly."]],
-    [["教習所に着いた。", "They got back to the school."], ["ユキは、車を止めて、降りた。", "Yuki stopped the car and got out."]],
-    [["小林さん|「いかがでしたか？」", "\"How was it?\""], ["ユキ|「運転中は、少し怖かったです。でも、楽しかったです。」", "\"A little scary while I was driving. But fun.\""]],
-    [["小林さんは、少し笑った。", "Kobayashi-san smiled a little.", {"senses": {"笑う": 2}}], ["小林さん|「合格です。」", "\"You passed.\""], ["ユキ|「本当ですか！」", "\"Really?\""]],
-    [["小林さん|「はい。安全に運転できるようになりましたね。」", "\"Yes. You can drive safely now.\""], ["小林さん|「初めのクラスのときより、ずっと上手です。」", "\"Much better than in your first class.\"", {"senses": {"ずっと": 2}}], ["ユキ|「どうも、ありがとうございます！」", "\"Thank you so much!\"", {"senses": {"どうも": 2}}]],
-    [["夕方、ユキは、家に帰った。", "In the evening, Yuki went home."], ["みんなが、家の前で待っていた。", "Everyone was waiting in front of the house.", {"senses": {"前": 1}}], ["ケンタ|「どうだった？」", "\"How'd it go?\""]],
-    [["ユキは、何も言わない。", "Yuki didn't say anything."], ["でも、口が、笑っている。", "But she was smiling.", {"senses": {"笑う": 2}}], ["ユキ|「…合格！」", "\"…I passed!\""]],
-    [["ミホ|「すごい！」", "\"Amazing!\""], ["ケンタ|「ユキ、やるじゃん！」", "\"Nice one, Yuki!\""], ["ダイチ|「これで、ライブに行ける！車があれば、便利だな！」", "\"Now we can get to the gig! Having a car is so handy!\""]], [["ダイチ|「俺のドラムも、乗るかな。」", "\"Will my drums fit too?\""], ["ユキ|「大丈夫。先生と、もう見たよ。」", "\"It'll be fine. Sensei and I already checked.\""], ["ミホ|「今日は、みんなで、おいしいご飯を作ろう！」", "\"Let's all make something good for dinner tonight!\""]],
-    [["木村さん|「ユキちゃん、おめでとう。」", "\"Congratulations, Yuki-chan.\""], ["ユキ|「先生が、毎日、横に乗ってくれたからです。」", "\"It's because you rode with me every day, Sensei.\""]], [["木村さんが、手に、何か持っていた。", "Kimura-san was holding something."], ["小さくて、緑と黄色だ。", "It was small, green and yellow."], ["木村さん|「若葉マークだよ。」", "\"It's a beginner's mark.\""]],
-    {"note": "For their first year with a license, new drivers in Japan put a 若葉マーク, a green and yellow leaf, on the front and back of the car. Other drivers know to give them room."},
-    [["木村さん|「初めは、車の前と後ろに、貼るんだよ。」", "\"When you're starting out, you put it on the front and back of the car.\"", {"senses": {"前": 3}}]],
-    [["ユキは、白い車の後ろに、若葉マークを貼った。", "Yuki put the beginner's mark on the back of the white car."], ["次は、前にも貼った。", "Then on the front too.", {"senses": {"前": 3}}]],
-    [["ソラ|「白い車に、緑と黄色。素敵です。」", "\"Green and yellow on a white car. It looks great.\""], ["リン|「…かわいい。」", "\"…Cute.\""], ["ケンタ|「俺も、貼りたい！」", "\"I want to put one on too!\""]],
-    [["マルが、車の横に来て、若葉マークを見た。", "Maru came over beside the car and looked at the mark."], ["木村さん|「マルも、いいねって。」", "\"Maru says she likes it too.\""]],
-    [["木村さん|「奥さんも、初めは、若葉マークだったよ。」", "\"My wife had a beginner's mark too, at first.\""], ["木村さん|「奥さんは、この緑と黄色が、好きだったよ。」", "\"She loved this green and yellow.\""]],
-    [["ユキは、車の鍵を、手に持った。", "Yuki held the car key in her hand."], ["夏の海まで、あと少しだ。", "The summer sea wasn't far off now.", {"senses": {"少し": 2}}]], [["その夜、ユキは、窓から、白い車を見た。", "That night, Yuki looked out the window at the white car."], ["後ろの若葉マークが、小さく見えた。", "The beginner's mark on the back looked very small.", {"senses": {"見える": 2}}]]
+    [["信号が、赤になった。", "The light turned red."], ["ユキは、ゆっくり止まった。", "Yuki came to a slow stop."], ["角では、右と左をよく見て、曲がった。", "At the corners she looked carefully right and left, then turned."]],
+    [["小林さん|「次の角を、左に曲がってください。」", "\"Please turn left at the next corner.\""], ["ユキ|「はい。」", "\"Okay.\""], ["小林さん|「橋の前で、止まってください。」", "\"Please stop before the bridge.\"", {"senses": {"前": 1}}], ["ユキ|「はい。」", "\"Okay.\""], ["ユキは、橋の前で、きれいに止まった。", "Yuki stopped neatly before the bridge.", {"senses": {"きれい": 2, "前": 1}}]],
+    [["前の車が、急に止まった。", "The car ahead stopped suddenly.", {"senses": {"前": 4}}], ["ユキも、すぐ止まった。", "Yuki stopped right away too."], ["小林さんは、何も言わなかった。", "Kobayashi-san didn't say a word."]],
+    [["道の横を、猫が歩いている。", "A cat was walking along the side of the road."], ["ユキは、猫にも注意して、ゆっくり進んだ。", "Yuki kept an eye on the cat too and went on slowly."]]
   ]
 }

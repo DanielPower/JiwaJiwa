@@ -1,0 +1,14 @@
+{
+  "title": "A little every day",
+  "plot": "Yuki can turn right now too, and they agree she'll drive a little every day. On the way home, Maru sleeps in the back.",
+  "split_from": "on-the-road",
+  "leads": {"you-ni-naru": "右にも、曲がれるようになった！"},
+  "paragraphs": [
+    [["木村さん|「ユキちゃん、右に曲がるのも、上手になったね。」", "\"You've gotten good at right turns too, Yuki-chan.\""], ["ユキ|「最初の日は、車が少し動いただけで、疲れたのに。」", "\"And on my first day, just the car moving a little wore me out.\""], ["ユキ|「右にも、曲がれるようになった！」", "\"Now I can turn right too!\""]],
+    [["木村さん|「車があれば、便利だね。スーパーも、病院も、すぐだ。」", "\"A car sure is handy. The supermarket, the hospital, all close.\"", {"senses": {"すぐ": 4}}], ["木村さん|「明日から、毎日、少し運転するようにしよう。」", "\"Starting tomorrow, let's make a point of driving a little every day.\""]],
+    [["ユキ|「はい！お願いします。」", "\"Yes! Thank you.\""], ["ユキ|「曲がる前に、右と左を見るのも、忘れないようにします。」", "\"And I'll make sure I don't forget to look right and left before I turn.\""]],
+    [["家に帰る道で、木村さんが、後ろを見た。", "On the way home, Kimura-san looked behind him."], ["マルは、後ろの席で、寝ている。", "Maru was asleep in the back seat."]],
+    [["木村さん|「マルも、ユキちゃんの運転で、寝られるようになったね。」", "\"Maru can sleep through your driving now too.\""], ["ユキは、笑った。", "Yuki laughed."]],
+    [["木村さん|「ユキちゃんの運転は、優しいからね。」", "\"Your driving is gentle, that's why.\""], ["ユキ|「マル、ありがとう。」", "\"Thanks, Maru.\""]]
+  ]
+}

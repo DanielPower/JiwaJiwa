@@ -1,7 +1,7 @@
 {
-  "title": "Her first drive",
-  "plot": "Early evening at Kimura-san's: he tells Yuki how his wife learned to drive when she was young, with him in the seat beside her. She was a terrible driver at first and said it was easy for him to talk, but she kept at it, got used to it, and drove far better than he ever did.",
-  "readings": {"角": "かど", "止める": "とめる"},
+  "title": "When they were young",
+  "plot": "Early evening at Kimura-san's, over tea: Yuki finally took a corner yesterday. His wife was bad at corners at first too; when they were young, he sat beside her and taught her. They both taught at the high school, but her driving…",
+  "readings": {"角": "かど"},
   "senses": {"夕方": "early evening"},
   "paragraphs": [
     [["夕方。", "Early evening."], ["ユキは、マルの散歩の後で、木村さんの家に行った。", "After walking Maru, Yuki went over to Kimura-san's."]],
@@ -10,24 +10,6 @@
     [["木村さん|「そうか。お茶、入れておいたよ。」", "\"I see. I made us some tea.\"", {"senses": {"入れる": 7}}], ["木村さんは、お茶を出した。", "He poured the tea."], ["木村さん|「奥さんも、初めは、角が下手だったよ。」", "\"My wife was bad at corners at first too.\""]],
     [["ユキ|「奥さんも、教習所に？」", "\"Your wife went to driving school too?\""], ["木村さん|「うん。僕も奥さんも、まだ若いとき。奥さんは、かわいい女の子だった。」", "\"Yes. When we were both young. She was a lovely young woman.\""]],
     [["木村さん|「僕は、隣の席で、教えた。」", "\"I sat in the seat beside her and taught her.\""], ["ユキ|「先生が、教えたんですか！」", "\"You taught her, Sensei?\""], ["木村さん|「僕も、高校で、教えていたからね。運転は、違うけど。」", "\"I taught at the high school, after all. Not driving, though.\""]],
-    [["木村さん|「奥さんも、同じ高校で、教えていた。授業は、すごく上手だった。」", "\"She taught at the same high school. Her classes were wonderful.\""], ["木村さん|「でも、運転は…。」", "\"But her driving…\""]],
-    [["木村さん|「初めの日、奥さんは、木のすぐ前で、急に止めた。」", "\"On the first day, she stopped hard, right in front of a tree.\"", {"senses": {"すぐ": 4, "前": 1}}], ["木村さん|「僕は、『もっと早く止めれば、いいのに』って言った。」", "\"I said, 'You just need to stop sooner.'\""]],
-    [["木村さん|「奥さんは、怒ったよ。」", "\"She was furious.\""], ["木村さん|「『簡単に言わないで！』って。」", "\"'Don't say it like it's easy!'\""]],
-    [["ユキは、笑った。", "Yuki laughed."], ["ユキ|「奥さんの気持ち、わかります。」", "\"I know just how she felt.\""], ["ユキ|「私も、ケンタに、そう言いたいです。」", "\"I'd like to say that to Kenta.\""]],
-    [["木村さん|「若いときは、僕も、言い方が悪かったからね。」", "\"I didn't always put things kindly when I was young, you see.\""]],
-    [["木村さん|「でも、奥さんは、失敗しても、毎日、練習した。」", "\"But even when she made mistakes, she practiced every day.\""], ["木村さん|「そして、段々、慣れた。」", "\"And little by little, she got used to it.\""]],
-    [["木村さん|「角を曲がるときは、いつも、『右、左、右』って、声に出して言ってた。」", "\"Whenever she took a corner, she'd always say 'right, left, right' out loud.\""]],
-    [["木村さん|「慣れたら、運転が、すごく上手になった。僕より、ずっと上手。」", "\"Once she got used to it, she became a really good driver. Much better than me.\"", {"senses": {"ずっと": 2}}]],
-    [["木村さん|「休みの日は、いつも、二人で、海や山に行った。」", "\"On days off, the two of us were always off to the sea or the mountains.\""], ["ユキ|「いいですね。」", "\"That sounds lovely.\""]],
-    [["木村さんは、古い写真を出した。", "Kimura-san brought out an old photo."], ["白い車の前に、若い女の子が立っている。", "A young woman stood in front of a white car.", {"senses": {"前": 1}}], ["口を開けて、大きく笑っている。", "She was laughing, her mouth wide open."]],
-    [["ユキ|「奥さんですか？素敵！」", "\"Is that your wife? She's lovely!\""], ["木村さん|「うん。素敵な人だった。」", "\"Yes. She was a lovely person.\""]],
-    [["ユキ|「奥さん、試験は、すぐ…？」", "\"Did she pass the test right away…?\""], ["木村さん|「ううん。最初の試験は、だめだった。でも、次で、免許を取った。」", "\"No. She failed the first one. But she got her license on the next try.\"", {"senses": {"だめ": 1}}]],
-    [["ユキ|「この車…あの白の車ですか？」", "\"This car… is it the white one?\""], ["木村さん|「そう。この車で、初めての海に行った。」", "\"That's right. We took it to the sea for the first time.\""]],
-    [["ユキ|「先生も、この車を、運転したことがありますか？」", "\"Did you ever drive this car yourself, Sensei?\""], ["木村さん|「ううん。奥さんの横が、いつも僕の席だった。」", "\"No. The seat beside her was always mine.\""]],
-    [["木村さん|「だから、ユキちゃんの横も、楽しみだよ。」", "\"So I'm looking forward to sitting beside you too.\""], ["ユキ|「先生、怖くないですか？」", "\"Won't you be scared, Sensei?\""]],
-    [["木村さん|「大丈夫。奥さんで、慣れたから。」", "\"I'll be fine. I'm used to it, after her.\""], ["ユキは、また笑った。", "Yuki laughed again."]],
-    [["外は、もう、少し暗い。", "Outside, it was already getting dark."], ["夕方の空が、赤くなっている。", "The evening sky had turned red."], ["マルが、写真の前に座った。", "Maru sat down in front of the photo.", {"senses": {"前": 1}}]],
-    [["ユキ|「先生、お茶、ありがとうございます。明日も、教習所で頑張ります。」", "\"Thanks for the tea, Sensei. I'll do my best at driving school tomorrow too.\""], ["木村さん|「うん。でも、急がないで、ゆっくりね。」", "\"Good. But don't rush. Take it slow.\""]],
-    [["その夜、ユキは、教習所の本を、また読んだ。", "That night, Yuki read her driving school book again."], ["ユキ|「『簡単に言わないで』…か。」", "\"'Don't say it like it's easy,' huh.\""]]
+    [["木村さん|「奥さんも、同じ高校で、教えていた。授業は、すごく上手だった。」", "\"She taught at the same high school. Her classes were wonderful.\""], ["木村さん|「でも、運転は…。」", "\"But her driving…\""]]
   ]
 }

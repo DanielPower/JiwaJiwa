@@ -1,0 +1,16 @@
+{
+  "title": "Don't say it's easy",
+  "plot": "On her first day his wife stopped hard right in front of a tree, and when he told her to stop sooner, she said it was easy for him to talk. Yuki knows the feeling. His wife kept at it, got used to it, and drove far better than he ever did.",
+  "split_from": "her-first-drive",
+  "readings": {"角": "かど", "止める": "とめる"},
+  "paragraphs": [
+    [["木村さん|「初めの日、奥さんは、木のすぐ前で、急に止めた。」", "\"On the first day, she stopped hard, right in front of a tree.\"", {"senses": {"すぐ": 4, "前": 1}}], ["木村さん|「僕は、『もっと早く止めれば、いいのに』って言った。」", "\"I said, 'You just need to stop sooner.'\""]],
+    [["木村さん|「奥さんは、怒ったよ。」", "\"She was furious.\""], ["木村さん|「『簡単に言わないで！』って。」", "\"'Don't say it like it's easy!'\""]],
+    [["ユキは、笑った。", "Yuki laughed."], ["ユキ|「奥さんの気持ち、わかります。」", "\"I know just how she felt.\""], ["ユキ|「私も、ケンタに、そう言いたいです。」", "\"I'd like to say that to Kenta.\""]],
+    [["木村さん|「若いときは、僕も、言い方が悪かったからね。」", "\"I didn't always put things kindly when I was young, you see.\""]],
+    [["木村さん|「でも、奥さんは、失敗しても、毎日、練習した。」", "\"But even when she made mistakes, she practiced every day.\""], ["木村さん|「そして、段々、慣れた。」", "\"And little by little, she got used to it.\""]],
+    [["木村さん|「角を曲がるときは、いつも、『右、左、右』って、声に出して言ってた。」", "\"Whenever she took a corner, she'd always say 'right, left, right' out loud.\""]],
+    [["木村さん|「慣れたら、運転が、すごく上手になった。僕より、ずっと上手。」", "\"Once she got used to it, she became a really good driver. Much better than me.\"", {"senses": {"ずっと": 2}}]],
+    [["木村さん|「休みの日は、いつも、二人で、海や山に行った。」", "\"On days off, the two of us were always off to the sea or the mountains.\""], ["ユキ|「いいですね。」", "\"That sounds lovely.\""]]
+  ]
+}
