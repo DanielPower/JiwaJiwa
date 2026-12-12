@@ -651,11 +651,12 @@ class ReaderTrapsTest {
     }
 
     @Test
-    fun `ちょっと before any form of 待つ is "just a minute", and "a little" elsewhere`() {
+    fun `ちょっと before 待って is "just a minute", and "a little" elsewhere`() {
         BundledStories.tools().let { tools ->
             fun chotto(text: String) = tools.reader.words(text).first { it.surface == "ちょっと" }
-            val wait = listOf("ちょっと待ってください！", "ちょっと待って！", "マル、ちょっと待って！", "ちょっと待った。", "ちょっと待とう。", "ちょっと待ちます。")
-            val other = listOf("ちょっと高い。", "ちょっと来てくれる？", "ちょっと見てください！", "もうちょっとだ。")
+            val wait = listOf("ちょっと待ってください！", "ちょっと待って！", "マル、ちょっと待って！", "ちょっと、待って…", "ちょっと、待ってね。", "ちょっと待ってて。")
+            // Narration that waited a little keeps "a little".
+            val other = listOf("ちょっと待った。", "ちょっと待ちます。", "ちょっと高い。", "ちょっと来てくれる？", "ちょっと見てください！", "もうちょっとだ。")
             // The pane shows the repair's gloss alone, as a line's pin would; the rest keep the card's own sense.
             val wanted = wait.associateWith { 1 to "just a minute" } + other.associateWith { null to null }
             assertEquals(wanted, wanted.mapValues { (text, _) -> chotto(text).let { it.sense to it.gloss } })
