@@ -117,8 +117,6 @@ data class Dashboard(
      */
     val kanaSoFar: Int = 0,
     val recentKana: List<String> = emptyList(),
-    /** Reviews due past today's review limit, which wait for the days after. */
-    val reviewsLater: Int = 0,
     /** Once every chapter's read and nothing is due, one to read again. */
     val readAgain: ReadAgain? = null,
     /** Kana practice, while any kana isn't clear. */

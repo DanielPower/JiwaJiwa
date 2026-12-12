@@ -16,18 +16,22 @@ class ReviewCardTimeTest {
     // 45 × 8/7 + 7 × 2.45 = 69 answers.
     private val due = CardsDue(fresh = 7, settled = 45)
 
+    // The card counts from Home's pace, which holds the same reviews as [next] and [due] ([Pace.reviewsLabel]).
+    private fun paceFor(next: NextUp.Review<Unit>, due: CardsDue, later: Int = 0, pace: Pace = this.pace) =
+        pace.copy(reviewsDue = next.due, reviewsAhead = due.ahead?.words ?: 0, reviewsOverLimit = later)
+
     private fun line(next: NextUp.Review<Unit>, due: CardsDue, later: Int = 0, pace: Pace = this.pace, yours: SittingPace = SittingPace.DEFAULT) =
-        reviewCardLine(next, later, pace, yours, due).replace('\u00A0', ' ')
+        reviewCardLine(next, paceFor(next, due, later, pace), yours, due).replace('\u00A0', ' ')
 
     @Test
     fun `the time stays together when the line wraps`() {
-        assertEquals("52 due today · About\u00A013\u00A0minutes", reviewCardLine(backlog, 0, pace, SittingPace.DEFAULT, due))
+        assertEquals("52 due today · About\u00A013\u00A0minutes", reviewCardLine(backlog, paceFor(backlog, due), SittingPace.DEFAULT, due))
     }
 
     @Test
     fun `no line starts with a dot, as each one stays with what's before it`() {
         // The card holds its line's dots (#1699): the only places it can break are plain spaces, and none comes before one.
-        val line = heldLine(reviewCardLine(backlog, 512, pace, SittingPace.DEFAULT, due))
+        val line = heldLine(reviewCardLine(backlog, paceFor(backlog, due, later = 512), SittingPace.DEFAULT, due))
         assertEquals("52 today\u00A0· 512 more after that\u00A0· About\u00A013\u00A0minutes", line)
     }
 
