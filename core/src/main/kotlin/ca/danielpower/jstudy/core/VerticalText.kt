@@ -28,7 +28,12 @@ object VerticalText {
      * Where each run goes, given how many cells fit down a column. One more
      * cell below that is kept for a hanging 、 or 。, a closing mark carried
      * over with the characters before it, or any mark that can't start a
-     * column with nothing before it to carry over.
+     * column with nothing before it to carry over. No column starts with a
+     * mark that can't ([Kinsoku.mayBreak]) where that cell is taken (#1818):
+     * a mark that may hang ([Kinsoku.mayHang]) hangs a cell lower, in the
+     * page's bottom padding, as horizontal text hangs one past the line's end
+     * when nothing can move down; else the characters before it move on with
+     * it.
      */
     fun place(runs: List<VerticalRun>, rows: Int): List<VerticalSpot> {
         val spots = ArrayList<VerticalSpot>(runs.size)
@@ -72,6 +77,20 @@ object VerticalText {
                     row += n
                     return@forEachIndexed
                 }
+                if (start == k && closing(run)) {
+                    // That cell is taken, by the ！ of 大丈夫！？」 or the 』 of 『飛行機』って, in a column too short for
+                    // all it can't part, under a speaker's name. A 」 or 。 hangs a cell lower: its ink is in the top
+                    // of its cell, so within the page's bottom padding (19.5 dp of it at the largest text, 34 × 2.0).
+                    val text = run.chars.joinToString("")
+                    if (row + n <= rows + 2 && Kinsoku.mayHang(text) && Kinsoku.inkAtTop(text)) {
+                        spots.add(VerticalSpot(col, row))
+                        row += n
+                        return@forEachIndexed
+                    }
+                    // Else the characters before it go on with it, back to one that may start a column, even where
+                    // only an opening bracket stays behind, as long as they all fit the next column.
+                    start = moveOn(runs, spots, k, col, rows - wrapRow + 1) ?: k
+                }
                 col++
                 row = wrapRow
                 for (j in start until k) {
@@ -83,6 +102,21 @@ object VerticalText {
             row += n
         }
         return spots
+    }
+
+    /**
+     * The latest run of column [col] before run [k] that may start a column and leaves some of it behind, with
+     * runs from it to [k] that fit in [room] cells (the next column's, its spare cell too), or null.
+     */
+    private fun moveOn(runs: List<VerticalRun>, spots: List<VerticalSpot>, k: Int, col: Int, room: Int): Int? {
+        var cells = runs[k].chars.size
+        for (j in k - 1 downTo 1) {
+            if (spots[j].col != col) return null
+            cells += runs[j].chars.size
+            if (cells > room) return null
+            if (spots[j - 1].col == col && !runs[j].glued && !closing(runs[j])) return j
+        }
+        return null
     }
 
     /** A run that can't start a column: every character closing punctuation or a small kana (#369). */

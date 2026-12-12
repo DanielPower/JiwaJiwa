@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
  * fit beside it (#1724, #1752), and that no chapter ends on a page of one
  * short line or column that the page before could have taken back or given
  * more to, nor gets round it by leaving the page before nearly empty (#1758,
- * #1769, #1812). Horizontal pages are the reader's real ones (#1812).
+ * #1769, #1812). Pages are the reader's real ones (#1812, #1818).
  * Widths are estimated
  * (a full-width character one em, others half, furigana at its own size),
  * so it catches what the rules allow, not a font's exact fit.
@@ -87,9 +87,9 @@ class StoryLayoutTest {
                             val where = "$label, ${height.toInt()} dp tall$furigana"
                             horizontal(paragraphs, speakers, em, rubyEm, ruby, height, where, names = n == 0)?.let { problems += "$where, horizontal: $it" }
                         }
-                        // Vertical pages are still set on the old page, 640 dp tall with furigana at the text's ratio:
-                        // on the real one at 2.0, 7 rows a column at 34, some columns start with 」 (#1818).
-                        vertical(paragraphs, speakers, em, ruby)?.let { problems += "$label$furigana, vertical: $it" }
+                        for (height in verticalHeights(scale)) {
+                            vertical(paragraphs, speakers, size.toFloat(), scale, ruby, height)?.let { problems += "$label, ${height.toInt()} dp tall$furigana, vertical: $it" }
+                        }
                     }
                     // A beginner just past the warm-ups reads romaji over most kana, which breaks lines elsewhere: the
                     // issue's own short last page was one (#1812). Set where pages are short enough for the widow rule
@@ -214,6 +214,14 @@ class StoryLayoutTest {
 
     private fun boxes(word: ReadingWord, em: Float, ruby: Boolean) = ChapterTime.boxes(word, em, ruby)
 
+    /**
+     * The vertical reader's page heights with the system's text at [scale]: the real page, as tall as the horizontal
+     * one at 1.0 and [pagePadding] shorter at 2.0, where horizontal pages halve their margins and vertical ones don't
+     * (#1818), and a taller phone's.
+     */
+    private fun verticalHeights(scale: Float): List<Float> =
+        if (scale == 1.0f) listOf(ChapterTime.PAGE_HEIGHT, ChapterTime.HEIGHT) else listOf(ChapterTime.LARGE_PAGE_HEIGHT - pagePadding, ChapterTime.HEIGHT)
+
     /** The phone widths vertical pages are set at: columns are as tall on each, but a narrower page holds fewer. */
     private val phones = listOf(411f, 360f)
 
@@ -221,11 +229,10 @@ class StoryLayoutTest {
      * The first column or page that starts with closing punctuation, or a chapter that ends on a short tail (#1769), as the
      * vertical reader sets it on each of [phones].
      */
-    private fun vertical(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float, ruby: Boolean): String? {
-        val height = ChapterTime.HEIGHT
-        // VerticalStory's cells: 1.15 of the text and of its furigana, and 0.45 of a cell between columns.
-        val cell = em * 1.15f
-        val rubyCell = em * rubyRatio * 1.15f
+    private fun vertical(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, size: Float, scale: Float, ruby: Boolean, height: Float): String? {
+        // VerticalStory's cells: 1.15 of the text and of its furigana, each in its own sp, and 0.45 of a cell between columns.
+        val cell = dp(size * 1.15f, scale)
+        val rubyCell = dp(size * rubyRatio * 1.15f, scale)
         val gap = cell * 0.45f
         val rows = ((height / cell).toInt() - 1).coerceAtLeast(4)
         val longest = Speech.longestName(rows.toFloat(), nameGap)

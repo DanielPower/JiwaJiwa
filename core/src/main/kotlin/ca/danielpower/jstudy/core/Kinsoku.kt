@@ -27,6 +27,16 @@ object Kinsoku {
     /** How much of a hanging mark's width its ink can fill, from the left: all of it for … and any mark not in [BLANK_RIGHT]. */
     fun inkShare(text: String): Float = if (text.last() in BLANK_RIGHT) 0.75f else 1f
 
+    /**
+     * Marks whose vertical forms keep their ink in the top half of the cell: brackets turned (」 as ﹂) and 、 and
+     * 。 in its top right, so one hung a cell below a vertical column's foot stays in the page's bottom padding. In
+     * the reader's fonts it reaches 0.38 to 0.46 of the cell; ！, ？ and … stand upright and fill it.
+     */
+    private const val INK_AT_TOP = "、。，．」』）】〕"
+
+    /** Whether all of [text] draws in the top of its cell set vertically ([INK_AT_TOP]). */
+    fun inkAtTop(text: String): Boolean = text.isNotEmpty() && text.all { it in INK_AT_TOP }
+
     /** Never end a line. */
     internal val OPENING = setOf("「", "『", "（", "【", "〔", "(")
 
