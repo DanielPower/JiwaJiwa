@@ -59,7 +59,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
-import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -163,7 +162,7 @@ fun SettingsScreen(
             )
             Stepper(
                 "New day starts at",
-                String.format(Locale.ROOT, "%02d:00", s.rolloverHour),
+                reminderTime(s.rolloverHour * 60, phoneIs24Hour()),
                 "Start the new day earlier",
                 "Start the new day later",
             ) { d ->
@@ -372,7 +371,7 @@ internal fun Stepper(label: String, value: String, less: String, more: String, s
             StepButton("−", less, said) { onStep(-1) }
             Text(
                 value,
-                modifier = Modifier.widthIn(min = 64.dp).padding(horizontal = if (tight) 8.dp else 0.dp).clearAndSetSemantics {},
+                modifier = Modifier.widthIn(min = 64.dp).padding(horizontal = if (tight) 8.dp else 4.dp).clearAndSetSemantics {},
                 textAlign = TextAlign.Center,
                 fontFamily = Gothic,
                 fontWeight = FontWeight.Bold,
