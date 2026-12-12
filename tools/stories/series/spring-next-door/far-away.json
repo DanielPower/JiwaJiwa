@@ -1,11 +1,13 @@
 {
   "title": "Far away",
-  "plot": "A weekend night, and Yuki's on a video call with Alex, where it's still dark and snowing in his small town by the sea.",
+  "plot": "A weekend night, and Yuki's on a video call with Alex, where it's still dark and snowing in his small town by the sea, which is beautiful in summer.",
   "paragraphs": [
     [["週末の夜。", "A weekend night."], ["ユキの部屋から、声が聞こえる。", "Voices came from Yuki's room."], ["ユキは、電話中だ。", "Yuki was on the phone."], ["アレックスが帰ってから、二人は、よく電話している。", "Since Alex went home, the two of them had been calling a lot.", {"senses": {"よく": 2}}]],
     [["スマホの中に、アレックスの顔がある。", "Alex's face was on her phone."], ["ユキ|「もしもし？聞こえる？」", "\"Hello? Can you hear me?\""], ["アレックス|「聞こえるよ！もしもし！」", "\"I can hear you! Hello!\""]],
     [["アレックス|「こっちは、朝。まだ暗いよ。」", "\"It's morning here. Still dark.\""], ["ユキ|「東京は、もう夜だよ。時間が、全然違うね。」", "\"It's night in Tokyo. Our times are completely different.\""]],
     [["アレックス|「町は、まだ雪だよ。」", "\"There's still snow in town.\""], ["アレックスは、窓の外を見せた。", "Alex showed her the view from the window."]],
-    [["雪で白い町と、その向こうに、大きな海が見える。", "A town white with snow, and beyond it, a wide sea."]]
+    [["雪で白い町と、その向こうに、大きな海が見える。", "A town white with snow, and beyond it, a wide sea."], ["ユキ|「海！アレックスの町は、海の近くなんだ。」", "\"The sea! Your town's by the sea.\""]],
+    [["アレックス|「うん。小さい町。東京より、ずっと静か。」", "\"Yeah. A small town. Much quieter than Tokyo.\"", {"senses": {"ずっと": 2}}]],
+    [["アレックス|「夏は、海が、すごくきれいだよ。」", "\"The sea's really beautiful in summer.\""], ["ユキ|「行ってみたいな。」", "\"I'd love to see it.\""]]
   ]
 }
