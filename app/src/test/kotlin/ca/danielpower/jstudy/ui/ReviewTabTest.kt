@@ -45,6 +45,15 @@ class ReviewTabTest {
     }
 
     @Test
+    fun `past the day's time, with checks due now and a later one, the later check's time is kept under Done for today`() {
+        val kana = KanaCounts(new = 0, check = 15, clear = 0, total = 105, later = 5, laterAt = 20_000 * 86_400_000L)
+        val tab = dayOne.copy(started = true, kana = kana, reviewedToday = 10, correctToday = 8)
+        val pace = Pace(newToday = 12, limit = 20, reviewsDue = 0, dayMinutes = 20, minutesToday = 25.0, readToday = true)
+        assertEquals("15 kana to check", kanaTodayLine(kana))
+        assertEquals(listOf("10 answered so far", kanaCheckLine(kana)), reviewTabDoneLines(tab, pace, "10 answered so far", null).filterNot { it.contains("keep for tomorrow") })
+    }
+
+    @Test
     fun `with only learning cards coming due today, the tab says they come back, not done for today (#1717)`() {
         // Left a sitting with 29 learning cards due in 4 to 9 minutes and none due now.
         val left = dayOne.copy(started = true, kana = null, reviewedToday = 40, correctToday = 30, learningAhead = StudySession.ComingDue(29, 0))

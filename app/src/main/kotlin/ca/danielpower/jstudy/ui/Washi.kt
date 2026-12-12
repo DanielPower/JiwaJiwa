@@ -267,7 +267,7 @@ data class TabBadge(val cards: Int, val kana: Boolean = false) {
     val said: String?
         get() = listOfNotNull(
             cards.takeIf { it > 0 }?.let { if (it == 1) "1 card due" else "$it cards due" },
-            "kana to practice".takeIf { kana },
+            "kana to check".takeIf { kana },
         ).joinToString(", ").ifEmpty { null }
 }
 

@@ -85,6 +85,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
@@ -262,11 +263,7 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
                     // when word reviews start is its explanation, and heads only when it is the day's state.
                     val heading = beforeFirstHeading(summary)
                     if (stop != null) DoneSeal(modifier = Modifier.wholeAtFold())
-                    heading?.let {
-                        HeldLine(it, Modifier.wholeAtFold()) { shown, held ->
-                            Text(shown, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = held)
-                        }
-                    }
+                    heading?.let { BeforeFirstHeadline(it, Modifier.wholeAtFold()) }
                     val starts = reviewsStartLine(summary)
                     if (starts != heading) {
                         Text(starts, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.wholeAtFold())
@@ -481,6 +478,21 @@ internal fun warmUpButton(next: NextUp.Read<ChapterEntry>, kana: KanaCounts?, ro
 
 // The warm-up's name stays on one line where large text wraps.
 internal fun warmUpTomorrow(done: WarmUpsDone): String = "$GOOD_FOR_TODAY · ${storyChapter(done.next).replace(' ', '\u00A0')} tomorrow"
+
+/**
+ * The Review tab's headline before the first word, a heading for TalkBack. Its lines are balanced, so a wrap breaks
+ * after the "·" and never leaves "tomorrow" alone on the second line; a word is never split.
+ */
+@Composable
+internal fun BeforeFirstHeadline(text: String, modifier: Modifier = Modifier, onLines: (List<String>) -> Unit = {}) {
+    HeldLine(text, modifier, properties = { heading() }) { shown, held ->
+        Text(
+            shown, style = MaterialTheme.typography.headlineSmall.copy(lineBreak = LineBreak.Heading), fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center, modifier = held,
+            onTextLayout = { r -> onLines(List(r.lineCount) { shown.substring(r.getLineStart(it), r.getLineEnd(it)).trim() }) },
+        )
+    }
+}
 
 /** The link to Stats: 48 dp tall to touch, while the row stays the height of its text. */
 @Composable
@@ -1230,12 +1242,14 @@ internal fun reviewTabLeftLine(summary: Summary, pace: Pace): String? =
  * The lines under the Review tab's done title: learning cards due later today, which come back here then (#1717), or
  * past the day's time every card left keeping for tomorrow, counted as Home's Good for today counts them (#1720,
  * #1761); today's [answered] tally; and a chapter left part way ([waiting]), whose words come here once it's finished,
- * as Home says too. Not the next kana check: the Kana section above gives it with its time (#1856).
+ * as Home says too. The next kana check is the Kana section's, with its time (#1856), unless that section is giving a count (kana due now).
  */
 internal fun reviewTabDoneLines(summary: Summary, pace: Pace, answered: String?, waiting: Candidate<ChapterEntry>?): List<String> = listOfNotNull(
     reviewTabLeftLine(summary, pace),
     answered,
     waiting?.let { "Finish ${shortName(it.item)} to add its " + if (it.newWords == 1) "new word" else "${it.newWords} new words" },
+    // The Kana row gives the checks due now, so the later check's time is only here (past the day's time).
+    summary.kana?.takeIf { kanaCardCount(it) != null }?.let { kanaCheckLine(it) },
 )
 
 /** "A quick kana check at 1:10 PM", in the phone's time format, while one is still to come today. */

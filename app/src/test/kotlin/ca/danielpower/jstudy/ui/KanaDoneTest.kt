@@ -21,9 +21,9 @@ class KanaDoneTest {
 
     @Test
     fun `the Review badge counts cards only and says kana in words`() {
-        assertEquals("50 cards due, kana to practice", TabBadge(50, kana = true).said)
+        assertEquals("50 cards due, kana to check", TabBadge(50, kana = true).said)
         assertEquals("1 card due", TabBadge(1).said)
-        assertEquals("kana to practice", TabBadge(0, kana = true).said)
+        assertEquals("kana to check", TabBadge(0, kana = true).said)
         assertNull(TabBadge(0).said)
     }
 }
