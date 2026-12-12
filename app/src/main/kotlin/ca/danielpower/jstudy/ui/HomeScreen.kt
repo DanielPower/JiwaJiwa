@@ -89,6 +89,7 @@ import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.chapterHeading
 import ca.danielpower.jstudy.core.inSentence
 import ca.danielpower.jstudy.core.topicLabel
 import ca.danielpower.jstudy.core.BranchMention
@@ -458,12 +459,8 @@ internal fun kanaCardCount(kana: KanaCounts): String? = listOfNotNull(
     kana.held.takeIf { it > 0 }?.let { "then $it\u00A0new" },
 ).joinToString(", ").ifEmpty { null }
 
-/** A chapter with its story, for a line that names it out of context: "Arrival 9", or a one-chapter story's title. */
-internal fun storyChapter(e: ChapterEntry) = when {
-    e.warmUp -> "Warm-up ${e.chapter.number}"
-    e.series.single -> e.series.title
-    else -> "${e.series.title} ${e.chapter.number}"
-}
+/** A chapter with its story, for a line that names it out of context: "Arrival: Narita", or a one-chapter story's title ([chapterName], #1923). */
+internal fun storyChapter(e: ChapterEntry) = ca.danielpower.jstudy.core.chapterName(e)
 
 /** The chapter [d]'s card suggests, when its "or" line can name a new library story ([BranchMention.fits]). */
 internal fun branchCard(d: Dashboard): ChapterEntry? =
@@ -937,7 +934,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             NextContent(
                 "Waiting",
                 colors.onSurfaceVariant,
-                if (e.series.single) e.series.title else "${e.series.title} · Ch. ${e.chapter.number}",
+                if (e.series.single) e.series.title else "${e.series.title} · ${e.tag}",
                 // What to do, then why: a waiting story opens once other reading teaches what it's missing.
                 if (words != null) waitingCardLine(words)
                 else "Read another story first: " + lockReason(e).replaceFirstChar { it.lowercase() },
@@ -990,17 +987,13 @@ internal fun orKeepReadingLine(c: Candidate<ChapterEntry>) =
 
 private fun addedTo(e: ChapterEntry) = "Added to ${e.series.title}"
 
-/** "Ch. 5 · The interview", or a one-chapter story's title. */
-private fun chapterName(e: ChapterEntry) = when {
-    e.warmUp -> "Warm-up ${e.chapter.number} · ${e.chapter.story.title}"
-    e.series.single -> e.series.title
-    else -> "${e.tag} · ${e.chapter.story.title}"
-}
+/** "The interview" (its story is on the line under it), "Warm-up 4 · …", or a one-chapter story's title. Never its number, which an added chapter would move (#1923). */
+private fun chapterName(e: ChapterEntry) = if (e.series.single && !e.warmUp) e.series.title else chapterHeading(e)
 
 /** The done card's title: tomorrow's chapter with its story, as the "or read ..." lines name it (#1401). */
 internal fun doneTomorrow(done: NextUp.Done<ChapterEntry>): String = "${storyChapter(done.tomorrow.item)} tomorrow"
 
-/** "Ch. 5", or a one-chapter story's title. */
+/** "The interview", "Warm-up 4", or a one-chapter story's title. */
 internal fun shortName(e: ChapterEntry) = when {
     e.warmUp -> "Warm-up ${e.chapter.number}"
     e.series.single -> e.series.title

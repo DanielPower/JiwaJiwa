@@ -137,7 +137,7 @@ class SameLeadTest {
             assertTrue("the reviews didn't take the day, or some are due: $it", it.reviewsTookDay && it.reviewsDue == 0 && !it.today(3).passes)
         }
         // Both stop for the day, though Next adds no more than the day's new words allow.
-        assertEquals("$GOOD_FOR_TODAY, Beta 1 tomorrow", finishPage)
+        assertEquals("$GOOD_FOR_TODAY, Beta: Until tomorrow", finishPage)
         assertEquals(finishPage, home)
     }
 
@@ -154,14 +154,14 @@ class SameLeadTest {
             // The finish page's stop has no easy read to offer either: there's no time left to fill.
             compose.onNodeWithText("Reading what you know helps it stick.").assertDoesNotExist()
         }
-        assertEquals("$GOOD_FOR_TODAY, Beta 1 tomorrow", finishPage)
+        assertEquals("$GOOD_FOR_TODAY, Beta: Until tomorrow", finishPage)
         assertEquals(finishPage, home)
         // JWJ Student's Dec 21: "A full day's study." over "Time left? Day Off has no new words." on Home. The easy read
         // stays, as a plain "or" line with no question.
         compose.onNodeWithText("A full day's study", substring = true).assertExists()
         compose.onNodeWithText("Time left?", substring = true).assertDoesNotExist()
         compose.onNodeWithText("· no new words", substring = true).assertExists()
-        compose.onNodeWithText("or read Beta 1 now").assertExists()
+        compose.onNodeWithText("or read Beta: Until now").assertExists()
     }
 
     @Test
@@ -196,7 +196,7 @@ class SameLeadTest {
         compose.onNodeWithText("Done for now").assertExists()
         compose.onNodeWithText("Done for today").assertDoesNotExist()
         val reads = texts(DONE_MAIN)
-        assertEquals(listOf("Read Alpha 2"), reads)
+        assertEquals(listOf("Read Alpha: Two"), reads)
         vm.goHome()
         await<Screen.Home>()
         assertEquals(reads.single(), homeLead())
@@ -276,12 +276,12 @@ class SameLeadTest {
         vm.openReviewTab()
         await<Screen.ReviewTab>()
         compose.onNodeWithTag(REVIEW_TAB_MAIN).assertDoesNotExist()
-        assertEquals(listOf("Read Alpha 2"), texts(REVIEW_TAB_DONE_MAIN))
+        assertEquals(listOf("Read Alpha: Two"), texts(REVIEW_TAB_DONE_MAIN))
         assertEquals(listOf("Study ahead · 3 of tomorrow's cards"), texts(STUDY_AHEAD))
         compose.onNodeWithText("Optional. Brings tomorrow's reviews forward.").assertExists()
         compose.onNodeWithTag(REVIEW_TAB_DONE_MAIN).performClick()
         await<Screen.StoryReader>()
-        assertEquals("Alpha 2", name((vm.screen.value as Screen.StoryReader).reading.story.id))
+        assertEquals("Alpha: Two", name((vm.screen.value as Screen.StoryReader).reading.story.id))
         // Studying ahead still pulls tomorrow's cards in, as Study more always has.
         vm.openReviewTab()
         await<Screen.ReviewTab>()
@@ -375,7 +375,7 @@ class SameLeadTest {
         compose.onAllNodes(hasTestTag(tag) or hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true).fetchSemanticsNodes()
             .flatMap { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } }
 
-    /** A chapter as Home names it: "Alpha 2". */
+    /** A chapter as Home names it: "Alpha: Two". */
     private fun name(storyId: Long) = storyChapter(fixture.entry(fixture.repo.story(storyId)!!.pathId!!))
 
     // ------------------------------------------------------------------ the learner

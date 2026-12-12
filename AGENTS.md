@@ -1729,6 +1729,12 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   reports" in `tools/stories/AGENTS.md`).
 - Words: **seen** (has a card, mastery below 40), **known** (40, where
   furigana hides), **mastered** (70).
+- Out of its story's own page, a chapter is named by its title, never its place in the story (#1923): stories
+  gain chapters before ones already announced (four easy reads moved "Yuki's Song 11 tomorrow" to Ch. 15). Home's
+  lines, the Review tab and lock rows say "Yuki's Song: Front row" (core `chapterName`), Home's card and the end
+  page's Next the title alone, "Next: Front row" (`ChapterEntry.tag`, `chapterHeading`); one titled as its story
+  keeps its number, "The Letter 1". The story page's numbered list, its lock lines and "Chapter 3 done" keep
+  numbers, read beside that list.
 - A lesson card on Home names the chapter after it by title ("～た, then
   Narita"), or by number where the chapter is titled as its story is ("…,
   then The Letter 1"; core `afterLesson`, #1533). In "what's new" lines (the

@@ -787,7 +787,7 @@ class ScreenSemanticsTest {
         assertEquals(end.next!!.storyId, done.tomorrow.item.story.id)
         compose.waitForIdle()
         compose.onNodeWithText(GOOD_FOR_TODAY.uppercase()).assertExists()
-        compose.onNodeWithText("Alpha 2 tomorrow").assertExists()
+        compose.onNodeWithText("Alpha: Two tomorrow").assertExists()
         // And the Read tab's meter agrees (#1753).
         vm.openStories()
         await<Screen.Stories>()

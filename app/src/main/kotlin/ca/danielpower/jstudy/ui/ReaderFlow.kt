@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.ui
 
 import androidx.lifecycle.SavedStateHandle
 import ca.danielpower.jstudy.audio.SpokenLine
+import ca.danielpower.jstudy.core.chapterHeading
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.FoundationDone
@@ -167,7 +168,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         if (!anyway && sheet != null) {
             val chapter = repo.chapterEntry(story)
             _limit.value = LimitPrompt(
-                id, chapter?.series?.takeIf { it.single }?.title ?: story.title, chapter?.takeIf { !it.series.single }?.let { (if (it.warmUp) "Warm-up" else "Chapter") + " ${it.chapter.number}" },
+                id, chapter?.series?.takeIf { it.single }?.title ?: story.title, chapter?.takeIf { !it.series.single }?.tag,
                 sheet, stop.sheetLead(easyRead = nothingNew(repo.storyPath()).isNotEmpty()),
             )
             return
@@ -201,7 +202,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
     /** The button at the end of a grammar page before [story]. */
     private fun readLabel(story: SavedStory): String {
         val chapter = repo.chapterEntry(story)
-        return "Read " + if (chapter != null && !chapter.series.single) "chapter ${chapter.chapter.number}: ${chapter.chapter.story.title}" else chapter?.series?.title ?: story.title
+        return "Read " + if (chapter != null && !chapter.series.single) chapterHeading(chapter) else chapter?.series?.title ?: story.title
     }
 
     /** The button at the end of a grammar page before a chapter: the grammar counts as seen, and the chapter opens. */
@@ -333,15 +334,14 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         val pace = repo.pace(now())
         fun adds(c: ChapterEntry) = if (repo.isWarmUp(c.story)) 0 else c.gap.newWords
         val label = when {
-            next.series.id == chapter.series.id -> if (next.warmUp) "Next: ${next.tag} · ${next.chapter.story.title}" else "Next: ${next.chapter.number}. ${next.chapter.story.title}"
+            next.series.id == chapter.series.id -> "Next: ${chapterHeading(next)}"
             next.series.kind == StoryKind.LIBRARY -> libraryNextLabel(next.series.title, pathDone = progressStories(repo.storyPath()).let { m -> m.isNotEmpty() && m.all { it.finished } })
             else -> "Next story: ${next.series.title}"
         }
         // Each story is offered once (#1293): Next wins, then a story the chapter opened, then the nothing-new pick.
         val branch = repo.branchesOpenedBy(chapter).firstOrNull { it.series.id != next.series.id }
         val nothingNew = end.nothingNew?.takeIf { offersOnce(next.series.id, branch?.series?.id, it.series.id) }?.let {
-            val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
-            NextStep(it.story.id, "or read $name · Easy read")
+            NextStep(it.story.id, "or read ${storyChapter(it)} · Easy read")
         }
         val easyRead = end.easyRead?.let { NextStep(it.story.id, easyReadButton(it)) }
         val step = NextStep(next.story.id, pace.today(adds(next)).withNew(label), newWords = adds(next), nothingNew = nothingNew, warmUpsDone = end.warmUpsDone, easyRead = easyRead,
@@ -405,8 +405,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
             val next = (reread?.second ?: state.chapter)?.let(::nextStep)
             // With no next chapter, something with nothing new to read.
             val rest = if (next != null) null else repo.quickRead(nothingNew(repo.storyPath()).filter { it.story.id != story.id }, repo.pace(at))?.let {
-                val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
-                NextStep(it.story.id, "Next: $name · Easy read")
+                NextStep(it.story.id, "Next: ${storyChapter(it)} · Easy read")
             }
             // The line says of Next's story what Home's line says of its card (#1428).
             val path = repo.storyPath()

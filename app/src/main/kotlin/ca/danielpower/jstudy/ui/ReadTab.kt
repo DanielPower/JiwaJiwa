@@ -69,6 +69,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.chapterName
 import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.Genre
 import ca.danielpower.jstudy.core.Library
@@ -935,8 +936,8 @@ internal fun PathRow(
                         when {
                             next?.added == true && next.continues > 1 -> "${next.series.title} continues: ${next.continues} new chapters"
                             // One moved into a story you'd passed stays marked until read, so isn't "just" added (#581).
-                            next?.movedIn == true -> "Chapter ${next.chapter.number} was added"
-                            next?.added == true -> "Chapter ${next.chapter.number} was just added"
+                            next?.movedIn == true -> "${next.tag} was added"
+                            next?.added == true -> "${next.tag} was just added"
                             folded > 0 -> startReason(PathStart(0, folded))!!
                             waiting.isNotEmpty() -> {
                                 // What opens it: its lessons, else how many more words ("Chapter 2 opens when you've learned 4 more of its words").
@@ -944,11 +945,11 @@ internal fun PathRow(
                                 val after = StoryPath.opensAfter(run.map { it.gap }) { i ->
                                     // Each its own: a later chapter's lesson may be one the first brings in itself.
                                     run[i].missingTopics.map { (topic, taught) ->
-                                        // Short: "Arrival 7", or a one-chapter story's title.
-                                        topicLabel(topic) to taught?.let { (s, c) -> if (s.single) s.title else "${s.title} ${c.number}" }
+                                        // "Arrival: Narita", or a one-chapter story's title.
+                                        topicLabel(topic) to taught?.let { (s, c) -> chapterName(s, c) }
                                     }
                                 } ?: "as you learn"
-                                "Chapter ${run.first().chapter.number} opens $after"
+                                "${run.first().tag} opens $after"
                             }
                             else -> "${entry.readCount} of ${entry.chapters.size} ${if (entry.series.prologue) "warm-ups" else "chapters"} read"
                         },
@@ -1207,7 +1208,7 @@ private fun NothingNewRow(entry: ChapterEntry, line: LinePreview?, follows: Stri
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (!entry.series.single) Tag("${entry.series.title} · chapter ${entry.chapter.number}", MaterialTheme.colorScheme.primary)
+        if (!entry.series.single) Tag(entry.series.title, MaterialTheme.colorScheme.primary)
         Text(easyReadTitle(entry), style = MaterialTheme.typography.titleLarge)
         follows?.let { StoryOrigin(it) }
         FirstLine(entry, line, MaterialTheme.typography.bodyMedium)

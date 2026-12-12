@@ -110,8 +110,12 @@ data class ChapterEntry(
     /** A kana warm-up, before the stories: its words aren't learned, and it opens with its row of kana. */
     val warmUp get() = series.prologue
 
-    /** How a line names this chapter beside its story: "Ch. 4", or "Warm-up 4" for a kana warm-up (#1327). */
-    val tag get() = "${if (warmUp) "Warm-up" else "Ch."} ${chapter.number}"
+    /**
+     * How a line names this chapter beside its story: its title, "Front row", or "Warm-up 4" for a kana warm-up
+     * (#1327). Never its place in the story (#1923): chapters added before it would change a number already
+     * announced ([chapterOwnName]).
+     */
+    val tag get() = chapterOwnName(series, chapter)
 
     /** Open, with no new words or grammar: something new to read with nothing to learn. A warm-up teaches kana. */
     val nothingNew get() = nothingToLearn && waitsFor == 0

@@ -6,12 +6,12 @@ import kotlin.test.assertEquals
 class GrammarOpensTest {
     @Test
     fun `an unmet topic says the series and chapter that bring its lesson in`() {
-        assertEquals("Opens before The White Car, ch. 2", GrammarOpens.line(GrammarOpens.Where("The White Car", 2, single = false)))
+        assertEquals("Opens before The White Car: The car", GrammarOpens.line(GrammarOpens.Where("The White Car: The car")))
     }
 
     @Test
     fun `a one-chapter story is named without a chapter number`() {
-        assertEquals("Opens before Grandma's Eightieth", GrammarOpens.line(GrammarOpens.Where("Grandma's Eightieth", 1, single = true)))
+        assertEquals("Opens before Grandma's Eightieth", GrammarOpens.line(GrammarOpens.Where("Grandma's Eightieth")))
     }
 
     @Test
@@ -22,8 +22,8 @@ class GrammarOpensTest {
     @Test
     fun `the spoken row says it is not open yet`() {
         assertEquals(
-            "～たら, If, when. Not open yet, opens before The White Car, ch. 2",
-            GrammarOpens.spoken("～たら", "If, when", "Opens before The White Car, ch. 2"),
+            "～たら, If, when. Not open yet, opens before The White Car: The car",
+            GrammarOpens.spoken("～たら", "If, when", "Opens before The White Car: The car"),
         )
     }
 

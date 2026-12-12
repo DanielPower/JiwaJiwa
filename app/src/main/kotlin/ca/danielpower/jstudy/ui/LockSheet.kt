@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.chapterHeading
 import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.LockInfo
@@ -81,7 +82,7 @@ internal fun LockSheet(lock: LockInfo, vm: AppViewModel, folds: LockFolds) {
         Modifier.fillMaxWidth().verticalScroll(folds.scroll).padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        SectionLabel(if (entry.series.single) "Locked" else "Chapter ${entry.chapter.number} · locked")
+        SectionLabel(if (entry.series.single) "Locked" else "${entry.tag} · locked")
         Text(entry.chapter.story.title, style = MaterialTheme.typography.titleLarge)
         // Waiting for an earlier chapter (#800): only that, since its words and lessons change once that's read.
         lock.first?.let { first ->
@@ -95,7 +96,7 @@ internal fun LockSheet(lock: LockInfo, vm: AppViewModel, folds: LockFolds) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                HeldLine("Ch. ${first.chapter.number} · ${first.chapter.story.title}", Modifier.weight(1f)) { shown, held -> Text(shown, style = MaterialTheme.typography.bodyLarge, modifier = held) }
+                HeldLine(chapterHeading(first), Modifier.weight(1f)) { shown, held -> Text(shown, style = MaterialTheme.typography.bodyLarge, modifier = held) }
                 Text("›", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

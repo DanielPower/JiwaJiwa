@@ -24,7 +24,7 @@ class EasyReadButtonTest {
     }
 
     @Test
-    fun `a chapter of a longer story keeps its number and no more`() {
-        assertEquals("Read Spring Again 3 · no new words", easyReadButton(entry("Spring Again", 8, 3)))
+    fun `a chapter of a longer story is named by its story and title, and no more`() {
+        assertEquals("Read Spring Again: Part 3 · no new words", easyReadButton(entry("Spring Again", 8, 3)))
     }
 }
