@@ -3,6 +3,8 @@
   "blurb": "A new game, a strict senior, and two ways of talking: one for the office, one for home.",
   "kind": "foundation",
   "level": "N5",
+  "premise": "This story goes back to that spring: Kenta's first day at the game company, the same morning Sora started university. Nobody in it tells this story: it follows Kenta.",
+  "premise_short": "Back to that spring: Kenta's first day at the game company.",
   "after": [
     "new-housemate"
   ],
