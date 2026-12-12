@@ -69,12 +69,12 @@ Day 4
     Read Arrival 10 · Yuki (arrival/yuki): 1 new card: はじめまして; furigana on 9 of 9
     Home: Review 6 due (reviews first) · or keep reading Arrival 11
     Reviews: 6 right, 2 wrong; waits 1 min for 1 learning
-    Home: lesson Arrival 11 · The room (3 new words, lesson の) · or review 1 due
-    Read Arrival 11 · The room (arrival/the-room): lesson の; 3 new cards: 部屋 外 よろしく; furigana on 7 of 7
+    Home: next Arrival 11 · The room (3 new words) · or review 1 due
+    Read Arrival 11 · The room (arrival/the-room): 3 new cards: 部屋 外 よろしく; furigana on 6 of 6
     Home: Review 4 due (reviews first) · or keep reading Arrival 12
     Reviews: 8 right, 1 wrong; done, 1 learning left for later
-    Home: next Arrival 12 · Wrong room (3 new words)
-    Read Arrival 12 · Wrong room (wrong-room/wrong-room): 3 new cards: ドア カタカナ 名前; furigana on 6 of 6
+    Home: lesson Arrival 12 · Wrong room (3 new words, lesson の)
+    Read Arrival 12 · Wrong room (wrong-room/wrong-room): lesson の; 3 new cards: ドア カタカナ 名前; furigana on 6 of 6
     Home: Review 3 due (reviews first) · or keep reading Arrival 13
     Reviews: 8 right, 2 wrong; done
     Home: next Arrival 13 · Hungry (3 new words)
