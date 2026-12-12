@@ -44,7 +44,8 @@ class ReviewLoadTest {
                     }
                 }
             } else {
-                val answer = reviewer.answer(recognition, progress, correct = true, now = now)
+                // The front hides the reading from known on, so that answer is bare.
+                val answer = reviewer.answer(recognition, progress, correct = true, now = now, bare = progress.mastery >= MasteryRules.HIDE_AT)
                 recognition = answer.card
                 progress = answer.progress
                 if (answer.unlockedProduction) {
@@ -66,7 +67,9 @@ class ReviewLoadTest {
     }
 
     private companion object {
+        // 6 until #1820's hold test: the Right that takes the word across known with its reading shown holds the
+        // reading, and brings a bare test within 3 days that lets it go.
         const val BEFORE = 10
-        const val AFTER = 6
+        const val AFTER = 7
     }
 }

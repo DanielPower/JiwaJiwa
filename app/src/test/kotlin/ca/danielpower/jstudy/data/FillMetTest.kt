@@ -21,6 +21,8 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class FillMetTest {
+    // Most tests here fill in at N4, so the N5 words they read are at mastery 70, where an English → Japanese card
+    // unlocks (#1820); the level's own words, at 50, wait until a review takes them there.
     private val fixture = RepositoryFixture(library = true)
     private val repo = fixture.repo
     private val store = fixture.store
@@ -46,7 +48,7 @@ class FillMetTest {
 
     @Test
     fun `a chapter that brings filled words in makes them ordinary cards, looked up or not`() {
-        repo.setReadLevel(5, now - 2 * day)
+        repo.setReadLevel(4, now - 2 * day)
         // Alpha 1 is the first chapter with 猫 (101), 犬 (102) and 見る (103), all filled in two days ago.
         for (id in 101L..103L) assertTrue(inFill(id))
 
@@ -67,7 +69,7 @@ class FillMetTest {
 
     @Test
     fun `a chapter that only uses filled words leaves them in the fill, unless looked up`() {
-        repo.setReadLevel(5, now - 2 * day)
+        repo.setReadLevel(4, now - 2 * day)
         val before = recognition(101)
         // Gamma 2 uses 猫, 犬 and 見る, which Alpha 1 brings in.
         repo.finishChapter(fixture.saved("gamma/two"), now, lookedUp = setOf(102L), forgotten = emptySet())
@@ -87,7 +89,7 @@ class FillMetTest {
 
     @Test
     fun `a filled word's English to Japanese card waits until the fill's first reviews are in`() {
-        repo.setReadLevel(5, now - 2 * day)
+        repo.setReadLevel(4, now - 2 * day)
         repo.finishChapter(fixture.saved("alpha/one"), now, lookedUp = emptySet(), forgotten = emptySet())
         assertEquals(3, store.count("SELECT COUNT(*) FROM card WHERE direction = ?", Direction.PRODUCTION.value))
         // Every first review is far off or held back: no English → Japanese card joins reviews yet.
@@ -106,7 +108,7 @@ class FillMetTest {
 
     @Test
     fun `a filled word answered right first leaves reviews until you look it up`() {
-        repo.setReadLevel(5, now - 2 * day)
+        repo.setReadLevel(4, now - 2 * day)
         val (right, undo) = repo.answer(recognition(101), correct = true, now = now)
         assertEquals(FillStatus.KNOWN, store.fillStatus(101))
         assertEquals(0, production(101))

@@ -18,7 +18,8 @@ import org.robolectric.RobolectricTestRunner
 /**
  * Past known a story hides a word's reading, unless a card answered Right with the reading shown took it there:
  * then the card tests it bare first (#1117). Reading alone hides it at 40 (#1142). An English → Japanese Right
- * tests it too, and a hold lets go a week on whatever the cards say (#1415).
+ * tests it too, and a hold lets go after [Reviewer.HOLD_MILLIS] whatever the cards say (#1415). Since #1820 the
+ * answer that holds it brings a bare test within 3 days.
  */
 @RunWith(RobolectricTestRunner::class)
 class ReadingHeldTest {
@@ -124,7 +125,7 @@ class ReadingHeldTest {
     }
 
     @Test
-    fun `after a bare wrong, reading the word back across known lets the story hide it again`() {
+    fun `after a bare wrong, reading the word back across known keeps it held until the backstop`() {
         reviewCard(60.0, daysAgo = 1)
         repo.answer(card(), correct = false, now = now, bare = true)
         assertTrue(held())
@@ -143,6 +144,10 @@ class ReadingHeldTest {
             repo.finishChapter(fixture.saved("alpha/one"), at, emptySet(), emptySet())
             assertTrue("still under known after $reads reads", ++reads < 40)
         }
+        // Those reads, due within days, were credited as reviews, and a credit leaves a hold as it was: the story showed
+        // the reading (#1881, Lesson Planner). The backstop lets it go.
+        assertTrue(held())
+        repo.dashboard(maxOf(at, now + Reviewer.HOLD_MILLIS))
         assertFalse(held())
         assertFalse(storyShowsCat())
     }
@@ -272,7 +277,7 @@ class ReadingHeldTest {
     }
 
     @Test
-    fun `a hold lets go a week after it was set, once home shows`() {
+    fun `a hold lets go 4 days after it was set, once home shows`() {
         shownRightAcross()
         repo.dashboard(now + Reviewer.HOLD_MILLIS - 60_000)
         assertTrue(held())
@@ -283,7 +288,16 @@ class ReadingHeldTest {
     }
 
     @Test
-    fun `a bare wrong holds it a week from the miss, not from the first hold`() {
+    fun `a held word's card comes due for its bare test within 3 days, and the backstop still frees it if skipped`() {
+        shownRightAcross()
+        assertTrue(card().dueAt <= repo.clock().startOf(repo.clock().dayOf(now) + Reviewer.HOLD_TEST_DAYS))
+        // Its bare test left unanswered, the backstop lets it go all the same (#1820).
+        repo.dashboard(now + Reviewer.HOLD_MILLIS)
+        assertFalse(held())
+    }
+
+    @Test
+    fun `a bare wrong holds it from the miss, not from the first hold`() {
         shownRightAcross()
         val miss = now + 5 * day
         repo.answer(card(), correct = false, now = miss, bare = true)

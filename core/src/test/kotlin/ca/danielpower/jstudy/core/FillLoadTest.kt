@@ -87,7 +87,9 @@ class FillLoadTest {
             val first = card.direction == Direction.RECOGNITION && pending(word)
             val settles = first && word !in status
             val correct = random.nextInt(9) != 0
-            val a = reviewer.answer(card, progress.getValue(word), correct, now, random, filled = settles)
+            // The front hides the reading from known on, so that answer is bare, and lets a held reading go.
+            val bare = card.direction == Direction.RECOGNITION && progress.getValue(word).mastery >= MasteryRules.HIDE_AT
+            val a = reviewer.answer(card, progress.getValue(word), correct, now, random, filled = settles, bare = bare)
             if (settles) status[word] = FillStatus.answered(correct)
             if (first) answered += word
             save(a, now)
