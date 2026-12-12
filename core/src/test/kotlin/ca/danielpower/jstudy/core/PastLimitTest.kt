@@ -75,4 +75,16 @@ class PastLimitTest {
         assertFalse(more.pastLimitOn(today))
         assertEquals(1, more.extraOn(today))
     }
+
+    @Test
+    fun `the read credit line shows when reading's credits lowered the count, once a day (#1951)`() {
+        val over = done.copy(reviewsOverLimit = 15)
+        assertNull(over.readCreditLine)
+        val lowered = over.copy(creditsLoweredToday = true)
+        assertEquals("Some words you read counted as reviews, so fewer wait.", lowered.readCreditLine)
+        // Seen today: gone until the next day starts.
+        assertNull(lowered.copy(creditNoteSeenToday = true).readCreditLine)
+        // Nothing left past the limit to name: nothing to explain.
+        assertNull(lowered.copy(reviewsOverLimit = 0).readCreditLine)
+    }
 }

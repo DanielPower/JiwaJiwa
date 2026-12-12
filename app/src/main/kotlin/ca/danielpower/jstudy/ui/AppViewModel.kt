@@ -481,6 +481,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 pace.reviewsLeft,
                 repo.takeFirstKnownLine(now()),
                 canUndo = undo != null,
+                creditLine = pace.readCreditLine,
             )
             return
         }
@@ -496,6 +497,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                     readOn = chapterOnOffer(now(), summary, pace),
                     left = reviewTabLeftLine(pace),
                     wayOn = reviewTabWayOn(pace, summary),
+                    creditLine = pace.readCreditLine,
                 )
             }
             return
@@ -792,6 +794,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** A grammar page showed what ～ means: the next one folds it. The page in view keeps it open. */
     fun tildeNoteShown() = readerFlow.tildeNoteShown()
     fun libraryIntroShown() = readerFlow.libraryIntroShown()
+
+    /** A screen drew the line saying reading lowered the reviews past today's limit (#1951): not again today. */
+    fun readCreditNoteSeen() = launchIo { repo.readCreditNoteSeen(now()) }
 
     /** Home showed that the foundation is done (#1486): the next visit doesn't. */
     fun foundationNoteShown() = launchIo { repo.foundationNoteShown(now()) }
