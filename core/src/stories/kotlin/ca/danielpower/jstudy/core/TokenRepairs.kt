@@ -986,6 +986,14 @@ internal object TokenRepairs {
         Repair("もう before a little", "もうちょっと頑張ろう。") {
             if (t.surface == "もう" && t.pos == "副詞" && next?.surface in setOf("ちょっと", "すこし", "少し")) t.copy(sense = "more") else null
         },
+        // ちょっと before 待って (ちょっと待って, ちょっと、待ってください) is "just a minute", not the "a little" it says
+        // elsewhere (#1934), so no line has to pin it. Only the て form asks someone to wait: ちょっと待った is
+        // "waited a little".
+        Repair("ちょっと before 待って", "ちょっと待ってください！") {
+            val wait = if (next?.surface == "、") 2 else 1
+            val waits = at(wait)?.let { it.pos == "動詞" && it.base == "待つ" && it.surface == "待っ" } == true && at(wait + 1)?.surface == "て"
+            if (t.surface == "ちょっと" && waits) t.copy(sense = "just a minute") else null
+        },
         // できる is pinned "to be able to do", what most of the stories mean by it. What it's said of gives its other
         // everyday senses: a friend (友達、できたよ) is made, something made (ご飯ができた, 曲ができた) is made or ready, and
         // できている is done (まだ、できていない, not finished yet).
