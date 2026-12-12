@@ -945,10 +945,12 @@ class IntroPathBundledTest {
                 // As drawn: "Good for today" (or reviews, past the nudge) is the main button, and at the words' or
                 // reviews' stop Next is still there under it, never taken away (#1487, #1620): outlined, or a quiet link
                 // under the easy read's button, or that button itself when Next is the easy read (#1634). The warm-ups'
-                // stop offers one more as a quiet link instead (#1147).
+                // stop offers one more as a quiet link instead (#1147). Once the day's time is used there's no easy read,
+                // as the page draws it ([DayStop.easyRead], #1882): Next keeps its own label.
                 if (!quiet && go != null) {
                     val reviewsLead = end.pace?.today(words, warmUps = go.warmUpsDone != null)?.lead == StopLead.REVIEWS
-                    val label = go.easyRead?.takeIf { !reviewsLead && it.storyId == go.storyId }?.label ?: go.label
+                    val easy = endDay(end)?.easyRead == true
+                    val label = go.easyRead?.takeIf { easy && !reviewsLead && it.storyId == go.storyId }?.label ?: go.label
                     val (main, nextUnder) = drawn.buttons(end, label)
                     if (main != GOOD_FOR_TODAY && !main.startsWith("Review")) missStop("the finish page of $id at the day's stop leads with \"$main\", not $GOOD_FOR_TODAY")
                     if (go.warmUpsDone == null && !nextUnder) missStop("the finish page of $id at the day's stop has no \"$label\" under $GOOD_FOR_TODAY")
