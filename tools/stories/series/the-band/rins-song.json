@@ -1,7 +1,6 @@
 {
   "title": "Rin's song",
-  "plot": "On a rainy day Rin looks angry and won't talk, until she plays the band a new song she's written; it has no words yet, and she asks Yuki to write them.",
-  "senses": {"言葉": 4},
+  "plot": "On a rainy day Rin looks angry and won't talk, until she plays the band a new song she's written: that's why her face was scary.",
   "paragraphs": [
     [["今日のスタジオは、静かだ。", "The studio is quiet today."], ["リンが、全然話さない。", "Rin isn't talking at all."]],
     [["リンは、いつも静かだ。", "Rin is always quiet."], ["でも、今日は、ちょっと違う。", "But today's a bit different."]],
@@ -17,8 +16,6 @@
     [["ユキ|「リン、それ…」", "\"Rin, that's…\""], ["リン|「…作った。夏の雪の、新しい曲。」", "\"…I wrote it. A new song for Summer Snow.\""]],
     [["ダイチ|「リンの曲！？すごい！」", "\"You wrote a song!? Amazing!\""]],
     [["ダイチ|「それを作ってたから、怖い顔だったんだ！」", "\"So you were writing that, that's why your face was scary!\""], ["リン|「…怖くない。」", "\"…It isn't scary.\""]],
-    [["ソラが笑った。", "Sora laughed."], ["顔は怖いけど、リンは優しい。", "Her face is scary, but Rin is kind."]],
-    [["リン|「でも、言葉がない。」", "\"But it doesn't have words.\""]],
-    [["リン|「…ユキ、言葉、書ける？」", "\"…Yuki, could you write the words?\""]]
+    [["ソラが笑った。", "Sora laughed."], ["顔は怖いけど、リンは優しい。", "Her face is scary, but Rin is kind."]]
   ]
 }

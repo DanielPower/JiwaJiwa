@@ -4,7 +4,6 @@
   "split_from": "two-more-weeks",
   "senses": {"横": 4, "彼女": 2},
   "paragraphs": [
-    [["ユキは、何も言わない。", "Yuki didn't say anything."], ["でも、ちょっとうれしそうだ。", "But she looked a little happy."]],
     [["ケンタ|「あと、ここはユキの部屋の近くだし。」", "\"Plus, it's close to Yuki's room.\"", {"senses": {"あと": 5}}], ["ケンタは、大きい声で聞いた。", "Kenta asked, loudly,", {"senses": {"聞く": 3}}], ["ケンタ|「ユキは、アレックスの彼女でしょ？」", "\"Yuki's your girlfriend, right?\""]],
     [["ユキ|「えっと…」", "\"Um…\""], ["ユキの顔が、赤くなった。", "Yuki went red."]],
     [["アレックス|「…ケンタ、うるさい。」", "\"…Kenta, shut up.\"", {"senses": {"うるさい": 4}}], ["ユキ|「ケンタ、うるさいから、ゴミを出して。」", "\"Kenta, you're noisy, so go take out the trash.\""], ["ケンタ|「…はい。」", "\"…Yes, ma'am.\""]],

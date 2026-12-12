@@ -1,6 +1,6 @@
 {
   "title": "A Monday next year",
-  "plot": "Alex says he's moving to a hotel: he flies home on a Monday night, but the first Monday of next year. The house won't hear of it and gives him the floor beside the table.",
+  "plot": "Alex says he's moving to a hotel: he flies home on a Monday night, but the first Monday of next year. The house won't hear of it and gives him the floor beside the table, and Yuki looks a little happy about it.",
   "split_from": "two-more-weeks",
   "senses": {"横": 4},
   "paragraphs": [
@@ -13,6 +13,7 @@
     [["ミホ|「だめ！ここにいて！」", "\"No way! Stay here!\""], ["ケンタ|「そうだよ。東京のホテル、高いじゃん。」", "\"Yeah. Hotels in Tokyo cost a fortune, you know.\"", {"senses": {"高い": 2}}], ["アレックス|「でも、部屋が、一つもないし。ホテルしかないよ。」", "\"But there isn't a single room free. It's a hotel or nothing.\""]],
     [["ソラ|「僕の部屋を使ってください。」", "\"Use my room.\""], ["ソラ|「昔は、アレックスさんの部屋だったし。」", "\"It used to be yours, anyway.\""], ["アレックス|「だめだよ、今はソラの部屋だから。」", "\"No way, it's your room now.\""]],
     [["ミホは、机の横を見た。", "Miho looked at the floor beside the table."], ["ミホ|「じゃあ、ここ！」", "\"Then here!\""], ["アレックス|「ここで、寝てもいいの？」", "\"I can sleep here?\""], ["ミホ|「もちろん！ゲームの横より、いいでしょ。」", "\"Of course! It beats next to the games.\""]],
-    [["ソラ|「でも、ここは窓の近くだから、夜はすごく寒いですよ。」", "\"But it's by the window, so it gets really cold at night.\""], ["アレックス|「大丈夫。カナダの冬のほうが、ずっと寒いから。」", "\"It's fine. Winter in Canada is way colder.\"", {"senses": {"ずっと": 2}}]]
+    [["ソラ|「でも、ここは窓の近くだから、夜はすごく寒いですよ。」", "\"But it's by the window, so it gets really cold at night.\""], ["アレックス|「大丈夫。カナダの冬のほうが、ずっと寒いから。」", "\"It's fine. Winter in Canada is way colder.\"", {"senses": {"ずっと": 2}}]],
+    [["ユキは、何も言わない。", "Yuki didn't say anything."], ["でも、ちょっとうれしそうだ。", "But she looked a little happy."]]
   ]
 }
