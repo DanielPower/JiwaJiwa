@@ -31,7 +31,8 @@ import kotlin.math.floor
  * the quote after it, in text that size, wraps a character in from where it
  * started rather than under the name. Where the quote would break badly
  * beside the name, or be too narrow there, the name goes above it and the
- * quote is still set as speech, a character in, as in the reader (#1184, #1752, #1787).
+ * quote is still set as speech, a character in, as in the reader (#1184, #1752, #1787). Its line counts only as tall
+ * as the name is, so a narrow quote no longer under the name goes there (#1853).
  */
 @Composable
 internal fun KinsokuFlow(modifier: Modifier = Modifier, quoteSize: TextUnit = TextUnit.Unspecified, content: @Composable () -> Unit) {
@@ -122,7 +123,9 @@ private fun MeasureScope.flow(
     // on a line) has the name go above it, as in a story (#1787); narration is broken as the reader breaks it where its
     // marks hang, else simply into lines.
     val set = when {
-        spoken -> HorizontalText.spoken(words, maxWidth, column.toFloat(), em.toFloat(), margin)
+        // The name's own line is only as tall as the name, less than a line of the quote, so a quote no longer under
+        // it goes there rather than squeeze into a narrow column beside it (#1853).
+        spoken -> HorizontalText.spoken(words, maxWidth, column.toFloat(), em.toFloat(), margin, nameLine(placeables))
         hang > 0f -> SpokenLines(HorizontalText.scriptLines(words, maxWidth, 0f, hang, margin), above = false)
         else -> SpokenLines(HorizontalText.lines(words, maxWidth), above = false)
     }
@@ -134,6 +137,12 @@ private fun MeasureScope.flow(
     val starts = lines.indices.map { n -> if (!spoken) 0f else if (n == 0) set.firstStart(column.toFloat(), em.toFloat()) else set.wrapStart(column.toFloat(), em.toFloat()) }
     val kept = HorizontalText.keepHung(words, lines, starts, maxWidth, margin, scales)
     return Flow(lines, spoken, set.above, column, em, set.level, scales.mapIndexed { i, k -> k * kept[i] }, blank)
+}
+
+/** How tall a spoken flow's name (the first of [placeables]) is, as a share of its quote's tallest word, at most 1. */
+private fun nameLine(placeables: List<Placeable>): Float {
+    val line = placeables.drop(1).maxOfOrNull { it.height } ?: return 1f
+    return if (line <= 0) 1f else (placeables.first().height.toFloat() / line).coerceAtMost(1f)
 }
 
 /** The [placeables] laid out on [flow]'s lines, the first the speaker's name when it's spoken. */

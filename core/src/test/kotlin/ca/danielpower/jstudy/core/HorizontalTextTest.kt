@@ -217,6 +217,31 @@ class HorizontalTextTest {
     }
 
     @Test
+    fun `puts the name above a narrow quote no longer under it where the name's line is shorter than the quote's`() {
+        // A lesson's card (#1853): wrapped lines of 7 beside a column of 4 in a line of 12. Under the name the quote
+        // takes two lines, beside it three: as many with the name's line, so the reader keeps it beside the name,
+        // but in a card the name's row is only as tall as the name, so the quote goes under it.
+        val words = quote("「", "うん", "、", "アレックス", "だ", "よ", "！", "」")
+        assertEquals(3, HorizontalText.scriptLines(words, 12f, 4f, em = 1f).size)
+        assertEquals(3, under(words, 12f).lines.size)
+        assertFalse(HorizontalText.spoken(words, 12f, 4f, em = 1f).above)
+        assertEquals(under(words, 12f), HorizontalText.spoken(words, 12f, 4f, em = 1f, nameLine = 0.75f))
+        // With room for 8 a wrapped line, it stays beside the name in a card too.
+        assertFalse(HorizontalText.spoken(words, 13f, 4f, em = 1f, nameLine = 0.75f).above)
+    }
+
+    @Test
+    fun `counts a quote's characters as wide as romaji draw them`() {
+        // Romaji wider than their kana widen the words: the column holds fewer characters than its width in ems.
+        assertEquals(1f, HorizontalText.charWidth(quote("「", "ここ", "」"), 1f))
+        assertEquals(1.25f, HorizontalText.charWidth(listOf(FlowWord("ちょっと", 5f)), 1f))
+        assertEquals(1f, HorizontalText.charWidth(listOf(FlowWord("3", 0.55f)), 1f))
+        // Wrapped lines 8 ems wide beside the name, but 6.4 characters of these: the name goes above.
+        val wide = listOf(FlowWord("「", 1f)) + List(9) { FlowWord("ちょっと", 5f) } + FlowWord("」", 1f)
+        assertTrue(HorizontalText.spoken(wide, 12f, 3f, em = 1f).above)
+    }
+
+    @Test
     fun `keeps a quote beside a name of six characters at the default text size on a narrow phone`() {
         // The reader's default 22 on a 360 dp phone at system text 1.0 is about 14 characters a line
         // (360 less 24 each side and 2 spare). A name like おばあちゃん, 0.7 a character and 0.25 after
