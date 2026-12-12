@@ -1,0 +1,12 @@
+{
+  "title": "Right, left, straight on",
+  "plot": "Maru sets off right, left and straight on without stopping, with Kenta running behind, and a woman with a little white dog sends Kimura-san her best.",
+  "split_from": "walking-maru",
+  "paragraphs": [
+    [["木村さん|「道が、まだ危ないから、ゆっくりね。」", "\"The streets are still slippery, so take it slow.\""]],
+    [["ケンタとマルは、出かけた。", "Kenta and Maru set off."], ["マルは、すぐ右に行った。", "Maru turned right at once."], ["それから左に行って、次は、ずっとまっすぐ。", "Then left, and then straight on and on."]],
+    [["マルは、止まらない。", "Maru didn't stop."], ["ケンタ|「マル、ちょっと待って！」", "\"Maru, wait a second!\"", {"senses": {"ちょっと": 2}}]],
+    [["楽しそうに走るマルの後ろを、ケンタも、急いで走った。", "Maru ran along happily, and Kenta hurried after her."], ["ケンタ|「走るのは、嫌なのに…」", "\"And I hate running…\""]],
+    [["道で、小さい白い犬と、女の人に会った。", "On the way, they met a woman with a little white dog."], ["女の人|「おはよう、マルちゃん！木村さんは？」", "\"Morning, Maru! Where's Kimura-san?\""], ["ケンタ|「足が痛くて、家にいます。」", "\"His foot's hurt. He's at home.\""], ["女の人|「そうなの。大変ね。」", "\"Oh no. Poor thing.\""], ["女の人|「木村さんに、よろしくね。」", "\"Give him my best.\""]]
+  ]
+}

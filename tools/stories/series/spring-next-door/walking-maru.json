@@ -1,31 +1,12 @@
 {
   "title": "Walking マル",
-  "plot": "Kenta really does get up in the dark to walk Maru before work; he doesn't know the way to the river, but Maru does, right, left, straight on and across the water, the walk she always took with Kimura-san's wife.",
+  "plot": "Kenta really does get up in the dark to walk Maru before work. He doesn't know the way to the river, but Kimura-san says Maru does.",
   "paragraphs": [
     [["次の日の朝、外は、まだ暗い。", "The next morning, it was still dark outside."]],
     [["ユキ|「ケンタ、起きてる？」", "\"Kenta, are you up?\""], ["ケンタ|「…起きてるよ。眠いけど。」", "\"…I'm up. Sleepy, though.\""]],
     [["いつも遅くまで寝ているケンタが、今日は、本当に起きた。", "Kenta, who always slept late, really had gotten up."], ["ケンタは、顔を洗って、コートを着て、隣の木村さんの家に行った。", "He washed his face, put on his coat and went next door to Kimura-san's."]],
     [["マルは、もう家の前で待っていて、木村さんは、窓から見ている。", "Maru was already waiting outside, and Kimura-san was watching from the window.", {"senses": {"前": 1}}]],
     [["木村さん|「おはよう。本当に来たね。」", "\"Morning. You really came.\""], ["ケンタ|「…はい。来ました。」", "\"…Yes. I came.\""], ["木村さん|「マルの散歩は、いつも、川までだよ。ちょっと遠いけど。」", "\"Maru's walk always goes as far as the river. It's a bit of a way.\""]],
-    [["ケンタ|「川？川への行き方は…？」", "\"The river? How do I get to the river…?\""], ["木村さん|「マルが、知ってるよ。」", "\"Maru knows.\""], ["ケンタ|「犬が？本当？」", "\"The dog does? Really?\""], ["木村さん|「本当。行ってみて。」", "\"Really. Go and see.\""], ["木村さん|「道が、まだ危ないから、ゆっくりね。」", "\"The streets are still slippery, so take it slow.\""]],
-    [["ケンタとマルは、出かけた。", "Kenta and Maru set off."], ["マルは、すぐ右に行った。", "Maru turned right at once."], ["それから左に行って、次は、ずっとまっすぐ。", "Then left, and then straight on and on."]],
-    [["マルは、止まらない。", "Maru didn't stop."], ["ケンタ|「マル、ちょっと待って！」", "\"Maru, wait a second!\"", {"senses": {"ちょっと": 2}}]],
-    [["楽しそうに走るマルの後ろを、ケンタも、急いで走った。", "Maru ran along happily, and Kenta hurried after her."], ["ケンタ|「走るのは、嫌なのに…」", "\"And I hate running…\""]],
-    [["道で、小さい白い犬と、女の人に会った。", "On the way, they met a woman with a little white dog."], ["女の人|「おはよう、マルちゃん！木村さんは？」", "\"Morning, Maru! Where's Kimura-san?\""], ["ケンタ|「足が痛くて、家にいます。」", "\"His foot's hurt. He's at home.\""], ["女の人|「そうなの。大変ね。」", "\"Oh no. Poor thing.\""], ["女の人|「木村さんに、よろしくね。」", "\"Give him my best.\""]],
-    [["道の向こうに、やっと、大きくて長い川が見えた。", "At last, up ahead, he could see a big, long river."], ["マルは、川を渡って、向こうで、やっと止まった。", "Maru crossed the river and, on the far side, finally stopped."]],
-    [["ケンタ|「…ここ？」", "\"…Here?\""], ["そこから、川がきれいに見える。", "You could see the river nicely from there."]],
-    [["暗かった空が、少し白くなった。", "The dark sky had gone a little pale."], ["朝の川は、とても静かで、人も、まだ少ない。", "The river was very quiet in the morning, with hardly anyone out yet."]],
-    [["ケンタは、ちょっと驚いた。", "Kenta was a little surprised."], ["家の近くに、こんなきれいな川がある。", "A river this pretty, so close to home."], ["ケンタは、ずっと知らなかった。", "Kenta had never known."], ["ケンタ|「…きれいだな。」", "\"…That's nice.\""]],
-    [["ケンタは、マルの横に座った。", "Kenta sat down beside Maru."], ["ケンタ|「マルも、寂しいよな。」", "\"You're lonely too, huh, Maru?\""], ["ケンタ|「俺も、ちょっとだけ。アレックスがいないから。」", "\"Me too, a bit. With Alex gone.\""]],
-    [["ケンタは、川とマルの写真を撮って、ユキに送った。", "Kenta took a picture of the river and Maru and sent it to Yuki."], ["ユキ|「本当に起きたんだ！」", "\"You really did get up!\""]],
-    [["帰る時も、マルが前を歩いた。", "On the way back, Maru led again.", {"senses": {"前": 4}}], ["川を渡って、まっすぐ行って、右、それから左。", "Across the river, straight on, right, then left."]],
-    [["家の前で、大学に行く前のソラが待っていた。", "Sora was waiting outside the house before heading to university.", {"senses": {"前#1": 1}}], ["ソラ|「ケンタさん、汗がすごい！」", "\"Kenta, you're dripping!\"", {"senses": {"すごい": 1}}], ["ケンタ|「マルは、走るのが好きなんだよ。」", "\"Maru likes to run.\""]],
-    [["木村さんは、まだ窓から見ていた。", "Kimura-san was still watching from the window."], ["木村さん|「どうだった？」", "\"How was it?\""]],
-    [["ケンタ|「マルは、すごいです。道を、全部知ってる。」", "\"Maru's amazing. She knows the whole way.\""], ["木村さん|「奥さんと、毎日、歩いた道だからね。」", "\"It's the walk she took with my wife every day.\""]],
-    [["ケンタは、マルを見た。", "Kenta looked at Maru."], ["マルも、ケンタを見ている。", "Maru was looking at him too."]],
-    [["ケンタ|「…明日も、俺が行ってもいいですか？」", "\"…Can I go tomorrow too?\""], ["木村さん|「ユキちゃんの順番は？」", "\"Isn't it Yuki's turn?\""], ["ケンタ|「…ユキに、聞いてみます。」", "\"…I'll ask her.\"", {"senses": {"聞く": 3}}]],
-    [["それから、ケンタは、仕事に行った。", "Then Kenta went to work."], ["仕事の前に、散歩。", "A walk before work."], ["ちょっと疲れたけど、今日は、いい日だ。", "He was a little tired, but it was a good day."]],
-    [["夜、ユキが、ケンタの部屋に来た。", "That night, Yuki came to Kenta's room."], ["ユキ|「明日は、私の順番だよ。」", "\"Tomorrow's my turn.\""], ["ユキ|「でも、その次は、ケンタね。」", "\"But the day after's yours.\""], ["ケンタ|「やった！」", "\"Yes!\""]],
-    [["ユキ|「マルと、何があったの？」", "\"What happened with you and Maru?\""], ["ケンタ|「…秘密。」", "\"…That's a secret.\""]]
+    [["ケンタ|「川？川への行き方は…？」", "\"The river? How do I get to the river…?\""], ["木村さん|「マルが、知ってるよ。」", "\"Maru knows.\""], ["ケンタ|「犬が？本当？」", "\"The dog does? Really?\""], ["木村さん|「本当。行ってみて。」", "\"Really. Go and see.\""]]
   ]
 }

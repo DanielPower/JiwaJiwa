@@ -1,0 +1,18 @@
+{
+  "title": "Sensei's question",
+  "plot": "Kimura-san, who can walk to his garden now, asks about Canada's high schools; Alex only played at the beach. After the call, it's night in Tokyo and morning in Alex's town.",
+  "split_from": "far-away",
+  "paragraphs": [
+    [["木村さん|「もしもし、アレックスさん？」", "\"Hello, Alex?\""], ["アレックス|「先生！足、大丈夫ですか？」", "\"Sensei! How's your foot?\""]],
+    [["木村さん|「大丈夫。もう、庭まで、歩けるよ。花の写真、見た？」", "\"It's fine. I can walk as far as the garden now. Did you see the photo of the flowers?\""], ["アレックス|「はい！きれいでした。カナダも、暖かい季節が、早く来たらいいな。」", "\"Yes! They were beautiful. I wish the warm season would hurry up and come to Canada too.\""]],
+    [["木村さん|「アレックスさん、質問してもいい？」", "\"Alex, can I ask you something?\""], ["アレックス|「はい。」", "\"Sure.\""]],
+    [["木村さん|「カナダの高校の授業は、どんな授業？」", "\"What are classes like in Canadian high schools?\""]],
+    [["アレックス|「…あまり、勉強しなかったので、わかりません。高校の時は、毎日、海で遊ぶ男の子でした。」", "\"…I didn't study much, so I couldn't tell you. In high school I was a boy who played at the beach every day.\""], ["木村さん|「僕の生徒と、同じだね。」", "\"Just like my students.\""]],
+    [["アレックス|「今は、日本の食べ物が、食べたいです。」", "\"Right now, I want Japanese food.\""], ["ケンタ|「ラーメン？」", "\"Ramen?\""], ["アレックス|「店長のラーメン！毎日、思い出す。」", "\"The manager's ramen! I think about it every day.\""]],
+    [["木村さん|「暇な時は、また、電話してね。」", "\"Call again when you're free.\""], ["アレックス|「はい！先生、また。」", "\"I will! See you, Sensei.\""]],
+    [["電話の後、ユキは、窓の外を見た。", "After the call, Yuki looked out the window."], ["東京は夜で、アレックスの町は、今、朝だ。", "Night in Tokyo, and morning now in Alex's town."]],
+    [["ユキ|「…世界は、広いな。」", "\"…The world's so big.\""]],
+    [["ユキは、ちょっと笑って、スマホを、机の上に置いた。", "Yuki smiled a little and put her phone down on the desk.", {"senses": {"笑う": 2}}], ["すぐ、アレックスから、メッセージが来た。", "A message from Alex came right away."]],
+    [["アレックス|「来週も、電話しよう。」", "\"Let's talk next week too.\""], ["ユキ|「…うん。また来週ね。」", "\"…OK. Next week, then.\""]]
+  ]
+}

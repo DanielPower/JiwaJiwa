@@ -1,0 +1,16 @@
+{
+  "title": "The doctor",
+  "plot": "Kenta and Yuki walk Kimura-san to the hospital and wait an hour; the doctor says it's nothing serious, but he mustn't walk much until spring.",
+  "split_from": "snow-on-the-steps",
+  "senses": {"足": "foot"},
+  "paragraphs": [
+    [["病院は、家から近い。", "The hospital wasn't far from the house."], ["ケンタとユキは、木村さんの横を、ゆっくり歩いた。", "Kenta and Yuki walked slowly at Kimura-san's side."]],
+    [["病院は、朝から人が多くて、三人は、一時間ぐらい待った。", "The hospital was busy even that early, and the three of them waited about an hour.", {"senses": {"時間": 2}}]],
+    [["ケンタ|「先生、痛いですか？」", "\"Sensei, does it hurt?\""], ["木村さん|「ちょっとね。でも、大丈夫。」", "\"A little. But I'm fine.\""]],
+    [["病院の医者は、若い女の人だった。", "The doctor at the hospital was a young woman."], ["医者は、木村さんの足を、ゆっくり見た。", "She took her time looking at Kimura-san's foot."]],
+    [["医者|「ここは、痛いですか？」", "\"Does this hurt?\""], ["木村さん|「痛い！痛いです！」", "\"Ow! Yes, it does!\""]],
+    [["医者|「大きい問題は、ありません。」", "\"It's nothing serious.\""], ["医者|「でも、春まで、たくさん歩いてはいけません。」", "\"But you shouldn't walk much until spring.\""]],
+    [["木村さん|「春まで！？」", "\"Until spring?!\""], ["木村さん|「でも、マルの散歩が…」", "\"But Maru's walks…\""]],
+    [["医者|「雪が多いので、外には、あまり出ないほうがいいですね。」", "\"There's a lot of snow, so you'd better not go out much.\""], ["医者|「無理しないでください。」", "\"Please don't push yourself.\"", {"senses": {"無理": 5}}], ["医者|「薬を出しましょう。痛い時に、飲んでください。」", "\"I'll give you some medicine. Take it when it hurts.\""]]
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "title": "Home all day",
-  "plot": "Three days on, Kimura-san is bored stiff at home; over Miho's dinner at his house the others learn that Maru was his late wife's dog, and that she still needs her morning walk. Kenta says he'll do it, a little too fast.",
-  "senses": {"ううん": 2, "暇": 5},
+  "plot": "Three days on, Kimura-san is stuck at home with a sore foot and bored stiff; Miho brings dinner over, and it's much better than eating alone.",
+  "senses": {"暇": 5},
   "paragraphs": [
     [["あの朝から、三日。", "Three days since that morning."]],
     [["木村さんは、足が痛くて、一日中、家にいる。", "Kimura-san's foot hurt, and he was home all day.", {"senses": {"一日": 2}}], ["医者も、春まで、出かけないほうがいいと言った。", "The doctor had said he'd better not go out until spring."]],
@@ -14,22 +14,6 @@
     [["みんなで、ご飯を食べた。", "They all ate together."], ["木村さんは、たくさん食べた。", "Kimura-san ate a lot."]],
     [["木村さん|「一人で食べるご飯より、ずっとおいしいね。」", "\"So much better than eating alone.\"", {"senses": {"ずっと": 2}}], ["ミホ|「うれしい！」", "\"Yay!\""]],
     [["木村さん|「でも、暇だね。」", "\"I'm bored, though.\""], ["木村さん|「一日中、家の中。本も、もう全部読んだ。」", "\"Indoors all day. I've read all my books already.\"", {"senses": {"一日": 2}}]],
-    [["ケンタ|「いいなあ。俺は、一日中、家にいたいですよ。」", "\"Lucky you. I'd love to be home all day.\"", {"senses": {"一日": 2}}], ["ミホ|「ケンタは、休みの日、いつも、そうでしょ。」", "\"You already are, on your days off.\""]],
-    [["ソラは、机の上の古い写真を見た。", "Sora looked at an old photo on the table."], ["女の人と、小さい犬の写真だ。", "A photo of a woman and a small dog."]],
-    [["ソラ|「この人は…？」", "\"Who's this…?\""], ["木村さん|「僕の奥さん。」", "\"My wife.\""]],
-    [["木村さん|「マルは、奥さんの犬だったんだ。」", "\"Maru was her dog.\""], ["木村さん|「奥さんは、もういない。」", "\"She's gone now.\""], ["木村さん|「それから、マルと二人だよ。」", "\"Since then, it's been the two of us.\""]],
-    [["みんな、ちょっと静かになった。", "Everyone went a little quiet."], ["マルは、木村さんの足の横で、寝ている。", "Maru was asleep beside Kimura-san's foot."]],
-    [["木村さん|「朝は、いつも、マルと散歩に行く。」", "\"I always take Maru for a walk in the morning.\""], ["木村さん|「でも、今は、階段も危ない。」", "\"But now even the steps are dangerous.\""], ["木村さん|「マルは、散歩が大好きなのに、この三日は、庭だけだった。」", "\"And she loves her walks, but for three days she's only had the garden.\""], ["木村さん|「春になったら、また、マルと散歩に行きたいな。」", "\"Once it's spring, I want to take Maru for walks again.\""]],
-    [["ケンタ|「俺が行きます！」", "\"I'll go!\""]],
-    [["みんなが、ケンタを見た。", "Everyone looked at Kenta."], ["ミホ|「ケンタ、朝、起きられるの？」", "\"Kenta, can you even get up in the morning?\""], ["ケンタ|「…起きられる。たぶん。」", "\"…I can. Probably.\""], ["ユキ|「大丈夫。朝、私が電話する。」", "\"Don't worry. I'll call you in the morning.\""], ["ケンタ|「朝の電話は、嫌だなあ。」", "\"I hate morning calls.\""]],
-    [["木村さん|「みんな、忙しいでしょ？無理しないで。」", "\"You're all busy, aren't you? Don't push yourselves.\"", {"senses": {"無理": 5}}], ["ユキ|「ううん、大丈夫です。」", "\"No, it's fine.\""]],
-    [["ソラ|「僕も、行きたいです。でも…」", "\"I'd like to go too. But…\""], ["ソラ|「僕、犬は、ちょっと怖いです。」", "\"Dogs scare me a little.\""]],
-    [["ミホ|「マルは、小さいのに！」", "\"But Maru's tiny!\""], ["ソラ|「小さい犬が、一番怖いんです。」", "\"Small dogs are the scariest.\""]],
-    [["ミホ|「じゃあ、みんなで、順番に行こう！」", "\"Then let's all take turns!\""], ["ユキ|「私が、順番を決めますね。」", "\"I'll work out the order.\""], ["ケンタ|「また順番？掃除の時と、同じじゃん。」", "\"Another order? Same as the cleaning.\""]],
-    [["木村さん|「ありがとう。」", "\"Thank you.\""], ["木村さん|「でも、出かけられないのは、寂しいな。」", "\"Still, it's lonely, not being able to go out.\""]],
-    [["ユキ|「じゃあ、私たちが、毎日来ます。」", "\"Then we'll come every day.\""], ["ユキ|「暇な時は、電話してください。」", "\"Call us when you're bored.\""]],
-    [["木村さん|「暇な時は、ずっとだよ。」", "\"I'm bored all the time.\""], ["みんな、笑った。", "Everyone laughed."], ["木村さん|「でも、電話するよ。ありがとう。」", "\"But I will call. Thank you.\""]],
-    [["マルが、ゆっくり起きて、ケンタの顔を見ている。", "Maru slowly got up and looked Kenta in the face."]],
-    [["木村さん|「ケンタさん、マルは、走るのが好きだよ。」", "\"Kenta, Maru likes to run.\""], ["ケンタ|「…俺は、走るのは、ちょっと。」", "\"…I'm not much of a runner.\"", {"senses": {"ちょっと": 6}}], ["ケンタ|「…マル、明日の朝、よろしくな。」", "\"…Maru, see you tomorrow morning.\""]]
+    [["ケンタ|「いいなあ。俺は、一日中、家にいたいですよ。」", "\"Lucky you. I'd love to be home all day.\"", {"senses": {"一日": 2}}], ["ミホ|「ケンタは、休みの日、いつも、そうでしょ。」", "\"You already are, on your days off.\""]]
   ]
 }

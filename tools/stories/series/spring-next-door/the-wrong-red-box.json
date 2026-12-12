@@ -1,0 +1,13 @@
+{
+  "title": "The wrong red box",
+  "plot": "Back at Kimura-san's with heavy bags, the red box isn't the usual one, but Maru likes it better. Sora is asked again for next week.",
+  "split_from": "his-shopping-list",
+  "paragraphs": [
+    [["家に帰る時、荷物は、とても重かった。", "On the way home, the bags were really heavy."], ["ソラ|「パンだけ、軽いな…」", "\"Only the bread is light…\""]],
+    [["ソラが木村さんの家に帰った時、ミホも、そこにいた。", "When Sora got back to Kimura-san's, Miho was there too."], ["ミホ|「おかえり！先生のコーヒー、私が買っておいたよ。」", "\"Welcome back! I already bought Sensei's coffee.\""], ["ソラ|「ありがとうございます。」", "\"Thank you.\""]],
+    [["木村さん|「ソラさん、ありがとう。全部あった？」", "\"Thank you, Sora. Did you find everything?\""], ["ソラ|「はい。でも、野菜は、ミホさんに聞きました。」", "\"Yes. But I asked Miho about the vegetables.\"", {"senses": {"聞く": 3}}], ["木村さん|「一人で買い物、大変だったでしょ。」", "\"Shopping on your own, that must have been hard.\""], ["ソラ|「ううん、楽しかったです。北海道のスーパーより、ずっと大きいです。」", "\"No, it was fun. It's much bigger than the supermarkets in Hokkaido.\"", {"senses": {"ずっと": 2}}]],
+    [["木村さんは、赤い箱を見た。", "Kimura-san looked at the red box."], ["木村さん|「これは…いつもの箱と、ちょっと違うね。」", "\"This is… a bit different from the usual box.\""], ["ソラ|「すみません！赤い箱が、色々あって…」", "\"I'm sorry! There were all these red boxes…\""]],
+    [["でも、マルは、すぐ全部食べた。", "But Maru ate the whole thing right away."], ["ミホ|「マルは、こっちのほうが、好きみたい！」", "\"Looks like Maru likes this one better!\""], ["マルは、とてもうれしそうだ。", "Maru looked very happy."], ["木村さん|「いつものより、高いけどね。」", "\"It's pricier than the usual, though.\"", {"senses": {"高い": 2}}], ["みんな、笑った。", "Everyone laughed."]],
+    [["木村さんは、紙を、机の上に置いた。", "Kimura-san put the list on the table."], ["ソラ|「先生、野菜も、食べてくださいね。」", "\"Sensei, eat your vegetables too, OK?\""], ["木村さん|「ソラさんもね。来週も、ソラさんに頼んでもいい？」", "\"You too, Sora. Could I ask you again next week?\""], ["ソラ|「はい！来週は、野菜も、一人で買えます。」", "\"Sure! Next week I can do the vegetables on my own too.\""]]
+  ]
+}

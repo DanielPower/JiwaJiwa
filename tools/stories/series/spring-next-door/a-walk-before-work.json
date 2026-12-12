@@ -1,0 +1,15 @@
+{
+  "title": "A walk before work",
+  "plot": "It's the walk Maru always took with Kimura-san's wife. Kenta asks to go again tomorrow, swaps turns with Yuki, and won't tell her what happened.",
+  "split_from": "walking-maru",
+  "paragraphs": [
+    [["家の前で、大学に行く前のソラが待っていた。", "Sora was waiting outside the house before heading to university.", {"senses": {"前#1": 1}}], ["ソラ|「ケンタさん、汗がすごい！」", "\"Kenta, you're dripping!\"", {"senses": {"すごい": 1}}], ["ケンタ|「マルは、走るのが好きなんだよ。」", "\"Maru likes to run.\""]],
+    [["木村さんは、まだ窓から見ていた。", "Kimura-san was still watching from the window."], ["木村さん|「どうだった？」", "\"How was it?\""]],
+    [["ケンタ|「マルは、すごいです。道を、全部知ってる。」", "\"Maru's amazing. She knows the whole way.\""], ["木村さん|「奥さんと、毎日、歩いた道だからね。」", "\"It's the walk she took with my wife every day.\""]],
+    [["ケンタは、マルを見た。", "Kenta looked at Maru."], ["マルも、ケンタを見ている。", "Maru was looking at him too."]],
+    [["ケンタ|「…明日も、俺が行ってもいいですか？」", "\"…Can I go tomorrow too?\""], ["木村さん|「ユキちゃんの順番は？」", "\"Isn't it Yuki's turn?\""], ["ケンタ|「…ユキに、聞いてみます。」", "\"…I'll ask her.\"", {"senses": {"聞く": 3}}]],
+    [["それから、ケンタは、仕事に行った。", "Then Kenta went to work."], ["仕事の前に、散歩。", "A walk before work."], ["ちょっと疲れたけど、今日は、いい日だ。", "He was a little tired, but it was a good day."]],
+    [["夜、ユキが、ケンタの部屋に来た。", "That night, Yuki came to Kenta's room."], ["ユキ|「明日は、私の順番だよ。」", "\"Tomorrow's my turn.\""], ["ユキ|「でも、その次は、ケンタね。」", "\"But the day after's yours.\""], ["ケンタ|「やった！」", "\"Yes!\""]],
+    [["ユキ|「マルと、何があったの？」", "\"What happened with you and Maru?\""], ["ケンタ|「…秘密。」", "\"…That's a secret.\""]]
+  ]
+}

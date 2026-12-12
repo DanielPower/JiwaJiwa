@@ -62,7 +62,7 @@ Phase 2 is now the core series, "One More Year" (below); its N4 order replaces t
 | 5 | `messages-from-canada` | Messages from Canada | 18 (11 until #1747 split them) | `mihos-manga` | 24 to 25 |
 | 6 | `yukis-song` | Yuki's Song | 32 (16 until #1747 split them) | `the-band`, `kentas-first-job`, `messages-from-canada` | 26 to 30 |
 | 7 | `new-year` | New Year at the House | 10 | `yukis-song` | ～方, ～中, ～ておく (#552) |
-| 8 | `spring-next-door` | Spring Next Door | 10 | `new-year` | none (#553) |
+| 8 | `spring-next-door` | Spring Next Door | 35 (10 until #1747 split them) | `new-year` | none (#553) |
 
 All six are main line (#513): each follows whole stories, so Home and Read offer them before the branches, and Messages from Canada and Yuki's Song may use what Kenta's First Job and Miho's Manga teach. Kenta's First Job and The Band both follow New Housemate alone, so neither may use the other's words or topics: Kenta's First Job's polite forms can't appear in The Band. Yuki's Song follows everything before it.
 

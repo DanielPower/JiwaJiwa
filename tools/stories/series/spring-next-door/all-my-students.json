@@ -1,0 +1,14 @@
+{
+  "title": "All my students",
+  "plot": "Ishii-san leaves his number in case Kimura-san needs anything, and Kimura-san puts the card beside the old photos: all his students turned out well, the manager too.",
+  "split_from": "a-visitor",
+  "paragraphs": [
+    [["ユキとケンタは、顔を見た。", "Yuki and Kenta looked at each other."]],
+    [["木村さん|「ヒロシ、仕事は、忙しい？」", "\"Hiroshi, is work busy?\""], ["石井さん|「はい、忙しいです。でも、楽しいです。」", "\"Yes, it's busy. But I enjoy it.\""]],
+    [["石井さんは、帰る前に、紙に名前と電話を書いた。", "Before he left, Ishii-san wrote his name and number on a piece of paper."], ["石井さん|「先生、困った時は、電話してください。」", "\"Sensei, call me if you ever need anything.\""]],
+    [["木村さん|「ありがとう、ヒロシ。」", "\"Thank you, Hiroshi.\""], ["木村さんは、とてもうれしそうだ。", "Kimura-san looked very happy."]],
+    [["ユキ|「先生、いい生徒ですね。」", "\"Sensei, he's a good student.\""], ["木村さん|「うん。昔は、髪が長くて、ちょっと変な男の子だったけどね。」", "\"Yes. Though back then he was an odd little boy with long hair.\""]],
+    [["木村さんは、名刺を、昔の写真の横に置いた。", "Kimura-san put the business card beside the old photos."], ["木村さん|「僕の生徒は、みんな、立派だ。」", "\"All my students turned out well.\""]],
+    [["ユキ|「店長も？」", "\"The manager too?\""], ["木村さん|「…店長も。」", "\"…The manager too.\""], ["ユキとケンタは、笑った。", "Yuki and Kenta laughed."]]
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Which vegetables?",
+  "plot": "Sora, who doesn't like vegetables, phones Miho to ask which to buy, and in front of a wall of red boxes of dog food he takes the nicest-looking one.",
+  "split_from": "his-shopping-list",
+  "paragraphs": [
+    [["野菜や、パンや、卵や、マルの食べ物。", "Vegetables, bread, eggs, food for Maru."], ["ソラは、野菜が、ちょっと嫌いだ。", "Sora wasn't fond of vegetables."]],
+    [["ソラは、紙を持って、まっすぐ歩いた。", "Sora set off straight down the street, list in hand."], ["それから、左。", "Then left."], ["駅の近くに、大きいスーパーがあった。", "There was a big supermarket near the station."], ["土曜日だから、人が多い。", "It was busy, it being Saturday."], ["野菜も、たくさんある。", "And there were so many vegetables."]],
+    [["ソラ|「どれかな…」", "\"Which ones, I wonder…\""], ["ソラは、ミホに電話した。", "Sora called Miho."]],
+    [["ソラ|「あのー、ミホさん、野菜は、どれがいいですか？」", "\"Um, Miho, which vegetables should I get?\""], ["ミホ|「安いのでいいよ。」", "\"Cheap ones are fine.\""], ["ソラ|「安いのは…ないです。全部、高いです。」", "\"Cheap ones… there aren't any. It's all expensive.\"", {"senses": {"高い": 2}}]],
+    [["ミホ|「ソラ、野菜、嫌いでしょ。」", "\"Sora, you don't like vegetables, do you?\""], ["ソラ|「…ううん、嫌いじゃないです。」", "\"…No, I don't dislike them.\""], ["ミホ|「本当？」", "\"Really?\""], ["ソラ|「…ちょっとだけ、嫌いです。」", "\"…I dislike them a little.\""]],
+    [["ミホは、電話の向こうで、笑った。", "Miho laughed on the other end of the line."], ["ミホ|「じゃあ、私が言うね。右の、白いのと、それから…」", "\"Then I'll tell you. The white ones on the right, and then…\""], ["ミホ|「先生は野菜が好きだから、たくさん買ってね。」", "\"Sensei likes vegetables, so get lots.\""]],
+    [["次は、パンと卵だ。", "Next, bread and eggs."], ["パンは一つだけで、卵は、いつもの小さい箱。", "Just one loaf of bread, and eggs, the usual small carton."]],
+    [["最後に、マルの食べ物を買う。", "Last, Maru's food."], ["犬の食べ物は、色々ある。", "There were all kinds of dog food."], ["紙には、「いつもの赤い箱」。", "The list said, \"the usual red box.\""], ["でも、赤い箱は、たくさんあって、どれも同じに見える。", "But there were lots of red boxes, and they all looked the same.", {"senses": {"見える": 2}}]],
+    [["ソラ|「マルは、どれが好きかな…」", "\"Which one does Maru like, I wonder…\""], ["ソラは、一番きれいな箱を、取った。", "Sora took the nicest-looking box."]]
+  ]
+}
