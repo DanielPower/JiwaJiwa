@@ -779,15 +779,40 @@ object Recent {
 // ------------------------------------------------------------ streak
 
 object Streak {
-    /** Days in a row with something done, ending today, or yesterday while today is still empty. */
+    /**
+     * Study days in a row, ending today, or the last study day while the streak still holds (#1943). One missed day
+     * is a rest day and keeps it: the count holds through it, and the rest day adds nothing. Two missed days in a
+     * row end it, so on the third day with nothing done it's 0, which Home never shows as a number ([note]).
+     */
     fun current(days: Set<Long>, today: Long): Int {
-        var day = if (today in days) today else today - 1
-        var count = 0
-        while (day in days) {
-            count++
-            day--
+        var day = when {
+            today in days -> today
+            today - 1 in days -> today - 1
+            today - 2 in days -> today - 2
+            else -> return 0
         }
-        return count
+        var count = 0
+        while (true) {
+            count++
+            day = when {
+                day - 1 in days -> day - 1
+                day - 2 in days -> day - 2
+                else -> return count
+            }
+        }
+    }
+
+    /** Whether yesterday was missed and the streak kept through it: a study day before it, still in the run. */
+    fun restedYesterday(days: Set<Long>, today: Long): Boolean = today - 1 !in days && today - 2 in days
+
+    /**
+     * The quiet line under Home's streak week, or null with nothing to say: yesterday's rest day while the streak
+     * holds through it, and once it's ended (or before the first study day) a fresh start in place of "0 days".
+     */
+    fun note(days: Set<Long>, today: Long): String? = when {
+        current(days, today) == 0 -> if (days.isEmpty()) "Start a streak today." else "Start a new streak today."
+        restedYesterday(days, today) -> "Yesterday was a rest day. One rest day won't break your streak."
+        else -> null
     }
 
     /** The Monday starting the week [day] is in. */

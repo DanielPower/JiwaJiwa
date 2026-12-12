@@ -101,6 +101,12 @@ Study and scheduling:
   "Study days": a word card answered, a chapter finished or kana practised
   (`Repository.activeDays`). The answer counts and charts are word cards
   only.
+  One missed day doesn't break Home's streak (#1943, JWJ Orchestrator): it's
+  a rest day, the count holds through it (adding nothing) and Home says so
+  under the week ("Yesterday was a rest day. One rest day won't break your
+  streak."); two missed days in a row end it, and Home never shows "0 days",
+  saying "Start a new streak today." until you study (core `Streak`, one rule
+  for Home and the reminder's "keep your 12-day streak").
 - **Mastery** (0–100) is derived from the recognition card's FSRS stability:
   7 days = 40, 30 days = 70, 90 days = 100 (`MasteryRules.fromStability`).
   It replaced an older +10/−30 points score (progress DB version 4 migrates).

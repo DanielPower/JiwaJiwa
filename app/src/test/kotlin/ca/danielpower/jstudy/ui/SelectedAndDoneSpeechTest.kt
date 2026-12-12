@@ -94,6 +94,22 @@ class SelectedAndDoneSpeechTest {
         compose.onNodeWithContentDescription("Wednesday, today, not done yet").assertExists()
     }
 
+    @Test
+    fun `a rest day keeps the count and says so, and an ended streak offers a new one, never 0 days (#1943)`() {
+        val days = (saturday - 12..saturday - 2).toSet()
+        compose.setContent { StreakWeek(days, streak = 11, today = saturday) }
+        compose.onNodeWithText("11 days").assertExists()
+        compose.onNodeWithText("Yesterday was a rest day. One rest day won't break your streak.").assertExists()
+    }
+
+    @Test
+    fun `two missed days end the streak with no 0 days shown`() {
+        val days = (saturday - 12..saturday - 3).toSet()
+        compose.setContent { StreakWeek(days, streak = 0, today = saturday) }
+        compose.onNodeWithText("0 days").assertDoesNotExist()
+        compose.onNodeWithText("Start a new streak today.").assertExists()
+    }
+
     private fun date(month: Int, day: Int) = LocalDate.of(2026, month, day).toEpochDay()
 
     @Test
