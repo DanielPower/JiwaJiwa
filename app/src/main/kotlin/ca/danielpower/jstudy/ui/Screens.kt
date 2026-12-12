@@ -1196,7 +1196,7 @@ internal fun WordFace(word: Word, showFurigana: Boolean, asVerb: Boolean = false
             if (word.usuallyKana && word.kanji != null) {
                 // Usually written in kana, but the kanji spelling turns up too.
                 Text(
-                    "sometimes written ${word.kanji}",
+                    wholeNames("sometimes written ${word.kanji}"), // the kanji never split over two lines at large text
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp)
