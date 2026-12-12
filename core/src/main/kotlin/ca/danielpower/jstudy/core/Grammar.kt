@@ -772,7 +772,7 @@ internal object Grammar {
         )
         point(
             "potential", "～える / ～られる", 4, "can, be able to",
-            "What you can do. る verbs take られる (食べられる), often shortened to れる in speech (食べれる); other verbs change their last sound to the え row plus る (歌う, 歌える; 行く, 行ける). It changes like a る verb: 行けない, 行けた.",
+            "What you can do. Verbs like 食べる take られる (食べられる), often shortened to れる in speech (食べれる); other verbs change their last sound to an e sound and add る (歌う, 歌える; 行く, 行ける). It changes like 食べる: 行けない, 行けた.",
             "ここで、食べられる？", "Can we eat here?",
             // う verbs' potentials are words of their own to the tokenizer (話せる); Reader finds those.
             listOf(Step(false) { it.pos == "動詞" && it.pos2 == "接尾" && it.base in setOf("れる", "られる") }),
