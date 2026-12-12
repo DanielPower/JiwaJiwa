@@ -369,7 +369,7 @@
   },
   {
     "id": "keredo", "title": "～けど / ～が", "title_en": "But", "points": ["keredo", "ga-but"],
-    "summary": "～けど after a full sentence means \"but\", and so does ～が, more formally: 大きいけど, it's big, but… At the end of a sentence it leaves the rest unsaid.",
+    "summary": "～けど after a full sentence means \"but\", and so does ～が, more formally: 大きいけど, it's big, but…",
     "parts": [
       ["行きたくないけど、行きます。", "I don't want to go, but I'm going."],
       "～けど joins two sentences that pull different ways. After a noun, だ comes first: 雨だけど.",
@@ -377,7 +377,7 @@
       "が comes after です or ます more often than after the plain form."
     ],
     "more": [
-      "At the end of a sentence, ～けど leaves the rest unsaid, which softens it."
+      "At the end of a sentence, ～けど leaves the rest unsaid, which softens it: 声は大きいけど, her voice is loud, though."
     ]
   },
   {
@@ -385,12 +385,11 @@
     "summary": "～おう / ～よう on a verb is a casual \"let's\": 行こう, let's go. Said about yourself, it's what you've decided: 歌おう, I'll sing.",
     "parts": [
       ["あ…ゲーム、しよう！", "Oh… let's play!"],
-      "る verbs swap る for ～よう. Other verbs change their last sound to the お row and add う.",
+      "Verbs like 食べる (most that end -eru or -iru) swap る for ～よう. Other verbs change their last sound to an o sound and add う.",
       "Among friends it's how you suggest anything; ～ましょう is the polite version."
     ],
     "forms": {"head": ["Verb", "Let's"], "rows": [["行く", "行こう", "go"], ["歌う", "歌おう", "sing"], ["食べる", "食べよう", "eat"], ["する", "しよう", "do"], ["来る", "来よう", "come"]]},
     "more": [
-      "る verbs swap る for ～よう: 食べる, 食べよう. Other verbs change their last sound to the お row and add う: 行く, 行こう; 歌う, 歌おう.",
       ["一緒に歌おう！", "Let's sing together!"],
       "する and 来る have their own: しよう, 来よう."
     ]
@@ -406,7 +405,8 @@
     ],
     "more": [
       ["ユキの歌は、いいと思う。", "I think Yuki's songs are good."],
-      "A noun or な word keeps its だ before と思う: 雨だと思う, I think it's rain."
+      "A noun or な word keeps its だ before と思う: 雨だと思う, I think it's rain.",
+      "To say you don't think so, put the \"not\" in what you think: 歌わないと思う, I don't think she'll sing."
     ]
   },
   {
@@ -580,7 +580,7 @@
   },
   {
     "id": "naru", "title": "～くなる / ～になる / ～く", "title_en": "Become; -ly", "forms_en": ["become", "become", "-ly"], "points": ["naru", "ku-adverb"],
-    "summary": "なる means become: 暑くなる, get hot; 夜になる, turn to night. An adjective's く form on its own says how something's done: おいしく食べた, ate it with relish.",
+    "summary": "なる means become: 暑くなる, get hot; 夜になる, turn to night. An adjective's く form on its own says how something's done: おいしく食べた, enjoyed eating it.",
     "parts": [
       ["夜になった。", "Night came."],
       ["公園は、人が多くなった。", "The park got crowded."],
@@ -741,7 +741,7 @@
   },
   {
     "id": "ni-iku", "title": "～に行く / へ", "title_en": "Go to do; toward", "forms_en": ["go to do", "toward"], "points": ["ni-iku", "e"],
-    "summary": "に after a verb's stem says what you're going or coming for: 見に行く, go to see; 見せに来た, came to show. へ after a place says where you're headed: スタジオへ行く.",
+    "summary": "に after a verb's stem says what you're going or coming for: 見に行く, go to see; 見せに来た, came to show. へ after a place says where you're headed: 駅へ行く.",
     "parts": [
       ["見に来る？", "Want to come and see?"],
       "Take a verb's ます stem (食べます, 食べ), add に, then a verb of going: 行く, 来る or 帰る. The に says what the trip is for.",
