@@ -15,7 +15,7 @@
     [["ソラ|「ケンタさん！ユキさんのバンド、夏の祭りに出るんだよ！」", "\"Kenta! Yuki's band is playing the summer festival!\"", {"senses": {"出る": 7}}]],
     [["ユキ|「まだ、出られるか、わからないけど。」", "\"We don't know yet if we'll get in.\"", {"senses": {"出る": 7}}]],
     [["ケンタ|「祭りか…行けたら、行く。」", "\"The festival, huh… I'll go if I can.\""]],
-    [["ソラ|「ケンタさんの『行けたら、行く』は、来ないよね。」", "\"When you say 'if I can', you never come.\""]],
+    [["ソラ|「ケンタさんは、『行けたら、行く』と言って、来ないよね。」", "\"When you say 'if I can', you never come.\""]],
     {"note": "行けたら、行く, \"I'll go if I can\", is often a polite no."},
     [["ケンタ|「…行くよ！絶対、行く！」", "\"…I'll go! I'll definitely go!\""]],
     [["ソラ|「僕も、絶対、行く！」", "\"Me too, definitely!\""]],
