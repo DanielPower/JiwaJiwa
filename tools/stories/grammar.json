@@ -705,13 +705,11 @@
     "forms": {
       "head": ["Verb", "Ahead of time", "Done ahead"],
       "rows": [
-        ["買う", "買っておく", "買っておいた", "buy"],
-        ["出す", "出しておく", "出しておいた", "put out"],
-        ["言う", "言っておく", "言っておいた", "tell"],
-        ["準備する", "準備しておく", "準備しておいた", "get ready"]
+        ["買う", "買っておく", "買っておいた", "buy"]
       ]
     },
     "more": [
+      "More forms: 出す → 出しておく → 出しておいた (put out); 言う → 言っておく → 言っておいた (tell); 準備する → 準備しておく → 準備しておいた (get ready).",
       ["ユキさんの部屋も、準備しておいたよ。", "I got Yuki's room ready too."],
       "It can also mean leaving something the way it is, ready for later.",
       "Friends often say ～とく: 買っとく, 言っとく."
@@ -999,19 +997,19 @@
     "summary": "も on a verb's て form says \"even if\": 失敗しても, even if you make mistakes. Whatever comes first, what comes after still holds.",
     "parts": [
       ["失敗しても、大丈夫です。", "Even if you make mistakes, it's all right."],
-      "Take the て form and add も: 行って, 行っても; 読んで, 読んでも.",
-      ["遅くなっても、大丈夫。", "It's fine even if we're late."],
-      "You've met it already, in ～てもいい: 行ってもいい is \"even if you go, it's fine\", so you may go."
+      "Take the て form and add も: 行って, 行っても; 読んで, 読んでも."
     ],
     "forms": {
       "head": ["て form", "Even if"],
       "rows": [
         ["行って", "行っても", "go"],
-        ["読んで", "読んでも", "read"],
         ["失敗して", "失敗しても", "make a mistake"]
       ]
     },
     "more": [
+      "More forms: 読んで → 読んでも (read).",
+      ["遅くなっても、大丈夫。", "It's fine even if we're late."],
+      "You've met it already, in ～てもいい: 行ってもいい is \"even if you go, it's fine\", so you may go.",
       "An adjective swaps い for ～くても: 高い, 高くても, even if it's expensive. いい is the odd one again: it changes as よい, so よくても.",
       "With a question word, it means \"no matter\": 誰が来ても, no matter who comes; どこに行っても, wherever you go.",
       "After a noun it's でも: 雨でも, even if it rains. That でも is the same one as \"but\" opening a sentence."
@@ -1021,20 +1019,20 @@
     "id": "you-ni-naru", "title": "～ようになる / ～ようにする", "title_en": "Come to; make a point of", "points": ["you-ni-naru", "you-ni-suru"],
     "summary": "～ようになる says something has changed: 曲がれるようになった, I can turn now. ～ようにする says you make a point of it: 運転するようにする, make a point of driving.",
     "parts": [
-      ["右にも、曲がれるようになった！", "Now I can turn right too!"],
-      "なる says it has become so, and なった that it's so now."
+      ["右にも、曲がれるようになった！", "Now I can turn right too!"]
     ],
     "forms": {
       "head": ["Verb", "With ように"],
       "rows": [
-        ["できる", "できるようになる", "become able to"],
         ["曲がれる", "曲がれるようになる", "come to be able to turn"],
         ["運転する", "運転するようにする", "make a point of driving"],
         ["忘れない", "忘れないようにする", "make sure not to forget"]
       ]
     },
     "more": [
+      "なる says it has become so, and なった that it's so now.",
       "～ようになる goes after a verb's plain form, often a can form: 曲がれる, can turn.",
+      "More forms: できる → できるようになる (become able to).",
       ["毎日、少し運転するようにしよう。", "Let's make a point of driving a little every day."],
       "With する in place of なる, it's something you do on purpose. With ない before it, it's making sure not to: 忘れないようにする.",
       ["曲がる前に、右と左を見るのも、忘れないようにします。", "And I'll make sure I don't forget to look right and left before I turn."],
@@ -1074,17 +1072,14 @@
       "head": ["Verb", "With くる or いく"],
       "rows": [
         ["帰る", "帰ってくる", "come home"],
-        ["行く", "行ってくる", "go and come back"],
-        ["持つ", "持っていく", "take along"],
-        ["降る", "降ってきた", "started falling"],
-        ["見える", "見えてきた", "came into view"],
-        ["なる", "なってきた", "has been getting"]
+        ["持つ", "持っていく", "take along"]
       ]
     },
     "more": [
       "～てくる is toward you, or toward here and now: 走ってきた, came running. It can also mean going to do something and coming back: ちょっと、行ってくる, I'll be right back. ～ていく is away from you, or on from now: 持っていく, take it along. It can mean doing something before you go: 買っていこう, let's buy some on the way.",
       ["スマホ、持っていきます！", "I'm bringing my phone!"],
       "～てくる can also say something starts, or reaches you: 雨が降ってきた, it started raining; 見えてきた, it came into view. With a change, it's been happening up to now: 暑くなってきた, it's been getting hot.",
+      "More forms: 行く → 行ってくる (go and come back); 降る → 降ってきた (started falling); 見える → 見えてきた (came into view); なる → なってきた (has been getting).",
       "After a て form, くる and いく are usually written in kana, as here.",
       "Politely, they're 帰ってきます and 持っていきます. In a request: 持っていってください, please take it."
     ]
