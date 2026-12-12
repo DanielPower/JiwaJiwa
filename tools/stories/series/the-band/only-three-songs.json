@@ -8,7 +8,7 @@
     [["公園は、もう人が多い。", "The park is already crowded."], ["ラーメン屋もある。", "There's even a ramen stall."]],
     [["店長|「ユキ！祭りのラーメン、食べる？」", "\"Yuki! Want some festival ramen?\""], ["ユキ|「店長！ここにも、店？」", "\"Manager! You've got a stall here too?\""]],
     [["店長|「祭りの日だけ、ここでやってるんだ。」", "\"Only on festival day.\""]],
-    [["ダイチとリンも来た。", "Daichi and Rin arrived."], ["リンの荷物は、ギターだけ。", "All Rin's carrying is her guitar."], ["ダイチの荷物は…すごく大きい。", "Daichi's bag is… enormous."]],
+    [["ダイチとリンも来た。", "Daichi and Rin arrived."], ["リンの荷物は、ギターだけ。", "All Rin's carrying is her guitar."], ["ダイチの荷物は…三つくらいある。", "Daichi has… about three bags."]],
     [["ユキ|「ダイチ、それ、何？」", "\"Daichi, what's all that?\""], ["ダイチ|「水と、アイスと、弦！」", "\"Water, ice cream, and strings!\""]],
     [["ステージの前に、バンドの名前がある。", "In front of the stage, there's a list of the bands.", {"senses": {"前": 1}}]],
     [["私たちは、最後だ。", "We're last."]],
