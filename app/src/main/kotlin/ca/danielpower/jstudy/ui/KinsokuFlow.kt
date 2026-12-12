@@ -124,8 +124,8 @@ private fun MeasureScope.flow(
     // marks hang, else simply into lines.
     val set = when {
         // The name's own line is only as tall as the name, less than a line of the quote, so a quote no longer under
-        // it goes there rather than squeeze into a narrow column beside it (#1853).
-        spoken -> HorizontalText.spoken(words, maxWidth, column.toFloat(), em.toFloat(), margin, nameLine(placeables))
+        // it goes there rather than squeeze into a narrow column beside it, its characters counted as drawn (#1853).
+        spoken -> HorizontalText.spoken(words, maxWidth, column.toFloat(), em.toFloat(), margin, nameLine(placeables), drawnChars = true)
         hang > 0f -> SpokenLines(HorizontalText.scriptLines(words, maxWidth, 0f, hang, margin), above = false)
         else -> SpokenLines(HorizontalText.lines(words, maxWidth), above = false)
     }

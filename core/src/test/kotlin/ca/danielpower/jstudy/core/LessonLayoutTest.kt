@@ -98,7 +98,7 @@ class LessonLayoutTest {
         fun shown(set: SpokenLines) = set.lines.filterNot { it.isEmpty() }.map { r -> r.joinToString("") { flow[it].text } }
         val reader = HorizontalText.spoken(flow, 331f, column, em, hangRoom)
         assertEquals(listOf("「うん、", "アレックスだ", "よ！」"), shown(reader))
-        val lesson = HorizontalText.spoken(flow, 331f, column, em, hangRoom, nameLine(em, ruby = true))
+        val lesson = HorizontalText.spoken(flow, 331f, column, em, hangRoom, nameLine(em, ruby = true), drawnChars = true)
         assertTrue(lesson.above)
         assertEquals(listOf("「うん、アレックスだ", "よ！」"), shown(lesson))
     }
@@ -155,7 +155,7 @@ class LessonLayoutTest {
         val column = nameColumn(line.speaker, em, unread)
         val scales = HorizontalText.shrink(flow, HorizontalText.wordRoom(width, column, em), em, margin)
         val words = flow.mapIndexed { i, w -> if (scales[i] < 1f) FlowWord(w.text, floor(w.width * scales[i]), w.glued, w.overhang * scales[i]) else w }
-        val set = HorizontalText.spoken(words, width, column, em, margin, nameLine(em, true))
+        val set = HorizontalText.spoken(words, width, column, em, margin, nameLine(em, true), drawnChars = true)
         if (set.above || set.lines.size < 2) return null
         if (width - column - em >= HorizontalText.MIN_QUOTE * HorizontalText.charWidth(words, em)) return null
         val under = HorizontalText.lines(words, width, indent = em, wrapIndent = 2 * em, hang = em, margin = margin)
@@ -251,7 +251,7 @@ class LessonLayoutTest {
         val column = nameColumn(line.speaker, em, unread)
         val scales = HorizontalText.shrink(whole, HorizontalText.wordRoom(width, column, em), em, margin)
         val shrunk = whole.mapIndexed { i, w -> if (scales[i] < 1f) FlowWord(w.text, floor(w.width * scales[i]), w.glued, w.overhang * scales[i]) else w }
-        val set = HorizontalText.spoken(shrunk, width, column, em, margin, nameLine(em, ruby || unread.isNotEmpty()))
+        val set = HorizontalText.spoken(shrunk, width, column, em, margin, nameLine(em, ruby || unread.isNotEmpty()), drawnChars = true)
         val lines = set.lines.filterNot { it.isEmpty() }
         val starts = lines.indices.map { n -> if (n == 0) set.firstStart(column, em) else set.wrapStart(column, em) }
         val kept = HorizontalText.keepHung(shrunk, lines, starts, width, margin, scales)

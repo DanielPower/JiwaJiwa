@@ -236,9 +236,11 @@ class HorizontalTextTest {
         assertEquals(1f, HorizontalText.charWidth(quote("「", "ここ", "」"), 1f))
         assertEquals(1.25f, HorizontalText.charWidth(listOf(FlowWord("ちょっと", 5f)), 1f))
         assertEquals(1f, HorizontalText.charWidth(listOf(FlowWord("3", 0.55f)), 1f))
-        // Wrapped lines 8 ems wide beside the name, but 6.4 characters of these: the name goes above.
+        // Wrapped lines 8 ems wide beside the name, but 6.4 characters of these: in a lesson's card the name goes
+        // above; the reader counts ems and keeps it beside.
         val wide = listOf(FlowWord("「", 1f)) + List(9) { FlowWord("ちょっと", 5f) } + FlowWord("」", 1f)
-        assertTrue(HorizontalText.spoken(wide, 12f, 3f, em = 1f).above)
+        assertTrue(HorizontalText.spoken(wide, 12f, 3f, em = 1f, drawnChars = true).above)
+        assertFalse(HorizontalText.spoken(wide, 12f, 3f, em = 1f).above)
     }
 
     @Test
