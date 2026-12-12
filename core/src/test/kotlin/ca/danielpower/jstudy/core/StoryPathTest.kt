@@ -519,7 +519,13 @@ class StoryPathTest {
             // Writers read the summaries in place of every chapter, so they must all still write.
             tools.outputs()
             // The app shows the stories as the tools read them.
-            for ((file, text) in StoryText.write(tools.text)) assertEquals(tools.text.filterKeys { StoryText.file(it) == file }, StoryText.parse(text), "$file reads back as written")
+            for ((file, text) in StoryText.write(tools.text)) {
+                val written = tools.text.filterKeys { StoryText.file(it) == file }
+                assertEquals(written, StoryText.parse(text), "$file reads back as written")
+                // And a page at a time, as the app reads them (#1913).
+                val pages = StoryText.Pages(text)
+                assertEquals(written, pages.ids.associateWith { pages[it] }, "$file's pages read back one at a time")
+            }
             assertEquals(tools.needs, StoryPath.parseNeeds(StoryPath.writeNeeds(tools.needs), tools.catalog), "the index reads back as written")
             assertEquals(tools.senses, StorySenses.parse(StorySenses.write(tools.senses)), "the sense pins read back as written")
             assertEquals(tools.glosses, StorySenses.parseGlosses(StorySenses.writeGlosses(tools.glosses)), "the gloss pins read back as written")
