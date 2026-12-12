@@ -403,7 +403,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
             reread = repo.readStory(story.id, before = state.then?.storyId)?.let { it to repo.chapterEntry(it.story) }
             val next = (reread?.second ?: state.chapter)?.let(::nextStep)
             // With no next chapter, something with nothing new to read.
-            val rest = if (next != null) null else nothingNew(repo.storyPath()).firstOrNull { it.story.id != story.id }?.let {
+            val rest = if (next != null) null else repo.quickRead(nothingNew(repo.storyPath()).filter { it.story.id != story.id }, repo.pace(at))?.let {
                 val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
                 NextStep(it.story.id, "Next: $name · Easy read")
             }

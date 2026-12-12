@@ -590,12 +590,34 @@ object Library {
                 { if (it.reading) 0 else 1 },
                 { if (it.started) 0 else 1 },
                 { if (it.library) 1 else 0 },
+                // A reached `from` is a path index, 0 or more, so none or one still ahead (-1) goes after them all.
                 { if (it.library) -(it.from ?: -1) else 0 },
                 { if (it.library && it.genres.any(liked::contains)) 0 else 1 },
                 { if (it.library) it.running else 0 },
                 { it.order },
             ),
         )
+
+    /** The least time a single easy read is picked for ([quickRead]): past the day's time, or nearly, a short one still fits. */
+    const val QUICK_READ_SECONDS = 5 * 60.0
+
+    /**
+     * The seconds a single easy read may take ([quickRead]): what's left of the day's time ([Pace.dayMinutes] less
+     * [Pace.minutesToday]), at least [QUICK_READ_SECONDS]; null with the guide off, when any length will do.
+     */
+    fun quickReadBudget(pace: Pace): Double? =
+        if (pace.dayMinutes > 0) maxOf(QUICK_READ_SECONDS, (pace.dayMinutes - pace.minutesToday) * 60) else null
+
+    /**
+     * The one easy read Home's "Time left?" and the finish page name, from the [ranked] chapters with nothing new
+     * ([nothingNew]'s order): the first whose [seconds] fit the [budget] ([quickReadBudget]), else the one with the
+     * fewest [running] words. The order alone named chapters of 20 minutes and more, mostly after the day's time was
+     * used, where the line promises a small extra (#1828). Read's Easy reads keep the whole order.
+     */
+    fun <T> quickRead(ranked: List<T>, budget: Double?, seconds: (T) -> Double, running: (T) -> Int): T? {
+        if (budget == null) return ranked.firstOrNull()
+        return ranked.firstOrNull { seconds(it) <= budget } ?: ranked.minByOrNull(running)
+    }
 
     /** The genres liked, as saved: comma-separated ids. */
     fun parseLiked(value: String?): Set<String> = value?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet().orEmpty()

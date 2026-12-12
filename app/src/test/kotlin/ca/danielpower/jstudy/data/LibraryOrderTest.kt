@@ -16,7 +16,7 @@ import ca.danielpower.jstudy.core.SeriesEntry
 /** Home's order over the stories and the ranked "Nothing new" list, from the path as the app builds it (#707). */
 class LibraryOrderTest {
     /** A two-chapter story: its first [read] chapters read; with [fresh], its chapters have a new word. */
-    private fun series(id: String, number: Int, library: Boolean = true, core: Boolean = false, read: Int = 0, fresh: Boolean = false, genres: List<String> = emptyList(), set: Boolean = false, from: String? = null): SeriesEntry {
+    private fun series(id: String, number: Int, library: Boolean = true, core: Boolean = false, read: Int = 0, fresh: Boolean = false, genres: List<String> = emptyList(), set: Boolean = false, from: String? = null, atLevel: Boolean = false, keptDone: Boolean = false): SeriesEntry {
         val stories = (1..2).map { PathStory("$id/$it", "$id $it", "", emptyList()) }
         val path = PathSeries(
             id, id, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) },
@@ -24,7 +24,7 @@ class LibraryOrderTest {
         )
         val words = if (fresh) listOf(StepWord(number.toLong(), "w")) else emptyList()
         return SeriesEntry(path, path.chapters.mapIndexed { n, c ->
-            ChapterEntry(path, c, StoryRow(number * 10L + n, c.story.id, readAt = if (n < read) 1L + number else null), StepGap(words, emptyList(), 3), null)
+            ChapterEntry(path, c, StoryRow(number * 10L + n, c.story.id, readAt = if (n < read) 1L + number else null), StepGap(words, emptyList(), 3), null, atLevel = atLevel, keptDone = keptDone)
         })
     }
 
@@ -85,6 +85,24 @@ class LibraryOrderTest {
         val ranked = rankNothingNew(path, emptySet(), reading = "village") { running.getValue(it.series.id) }
         // Those not reached, or with no `from`, go by length as before.
         assertEquals(listOf("end/1", "beer/1", "ahead/1", "loose/1"), ranked.map { it.chapter.story.id })
+    }
+
+    @Test
+    fun `a from passed only by your level or by passing it over counts as reached`() {
+        val path = listOf(
+            series("level", 1, library = false, atLevel = true),
+            series("kept", 2, library = false, fresh = true, keptDone = true),
+            // Nothing new in any chapter left: Home passes it over, so it's done without a chapter read.
+            series("passed", 3, library = false),
+            series("ahead", 4, library = false, fresh = true),
+            series("from-level", 5, from = "level/2"),
+            series("from-kept", 6, from = "kept/2"),
+            series("from-passed", 7, from = "passed/2"),
+            series("from-ahead", 8, from = "ahead/2"),
+        )
+        val ranked = rankNothingNew(path, emptySet(), reading = null) { 100 }
+        // The passed-over story's own next chapter is the main line's, ahead of the library.
+        assertEquals(listOf("passed/1", "from-passed/1", "from-kept/1", "from-level/1", "from-ahead/1"), ranked.map { it.chapter.story.id })
     }
 
     @Test

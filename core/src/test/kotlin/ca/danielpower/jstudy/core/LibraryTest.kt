@@ -150,6 +150,32 @@ class LibraryTest {
     }
 
     @Test
+    fun `the single easy read is the first that fits what's left of the day, else the shortest`() {
+        // In nothingNew's order: a long one from where you are, then shorter ones from earlier.
+        val ranked = listOf("long" to 1500.0, "medium" to 400.0, "short" to 90.0)
+        val seconds = { c: Pair<String, Double> -> c.second }
+        val running = { c: Pair<String, Double> -> c.second.toInt() }
+        assertEquals("long", Library.quickRead(ranked, 1800.0, seconds, running)?.first)
+        assertEquals("medium", Library.quickRead(ranked, 600.0, seconds, running)?.first)
+        // None fits: the shortest, as the old order gave.
+        assertEquals("short", Library.quickRead(ranked, 60.0, seconds, running)?.first)
+        // The guide off: the order alone.
+        assertEquals("long", Library.quickRead(ranked, null, seconds, running)?.first)
+        assertEquals(null, Library.quickRead(emptyList<Pair<String, Double>>(), 600.0, seconds, running))
+    }
+
+    @Test
+    fun `the time an easy read may take is what's left of the day, never under five minutes`() {
+        val pace = Pace(newToday = 0, limit = 20, reviewsDue = 0, dayMinutes = 20)
+        assertEquals(20 * 60.0, Library.quickReadBudget(pace))
+        assertEquals(12 * 60.0, Library.quickReadBudget(pace.copy(minutesToday = 8.0)))
+        // Nearly used, or used: still a short read.
+        assertEquals(5 * 60.0, Library.quickReadBudget(pace.copy(minutesToday = 17.0)))
+        assertEquals(5 * 60.0, Library.quickReadBudget(pace.copy(minutesToday = 31.0)))
+        assertEquals(null, Library.quickReadBudget(pace.copy(dayMinutes = 0)))
+    }
+
+    @Test
     fun `for a beginner the nearest from is an early one, so a story still ahead never jumps it`() {
         val options = listOf(option("the-wait", 0, running = 300, from = 20), option("rush-hour", 1, running = 200, from = 14), option("later", 2, running = 50))
         assertEquals(listOf("the-wait", "rush-hour", "later"), Library.nothingNew(options, emptySet()).map { it.id })
