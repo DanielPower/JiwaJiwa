@@ -131,7 +131,7 @@
     "summary": "～たい on a verb's stem says you want to do it: 食べる, 食べたい, want to eat.",
     "parts": [
       ["ラーメン、食べたい？", "Want some ramen?"],
-      "For the stem, る verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べ. Most others change their last sound from u to i: 行く, 行きたい."
+      "For the stem, verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べ. Most others change their last sound from u to i: 行く, 行きたい."
     ],
     "forms": {
       "head": ["Verb", "Want to"],
@@ -172,14 +172,14 @@
     "summary": "Staff, strangers and bosses speak politely. A verb ends in ます, and か on the end makes it a question: やりますか, will you?",
     "parts": [
       ["バイト、やりますか？", "Would you like the job?"],
-      "ます goes on a verb's stem, as ～たい does: やる, やります. After a noun or an adjective, the polite \"is\" is です: バイトです, うまいです.",
+      "ます goes on a verb's stem, as ～たい does: やる, やります. After a noun or an adjective, the polite \"is\" is です: バイトです, 大きいです.",
       "Friends use the plain verb, and a rising voice asks: やる？"
     ],
     "forms": {
       "head": ["Plain", "Polite"],
       "rows": [
         ["やる", "やります", "do"],
-        ["うまい", "うまいです", "is good"]
+        ["大きい", "大きいです", "is big"]
       ]
     },
     "more": [
