@@ -1737,6 +1737,9 @@ class Repository internal constructor(
     fun endNext(now: Long): EndNext = onePath {
         val (up, current, nothingNew) = homePicks(now, daysAway = 0)
         val home = pickedChapter(up)
+        // The easy read Home's Good for today offers: past the day's time only a short one (#1882), so the finish page's
+        // quiet link names what Home does, not a long read Home left out.
+        val homeEasy = if (up is NextUp.Done) (up.easyRead ?: up.shortRead)?.item else home
         val pace = pace(now)
         // At the day's stop, for new words or for today's reviews (#1611), Next stays the chapter you're on.
         val stop = current?.let { pace.today(it.newWords) }
@@ -1744,7 +1747,7 @@ class Repository internal constructor(
             EndNext(
                 current.item,
                 overLimit = stop.passes,
-                nothingNew = home?.takeIf { it.story.id != current.item.story.id },
+                nothingNew = homeEasy?.takeIf { it.story.id != current.item.story.id },
                 easyRead = Suggest.easyRead(current, nothingNew)?.item,
                 stop = stop,
             )
