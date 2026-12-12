@@ -717,7 +717,8 @@ internal fun ReaderMenu(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, dir
     val scroll = if (largeText()) Modifier.scrollWithFade(rememberScrollState()) else Modifier
     Column(
         Modifier.fillMaxSize().then(scroll).padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = if (largeText()) Arrangement.spacedBy(8.dp) else Arrangement.SpaceBetween,
+        // Two rows (Size and Font) spread over the pane left a hole between them at normal text (#1836): they sit together, in its middle.
+        verticalArrangement = if (largeText()) Arrangement.spacedBy(8.dp) else Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
     ) {
         MenuRow("Size") {
             ReaderStyle.SIZES.forEachIndexed { i, size ->

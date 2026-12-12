@@ -157,8 +157,9 @@ internal fun PracticeButtons(vm: AppViewModel) {
             Text("Practice", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
     }
-    // Side by side, large text leaves "Practice" too little room, so it takes a row of its own.
-    if (largeText()) Column(padding, horizontalAlignment = Alignment.CenterHorizontally) {
+    // Side by side, the largest text leaves "Practice" too little room, so it takes a row of its own. At 1.3 they still
+    // fit beside each other, and the row under the lesson saves the room of a second button for another kana row (#1835).
+    if (stackPracticeButtons()) Column(padding, horizontalAlignment = Alignment.CenterHorizontally) {
         practice(Modifier.fillMaxWidth())
         quiet()
     } else Row(padding, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -166,6 +167,10 @@ internal fun PracticeButtons(vm: AppViewModel) {
         practice(Modifier.weight(1f))
     }
 }
+
+/** Whether Practice and "I know these" take a row each: from text size 1.6, where side by side squeezes "Practice" (#1835). */
+@Composable
+internal fun stackPracticeButtons(): Boolean = LocalDensity.current.fontScale >= 1.6f
 
 /** The close button and "New kana · set 2", over a set's lesson and its intro. No total: 47 sets on day one reads as a mountain. */
 @Composable
@@ -195,8 +200,9 @@ internal fun exampleLine(text: String, e: KanaExample): String =
  */
 @Composable
 internal fun KanaRow(text: String, label: String, lines: List<String>, onSay: (() -> Unit)?) {
-    val row = Modifier.fillMaxWidth().clip(WashiShape).clickable(enabled = onSay != null, role = Role.Button.takeIf { onSay != null }) { onSay?.invoke() }.padding(vertical = 8.dp)
     val stacked = largeText()
+    // Stacked, a row is already tall, so it keeps less around it and a lesson shows another row a screen (#1835).
+    val row = Modifier.fillMaxWidth().clip(WashiShape).clickable(enabled = onSay != null, role = Role.Button.takeIf { onSay != null }) { onSay?.invoke() }.padding(vertical = if (stacked) 4.dp else 8.dp)
     val head: @Composable (Modifier) -> Unit = { modifier ->
         Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             // A combined kana (しゃ) is two glyphs wide, too wide for this column at 44sp.
