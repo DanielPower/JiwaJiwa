@@ -70,6 +70,10 @@ class KanaCourseTest {
             "キャ", "チャ", "ニャ", "ミャ", "ギャ", "ピャ",
             "ファ BORROWED", "ティ", "シェ",
         )
+        // Combined kana follow story need: じゃ is paired with ちゃ (#1959).
+        val sets = KanaCourse.sets
+        assertEquals(listOf("ちゃ", "ちゅ", "ちょ", "じゃ", "じゅ", "じょ"), sets.first { it.kana.first() == "ちゃ" }.kana)
+        assertEquals(listOf("チャ", "チュ", "チョ", "ジャ", "ジュ", "ジョ"), sets.first { it.kana.first() == "チャ" }.kana)
         assertEquals(hiragana + katakana, KanaCourse.sets.map { set -> listOfNotNull(set.kana.first(), set.lesson?.name).joinToString(" ") })
     }
 

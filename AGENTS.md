@@ -532,6 +532,10 @@ version 9 deleted the old kana cards):
   (ゲーム, ゴミ, then コンビニ, ボン, ビール) and ゜, its combinations and
   katakana for borrowed sounds. A daily learner reads アレックス as kana on
   day 13 and ラーメン on day 17 (it was day 36; core `KatakanaWordsTest`).
+  Combined kana follow story need, not the chart (#1959): じゃ, the stories'
+  most common, is paired with ちゃ, so the sets are (きゃ, しゃ), (ちゃ, じゃ),
+  (にゃ, ひゃ), (みゃ, りゃ), (ぎゃ, びゃ), (ぴゃ) in both scripts, while single
+  rows stay in chart order and the chart itself too (`KanaCourse.combinedCourse`).
   That's the order within each script. A
   script's voiced kana come
   only after all its plain ones, so they're learned as the plain kana with a
