@@ -40,6 +40,13 @@ class SessionTest {
         )
     }
 
+    @Test
+    fun `the Review tab splits its count only when there's more than one kind to show (#1945)`() {
+        assertEquals(emptyList(), CardCount.breakdown(new = 0, learning = 0, due = 31))
+        assertEquals(emptyList(), CardCount.breakdown(new = 0, learning = 9, due = 0))
+        assertEquals(listOf(CardCount.LEARNING to 3, CardCount.DUE to 28), CardCount.breakdown(new = 0, learning = 3, due = 28))
+    }
+
     private fun review(id: Long) = Card(
         id = id, wordId = id, direction = Direction.RECOGNITION, state = CardState.REVIEW,
         stability = 5.0, difficulty = 5.0, lastReviewAt = at("2026-10-05T09:00"),

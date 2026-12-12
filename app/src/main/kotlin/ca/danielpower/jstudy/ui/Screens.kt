@@ -60,6 +60,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -318,14 +319,15 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
                 }
 
                 // Whole at the fold, rules and all: a short phone at large text cut it under the numbers,
-                // showing an "8" with no "Learning" under it.
-                Column(Modifier.wholeAtFold()) {
+                // showing an "8" with no "Learning" under it. One kind alone is the count above again, so it's left out (#1945).
+                val split = CardCount.breakdown(summary.newCards, summary.learning + ahead, summary.reviews)
+                if (split.isNotEmpty()) Column(Modifier.wholeAtFold()) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.onSurface)
                     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.SpaceBetween) {
                         // Equal thirds cut "Learning" in two at large text; there each is as wide as its word.
                         val large = largeText()
                         val third = if (large) Modifier else Modifier.weight(1f)
-                        CardCount.shown(summary.newCards, summary.learning + ahead, summary.reviews).forEachIndexed { i, (kind, n) ->
+                        split.forEachIndexed { i, (kind, n) ->
                             if (i > 0) VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             val label = when (kind) {
                                 CardCount.NEW -> "New"
@@ -706,7 +708,12 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
             Text(kanaTodayLine(kana), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = modifier)
         }
         val progress: @Composable () -> Unit = {
-            HeldLine(KanaCounts.progress(kana.learning, kana.clear), Modifier.wholeAtFold()) { shown, held -> Text(shown, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = held) }
+            // Its counts in the bar's colours, so the line is the bar's legend (#1945).
+            val learning = colors.tertiary
+            val clear = MaterialTheme.washi.pine
+            HeldLine(KanaCounts.progress(kana.learning, kana.clear), Modifier.wholeAtFold()) { shown, held ->
+                Text(kanaProgressKey(shown, learning, clear), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = held)
+            }
         }
         // Squeezed beside the progress, "40 kana to check, then 5 new" would break inside its words.
         if (tightRows()) {
@@ -720,14 +727,25 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
                 progress()
             }
         }
-        // Clear in ink, learning in gold, the rest not started.
+        // Clear in pine, as the chart's clear tiles are, learning in ochre, the rest not started.
         Row(Modifier.fillMaxWidth().height(4.dp).background(colors.surfaceVariant)) {
             val total = kana.total.coerceAtLeast(1).toFloat()
-            if (kana.clear > 0) Box(Modifier.weight(kana.clear / total).fillMaxHeight().background(colors.onSurface))
+            if (kana.clear > 0) Box(Modifier.weight(kana.clear / total).fillMaxHeight().background(MaterialTheme.washi.pine))
             if (kana.learning > 0) Box(Modifier.weight(kana.learning / total).fillMaxHeight().background(colors.tertiary))
             val rest = kana.total - kana.clear - kana.learning
             if (rest > 0) Spacer(Modifier.weight(rest / total))
         }
+    }
+}
+
+/**
+ * "17 learning · 35 clear" ([KanaCounts.progress], as shown: its spaces may be held) with each count and its word in
+ * the colour the bar under it draws them, [learning] and [clear], so the line says what the colours mean (#1945).
+ */
+internal fun kanaProgressKey(shown: String, learning: Color, clear: Color): AnnotatedString = buildAnnotatedString {
+    append(shown)
+    for ((word, color) in listOf("learning" to learning, "clear" to clear)) {
+        Regex("\\d+[ \\u00a0]$word").find(shown)?.let { addStyle(SpanStyle(color = color, fontWeight = FontWeight.Bold), it.range.first, it.range.last + 1) }
     }
 }
 
@@ -1262,7 +1280,16 @@ private fun WaitingScreen(state: Screen.Waiting, vm: AppViewModel) {
  */
 @Composable
 internal fun WaitContent(dueAt: Long, waiting: Int, onDone: () -> Unit, onUndo: (() -> Unit)? = null, tally: List<String> = emptyList()) {
-    val title = waitTitle(dueAt - System.currentTimeMillis())
+    // The title counts down while you stay, and a line under it fills to the card, so staying is plainly the way to it (#1950).
+    val start = remember(dueAt) { System.currentTimeMillis() }
+    val now by produceState(start, dueAt) {
+        while (value < dueAt) {
+            delay(1_000)
+            value = System.currentTimeMillis()
+        }
+    }
+    val title = waitTitle(dueAt - now)
+    val filled = if (dueAt <= start) 1f else ((now - start).toFloat() / (dueAt - start)).coerceIn(0f, 1f)
     Column(Modifier.fillMaxSize()) {
         if (onUndo != null) {
             // Where the card's Undo was, so the same tap finds it.
@@ -1270,18 +1297,22 @@ internal fun WaitContent(dueAt: Long, waiting: Int, onDone: () -> Unit, onUndo: 
                 WashiIconButton(WashiIcons.Undo, "Undo", onUndo)
             }
         }
-        WaitBody(title, waiting, tally, onDone, Modifier.weight(1f))
+        WaitBody(title, filled, waiting, tally, onDone, Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun WaitBody(title: String, waiting: Int, tally: List<String>, onDone: () -> Unit, modifier: Modifier) {
+private fun WaitBody(title: String, filled: Float, waiting: Int, tally: List<String>, onDone: () -> Unit, modifier: Modifier) {
     Column(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
+        // The wait running down; the title says it in words, so TalkBack skips it.
+        Box(Modifier.widthIn(max = 240.dp).fillMaxWidth().height(3.dp).background(MaterialTheme.colorScheme.surfaceVariant).clearAndSetSemantics {}) {
+            Box(Modifier.fillMaxWidth(filled).fillMaxHeight().background(MaterialTheme.colorScheme.onSurfaceVariant))
+        }
         Text(
             waitLine(waiting),
             style = MaterialTheme.typography.bodyLarge,
@@ -1290,7 +1321,11 @@ private fun WaitBody(title: String, waiting: Int, tally: List<String>, onDone: (
         )
         for (line in tally) Text(line, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
-        PrimaryButton(onClick = onDone, modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth().heightIn(min = 56.dp)) { Text("Done for now", fontSize = 18.sp) }
+        // What staying brings is said above; what leaving does goes with the button that leaves.
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            PrimaryButton(onClick = onDone, modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth().heightIn(min = 56.dp)) { Text("Done for now", fontSize = 18.sp) }
+            Text(waitLeaveLine(waiting), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        }
     }
 }
 
@@ -1310,10 +1345,14 @@ internal fun waitTitle(millisLeft: Long): String {
     }
 }
 
-/** Says what leaving does: a learning card comes due on its own and is counted in your reviews then (#1359). */
+/** Says what staying brings: the cards this sitting has left come back then, here (#1950). */
 internal fun waitLine(waiting: Int): String =
-    if (waiting == 1) "1 card from this sitting comes back for another look then. If you leave, it'll be waiting in Review. Everything else is done for now."
-    else "$waiting cards from this sitting come back for another look then. If you leave, they'll be waiting in Review. Everything else is done for now."
+    if (waiting == 1) "1 card from this sitting comes back for another look then. Everything else is done for now."
+    else "$waiting cards from this sitting come back for another look then. Everything else is done for now."
+
+/** Under "Done for now", what leaving does: a learning card comes due on its own and is counted in your reviews then (#1359). */
+internal fun waitLeaveLine(waiting: Int): String =
+    if (waiting == 1) "If you leave, it'll be waiting in Review." else "If you leave, they'll be waiting in Review."
 
 /** What the done screen says of the day, on the wait screen too, as you may leave from there (#1452). */
 internal fun waitTally(summary: Summary): List<String> = listOfNotNull(

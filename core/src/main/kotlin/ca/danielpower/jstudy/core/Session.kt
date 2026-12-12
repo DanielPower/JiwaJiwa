@@ -597,6 +597,13 @@ enum class CardCount {
             val all = listOf(NEW to new, LEARNING to learning, DUE to due)
             return all.filter { it.second > 0 }.ifEmpty { all }
         }
+
+        /**
+         * The Review tab's split of its "31 cards" under the count ([shown]), or none when it would be one count: the
+         * total again ("31 Due" under "31 cards") says nothing the line above didn't (#1945).
+         */
+        fun breakdown(new: Int, learning: Int, due: Int): List<Pair<CardCount, Int>> =
+            shown(new, learning, due).takeIf { it.size > 1 }.orEmpty()
     }
 }
 

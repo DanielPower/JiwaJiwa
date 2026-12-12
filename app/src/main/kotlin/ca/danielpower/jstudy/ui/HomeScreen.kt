@@ -575,10 +575,13 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         Column {
             // At the day's stop the easy read comes first, then the next chapter, never locked (#1634, #1661).
             c.timeLeft?.let { TimeLeftLine(it, c.onTimeLeft) }
-            c.shortRead?.let { OrLine(it, c.onShortRead) }
-            c.keep?.let { OrLine(it, c.onKeep) }
-            if (c.alt != null) OrLine(c.alt, c.onAlt)
-            reread?.let { e -> OrLine(rereadLine(e, offered(d.next))) { vm.openStory(e.story.id) } }
+            // Under Good for today, the way on the finish page gives a button leads; the others are quieter (#1946).
+            val lead = doneOrLead(done = c.onClick == null, timeLeft = c.timeLeft != null, shortRead = c.shortRead != null, keep = c.keep != null, alt = c.alt != null)
+            fun weight(line: DoneOr) = if (lead == null) OrWeight.PLAIN else if (lead == line) OrWeight.LEAD else OrWeight.QUIET
+            c.shortRead?.let { OrLine(it, weight(DoneOr.SHORT_READ), c.onShortRead) }
+            c.keep?.let { OrLine(it, weight(DoneOr.KEEP), c.onKeep) }
+            if (c.alt != null) OrLine(c.alt, weight(DoneOr.ALT), c.onAlt)
+            reread?.let { e -> OrLine(rereadLine(e, offered(d.next)), if (lead == null) OrWeight.PLAIN else OrWeight.QUIET) { vm.openStory(e.story.id) } }
         }
     }
 }
@@ -638,17 +641,33 @@ internal fun NextContent.withLine(line: String) = NextContent(
     keep = keep, onKeep = onKeep, shortRead = shortRead, onShortRead = onShortRead,
 )
 
-/** The quiet "or …" line under the next-step card, its link indigo. */
+/** The "or" lines under Good for today ([doneOrLead]): the easy read, Keep reviewing, the next chapter. */
+internal enum class DoneOr { SHORT_READ, KEEP, ALT }
+
+/** How an "or" line is drawn: as ever, the one under Good for today that leads, or one of the others there. */
+internal enum class OrWeight { PLAIN, LEAD, QUIET }
+
+/**
+ * Which "or" line under Good for today ([done]) leads, as the finish page's button does (#1946): the easy read,
+ * else the next chapter, never Keep reviewing, which the day's stop keeps a quiet link. Null with one line or none,
+ * or under "Time left?" (#1634), which already sets the easy read apart.
+ */
+internal fun doneOrLead(done: Boolean, timeLeft: Boolean, shortRead: Boolean, keep: Boolean, alt: Boolean): DoneOr? {
+    if (!done || timeLeft || listOf(shortRead, keep, alt).count { it } < 2) return null
+    return if (shortRead) DoneOr.SHORT_READ else if (alt) DoneOr.ALT else null
+}
+
+/** The quiet "or …" line under the next-step card, its link indigo; under Good for today one leads, a size up, and the others' links aren't bold ([weight]). */
 @Composable
-internal fun OrLine(alt: String, onClick: () -> Unit) {
-    val link = SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
+internal fun OrLine(alt: String, weight: OrWeight = OrWeight.PLAIN, onClick: () -> Unit) {
+    val link = SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = if (weight == OrWeight.QUIET) FontWeight.Normal else FontWeight.Bold)
     HeldLine("or $alt", Modifier.clickable(role = Role.Button, onClick = onClick).padding(horizontal = 2.dp, vertical = 4.dp)) { line, modifier ->
         Text(
             buildAnnotatedString {
                 append(line)
                 addStyle(link, "or ".length, line.length)
             },
-            style = MaterialTheme.typography.bodySmall,
+            style = if (weight == OrWeight.LEAD) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = modifier,
         )
