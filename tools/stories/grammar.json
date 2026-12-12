@@ -495,7 +495,7 @@
     "summary": "A verb's ～ない form plus でください asks \"please don't\": 撮らないでください. In the middle of a sentence, ～ないで means \"without\": 食べないで来た, came without eating.",
     "parts": [
       ["ゲームの写真を、撮らないでください。", "Please don't take pictures of the game."],
-      "It's the negative of ～てください: 撮ってください, please take one; 撮らないでください, please don't. Friends stop at ～ないで: 撮らないで！, don't!"
+      "It's the negative of ～てください: 撮ってください, please take one. Friends stop at ～ないで: 撮らないで！, don't!"
     ],
     "more": [
       ["朝も、食べないで会社に来ました。", "I came in without eating this morning, too."],
@@ -553,21 +553,20 @@
   },
   {
     "id": "nakereba", "title": "～なきゃ / ～なくてもいい", "title_en": "Have to, don't have to", "forms_en": ["have to", "don't have to"], "points": ["nakereba", "nakute-mo-ii"], "early": true,
-    "summary": "Among friends, ～なきゃ or ～なくちゃ in place of a verb's ～ない says you have to: 練習しなくちゃ, I have to practice. ～なくてもいい says you don't: 緊張しなくてもいい, no need to be nervous.",
+    "summary": "Among friends, ～なきゃ or ～なくちゃ in place of a verb's ～ない says you have to. ～なくてもいい says you don't: 緊張しなくてもいい, no need to be nervous.",
     "parts": [
       ["じゃあ、ちゃんと歌わなきゃ。", "Then I've got to sing it properly."],
-      "Every verb works this way. For the full \"must\", いけない (it won't do) comes after: 送らなきゃいけない."
+      "For the full \"must\", いけない (it won't do) comes after: 送らなきゃいけない."
     ],
     "forms": {
-      "head": ["ない form", "Must, don't have to"],
+      "head": ["ない form", "Have to"],
       "rows": [
-        ["送らない", "送らなきゃ", "have to send"],
-        ["有名じゃない", "有名じゃなくてもいい", "don't have to be famous"]
+        ["送らない", "送らなきゃ", "have to send"]
       ]
     },
     "more": [
       "Take the ～ない form and swap ～ない for ～なくちゃ or ～なきゃ: 撮らない, 撮らなくちゃ, 撮らなきゃ.",
-      "More forms: 練習しない → 練習しなくちゃ (have to practice); 食べない → 食べなきゃ (have to eat); 行かない → 行かなくてもいい (don't have to go).",
+      "More forms: 練習しない → 練習しなくちゃ (have to practice); 食べない → 食べなきゃ (have to eat); 行かない → 行かなくてもいい (don't have to go); 有名じゃない → 有名じゃなくてもいい (don't have to be famous).",
       ["動画を送らなきゃいけない。", "We have to send a video."],
       ["新しい曲じゃなくてもいい。", "It doesn't have to be a new song."],
       "～なくてもいい is the other way around: even not doing it is fine. After a noun, or a word like 有名, it's ～じゃなくてもいい.",
@@ -1014,7 +1013,7 @@
   },
   {
     "id": "you-ni-naru", "title": "～ようになる / ～ようにする", "title_en": "Come to; make a point of", "points": ["you-ni-naru", "you-ni-suru"],
-    "summary": "～ようになる says something has changed: 曲がれるようになった, I can turn now. ～ようにする says you make a point of it: 運転するようにする, make a point of driving.",
+    "summary": "～ようになる says something has changed; ～ようにする says you make a point of it.",
     "parts": [
       ["右にも、曲がれるようになった！", "Now I can turn right too!"]
     ],
