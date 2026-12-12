@@ -38,7 +38,7 @@ class SelectedAndDoneSpeechTest {
 
         compose.onNodeWithText("Home").assertIsSelected().assert(role(Role.Tab))
         compose.onNodeWithText("Read").assertIsNotSelected()
-        compose.onNodeWithContentDescription("Review, 5 cards due, kana to practice").assertIsNotSelected().assert(role(Role.Tab))
+        compose.onNodeWithContentDescription("Review, 5 cards due, kana to check").assertIsNotSelected().assert(role(Role.Tab))
         compose.onNodeWithText("5").assertDoesNotExist()
     }
 
@@ -46,7 +46,7 @@ class SelectedAndDoneSpeechTest {
     fun `with only kana waiting, the badge is a dot with no number, and says kana`() {
         compose.setContent { WashiNavBar(Tab.HOME, badges = mapOf(Tab.REVIEW to TabBadge(0, kana = true))) {} }
 
-        compose.onNodeWithContentDescription("Review, kana to practice").assert(role(Role.Tab))
+        compose.onNodeWithContentDescription("Review, kana to check").assert(role(Role.Tab))
         compose.onNodeWithText("0").assertDoesNotExist()
     }
 
