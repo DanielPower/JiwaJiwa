@@ -3,6 +3,16 @@ package ca.danielpower.jstudy.ui
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -87,6 +97,8 @@ internal fun LessonPage(
     onPlayLine: (Int) -> Unit,
     modifier: Modifier = Modifier,
     onTildeShown: () -> Unit = {},
+    covered: Dp = 0.dp,
+    focus: Pair<Int, Int>? = null,
 ) {
     val reading = state.reading
     val blocks = remember(topic) { Lessons.blocks(topic) }
@@ -220,19 +232,52 @@ internal fun LessonPage(
     // so opening that never puts it further off (#577). It used to stay pinned at the foot, which let a
     // learner leave before reading the notes below the fold (#895). The scroll ends above the
     // read-aloud bar, so it never shows half under it (#302).
+    // The Read button's place, so the fade at the foot never washes it out (#1832).
+    var button by remember { mutableStateOf<LayoutCoordinates?>(null) }
     @Composable
     fun ReadButton(label: String, modifier: Modifier) {
-        PrimaryButton(onClick = onRead, modifier = modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+        PrimaryButton(onClick = onRead, modifier = modifier.fillMaxWidth().heightIn(min = 52.dp).onGloballyPositioned { button = it }) {
             Text(label, textAlign = TextAlign.Center)
         }
     }
     val scroll = rememberScrollState()
     // At large text the page drops its Grammar tag and sits closer, for room above the fold (#1100).
     val large = largeText()
-    Column(modifier) {
+    // An open pane is drawn over the lesson's top (#1832). Where it would cover the word just tapped or held, the
+    // lesson scrolls back to show it, and only in its first lines, with no room to scroll, moves down for it.
+    var tapY by remember { mutableFloatStateOf(Float.MAX_VALUE) }
+    var pushed by remember(topic.id) { mutableFloatStateOf(0f) }
+    val coveredPx = with(density) { covered.toPx() }
+    // From the finger to the top of the word it's on, furigana included, and a little room over that.
+    val wordRoom = with(density) { (jaSize * 2).sp.toPx() }
+    LaunchedEffect(focus, coveredPx) {
+        if (focus == null || coveredPx <= 0f) {
+            pushed = 0f
+            return@LaunchedEffect
+        }
+        val (back, down) = reveal(tapY + pushed - wordRoom, coveredPx, scroll.value.toFloat())
+        pushed += down
+        if (back > 0f) scroll.animateScrollBy(-back)
+    }
+    var view by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val pushedDp = with(density) { pushed.toDp() }
+    Column(modifier.padding(top = pushedDp)) {
         // Faded at the foot while there's more below, so a note under the fold reads as more to come (#995).
         Column(
-            Modifier.weight(1f).fillMaxWidth().scrollWithFade(scroll, fade = 48.dp).padding(horizontal = 24.dp, vertical = if (large) 12.dp else 20.dp),
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .onGloballyPositioned { view = it }
+                // Where a tap lands, before the word takes it, for the pane to stay clear of it.
+                .pointerInput(Unit) {
+                    awaitEachGesture { tapY = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).position.y }
+                }
+                .scrollWithFade(scroll, fade = 48.dp, keepClear = {
+                    val b = button?.takeIf { it.isAttached }
+                    val v = view?.takeIf { it.isAttached }
+                    if (b == null || v == null) null else v.localPositionOf(b, Offset(0f, b.size.height.toFloat())).y
+                })
+                .padding(horizontal = 24.dp, vertical = if (large) 12.dp else 20.dp),
             verticalArrangement = Arrangement.spacedBy(if (large) 10.dp else 14.dp),
         ) {
             if (!large) Tag("Grammar", MaterialTheme.colorScheme.secondary)
