@@ -535,7 +535,7 @@ private fun ColumnScope.ReminderPage(state: Screen.Setup, vm: AppViewModel) {
             "A little every day works better than a lot now and then. Get a notification when kana or cards are " +
                 "waiting, at a time you choose."
         } else {
-            "Every day at ${reminderTime(reminder)}, if kana or cards are waiting."
+            "Every day at ${reminderTime(reminder, phoneIs24Hour())}, if kana or cards are waiting."
         },
     )
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
