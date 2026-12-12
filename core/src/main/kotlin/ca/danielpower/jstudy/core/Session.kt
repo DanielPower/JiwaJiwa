@@ -282,7 +282,8 @@ data class Pace(
                 else -> StopLead.GOOD_FOR_TODAY
             },
             keepReviewing = offerReviews && sittingEnds,
-            easyRead = stop && !reviewsFirst && !warmUps,
+            // Not once the day's time is used: there's no time left to fill, so Good for today stands alone (#1882).
+            easyRead = stop && !reviewsFirst && !warmUps && !reviewsTookDay,
             adding = adding,
             due = due,
         )
@@ -448,7 +449,10 @@ data class DayStop(
      * At the words' stop it's the finish page's [lead] (#1852).
      */
     val homeLead: StopLead,
-    /** At the words' or reviews' stop, an easy read, where there is one, takes the finish page's button under Good for today (#1634). */
+    /**
+     * At the words' stop, an easy read, where there is one, takes the finish page's button under Good for today (#1634),
+     * and Home asks "Time left?" with it. Never once the day's time is used ([Pace.reviewsTookDay], #1882).
+     */
     val easyRead: Boolean,
     /** The new words Next adds. */
     val adding: Int,

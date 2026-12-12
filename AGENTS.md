@@ -230,6 +230,10 @@ Study and scheduling:
   tomorrow's cards" ("18 more cards" once a day ahead) over "Optional. Brings
   tomorrow's reviews forward.", on the done screen too, and isn't offered
   when it would bring nothing in. Its loading rule is unchanged.
+  A review sitting's done screen goes by the same rule (#1883): while Home still
+  has a chapter for today, it says "Done for now", not "Done for today", and its
+  main button reads on to that chapter, Study ahead and a quiet Home under it
+  (app `chapterOnOffer`, one source for both).
 - Interjections of one kana (あ, え, お, む; core `NotReviewed`, a list
   of JMdict ids, #1116, Lesson Planner), and laughter (ははは, #1211),
   never become cards: they stay
@@ -1415,7 +1419,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   · no new words", which takes Next's button, Next staying as a quiet link under
   it when it's another chapter. One offer, from one rule (`Suggest.easyRead`):
   another story's chapter with nothing new, else the one you're on when it has
-  no new words and no lesson. With none, the end page keeps Next as its button,
+  no new words and no lesson. Not once the day's time is used (#1882,
+  `DayStop.easyRead`): "Time left?" under "A full day's study." asked about time
+  just said to be gone, so there Good for today keeps only its quiet "or keep
+  reviewing" and "or read … now" lines, and the finish page keeps Next. With none, the end page keeps Next as its button,
   and Home's Good for today offers "or read Arrival 9 now", so it's never left
   with nothing to tap (#1639). At the new-word stop its card leads with the
   reason, "22 new words is enough for one day.", before any kana check time,

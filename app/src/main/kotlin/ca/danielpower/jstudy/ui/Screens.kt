@@ -173,7 +173,10 @@ fun App(vm: AppViewModel, screen: Screen) {
                         ReviewActions(vm::reveal, vm::toggleFurigana, vm::answer, vm::sayWord, vm::openWord, vm::closeReview, vm::undoLast),
                     )
                     is Screen.Waiting -> WaitingScreen(screen, vm)
-                    is Screen.Done -> DoneScreen(screen.summary, screen.moreProduction, screen.firstKnown, vm::studyMore, vm::goHome, screen.carriedOver)
+                    is Screen.Done -> DoneScreen(
+                        screen.summary, screen.moreProduction, screen.firstKnown, vm::studyMore, vm::goHome, screen.carriedOver,
+                        readOn = screen.readOn, onRead = { screen.readOn?.let { vm.openStory(it.story.id) } },
+                    )
                     is Screen.DayEnd -> DayEndScreen(screen, vm::keepReviewing, vm::goHome, if (screen.canUndo) vm::undoLast else null)
                     is Screen.Settings -> SettingsScreen(
                         screen,
@@ -284,7 +287,7 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
                 // Nothing due, or past the day's time: the same 済 as Home's Done card, once something's been done today.
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (carriedOver || !summary.nothingDueYet) DoneSeal(modifier = Modifier.wholeAtFold())
-                    Text(reviewDoneTitle(summary, carriedOver), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.wholeAtFold())
+                    Text(reviewDoneTitle(summary, carriedOver, readsOn = readOn != null), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.wholeAtFold())
                     for (line in reviewTabDoneLines(summary, pace, answered, waiting)) {
                         Text(line, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.wholeAtFold())
                     }
@@ -402,6 +405,9 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
 
 /** The Review tab's filled button into kana or cards, for tests: past the day's time it isn't there for cards (#1761). */
 internal const val REVIEW_TAB_MAIN = "review-tab-main"
+
+/** A sitting's done screen's filled button, Home or the chapter Home offers, for tests (#1883). */
+internal const val DONE_MAIN = "done-main"
 
 /** The Review tab's filled button once today's cards are done, for tests (#1851). */
 internal const val REVIEW_TAB_DONE_MAIN = "review-tab-done-main"
@@ -1233,13 +1239,17 @@ private val SpeakerRoom = 44.dp
  */
 internal fun doneTitle(kana: KanaCounts?): String = if ((kana?.later ?: 0) > 0) "Done for now" else "Done for today"
 
-/** [doneTitle], but "Nothing due yet" on a day with nothing answered: there's nothing to have finished (#1188). */
-internal fun reviewDoneTitle(summary: Summary, carriedOver: Boolean = false): String = when {
+/**
+ * [doneTitle], but "Nothing due yet" on a day with nothing answered: there's nothing to have finished (#1188). "Done
+ * for now" while Home still has a chapter for today ([readsOn], #1883): the cards are done, the day isn't.
+ */
+internal fun reviewDoneTitle(summary: Summary, carriedOver: Boolean = false, readsOn: Boolean = false): String = when {
     // Past the day's time a chapter's been read and the day is full, answered or not (#1761).
     summary.nothingDueYet && !carriedOver -> "Nothing due yet"
     // Learning cards still to come back today, as one a sitting left for later does (#1291, #1717): the day isn't done,
     // as with a kana check to come. Past the day's time they keep for tomorrow ([carriedOver], #1720).
     summary.learningAhead.total > 0 && !carriedOver -> "Done for now"
+    readsOn && !carriedOver -> "Done for now"
     else -> doneTitle(summary.kana)
 }
 
@@ -1309,6 +1319,8 @@ internal fun DoneScreen(
     onStudyMore: () -> Unit,
     onHome: () -> Unit,
     carriedOver: Boolean = false,
+    readOn: ChapterEntry? = null,
+    onRead: () -> Unit = {},
 ) {
     Column(
         // Scrolls where large text doesn't fit.
@@ -1324,7 +1336,7 @@ internal fun DoneScreen(
                 Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 52.sp, color = MaterialTheme.colorScheme.primary)
             }
         }
-        Text(reviewDoneTitle(summary, carriedOver), style = MaterialTheme.typography.headlineMedium)
+        Text(reviewDoneTitle(summary, carriedOver, readsOn = readOn != null), style = MaterialTheme.typography.headlineMedium)
         // Right under the title, as it's the news on the one day it shows (#1637).
         firstKnown?.let { line ->
             Text(
@@ -1349,10 +1361,20 @@ internal fun DoneScreen(
             )
         }
         Spacer(Modifier.height(8.dp))
-        // The screen says to stop, so leaving is the main button and carrying on the quieter one (#606).
-        PrimaryButton(onClick = onHome, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Home", fontSize = 18.sp) }
+        if (readOn != null) {
+            // Home still has a chapter for today, so the way on is to read it, as Home's card and the Review tab say (#1883).
+            PrimaryButton(onClick = onRead, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag(DONE_MAIN)) {
+                Text(reviewTabDoneButton(null, storyChapter(readOn)), fontSize = 18.sp, textAlign = TextAlign.Center)
+            }
+        } else {
+            // The screen says to stop, so leaving is the main button and carrying on the quieter one (#606).
+            PrimaryButton(onClick = onHome, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag(DONE_MAIN)) { Text("Home", fontSize = 18.sp) }
+        }
         // Sized and optional, as on the Review tab (#1851); with nothing to pull in, not offered.
         summary.studyAhead?.takeIf { it.cards > 0 }?.let { StudyAhead(it.copy(production = moreProduction), summary.daysAhead, onStudyMore) }
+        if (readOn != null) {
+            TextButton(onClick = onHome) { Text("Home", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
     }
 }
 

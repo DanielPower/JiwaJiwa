@@ -27,6 +27,7 @@ import ca.danielpower.jstudy.core.SittingProgress
 import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.core.StudySettings
 import ca.danielpower.jstudy.core.NextUp
+import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.data.BackupException
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.data.Dashboard
@@ -42,6 +43,7 @@ import ca.danielpower.jstudy.reminder.DailyReminder
 import ca.danielpower.jstudy.data.RenshuuClient
 import ca.danielpower.jstudy.data.RenshuuException
 import ca.danielpower.jstudy.data.Repository
+import ca.danielpower.jstudy.data.Summary
 import ca.danielpower.jstudy.core.SeriesEntry
 import ca.danielpower.jstudy.data.StoryUse
 import ca.danielpower.jstudy.data.Undo
@@ -376,14 +378,20 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val at = now()
         val summary = repo.summary(at)
         val pace = repo.pace(at)
-        // Done with today's cards: the tab's way on is the chapter Home offers, unless the day's stop has come (#1851).
-        val readOn = if (summary.started && summary.studyAhead != null && pace.sittingCards == 0 && (summary.kana?.due ?: 0) == 0) {
+        _screen.value = Screen.ReviewTab(summary, pace, chapterOnOffer(at, summary, pace))
+    }
+
+    /**
+     * With today's cards done, the chapter Home's card still offers today, unless the day's stop has come: the Review
+     * tab's way on (#1851), and a sitting's done screen's, so neither says "Done for today" while Home has a chapter
+     * for today (#1883). Null with none, or with cards or kana still to do.
+     */
+    private fun chapterOnOffer(at: Long, summary: Summary, pace: Pace): ChapterEntry? =
+        if (summary.started && summary.studyAhead != null && pace.sittingCards == 0 && (summary.kana?.due ?: 0) == 0) {
             repo.endNext(at).takeIf { it.stop?.stopped != true && it.warmUpsDone == null }?.chapter
         } else {
             null
         }
-        _screen.value = Screen.ReviewTab(summary, pace, readOn)
-    }
 
     /**
      * The system back button: word page to where it was opened, import to
@@ -467,7 +475,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             _screen.value = if (due != null) {
                 Screen.Waiting(due, counts, repo.summary(now()), canUndo = undo != null)
             } else {
-                Screen.Done(repo.summary(now()), repo.studyMoreAddsProduction(now()), s.leftForLater, repo.takeFirstKnownLine(now()), pace.sittingEnds)
+                val summary = repo.summary(now())
+                Screen.Done(
+                    summary, repo.studyMoreAddsProduction(now()), s.leftForLater, repo.takeFirstKnownLine(now()), pace.sittingEnds,
+                    readOn = chapterOnOffer(now(), summary, pace),
+                )
             }
             return
         }

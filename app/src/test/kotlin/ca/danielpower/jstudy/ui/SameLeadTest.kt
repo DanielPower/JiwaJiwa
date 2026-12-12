@@ -142,6 +142,65 @@ class SameLeadTest {
     }
 
     @Test
+    fun `after a full day, with an easy read open, neither screen asks about time left (#1882)`() {
+        start(RepositoryFixture(easy = true), dayMinutes = 1)
+        val now = System.currentTimeMillis()
+        read("alpha/one", now - day)
+        val cards = { fixture.store.cards("direction = ?", arrayOf(Direction.RECOGNITION.value.toString()), "id") }
+        val due = cards().filter { it.dueAt <= now }.map { it.id }.toSet()
+        for (ok in listOf(false, false, true)) for (card in cards().filter { it.id in due }) fixture.repo.answer(card, ok, now)
+        val (finishPage, home) = leads(finishing = "alpha/two") {
+            assertTrue("the day's time isn't used: $it", it.reviewsTookDay && it.reviewsDue == 0)
+            // The finish page's stop has no easy read to offer either: there's no time left to fill.
+            compose.onNodeWithText("Reading what you know helps it stick.").assertDoesNotExist()
+        }
+        assertEquals("$GOOD_FOR_TODAY, Beta 1 tomorrow", finishPage)
+        assertEquals(finishPage, home)
+        // JWJ Student's Dec 21: "A full day's study." over "Time left? Day Off has no new words." on Home.
+        compose.onNodeWithText("A full day's study", substring = true).assertExists()
+        compose.onNodeWithText("Time left?", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("or read Beta 1 now").assertExists()
+    }
+
+    @Test
+    fun `a review sitting that leaves Home a chapter for today says Done for now and reads on to it (#1883)`() {
+        start()
+        read("alpha/one")
+        // One of today's words is a review due now, the rest tomorrow, so Home leads with it once the chapter is read (#1714).
+        // One card: the sitting is one answer long.
+        val now = System.currentTimeMillis()
+        val clock = fixture.repo.clock()
+        val tomorrow = clock.startOf(clock.dayOf(now) + 1)
+        val cards = fixture.store.cards("direction = ?", arrayOf(Direction.RECOGNITION.value.toString()), "id")
+        fixture.store.transaction { db ->
+            for ((i, c) in cards.withIndex()) {
+                fixture.store.updateCard(db, c.copy(state = CardState.REVIEW, step = null, stability = 3.0, difficulty = 5.0, dueAt = if (i == 0) now - 60_000 else tomorrow))
+            }
+        }
+        // Away and back, so Home is built afresh from the chapter read and the cards due.
+        vm.openReviewTab()
+        await<Screen.ReviewTab>()
+        vm.goHome()
+        await<Screen.Home>()
+        assertEquals(REVIEWS, homeLead())
+        await<Screen.Review>()
+        vm.reveal()
+        await<Screen.Review> { it.revealed }
+        // Past the tap guard's gap after the answer shows.
+        Thread.sleep(350)
+        vm.answer(true)
+        await<Screen.Done>()
+        // JWJ Student's Dec 14 at 13:00: this said "Done for today" while Home led with the next chapter.
+        compose.onNodeWithText("Done for now").assertExists()
+        compose.onNodeWithText("Done for today").assertDoesNotExist()
+        val reads = texts(DONE_MAIN)
+        assertEquals(listOf("Read Alpha 2"), reads)
+        vm.goHome()
+        await<Screen.Home>()
+        assertEquals(reads.single(), homeLead())
+    }
+
+    @Test
     fun `past the day's time with reviews due, both stop, and every way into reviews is Keep reviewing and gives cards`() {
         start(dayMinutes = 1)
         // Yesterday's words are due, and 見る isn't in today's chapter, so some stay due once it's read: two minutes of

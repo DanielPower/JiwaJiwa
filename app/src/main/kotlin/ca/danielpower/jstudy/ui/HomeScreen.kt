@@ -902,7 +902,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             doneReadOn(next)?.let(::orReadNowLine),
             // The card has just given the stop's reason, so reading on doesn't ask again, as the end page's Next doesn't (#1626).
             { doneReadOn(next)?.let { vm.openStory(it.item.story.id, anyway = true) } },
-            timeLeft = next.orRead.takeIf { it.easy }?.let { storyChapter(it.item) },
+            timeLeft = next.easyRead?.let { storyChapter(it.item) },
             onTimeLeft = { vm.openStory(next.orRead.item.story.id) },
             keep = doneKeepLine(d.pace),
             // Choosing it is keeping on, so the sitting doesn't end before its first card (#1412).
@@ -1537,7 +1537,7 @@ internal fun doneLine(pace: Pace, reason: StopReason?): String {
  */
 internal fun doneLineUnder(done: NextUp.Done<ChapterEntry>, pace: Pace? = null): String? =
     listOfNotNull(
-        done.orRead.takeIf { it.easy }?.let { timeLeftLine(storyChapter(it.item)) },
+        done.easyRead?.let { timeLeftLine(storyChapter(it.item)) },
         pace?.let(::doneKeepLine)?.let { "or $it" },
         doneReadOn(done)?.let { "or ${orReadNowLine(it)}" },
     ).joinToString("\n").ifEmpty { null }
@@ -1556,7 +1556,7 @@ internal fun doneKeepLine(pace: Pace): String? =
  * read (#1647), so Home's stop always opens the next chapter too (#1661); an easy read that is tomorrow's is that link.
  */
 internal fun doneReadOn(done: NextUp.Done<ChapterEntry>): Candidate<ChapterEntry>? {
-    val easy = done.orRead.takeIf { it.easy }
+    val easy = done.easyRead
     return done.tomorrow.takeUnless { easy != null && it.item == easy.item }
 }
 
