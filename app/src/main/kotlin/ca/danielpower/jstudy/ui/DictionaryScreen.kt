@@ -293,7 +293,7 @@ internal fun GrammarListRow(title: String, titleEn: String, seen: Boolean, taugh
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DictionaryRowItem(row: DictionaryRow, onClick: () -> Unit) {
+internal fun DictionaryRowItem(row: DictionaryRow, onClick: () -> Unit) {
     val e = row.entry
     Row(
         modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 24.dp, vertical = 12.dp),
@@ -335,12 +335,14 @@ private fun DictionaryRowItem(row: DictionaryRow, onClick: () -> Unit) {
         }
         Spacer(Modifier.width(12.dp))
         Column(horizontalAlignment = Alignment.End) {
-            Text(levelLabel(e.jlpt), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (LocalShowLevels.current) Text(levelLabel(e.jlpt), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             val status = row.status
             when {
                 status == null -> {}
                 status.suspended -> Text("Suspended", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 status.state == CardState.NEW -> {}
+                // A started word at mastery 0 would show an empty bar and a bare 0, as no card back does.
+                status.mastery == 0 -> {}
                 else -> MasteryMeter(status.mastery, Modifier.padding(top = 4.dp))
             }
         }
