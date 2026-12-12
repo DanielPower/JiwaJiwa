@@ -58,7 +58,7 @@ Phase 2 is now the core series, "One More Year" (below); its N4 order replaces t
 | 1 | `new-housemate` | New Housemate | about 24 | `share-house` | 1 to 8 |
 | 2 | `kentas-first-job` | Kenta's First Job | about 10 | `new-housemate` | 9 to 11 |
 | 3 | `the-band` | The Band | about 24 | `new-housemate` | 12 to 19 |
-| 4 | `mihos-manga` | Miho's Manga | about 12 | `the-band` | 20 to 23 |
+| 4 | `mihos-manga` | Miho's Manga | 22 (12 until #1747 split them) | `the-band` | 20 to 23 |
 | 5 | `messages-from-canada` | Messages from Canada | about 8 | `mihos-manga` | 24 to 25 |
 | 6 | `yukis-song` | Yuki's Song | 32 (16 until #1747 split them) | `the-band`, `kentas-first-job`, `messages-from-canada` | 26 to 30 |
 | 7 | `new-year` | New Year at the House | 10 | `yukis-song` | ～方, ～中, ～ておく (#552) |

@@ -1,6 +1,6 @@
 {
   "title": "The deadline",
-  "plot": "The last three days: drawing before work, after work and before bed; Yuki and Sora come to help, make her eat, and at dawn on the last day of summer they send it off from the konbini.",
+  "plot": "The last three days: drawing before work, after work and before bed; Yuki and Sora come to help, make her eat, and stay up lettering.",
   "senses": {"あと": 4, "先": 3},
   "paragraphs": [
     [["締め切りまで、あと三日。", "Three days left until the deadline."], ["描けていないページが、まだある。", "There are still pages I haven't drawn."]],
@@ -19,19 +19,6 @@
     [["ミホ|「いい歌だから！」", "\"Because it's a good song!\""]],
     [["夜は、静か。", "The night is quiet."], ["でも、ページは、一つ、一つ、終わる。", "But the pages get done, one by one."]],
     [["ソラさんは、先に寝た。", "Sora fell asleep first."], ["ユキは、まだ字を書いている。", "Yuki is still lettering.", {"senses": {"字": "letter"}}]],
-    [["ミホ|「ユキも、寝て。」", "\"You sleep too, Yuki.\""], ["ユキ|「ミホが寝る前に、私は寝ない。」", "\"I'm not going to sleep before you do.\""]],
-    [["朝、最後のページが終わった。", "In the morning, the last page was done."]],
-    [["ミホ|「…終わった！」", "\"…Done!\""], ["ソラ|「…あ、朝？終わった？やった！」", "\"…Huh, is it morning? It's done? Yes!\""]],
-    [["ミホ|「送る前に、もう一回、全部読む！」", "\"Before I send it, I'm reading the whole thing once more!\""]],
-    [["32ページ、全部読んだ。", "I read all 32 pages."]],
-    [["一人で歌う主人公。", "The heroine, singing alone."], ["うるさいドラムと、静かなギター。", "A loud drummer, and a quiet guitarist."], ["三人のバンド。", "A band of three."]],
-    [["最後のページで、主人公が、ステージで笑っている。", "On the last page, the heroine is smiling on stage.", {"senses": {"笑う": 2}}], ["一番大事なページだ。", "The most important page."]],
-    [["ユキ|「…いいマンガだね。」", "\"…It's a good manga.\""]],
-    [["ソラ|「主人公、かっこいい！」", "\"The heroine's so cool!\""], ["ミホ|「ユキのほうが、かっこいいよ。」", "\"Yuki's cooler.\""]],
-    [["ソラ|「ミホさん、早く送らなきゃ！今日が締め切り！」", "\"Miho, you've got to send it, quick! The deadline's today!\""], ["ミホ|「うん！」", "\"Right!\""]],
-    [["三人で、コンビニへ行った。", "The three of us went to the konbini."], ["コンビニから、マンガを送った。", "We sent the manga from there."]],
-    [["ユキ|「頑張ったね、ミホ。」", "\"You worked hard, Miho.\""]],
-    [["ユキ|「…ミホ、寝て。」", "\"…Miho, go to sleep.\""]],
-    [["部屋に帰って、夜まで寝た。", "I went back to my room and slept until night."]]
+    [["ミホ|「ユキも、寝て。」", "\"You sleep too, Yuki.\""], ["ユキ|「ミホが寝る前に、私は寝ない。」", "\"I'm not going to sleep before you do.\""]]
   ]
 }

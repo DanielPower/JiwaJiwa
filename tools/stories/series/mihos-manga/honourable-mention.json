@@ -1,6 +1,6 @@
 {
   "title": "Honorable mention",
-  "plot": "Back at the publisher with Yuki, Miho learns her manga got an honorable mention; Sato liked its story best, cried at the last page, and gives Miho her card.",
+  "plot": "Back at the publisher with Yuki, Miho learns her manga got an honorable mention; Sato liked its story best, and cried at the last page.",
   "senses": {"佳作": 2},
   "paragraphs": [
     [["出版社に、また来た。", "I came to the publisher again."]],
@@ -19,21 +19,6 @@
     [["佐藤|「でも、話は、ミホさんのマンガのほうが好きでした。」", "\"But I liked your story better.\""], ["佐藤|「本当に、いい話でした。」", "\"It was a really good story.\""]],
     [["佐藤|「下手な線もありました。でも、楽しい線でした。」", "\"Some of the lines were poor. But they were fun lines.\""], ["佐藤|「三人の音が、聞こえました。」", "\"I could hear the three of them playing.\""]],
     [["佐藤|「最後のページ。」", "\"The last page.\""], ["佐藤|「主人公が、みんなの顔を見て、笑うとき。」", "\"When the heroine sees everyone's faces and smiles.\"", {"senses": {"笑う": 2}}]],
-    [["佐藤|「私、ちょっと泣きました。」", "\"I cried a little.\""]],
-    [["ユキも、ちょっと泣いている。", "Yuki was crying a little too."]],
-    [["ユキ|「…泣いてない。」", "\"…I'm not crying.\""], ["ミホ|「泣いてるじゃん。」", "\"You totally are.\""]],
-    [["佐藤|「ミホさんは、マンガ家になりたいですか？」", "\"Miho, do you want to be a manga artist?\""], ["ミホ|「はい！子供のときからの夢です！」", "\"Yes! It's been my dream since I was a kid!\""]],
-    [["佐藤|「次のマンガも、描いていますか？」", "\"Are you drawing your next manga?\""]],
-    [["ミホ|「はい！ゲームの会社の、いつも眠い人の話です！」", "\"Yes! It's about someone at a game company who's always sleepy!\""], ["ユキ|「…ケンタ？」", "\"…Kenta?\""]],
-    [["佐藤|「楽しみです。」", "\"I'm looking forward to it.\""], ["佐藤|「描けたら、私に見せに来てください。」", "\"When it's drawn, come and show me.\""]],
-    [["佐藤|「これ、私の名刺です。」", "\"Here's my business card.\""], ["ミホ|「はい！絶対、また来ます！」", "\"Yes! I'll definitely be back!\""]],
-    [["電車で、ユキが言った。", "On the train, Yuki said:"]],
-    [["ユキ|「春、ミホは、私に『歌おう！』って言った。」", "\"In spring, you told me, 'Sing!'\""]],
-    [["ユキ|「今は、私が言う。」", "\"Now I'm saying it.\""], ["ユキ|「ミホ、描こう。」", "\"Miho, draw.\""], ["ユキ|「私も、歌う。」", "\"And I'll sing.\""]],
-    [["ミホ|「…うん！」", "\"…Yeah!\""]],
-    [["部屋で、名刺と、初めてのマンガのノートを見た。", "In my room, I looked at the card, and at the notebook with my first manga."]],
-    [["昔の私の夢は、マンガ家。", "Old me dreamed of being a manga artist."], ["今の私の夢も、マンガ家。", "So does the me now."]],
-    [["昔の私に、この名刺を見せたい。", "I'd love to show old me this card."]],
-    [["早く、次のマンガを見せに行きたい。", "I want to go and show Sato the next one soon."]]
+    [["佐藤|「私、ちょっと泣きました。」", "\"I cried a little.\""]]
   ]
 }

@@ -1,0 +1,27 @@
+{
+  "title": "The next one",
+  "plot": "Kenta tells Miho to start the next manga, so she draws a new hero; then the woman from the publisher calls: she's an editor, and she's read it.",
+  "split_from": "waiting",
+  "paragraphs": [
+    [["夜、ユキの部屋で、コーヒーを飲んでいた。", "That night, I was having coffee in Yuki's room."]],
+    [["ケンタさんが、仕事から帰った。", "Kenta got back from work."], ["眠そうな顔だ。", "He looked sleepy."]],
+    [["ケンタ|「…描いてる？」", "\"…Are you drawing?\""], ["ミホ|「…描いてない。」", "\"…No.\""]],
+    [["ケンタ|「描かなきゃ。次のマンガ。」", "\"You have to. The next one.\""], ["ケンタ|「結果より、次が大事。」", "\"The next one matters more than the results.\""]],
+    [["ケンタ|「ゲームも、一つ終わったら、次のゲーム。」", "\"Same with games. Once one's done, it's the next one.\""], ["ケンタ|「終わった後で、待つ時間は、ない。」", "\"There's no time to sit and wait after.\""]],
+    [["ミホ|「…次。」", "\"…The next one.\""]],
+    [["新しいノートを、買いに行った。", "I went out and bought a new notebook."]],
+    [["帰ってから、新しい主人公を描いた。", "When I got back, I drew a new hero."]],
+    [["ゲームの会社で仕事をしている、いつも眠い人。", "Someone who works at a game company and is always sleepy."]],
+    [["描いているとき、また楽しくなった。", "While I was drawing, it got fun again."]],
+    [["次の日、電話が来た。", "The next day, my phone rang."], ["出版社からだ。", "It was the publisher."]],
+    [["佐藤|「ミホさんですか？出版社の、佐藤です。」", "\"Is this Miho? This is Sato, from the publisher.\""]],
+    [["佐藤|「夏に、出版社で話しましたね。」", "\"We talked at the publisher in the summer.\""], ["ミホ|「あ！あのときの！」", "\"Oh! You're the one from that day!\""]],
+    [["佐藤|「私は、あの雑誌の編集者です。」", "\"I'm an editor at that magazine.\""], ["佐藤|「ミホさんのマンガ、読みました。」", "\"I've read your manga.\""]],
+    [["佐藤|「明日、出版社に来られますか？」", "\"Can you come to the publisher tomorrow?\""]],
+    [["ミホ|「…はい！行けます！」", "\"…Yes! I can!\""]],
+    [["佐藤|「明日、待っています。」", "\"I'll see you tomorrow.\""]],
+    [["電話が終わった後で、ユキに電話した。", "When the call was over, I called Yuki."]],
+    [["ユキ|「結果は？」", "\"What's the result?\""], ["ミホ|「わからないけど、明日、出版社に行く！」", "\"I don't know, but I'm going to the publisher tomorrow!\""]],
+    [["ユキ|「…私も、行く。」", "\"…I'm coming too.\""]]
+  ]
+}

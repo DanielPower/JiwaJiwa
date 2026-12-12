@@ -1,0 +1,26 @@
+{
+  "title": "Everyone's faces",
+  "plot": "Yuki remembers her first time on stage and the faces she sang to; Miho finds her last page, the heroine smiling at everyone, and she doesn't win.",
+  "split_from": "the-ending",
+  "paragraphs": [
+    [["ユキは、ちょっと考えた。", "Yuki thought for a moment."]],
+    [["ユキ|「…私、初めてステージに出たとき、すごく緊張した。」", "\"…The first time I went on stage, I was so nervous.\"", {"senses": {"出る": 5}}], ["ユキ|「歌も、全部忘れちゃったと思った。」", "\"I thought I'd forgotten the whole song.\""]],
+    [["ユキ|「でも、歌ったとき、ミホとソラとケンタの顔があった。」", "\"But when I sang, there were your faces, you and Sora and Kenta.\""]],
+    [["ユキ|「それが、本当にうれしかった。」", "\"That made me really happy.\""]],
+    [["ユキ|「祭りのときも、そうだった。」", "\"It was the same at the festival.\""], ["ユキ|「勝つより、それが大事。」", "\"That matters more than winning.\""]],
+    [["リン|「…私も、そう思う。」", "\"…I think so too.\""], ["ダイチ|「…俺も！」", "\"…Me too!\""]],
+    [["ダイチ|「俺も、初めてのステージのとき、みんなの顔を見た！」", "\"On my first stage, I saw everyone's faces too!\""]],
+    [["ミホ|「…それだ！」", "\"…That's it!\""]],
+    [["ミホ|「最後のページは、ステージの主人公！みんなの顔を見て、笑うの！」", "\"The last page is the heroine on stage! She sees everyone's faces, and she smiles!\"", {"senses": {"笑う": 2}}]],
+    [["ダイチ|「勝たないの？」", "\"She doesn't win?\""], ["ミホ|「勝たない！」", "\"Nope!\""]],
+    [["ダイチ|「…でも、いい話！」", "\"…Still, that's a good story!\""]],
+    [["ユキ|「ミホ、締め切り、大丈夫？」", "\"Miho, are you okay for the deadline?\""], ["ミホ|「大丈夫！…たぶん。」", "\"I'm fine! …Probably.\""]],
+    [["ユキ|「…心配。」", "\"…I'm worried.\""], ["リン|「…心配。」", "\"…Same.\""], ["ダイチ|「俺も、心配！」", "\"I'm worried too!\""]],
+    [["ミホ|「みんな、ありがとう！」", "\"Thanks, everyone!\""]],
+    [["ユキ|「最後のページ、見せて。」", "\"Show me the last page.\""], ["ミホ|「描けたら、一番にユキに見せる！」", "\"When it's drawn, you'll be the first to see it!\""]],
+    [["帰って、最後のページを描いた。", "I went home and drew the last page."]],
+    [["ステージの主人公が、笑っている。", "The heroine on stage is smiling.", {"senses": {"笑う": 2}}], ["みんなの顔が、主人公を見ている。", "Everyone's faces are looking up at her."]],
+    [["ユキの顔だ。", "It's Yuki's face."], ["もう、違わない。", "It's not wrong anymore.", {"senses": {"違う": "to be wrong"}}]],
+    [["一番じゃなくてもいい。", "She doesn't have to come first."], ["それが、私のマンガの最後だ。", "That's how my manga ends."]]
+  ]
+}

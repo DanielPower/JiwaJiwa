@@ -1,6 +1,6 @@
 {
   "title": "Waiting",
-  "plot": "Summer turns to autumn and Miho waits for the results without drawing, until Kenta tells her to start the next one; then the woman from the publisher calls: she's an editor, and she's read it.",
+  "plot": "Summer turns to autumn and Miho waits for the contest results without drawing; Yuki, Sora and the band tell her not to worry.",
   "paragraphs": [
     [["マンガを送ってから、毎日が静かだ。", "Since I sent off the manga, every day has been quiet."]],
     [["朝、仕事に行く。", "In the morning, I go to work."], ["夜、帰る。", "At night, I come home."], ["描かない。", "I don't draw."], ["仕事と、家だけ。", "Just work and home."]],
@@ -18,26 +18,6 @@
     [["休みの日、スタジオに、三人の練習を見に行った。", "On my day off, I went to the studio to watch the three of them practice."]],
     [["ダイチ|「ミホさん！結果は！？」", "\"Miho! The results!?\""], ["ミホ|「まだ…」", "\"Not yet…\""]],
     [["リン|「…大丈夫。ミホの話は、いい話。」", "\"…It'll be fine. Your story's a good story.\""]],
-    [["三人の音を聞いて、ちょっと元気になった。", "Listening to the three of them, I cheered up a little.", {"senses": {"元気": 1}}]],
-    [["夜、ユキの部屋で、コーヒーを飲んでいた。", "That night, I was having coffee in Yuki's room."]],
-    [["ケンタさんが、仕事から帰った。", "Kenta got back from work."], ["眠そうな顔だ。", "He looked sleepy."]],
-    [["ケンタ|「…描いてる？」", "\"…Are you drawing?\""], ["ミホ|「…描いてない。」", "\"…No.\""]],
-    [["ケンタ|「描かなきゃ。次のマンガ。」", "\"You have to. The next one.\""], ["ケンタ|「結果より、次が大事。」", "\"The next one matters more than the results.\""]],
-    [["ケンタ|「ゲームも、一つ終わったら、次のゲーム。」", "\"Same with games. Once one's done, it's the next one.\""], ["ケンタ|「終わった後で、待つ時間は、ない。」", "\"There's no time to sit and wait after.\""]],
-    [["ミホ|「…次。」", "\"…The next one.\""]],
-    [["新しいノートを、買いに行った。", "I went out and bought a new notebook."]],
-    [["帰ってから、新しい主人公を描いた。", "When I got back, I drew a new hero."]],
-    [["ゲームの会社で仕事をしている、いつも眠い人。", "Someone who works at a game company and is always sleepy."]],
-    [["描いているとき、また楽しくなった。", "While I was drawing, it got fun again."]],
-    [["次の日、電話が来た。", "The next day, my phone rang."], ["出版社からだ。", "It was the publisher."]],
-    [["佐藤|「ミホさんですか？出版社の、佐藤です。」", "\"Is this Miho? This is Sato, from the publisher.\""]],
-    [["佐藤|「夏に、出版社で話しましたね。」", "\"We talked at the publisher in the summer.\""], ["ミホ|「あ！あのときの！」", "\"Oh! You're the one from that day!\""]],
-    [["佐藤|「私は、あの雑誌の編集者です。」", "\"I'm an editor at that magazine.\""], ["佐藤|「ミホさんのマンガ、読みました。」", "\"I've read your manga.\""]],
-    [["佐藤|「明日、出版社に来られますか？」", "\"Can you come to the publisher tomorrow?\""]],
-    [["ミホ|「…はい！行けます！」", "\"…Yes! I can!\""]],
-    [["佐藤|「明日、待っています。」", "\"I'll see you tomorrow.\""]],
-    [["電話が終わった後で、ユキに電話した。", "When the call was over, I called Yuki."]],
-    [["ユキ|「結果は？」", "\"What's the result?\""], ["ミホ|「わからないけど、明日、出版社に行く！」", "\"I don't know, but I'm going to the publisher tomorrow!\""]],
-    [["ユキ|「…私も、行く。」", "\"…I'm coming too.\""]]
+    [["三人の音を聞いて、ちょっと元気になった。", "Listening to the three of them, I cheered up a little.", {"senses": {"元気": 1}}]]
   ]
 }

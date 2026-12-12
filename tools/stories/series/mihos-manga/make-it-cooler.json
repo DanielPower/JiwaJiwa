@@ -1,0 +1,20 @@
+{
+  "title": "Make it cooler",
+  "plot": "Daichi wants his drawing cooler and his drums in color; Miho draws the heroine's face again, smiling more, and Rin says that's it.",
+  "split_from": "drawing-the-band",
+  "paragraphs": [
+    [["ダイチ|「ミホさん！俺の絵は？もっとかっこよく！」", "\"Miho! What about my drawing? Make it cooler!\""]],
+    [["ミホ|「ダイチさんは、もう、かっこいいよ。」", "\"You're already cool, Daichi.\""], ["ダイチ|「やった！」", "\"Yes!\""]],
+    [["ダイチ|「ミホさん、色は？」", "\"Miho, what colors?\""], ["ミホ|「マンガは、白いページに、黒い線だけ。」", "\"Manga's just black lines on white pages.\""], ["ダイチ|「でも、俺のドラム、かっこいい色だよ！」", "\"But my drums are such a cool color!\""]],
+    [["リン|「…ダイチより、ダイチの汗のほうが、かっこいい。」", "\"…Your sweat's cooler than you are.\""], ["ダイチ|「汗！？」", "\"My sweat!?\""]],
+    [["私は、もう一回、主人公の顔を描いた。", "I drew the heroine's face once more."]],
+    [["前の顔より、もっと笑っている顔。", "A face smiling more than the one before.", {"senses": {"笑う": 2}}]],
+    [["リン|「…それ。」", "\"…That's it.\""]],
+    [["ユキも、絵を見た。", "Yuki looked at it too."], ["ユキ|「…前の絵より、いい。」", "\"…It's better than the last one.\""]],
+    [["ダイチ|「主人公のバンドのドラムと、俺。どっちがかっこいい？」", "\"The drummer in the heroine's band, or me. Who's cooler?\""]],
+    [["ミホ|「同じ！」", "\"Same!\""], ["ダイチ|「やった！」", "\"Yes!\""], ["リン|「…ダイチ、うるさい。」", "\"…Daichi, shush.\"", {"senses": {"うるさい": 4}}]],
+    [["ミホ|「じゃあ、バンドの中で、誰が一番うるさい？」", "\"So who's the loudest in the band?\""], ["ユキ|「ダイチ。」", "\"Daichi.\""], ["リン|「…ダイチ。」", "\"…Daichi.\""], ["ダイチ|「俺！？」", "\"Me?!\""]],
+    [["ユキの顔も、ちょっと笑っていた。", "Yuki's face was smiling a little, too.", {"senses": {"笑う": 2}}]],
+    [["帰って、ページの主人公の顔を、もう一回描いた。", "When I got home, I redrew the heroine's face on the pages."], ["朝まで、描いちゃった。", "I ended up drawing till morning."]]
+  ]
+}

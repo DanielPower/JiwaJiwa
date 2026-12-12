@@ -324,6 +324,7 @@ class StorySourceTest {
         val root = root(listOf("a"), chapter = chapter)
         File(root, "tools/stories/names.json").writeText("{}")
         File(root, "tools/stories/series/trip/story.json").writeText("""{"title": "Trip", "blurb": "B", "after": ["mihos-manga/honourable-mention"], "chapters": ["a"]}""")
+        File(root, "tools/stories/series/trip/b.json").writeText("""{"title": "B", "plot": "P", "split_from": "honourable-mention", "paragraphs": [[["来た。", "Came."]]]}""")
         assertEquals(mapOf("trip/a" to listOf("Honourable", "practised", "at the weekend", "favourite")), StorySource.britishSpellings(root))
         assertEquals(emptyList(), StorySource.britishIn("We practiced on the weekend; my favorite color, gray."))
     }

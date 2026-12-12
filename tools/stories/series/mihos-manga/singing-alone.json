@@ -1,0 +1,17 @@
+{
+  "title": "Singing alone",
+  "plot": "Yuki was alone at home as a kid too, singing; now everyone listens, and Miho goes back to drawing while Yuki plays.",
+  "split_from": "when-i-was-a-kid",
+  "paragraphs": [
+    [["ユキ|「…私も、子供のとき、家で一人で歌ってた。」", "\"…When I was a kid, I sang alone at home too.\""]],
+    [["ユキ|「母は、いつも仕事だったから。」", "\"My mom was always at work.\""], ["ユキ|「歌が、友達だった。」", "\"Songs were my friends.\""]],
+    [["ミホ|「今は、みんなが聞いてるね。」", "\"Now everyone's listening.\""], ["ユキ|「…うん。ミホも、聞いてる。」", "\"…Yeah. You're listening too.\""]],
+    [["ユキ|「描いてるミホは、静かだね。」", "\"You're quiet when you draw, Miho.\""]],
+    [["ミホ|「子供の私と、同じ。」", "\"Same as when I was a kid.\""]],
+    [["ユキ|「マンガ家のミホの絵、私、好きだよ。」", "\"I like your drawings, Miho the manga artist.\""], ["ミホ|「まだ、マンガ家じゃないよ！」", "\"I'm not a manga artist yet!\""]],
+    [["外は、もう静かな夜だ。", "Outside, the night has gone quiet."]],
+    [["もうちょっと、描こう。", "I'll draw a little longer."]],
+    [["ユキが、また弾いた。", "Yuki started playing again."], ["私も、また描いた。", "And I went back to drawing."]],
+    [["ユキの歌で、私の線は、ちょっときれいになる。", "With Yuki singing, my lines get a little cleaner.", {"senses": {"きれい": 2}}]]
+  ]
+}
