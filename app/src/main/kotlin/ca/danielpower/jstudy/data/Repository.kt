@@ -1871,11 +1871,14 @@ class Repository internal constructor(
      */
     fun quickRead(ranked: List<ChapterEntry>, pace: Pace): ChapterEntry? {
         val perChar = readingPace().secondsPerChar
-        fun running(c: ChapterEntry) = needs[c.chapter.story.id]?.running ?: 0
-        return Library.quickRead(ranked, Library.quickReadBudget(pace), { c ->
-            perChar?.let { chapterChars(c.chapter.story.id) * it } ?: (running(c) * SittingPace.READ_SECONDS_PER_WORD)
-        }, ::running)
+        return Library.quickRead(ranked, Library.quickReadBudget(pace), { c -> readSeconds(c, perChar) }, ::running)
     }
+
+    private fun running(c: ChapterEntry) = needs[c.chapter.story.id]?.running ?: 0
+
+    /** About how long reading [c] takes, at your reading pace ([perChar] seconds a character), else at Home's rate a word. */
+    private fun readSeconds(c: ChapterEntry, perChar: Double? = readingPace().secondsPerChar): Double =
+        perChar?.let { chapterChars(c.chapter.story.id) * it } ?: (running(c) * SittingPace.READ_SECONDS_PER_WORD)
 
     /** Each chapter's characters, read from its text once ([chapterLength]): Home asks of several at each build. */
     private val charsOf = java.util.concurrent.ConcurrentHashMap<String, Int>()
@@ -1943,6 +1946,8 @@ class Repository internal constructor(
         opened = place?.storyId == entry.story.id,
         added = entry.isNew,
         storyRead = path.any { it.series.id == entry.series.id && it.readCount > 0 },
+        // Past the day's time only a short easy read is offered (#1882); worked out for easy reads alone, as it reads the text.
+        short = entry.gap.newWords > 0 || entry.newTopic != null || readSeconds(entry) <= Library.QUICK_READ_SECONDS,
     )
 
     /** The chapter you left part way, as Home suggests finishing it: see [Suggest.unfinished]. */

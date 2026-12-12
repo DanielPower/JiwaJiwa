@@ -24,6 +24,11 @@ data class Candidate<out T>(
     val added: Boolean = false,
     /** Whether you've read any chapter of its story. */
     val storyRead: Boolean = false,
+    /**
+     * Whether it's a short read, at most [Library.QUICK_READ_SECONDS] at your reading pace: past the day's time only
+     * a short easy read is offered (#1882). Worked out for easy reads only; true when unknown.
+     */
+    val short: Boolean = true,
 ) {
     /** Reading it brings no new words and no lesson: an easy read. */
     val easy get() = newWords == 0 && !teachesGrammar
@@ -106,7 +111,21 @@ sealed interface NextUp<out T> {
      * (#1528). [orRead] is the easy read for the line under the card ([Suggest.easyRead], #1634), which may be
      * [tomorrow] itself; with none it's [tomorrow], to read now, so Home never leaves nothing to tap (#1639).
      */
-    data class Done<T>(val tomorrow: Candidate<T>, val orRead: Candidate<T>) : NextUp<T>
+    data class Done<T>(val tomorrow: Candidate<T>, val orRead: Candidate<T>, val timeLeft: Boolean = true) : NextUp<T> {
+        /**
+         * The easy read the card offers, "Time left? The Wait has no new words." ([DayStop.easyRead]): [orRead] when it's
+         * one, but not once the day's time is used ([timeLeft] false), where asking about time left contradicted the
+         * reason just given (#1882).
+         */
+        val easyRead: Candidate<T>? get() = orRead.takeIf { it.easy && timeLeft }
+
+        /**
+         * Past the day's time, the easy read offered as a plain "or" line with no question, "or read Day Off · no new
+         * words": lighter than tomorrow's chapter, which brings new words. Only a short one ([Candidate.short]); with
+         * none, nothing (#1882, Lesson Planner).
+         */
+        val shortRead: Candidate<T>? get() = orRead.takeIf { it.easy && !timeLeft && it.short }
+    }
 
     /**
      * Nothing open to read and nothing due, but a story still has [chapter] to read: it's locked, so the
@@ -183,7 +202,7 @@ object Suggest {
                     readOn = current.takeIf { nothingNew == null },
                 )
             } else {
-                NextUp.Done(current, easyRead(current, nothingNew) ?: current)
+                NextUp.Done(current, easyRead(current, nothingNew) ?: current, timeLeft = stop.easyRead)
             }
         }
         if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due, afterKana = afterKana, welcomeBack = back)

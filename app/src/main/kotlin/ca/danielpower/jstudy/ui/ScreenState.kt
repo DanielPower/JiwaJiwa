@@ -162,7 +162,15 @@ sealed interface Screen {
     /** [later]: learning cards the sitting left due for the next one, answered Right as the last card (#1291). */
     /** [firstKnown]: the one-time line saying your first words are known (#1433). */
     /** [carriedOver]: the day's time is used, so any learning cards left keep for tomorrow (#1720, #1725). */
-    data class Done(val summary: Summary, val moreProduction: Boolean, val later: Int = 0, val firstKnown: String? = null, val carriedOver: Boolean = false) : Screen
+    /** [readOn]: the chapter Home still offers today, as on the Review tab once its cards are done (#1851, #1883). */
+    data class Done(
+        val summary: Summary,
+        val moreProduction: Boolean,
+        val later: Int = 0,
+        val firstKnown: String? = null,
+        val carriedOver: Boolean = false,
+        val readOn: ChapterEntry? = null,
+    ) : Screen
 
     /**
      * A sitting ended at the day's time (core `Pace.sittingEnds`, #1412): Good for today, with Keep reviewing the

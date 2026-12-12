@@ -102,6 +102,24 @@ class KanaCardTest {
     }
 
     @Test
+    fun `once the day's time is used Good for today never asks about time left (#1882)`() {
+        // JWJ Student's Dec 21: a sitting ended at the day's time, then Home said "A full day's study. 5 cards keep for
+        // tomorrow." over "Time left? Day Off has no new words.". The easy read stays, the lightest way on, as a plain
+        // "or" line with no question (Lesson Planner's review).
+        val dayOff = chapter("Day Off", 1, chapters = 1).copy(newWords = 0, teachesGrammar = false)
+        val used = Pace(12, 20, 5, 20, minutesToday = 21.0, readToday = true)
+        val done = Suggest.next(used, 5, arrival9, dayOff, anyRead = true) as NextUp.Done
+        assertEquals("A full day's study. 5 cards keep for tomorrow.", doneSub(done, used, null))
+        assertEquals("or read Day Off · no new words\nor keep reviewing · 5 cards\nor read Arrival 9 now", doneLineUnder(done, used))
+        // Only a short one: one longer than a short read is left out.
+        val long = Suggest.next(used, 5, arrival9, dayOff.copy(short = false), anyRead = true) as NextUp.Done
+        assertEquals("or keep reviewing · 5 cards\nor read Arrival 9 now", doneLineUnder(long, used))
+        // Short of the day's time, the words' stop still offers the easy read (#1634).
+        val words = Pace(19, 20, 0, 20, minutesToday = 10.0, readToday = true)
+        assertEquals("Time left? Day Off has no new words.\nor read Arrival 9 now", doneLineUnder(Suggest.next(words, 0, arrival9, dayOff, anyRead = true) as NextUp.Done, words))
+    }
+
+    @Test
     fun `Home names the stop's reason as the finish page does (#1649)`() {
         // Case 1: 19 of about 20 and the day's 20 minutes used, and Arrival 9 adds 3, past the guide. The finish page blames
         // the new words, and so does Home: under Good for today with an easy read, and on the reviews card.
@@ -114,12 +132,13 @@ class KanaCardTest {
         val kept = due.copy(keepReviewing = true)
         assertEquals("The next chapter would take you past today's new words", reviewCardWhy(Suggest.next(kept, 3, arrival9, wait, anyRead = true), kept))
         // Case 2: at the limit after the day's minutes, the stop held, and Next an easy read. The finish page says a full day of
-        // reviews, and so does Home, with or without reviews due; its "or" line is that chapter as the easy read.
+        // reviews, and so does Home, with or without reviews due; its "or" line is that chapter, a plain line, not "Time
+        // left?", as the day's time is used (#1882).
         val easy9 = arrival9.copy(newWords = 0, teachesGrammar = false)
         val held = Pace(20, 20, 0, 20, minutesToday = 21.0, readToday = true, stopShown = true)
         val done = Suggest.next(held, 0, easy9, null, anyRead = true) as NextUp.Done
         assertEquals("A full day's study, every review done.", doneSub(done, held, null))
-        assertEquals("Time left? Arrival 9 has no new words.", doneLineUnder(done))
+        assertEquals("or read Arrival 9 · no new words", doneLineUnder(done))
         val heldDue = held.copy(reviewsDue = 3)
         assertEquals("A full day's study. 3 cards keep for tomorrow.", doneSub(Suggest.next(heldDue, 3, easy9, null, anyRead = true) as NextUp.Done, heldDue, null))
         val heldKept = heldDue.copy(keepReviewing = true)
