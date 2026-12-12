@@ -27,6 +27,7 @@ import ca.danielpower.jstudy.core.SittingProgress
 import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.core.StudySettings
 import ca.danielpower.jstudy.core.NextUp
+import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.data.BackupException
 import ca.danielpower.jstudy.core.ChapterEntry
@@ -704,6 +705,13 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
     }
 
+    /** The story id of Warm-up 1 when Home's card starts with it, as on a new learner's first open; null for anything else. */
+    internal fun firstWarmUp(d: Dashboard?): Long? {
+        val next = d?.next as? NextUp.Read ?: return null
+        val e = next.chapter.item
+        return e.story.id.takeIf { next.kind == ReadKind.START && e.warmUp && e.chapter.number == 1 && !e.read }
+    }
+
     fun finishSetup() = launchIo {
         val setup = _screen.value as? Screen.Setup ?: return@launchIo
         _screen.value = Screen.Loading
@@ -711,7 +719,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         // Asked once: nothing ticked is skipped, as "Anything is fine" at the library's door, which then doesn't ask again.
         if (setup.asksGenres) repo.setLikedGenres(setup.liked)
         DailyReminder.schedule(getApplication(), repo.reminder())
-        showHome()
+        // Start starts: a learner new to kana goes straight into Warm-up 1, which Home's card would only
+        // have named, one more tap (#1862). Back from it is Home, which isn't shown first.
+        val d = repo.onePath { repo.dashboard(now()) }
+        val warmUp = firstWarmUp(d) ?: return@launchIo showHome()
+        readerFlow.chapterFrom = Screen.Home(d)
+        readerFlow.beginStory(warmUp)
     }
 
     // ------------------------------------------------------------ kana

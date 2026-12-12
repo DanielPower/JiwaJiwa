@@ -1,4 +1,4 @@
-Setup (both): welcome → kana → level → direction → reminder
+Setup (both): kana → level → direction
 Day 1
   09:00
     Home: start Arrival 1 · I'm here (2 new words, lesson だ / です)

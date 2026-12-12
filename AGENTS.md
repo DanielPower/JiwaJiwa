@@ -743,7 +743,11 @@ Other features (all shipped):
   that, #1185), the
   reading direction (horizontal or vertical, with furigana samples and a note
   on 縦書き; sets the reader menu's Direction, Daniel 2026-10-19) and an
-  optional reminder time; all can change later. A level
+  optional reminder time; all can change later. No page is only a tap
+  (#1862): the welcome heads the Kana page and the reminder is at the foot
+  of the last page, so Neither and Hiragana only are one page (their kana,
+  then Start), and Start takes a Neither learner straight into Warm-up 1's
+  lesson, Back going Home (`AppViewModel.firstWarmUp`). A level
   pre-fills mastery (`ReadLevel`, Daniel 2026-10-17): the chosen level's
   words at mastery 50 (15-day stability), one level easier 70 (30 days),
   two easier 90 days, three or more 365 days. First reviews trickle in, as
@@ -1337,8 +1341,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   (#829, as the lock sheets do);
   liking only ranks, nothing is hidden. Setup asks it too, after Reading
   direction, when the picked level already opens such a story (today N4
-  and up; `Repository.libraryLevels`), with nothing ticked and Next saying
-  Skip; skipped there counts as asked (#776). Learners from before it see a
+  and up; `Repository.libraryLevels`), as its last page, with nothing ticked
+  and Start never held; skipped there counts as asked (#776). Learners from before it see a
   one-time note in its place (`library_note`). The path bar counts no
   library story. A chapter's end page lists in "You met" only people new
   to you, not ones met in another chapter you've read.

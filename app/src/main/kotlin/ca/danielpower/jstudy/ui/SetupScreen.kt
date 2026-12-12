@@ -62,12 +62,16 @@ import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.Romaji
 
-/** First run, a page at a time: welcome, kana, your level, reading direction, what you like to read, reminder. */
+/**
+ * First run, a page at a time: the welcome and kana, your level, reading direction, what you like to read. The
+ * daily reminder is at the foot of the last page, so a beginner's setup is one page: their kana, then Start (#1862).
+ */
 @Composable
 fun SetupScreen(state: Screen.Setup, vm: AppViewModel) {
     val pages = state.pages
     val index = pages.indexOf(state.page)
-    val last = index == pages.lastIndex
+    // Until the kana are answered the pages to come aren't known, so it's Next (held), never Start, and no reminder yet.
+    val last = index == pages.lastIndex && state.canGoOn
 
     Column(Modifier.fillMaxSize()) {
         // Each page starts at its top, not where the last one was left.
@@ -82,13 +86,12 @@ fun SetupScreen(state: Screen.Setup, vm: AppViewModel) {
                 )
             }
             when (state.page) {
-                SetupPage.WELCOME -> WelcomePage()
                 SetupPage.KANA -> KanaPage(state, vm)
                 SetupPage.LEVEL -> LevelPage(state, vm)
                 SetupPage.DIRECTION -> DirectionPage(state, vm)
                 SetupPage.GENRES -> GenresPage(state, vm)
-                SetupPage.REMINDER -> ReminderPage(state, vm)
             }
+            if (last) ReminderSection(state, vm)
         }
         MoreBelow(scroll)
         Row(
@@ -105,9 +108,8 @@ fun SetupScreen(state: Screen.Setup, vm: AppViewModel) {
                 enabled = state.canGoOn,
                 modifier = Modifier.weight(1f).heightIn(min = 58.dp),
             ) {
-                // Nothing ticked on the optional page says so on the button: it never waits for a pick.
-                val skips = state.page == SetupPage.GENRES && state.liked.isEmpty()
-                Text(if (last) "Start" else if (skips) "Skip" else "Next", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                // The genres page, optional, is always last, so Start never waits for a pick there.
+                Text(if (last) "Start" else "Next", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -153,23 +155,27 @@ private fun Example(japanese: String, name: String, description: String) {
     }
 }
 
+/** A heading within a page, under its title: the kana under the welcome, the reminder at the foot. */
 @Composable
-private fun ColumnScope.WelcomePage() {
-    Title("Welcome")
-    Body(
-        "Jiwa Jiwa teaches Japanese through stories written for learners. Each one brings a few new words " +
-            "and some grammar, and the words you meet come back as flashcards, just before you'd forget them.",
-    )
-    Body("A couple of questions first, so it starts at the right place for you.")
+private fun Heading(text: String, modifier: Modifier = Modifier) {
+    Text(text, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 28.sp, modifier = modifier.semantics { heading() })
 }
 
 @Composable
 private fun ColumnScope.KanaPage(state: Screen.Setup, vm: AppViewModel) {
-    Title("Kana")
     // At large text, or on a short phone (360 × 640 dp), the explanation fills the screen and Next
     // waits on the answer, so the question comes first there: a beginner sees what Next is waiting
     // for, and the plan their pick brings right under it.
     val questionFirst = largeText() || LocalConfiguration.current.screenHeightDp < SHORT_SCREEN_DP
+    // The welcome was a page of its own, a tap that asked nothing (#1862). Where the question comes
+    // first it's one sentence, so the plan under the answer stays on the first screen.
+    Title("Welcome")
+    Body(
+        if (questionFirst) "Jiwa Jiwa teaches Japanese through stories written for learners."
+        else "Jiwa Jiwa teaches Japanese through stories written for learners. Each one brings a few new words " +
+            "and some grammar, and the words you meet come back as flashcards, just before you'd forget them.",
+    )
+    Heading("Kana", Modifier.padding(top = 8.dp))
     if (questionFirst) KanaQuestion(state, vm)
     Help(
         "Japanese is written with two sets of sound letters, hiragana and katakana, plus kanji: characters " +
@@ -525,15 +531,16 @@ private fun ColumnScope.GenresPage(state: Screen.Setup, vm: AppViewModel) {
     Help("Your level opens some of them already. This is optional: skip it and no kind comes first. You can change it any time on the Read tab, under Library.")
 }
 
+/** The daily reminder, optional, at the foot of setup's last page: a page of its own was one more tap to Start (#1862). */
 @Composable
-private fun ColumnScope.ReminderPage(state: Screen.Setup, vm: AppViewModel) {
-    Title("Daily reminder")
+private fun ReminderSection(state: Screen.Setup, vm: AppViewModel) {
+    Heading("Daily reminder", Modifier.padding(top = 12.dp))
     val pickReminder = rememberReminderPicker { minute -> vm.editSetup { it.copy(reminderMinute = minute) } }
     val reminder = state.reminderMinute
     Body(
         if (reminder == null) {
-            "A little every day works better than a lot now and then. Get a notification when kana or cards are " +
-                "waiting, at a time you choose."
+            "Optional. A little every day works better than a lot now and then. Get a notification when kana or " +
+                "cards are waiting, at a time you choose."
         } else {
             "Every day at ${reminderTime(reminder, phoneIs24Hour())}, if kana or cards are waiting."
         },

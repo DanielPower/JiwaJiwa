@@ -703,14 +703,18 @@ class IntroPathBundledTest {
                     SetupPage.LEVEL -> vm.editSetup { it.copy(readLevel = setup.level) }
                     else -> {}
                 }
-                if (s.page == SetupPage.REMINDER) break
+                // The answers decide which page is last, where the reminder is and Start ends setup (#1862).
+                s = vm.screen.value as Screen.Setup
+                if (s.page == s.pages.last()) break
                 val page = s.page
                 vm.setupNext()
                 s = await("setup after $page") { it.page != page }
             }
-            line("Setup (${setup.name}): ${seen.joinToString(" → ")}")
             vm.finishSetup()
-            await<Screen.Home>("Home after setup")
+            // Start goes straight into Warm-up 1 for a learner new to kana (#1862); the walk takes it from Home, as Back does.
+            val opened = await<Screen>("after setup") { it !is Screen.Setup && it !is Screen.Loading }
+            val into = (opened as? Screen.Kana)?.let { " → Warm-up 1" } ?: ""
+            line("Setup (${setup.name}): ${seen.joinToString(" → ")}$into")
         }
 
         private fun visit(hour: Int) {
