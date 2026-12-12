@@ -183,7 +183,7 @@
       ]
     },
     "more": [
-      "More forms: 食べる, 食べます (eat); 食べた, 食べました (ate).",
+      "More forms: 食べる → 食べます (eat); 食べた → 食べました (ate).",
       ["ラーメン、うまいですか？", "Is the ramen good?"],
       "You'll hear polite speech long before you need to say it. か on a plain sentence can sound blunt, so it mostly goes with です and ます.",
       "Using ます with friends sounds distant; leaving it off with strangers sounds rude.",
@@ -350,7 +350,7 @@
       ]
     },
     "more": [
-      "More forms: コンビニだ, コンビニじゃない, コンビニじゃなかった (a konbini).",
+      "More forms: コンビニだ → コンビニじゃない → コンビニじゃなかった (a konbini).",
       ["コンビニじゃない？", "Isn't that a konbini?"],
       "As a question, it can follow an い word too: うまいじゃない？, it's good, isn't it?",
       "An い word's \"not\" is ～くない, not ～じゃない: 寒くない.",
@@ -465,7 +465,7 @@
     ],
     "forms": {"head": ["ます", "Let's"], "rows": [["行きます", "行きましょう", "go"]]},
     "more": [
-      "More forms: 食べます, 食べましょう (eat).",
+      "More forms: 食べます → 食べましょう (eat).",
       ["ソラさんも、一緒に行きませんか？", "Sora, why don't you come too?"],
       "～ませんか is a negative question, \"won't you…?\", which makes it a soft invitation: it leaves room to say no.",
       ["じゃあ、帰りましょうか。", "Well, shall we head home?"],
@@ -517,8 +517,8 @@
       ]
     },
     "more": [
-      "More forms: 行く, 行ける (go); 来る, 来られる (come); する, できる (do).",
       "る verbs take ～られる: 出る, 出られる, often just 出れる in speech. Other verbs change their last sound to the え row and add る: 行く, 行ける; 歌う, 歌える.",
+      "More forms: 行く → 行ける (go); 来る → 来られる (come); する → できる (do).",
       ["歌えるよ！", "Sure you can!"],
       "来る becomes 来られる (in speech, often 来れる), and する becomes できる, which you know already.",
       ["明日は行けない。", "I can't go tomorrow."],
@@ -566,8 +566,8 @@
       ]
     },
     "more": [
-      "More forms: 練習しない, 練習しなくちゃ (have to practice); 食べない, 食べなきゃ (have to eat); 行かない, 行かなくてもいい (don't have to go).",
       "Take the ～ない form and swap ～ない for ～なくちゃ or ～なきゃ: 撮らない, 撮らなくちゃ, 撮らなきゃ.",
+      "More forms: 練習しない → 練習しなくちゃ (have to practice); 食べない → 食べなきゃ (have to eat); 行かない → 行かなくてもいい (don't have to go).",
       ["動画を送らなきゃいけない。", "We have to send a video."],
       ["新しい曲じゃなくてもいい。", "It doesn't have to be a new song."],
       "～なくてもいい is the other way around: even not doing it is fine. After a noun, or a word like 有名, it's ～じゃなくてもいい.",
@@ -594,7 +594,7 @@
     "unmet": ["よくなる"],
     "unmet_why": "Shown only for いい's sound change to よく, which the stories bring in later; lessons make no cards.",
     "more": [
-      "More forms: いい, よくなる (get better); きれい, きれいになる (get clean, get pretty).",
+      "More forms: いい → よくなる (get better); きれい → きれいになる (get clean, get pretty).",
       "In the past it's なった: 暑くなった, it got hot. 暑くなる is it's getting hot, or it will."
     ]
   },
