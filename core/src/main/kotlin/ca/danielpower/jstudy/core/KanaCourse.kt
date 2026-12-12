@@ -139,6 +139,8 @@ object KanaCourse {
         "へ" to "Said \"e\" when it means \"to\": いえへ (ie e), “to the house”.",
         // A mark's example is a practice word (#285). Only ッ has one, as it has no lesson (#1599).
         "ッ" to "アレックス is arekkusu.",
+        // ユ's set brings キ, so the first person a learner meets reads as kana (#1915).
+        "ユ" to "ユキ, Yuki's name, is yuki.",
         "ヲ" to "Said \"o\". Hardly ever seen.",
         "ヂ" to "Sounds like ジ. Very rare.",
         "ヅ" to "Sounds like ズ. Very rare.",
@@ -217,7 +219,7 @@ object KanaCourse {
      * whose lesson has its words (っ, ー).
      */
     val examples: Map<String, Pair<String, String>> = mapOf(
-        "あ" to ("あお" to "blue"), "い" to ("いえ" to "house"), "う" to ("うえ" to "above"), "え" to ("え" to "picture"), "お" to ("おい" to "hey!"),
+        "あ" to ("あお" to "blue"), "い" to ("いえ" to "house"), "う" to ("うえ" to "above"), "え" to ("え" to "picture"), "お" to ("おおい" to "many"),
         "か" to ("かお" to "face"), "き" to ("き" to "tree"), "く" to ("いく" to "go"), "け" to ("いけ" to "pond"), "こ" to ("ここ" to "here"),
         "さ" to ("かさ" to "umbrella"), "し" to ("あし" to "foot"), "す" to ("すし" to "sushi"), "せ" to ("せき" to "seat"), "そ" to ("そこ" to "there"),
         "た" to ("たこ" to "octopus"), "ち" to ("くち" to "mouth"), "つ" to ("つくえ" to "desk"), "て" to ("て" to "hand"), "と" to ("そと" to "outside"),
@@ -230,10 +232,10 @@ object KanaCourse {
         // ア イ ウ エ オ alone spell hardly a word, so none of the set has one; nor do ヤ and ル, early in the
         // course (#1374), with no common word of the rows before them.
         "カ" to ("カカオ" to "cacao"), "キ" to ("キウイ" to "kiwi"), "ケ" to ("ケア" to "care"), "コ" to ("ココア" to "cocoa"),
-        "ス" to ("アイス" to "ice"),
-        "タ" to ("タコス" to "tacos"), "テ" to ("テキスト" to "text"), "ト" to ("テスト" to "test"),
+        "ス" to ("アイス" to "ice cream"),
+        "タ" to ("タコス" to "tacos"), "テ" to ("テキスト" to "textbook"), "ト" to ("テスト" to "test"),
         "ナ" to ("ナイス" to "nice"), "ニ" to ("テニス" to "tennis"), "ネ" to ("ネクタイ" to "necktie"),
-        "ハ" to ("ハイテク" to "high-tech"), "フ" to ("マフラー" to "scarf"), "ヘ" to ("ヘア" to "hair"), "ホ" to ("ホスト" to "host"),
+        "ハ" to ("ハム" to "ham"), "フ" to ("マフラー" to "scarf"), "ヘ" to ("ヘア" to "hair"), "ホ" to ("ホテル" to "hotel"),
         "マ" to ("マイク" to "mic"), "ミ" to ("ミス" to "mistake"), "ム" to ("タイム" to "time"), "メ" to ("メモ" to "memo"), "モ" to ("モカ" to "mocha"),
         "ラ" to ("コアラ" to "koala"), "リ" to ("クリア" to "clear"), "レ" to ("レア" to "rare"), "ロ" to ("アロエ" to "aloe"),
         "ワ" to ("ワイン" to "wine"), "ン" to ("エアコン" to "air conditioner"),
