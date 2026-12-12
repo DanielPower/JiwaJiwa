@@ -184,7 +184,7 @@ internal fun PracticeButtons(vm: AppViewModel) {
     }
 }
 
-/** What "I know these" does: each kana is asked once, and a miss goes back to ordinary practice (`KanaSession.checkKnown`). */
+/** What "I know these" does: each kana is asked once, and a slow or missed answer goes back to ordinary practice (`KanaSession.checkKnown`). */
 internal const val KNOW_THESE_LINE = "One quick check each. Slow or missed ones get practice."
 
 /** [KNOW_THESE_LINE] in the list, for the text sizes where the footer is too full to hold it: "I know these" leads, as it's about that button. */

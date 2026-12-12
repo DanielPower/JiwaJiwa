@@ -506,8 +506,8 @@ version 9 deleted the old kana cards):
   today starts with the kana you've met already…"), as do Home's card and
   "Good for today" before a warm-up; the Read tab still opens any warm-up.
 - A set's intro has "I know these" beside Practice: each kana is asked once, a
-  quick right one is clear and a miss goes back to ordinary practice
-  (`KanaSession.checkKnown`). Under it, small, "One quick check each. Slow or
+  quick right one is clear and a slow or missed one goes back to ordinary
+  practice (`KanaSession.checkKnown`). Under it, small, "One quick check each. Slow or
   missed ones get practice.", on every page that ends in it (the vowels', っ's,
   ー's and borrowed sounds' lessons too); at the largest text (stacked buttons) the footer
   can't spare the room, so the line leads the list's foot instead (`KnowTheseNote`,
@@ -1420,7 +1420,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   cards keep for tomorrow.", as Home does (#1720). One count of what's left
   (`Pace.reviewsLeft`, every card due and every learning card to come) and
   one line for it (`Pace.leftLine`, #1887), the reviews past today's limit
-  after it ("85 cards keep for tomorrow, and 24 more past today's limit",
+  after it ("85 cards keep for tomorrow, with 24 more past today's limit",
   or alone "24 reviews are past today's limit", `keptLine`),
   on Home's Good for today, a kana check to come or not (#1888), the
   Review tab and a sitting's done screen. "I know this",
