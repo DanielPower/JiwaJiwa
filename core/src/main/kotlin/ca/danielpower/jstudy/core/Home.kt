@@ -235,6 +235,14 @@ object Suggest {
     fun <T> easyRead(current: Candidate<T>?, nothingNew: Candidate<T>?): Candidate<T>? = nothingNew ?: current?.takeIf { it.easy }
 
     /**
+     * The chapter the day's reviews wait for (#1944): Home's card, [next], when it leads with a chapter before the day's
+     * first is read ([Pace.readFirst]), so the Review tab leads with it too, the reviews its quieter choice, and its badge
+     * isn't a call to review. Once a chapter is read today, null: the tab leads with the reviews, as Home does then. Null
+     * too when Home leads with the reviews, as it does with nothing to read.
+     */
+    fun <T> readsBeforeReviews(next: NextUp<T>, pace: Pace): Candidate<T>? = (next as? NextUp.Read)?.chapter?.takeIf { pace.readFirst }
+
+    /**
      * Home's card while kana are due: kana practice comes first, headed
      * "Welcome back" after a break ([AWAY_DAYS], as for reviews), and [next]'s
      * reviews or chapter is the step offered after it, so neither drops out.

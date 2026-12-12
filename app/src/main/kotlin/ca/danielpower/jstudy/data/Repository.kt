@@ -1735,6 +1735,16 @@ class Repository internal constructor(
      */
     fun nextAfter(now: Long): ChapterEntry? = endNext(now).chapter
 
+    /**
+     * The chapter today's reviews wait for, as Home's card leads with it ([Suggest.readsBeforeReviews], #1944): the Review
+     * tab leads with it and its badge stays quiet. Null once a chapter is read today, with nothing due, or past the day's
+     * time, so Home's pick is only worked out when it can matter.
+     */
+    fun readsBeforeReviews(now: Long, pace: Pace = pace(now)): ChapterEntry? {
+        if (!pace.readFirst || pace.sittingEnds || pace.sittingCards == 0) return null
+        return onePath { Suggest.readsBeforeReviews(nextUp(now, daysAway = 0), pace)?.item }
+    }
+
     /** The end page's Next ([nextAfter]) and, at the day's stop, Home's pick with nothing new. */
     fun endNext(now: Long): EndNext = onePath {
         val (up, current, nothingNew) = homePicks(now, daysAway = 0)

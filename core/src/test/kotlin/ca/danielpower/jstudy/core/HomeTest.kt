@@ -1147,4 +1147,32 @@ class HomeTest {
         assertEquals(NextUp.Done(big, orRead = easy), Suggest.next(pace(newToday = 19), 0, big, easy, anyRead = true))
         assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 0), Suggest.next(pace(newToday = 19), 0, null, easy, anyRead = true))
     }
+
+    // ------------------------------------------------------------ the Review tab follows Home (#1944)
+
+    @Test
+    fun `before the day's first chapter the reviews wait for the chapter Home leads with`() {
+        val morning = pace(reviewsDue = 31, read = false)
+        val home = Suggest.next(morning, 31, ch5, null, anyRead = true)
+        assertEquals(ch5, Suggest.readsBeforeReviews(home, morning))
+        // A pile waits for it too: reading comes first (#1412).
+        val pile = pace(reviewsDue = 120, read = false)
+        assertEquals(ch5, Suggest.readsBeforeReviews(Suggest.next(pile, 120, ch5, null, anyRead = true), pile))
+    }
+
+    @Test
+    fun `once a chapter is read today the reviews lead the tab, as they lead Home`() {
+        val afternoon = pace(reviewsDue = 31)
+        val home = Suggest.next(afternoon, 31, ch5, null, anyRead = true)
+        assertTrue(home is NextUp.Review)
+        assertNull(Suggest.readsBeforeReviews(home, afternoon))
+    }
+
+    @Test
+    fun `with nothing to read the reviews lead the tab even before any chapter`() {
+        val morning = pace(reviewsDue = 31, read = false)
+        val home = Suggest.next<String>(morning, 31, null, null, anyRead = true)
+        assertTrue(home is NextUp.Review)
+        assertNull(Suggest.readsBeforeReviews(home, morning))
+    }
 }
