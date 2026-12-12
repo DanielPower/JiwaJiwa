@@ -243,7 +243,7 @@ private fun Heading(text: String) {
 @Composable
 private fun Para(text: String, top: Dp = 0.dp, bottom: Dp = 0.dp, small: Boolean = false) {
     // Japanese words stay whole at any size (a narrow phone split コーヒー); at large text a kana keeps its sound on its line too.
-    val whole = wholeWords(text)
+    val whole = keepSmallKana(wholeWords(text))
     MarkedText(
         if (largeText()) whole.replace(KANA_SOUND, "$1\u00a0") else whole,
         if (small) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
