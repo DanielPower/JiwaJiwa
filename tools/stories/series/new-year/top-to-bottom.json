@@ -1,12 +1,8 @@
 {
   "title": "Top to bottom",
-  "plot": "Alex pushes a window that slides, then washes it bottom to top and makes it dirtier, while Sora, outside in the cold, is having a fine time.",
+  "plot": "Wash top to bottom, Yuki says. Alex says it's easy, washes bottom to top and makes the window dirtier, while Sora, outside in the cold, is having a fine time.",
   "split_from": "how-to-wash-a-window",
   "paragraphs": [
-    [["アレックスは、窓を押した。", "Alex pushed the window."], ["もっと強く押したけど、何も変わらない。", "He pushed harder, but nothing happened."], ["アレックス|「…この窓、開けられない。」", "\"…This window won't open.\""]],
-    [["ユキ|「押さないで。横に引くの。」", "\"Don't push it. You slide it sideways.\""]],
-    [["ユキが、窓を横に引いて、開けた。", "Yuki slid the window sideways and opened it."], ["外は、寒い冬の空だ。", "Outside was a cold winter sky."]],
-    [["アレックス|「寒い…」", "\"It's cold…\""], ["ユキ|「掃除の日は、窓を全部開けるの。」", "\"On cleaning day, we open every window.\""], ["アレックス|「カナダの家の窓は、外に押すんだよ。」", "\"In Canada, you push windows outward.\""]],
     [["ユキ|「最初は、水で洗う。上から、下に。」", "\"First, wash it with water. Top to bottom.\""], ["ユキ|「下から洗ったら、上の水で、また汚くなるから。」", "\"If you start at the bottom, the water from the top makes it dirty again.\""]],
     [["アレックス|「わかった、簡単だね。」", "\"Got it, easy.\""], ["ユキ|「じゃあ、やってみて。」", "\"Go on, then. Try it.\""]],
     [["アレックスは、窓を洗った。", "Alex washed the window."], ["でも、下から洗ったから、窓は前より汚くなった。", "But he started at the bottom, so the window ended up dirtier than before."]],
