@@ -70,13 +70,13 @@ class ReadCreditFinishTest {
     }
 
     @Test
-    fun `a read credit keeps a held reading held`() {
+    fun `a held word isn't credited, and stays held for its bare test`() {
         repo.finishChapter(fixture.saved("alpha/one"), now - 30 * day, emptySet(), emptySet())
         inReview(101, mastery = 50, inDays = 1, at = now)
         store.transaction { db -> store.updateCard(db, card(101).copy(readingHeld = true, heldAt = now - day)) }
         repo.finishChapter(fixture.saved("alpha/one"), now, emptySet(), emptySet())
-        assertEquals(listOf(LogKind.READ_CREDIT), kinds(101))
-        assertTrue("the story showed its reading", card(101).readingHeld)
+        assertFalse(LogKind.READ_CREDIT in kinds(101))
+        assertTrue(card(101).readingHeld)
         assertEquals(now - day, card(101).heldAt)
     }
 

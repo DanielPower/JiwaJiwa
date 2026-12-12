@@ -130,7 +130,7 @@ class ReadingHeldTest {
     }
 
     @Test
-    fun `after a bare wrong, reading the word back across known keeps it held until the backstop`() {
+    fun `after a bare wrong, reading the word back across known lets the story hide it again`() {
         reviewCard(60.0, daysAgo = 1)
         repo.answer(card(), correct = false, now = now, bare = true)
         assertTrue(held())
@@ -149,10 +149,7 @@ class ReadingHeldTest {
             repo.finishChapter(fixture.saved("alpha/one"), at, emptySet(), emptySet())
             assertTrue("still under known after $reads reads", ++reads < 40)
         }
-        // Those reads, due within days, were credited as reviews, and a credit leaves a hold as it was: the story showed
-        // the reading (#1881, Lesson Planner). The backstop lets it go.
-        assertTrue(held())
-        repo.dashboard(maxOf(at, now + Reviewer.HOLD_MILLIS))
+        // A held card isn't credited as a review (#1881), so those were reads, and the one across known let it go.
         assertFalse(held())
         assertFalse(storyShowsCat())
     }

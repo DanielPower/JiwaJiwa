@@ -88,6 +88,13 @@ class ReadCreditTest {
     }
 
     @Test
+    fun `a held card waits for its bare test, not a read credit`() {
+        val held = card(inDays = 1).copy(readingHeld = true, heldAt = at("2026-10-08T09:00"))
+        assertFalse(credits(held))
+        assertTrue(reviewer.readCounts(held.copy(dueAt = now - 1), now), "due, a read still counts its share")
+    }
+
+    @Test
     fun `a read credit alone never lets a held reading go`() {
         val held = card(inDays = 1).copy(readingHeld = true, heldAt = at("2026-10-08T09:00"))
         for (aided in listOf(true, false)) {

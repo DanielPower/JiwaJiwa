@@ -127,8 +127,8 @@ Study and scheduling:
   `Reviewer.freesReading`, `Reviewer.HOLD_MILLIS`, the card's `held_at`,
   progress DB version 20).
   Reading that takes a word across 40 (but for a read credited as a
-  review, below, which never frees a hold, and holds a reading it takes
-  across 40 while shown), or saying you know it (marked known, imported, level fill), clears the
+  review, below, which holds a reading it takes across 40 while shown),
+  or saying you know it (marked known, imported, level fill), clears the
   hold, and reading alone never sets it (a credited read with the reading
   shown does, below, so a reader who doesn't review then loses it at the
   backstop), so a reader who doesn't review
@@ -1726,9 +1726,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   (or romaji) over the word's kanji anywhere (`Furigana.aided`, app
   `ChapterReader.aidedWords`): taking the word across 40, it holds the
   reading for a bare test, as #1142 has any such Right do (JWJ Orchestrator
-  and Lesson Planner on #1881), else it holds nothing. A credit never lets a
-  held reading go (`Reviewer.readCredits`, `readCredit`, settled in
-  `Repository.readWords`). A word still
+  and Lesson Planner on #1881), else it holds nothing. A card whose reading
+  is held isn't credited at all: its bare test, due within 3 days, is what
+  lets it go (JWJ UX Enthusiast on #1881), so a credit never frees a hold
+  (`Reviewer.readCredits`, `readCredit`, settled in `Repository.readWords`). A word still
   the level fill's isn't credited. It's logged as `LogKind.READ_CREDIT`, out of
   answer counts, recall and the miss rates. No migration.
   The end page shows how many words were

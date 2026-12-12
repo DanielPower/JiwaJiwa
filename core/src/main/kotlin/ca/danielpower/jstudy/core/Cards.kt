@@ -150,8 +150,8 @@ enum class LogKind(val value: Int) {
     PRODUCED(3),
 
     /**
-     * A Japanese → English card answered Right by reading its word in a story, untapped and with no furigana over its
-     * kanji, close to its review ([Reviewer.readCredit], #1820). It moves the card as a Right answer would, but isn't
+     * A Japanese → English card answered Right by reading its word in a story, untapped, close to its review
+     * ([Reviewer.readCredits], [Reviewer.readCredit], #1820, #1881). It moves the card as a Right answer would, but isn't
      * one you gave, so it stays out of answer counts, recall and the miss rates, and an analysis can tell it apart.
      */
     READ_CREDIT(4),
@@ -402,11 +402,15 @@ class Reviewer(
      * at most as many (a card longer overdue, after a break, takes the [read] share as before; JWJ Orchestrator on
      * #1881), not answered, read or credited yet today, so once a day at most. Only a word read untapped ([tapped]),
      * with its furigana shown or not (Lesson Planner on #1881: barring furigana left about 11 credits a day;
-     * [readCredit] holds a shown reading it takes across known). A word the reading level filled in that's still the
-     * fill's isn't: its first review settles it, and waits on the budget (#793).
+     * [readCredit] holds a shown reading it takes across known). Not a card whose reading is held ([Card.readingHeld]):
+     * its bare test, due within [HOLD_TEST_DAYS], is the answer that lets it go, and a credit first would keep it held
+     * to the backstop (JWJ UX Enthusiast on #1881). A word the reading level filled in that's still the fill's isn't:
+     * its first review settles it, and waits on the budget (#793).
      */
     fun readCredits(card: Card, now: Long, tapped: Boolean, filled: Boolean = false): Boolean {
         if (tapped || filled || card.direction != Direction.RECOGNITION || card.state != CardState.REVIEW) return false
+        // A held reading waits for its bare test, which falls inside the window: a read there would answer for it.
+        if (card.readingHeld) return false
         val today = clock.dayOf(now)
         if (card.lastReviewAt?.let { clock.dayOf(it) >= today } == true) return false
         return card.dueAt < clock.startOf(today + READ_CREDIT_DAYS + 1) && card.dueAt >= clock.startOf(today - READ_CREDIT_DAYS)
