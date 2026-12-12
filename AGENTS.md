@@ -1162,10 +1162,15 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   only words met on every story walk that brings the topic in. The notes grow with the reader. Japanese
   in the English is tappable (read at build time as the topic's "runs").
   The word pane is there from the start, as in the reader, so a lookup
-  never moves the page: always at its regular size, empty ("Tap a word to
-  look it up") or not, and never animating (Daniel, 2026-12-06: #895's slim
+  never moves the page, and never animates (Daniel, 2026-12-06: #895's slim
   strip that grew on a tap pushed the lesson down and back; `paneHeight`,
-  #1016). The
+  #1016). Empty, it's a one-line strip ("Tap a word to look it up",
+  `lessonStripHeight`), as its full size took a quarter of a 360 × 640 dp
+  phone; a word opened draws the full pane over the lesson's top, which
+  moves only when the pane would cover the word itself: it scrolls back to
+  it, and in the lesson's first lines moves down just that far until the
+  pane closes (`reveal`, #1832). The foot's fade never washes out the Read
+  button when it ends inside it (`fadeTop`). The
   "Read chapter" button is at the end of the lesson's main part, above "More
   on …", never pinned at the foot, so it can't be tapped before the notes
   (#895); a lesson opened from the Grammar list has none.

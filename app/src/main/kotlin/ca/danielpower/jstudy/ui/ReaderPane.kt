@@ -702,21 +702,31 @@ private fun PaneRow(wraps: Boolean, spacing: Dp = 0.dp, content: @Composable Row
  * reads as more to scroll to rather than as all there is (#302). [slack] is how much can be
  * left to scroll without any of it being text.
  */
-internal fun Modifier.scrollWithFade(state: ScrollState, fade: Dp = 28.dp, slack: Dp = 0.dp): Modifier = this
+internal fun Modifier.scrollWithFade(state: ScrollState, fade: Dp = 28.dp, slack: Dp = 0.dp, keepClear: () -> Float? = { null }): Modifier = this
     .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
     .drawWithContent {
         drawContent()
         if (state.maxValue - state.value > slack.roundToPx()) {
-            val fade = fade.toPx().coerceAtMost(size.height / 2)
+            val top = fadeTop(size.height, fade.toPx().coerceAtMost(size.height / 2), keepClear())
             drawRect(
-                Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - fade, endY = size.height),
-                topLeft = Offset(0f, size.height - fade),
-                size = Size(size.width, fade),
+                Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = top, endY = size.height),
+                topLeft = Offset(0f, top),
+                size = Size(size.width, size.height - top),
                 blendMode = BlendMode.DstIn,
             )
         }
     }
     .verticalScroll(state)
+
+/**
+ * Where the fade at a scroll's foot starts in a view [height] tall: [fade] above the foot, or lower, under
+ * [clearBottom], the foot of something it mustn't wash out (a lesson's Read button, #1832) that ends inside it.
+ * Something that ends past the foot is cut off anyway, so it fades as the rest does.
+ */
+internal fun fadeTop(height: Float, fade: Float, clearBottom: Float?): Float {
+    val top = height - fade
+    return if (clearBottom != null && clearBottom > top && clearBottom < height) clearBottom else top
+}
 
 /**
  * A word card's text button, as tall as its speaker rather than the 48dp

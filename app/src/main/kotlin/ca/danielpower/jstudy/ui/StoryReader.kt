@@ -438,7 +438,11 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
             else -> speaks?.let { Triple(open?.p, open?.i, followed?.id) } to opened
         }
         val said = announced(token, saying)
-        if (pane) Box(Modifier.fillMaxWidth().height(paneHeight).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+        // A lesson's pane is a slim strip while it's empty, so it doesn't take a quarter of a small phone (#1832); a word
+        // opened there draws the full pane over the lesson's top, so the lesson never moves for a lookup (#1016).
+        val lessonShown = reading.lesson != null && state.impact == null
+        val strip = lessonStripHeight(LocalDensity.current.fontScale)
+        @Composable fun Pane(height: Dp) = Box(Modifier.fillMaxWidth().height(height).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
             val o = open
             when {
                 // A warm-up is always horizontal, for the English under each sentence.
@@ -498,7 +502,12 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                             Text(line, style = style, color = color, textAlign = TextAlign.Center, modifier = modifier)
                         }
                     }
-                    PremiseAndHelp(premise, movedOn, { movedOn = true }, paneHeight, modifier, short = opening?.premiseShort) { Help(it) }
+                    if (lessonShown) {
+                        // One line in the strip, with only a little room around it.
+                        Help(Modifier.align(Alignment.Center).padding(horizontal = 16.dp))
+                    } else {
+                        PremiseAndHelp(premise, movedOn, { movedOn = true }, paneHeight, modifier, short = opening?.premiseShort) { Help(it) }
+                    }
                 }
                 o.sentence -> {
                     // Its own line of the narration, when it has something to say and something to say it with.
@@ -527,14 +536,18 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
             // and one dot, so it covers nothing itself.
             Box(Modifier.size(1.dp).paneSpeech(said))
         }
-        if (pane) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        if (pane && !lessonShown) {
+            Pane(paneHeight)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
         // A sequel opens in this same screen; it starts on its first page.
         key(reading.story.id) {
             val lesson = reading.lesson
             if (state.impact != null) {
                 // Finished: the summary takes the text's place.
                 Box(Modifier.weight(1f).fillMaxWidth()) { StoryEnd(state, vm) }
-            } else if (lesson != null) {
+            } else if (lesson != null) Box(Modifier.weight(1f).fillMaxWidth()) {
+                val covered = if (anyOpen) (paneHeight - strip).coerceAtLeast(0.dp) else 0.dp
                 LessonPage(
                     state = state,
                     topic = lesson,
@@ -550,8 +563,15 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     onRead = vm::readAfterLesson,
                     onPlayLine = vm::playStoryLine,
                     onTildeShown = vm::tildeNoteShown,
-                    modifier = Modifier.weight(1f).fillMaxWidth().then(tapToClear),
+                    modifier = Modifier.fillMaxSize().padding(top = strip + 1.dp).then(tapToClear),
+                    covered = covered,
+                    focus = open?.key,
                 )
+                // Taps on its blank parts stop here, not on the lesson under it.
+                Column(Modifier.fillMaxWidth().pointerInput(Unit) { detectTapGestures { } }) {
+                    Pane(if (anyOpen) paneHeight.coerceAtLeast(strip) else strip)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                }
             } else {
                 // The word you're at, kept however the text is set: across a new size, font or direction,
                 // and the app being rebuilt for the phone's text size (#1526).
