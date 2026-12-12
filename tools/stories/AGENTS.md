@@ -221,7 +221,8 @@ are still to be brought into line.
   blossoms come out, not the change of season.
 - Miho is a visitor at the share house, not a housemate.
 - Alex's hometown is a small coastal town in Quebec, 13 hours behind Tokyo
-  in summer and 14 in winter (Messages from Canada 6 and 7).
+  in summer and 14 in winter (Messages from Canada: What time is it there?
+  and An hour late).
 - Yuki's Song relies on lessons from Miho's Manga and Kenta's First Job,
   which are both main line.
 
