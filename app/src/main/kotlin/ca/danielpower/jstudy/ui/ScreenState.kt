@@ -126,7 +126,8 @@ sealed interface Screen {
      * [pace] counts the cards ([ca.danielpower.jstudy.core.Pace.sittingCards], #1762) and says whether the day's time is
      * used: then they keep for tomorrow and Keep reviewing is the quieter way on ([ca.danielpower.jstudy.core.Pace.keepReviewingLabel], #1412, #1761).
      */
-    data class ReviewTab(val summary: Summary, val pace: Pace) : Screen
+    /** [readOn]: with nothing left to review, the chapter still on offer today, short of the day's stop (#1851). */
+    data class ReviewTab(val summary: Summary, val pace: Pace, val readOn: ChapterEntry? = null) : Screen
     data class Review(
         val current: ReviewCard,
         val revealed: Boolean,

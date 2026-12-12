@@ -653,12 +653,11 @@ class Repository internal constructor(
     }
 
     /** Whether one more "Study more" would leave any English → Japanese cards to review. */
-    fun studyMoreAddsProduction(now: Long): Boolean {
-        val settings = settings()
-        val clock = clock(settings)
-        // Only unlocked production cards are new in reviews.
-        return queue(settings, clock, now, ahead().studyMore(clock.dayOf(now), now)).newCards > 0
-    }
+    fun studyMoreAddsProduction(now: Long): Boolean = studyAheadQueue(now).newCards > 0
+
+    /** The queue one more "Study more" would leave: only unlocked production cards are new in reviews. */
+    private fun studyAheadQueue(now: Long, settings: StudySettings = settings(), clock: StudyClock = clock(settings)): Queue =
+        queue(settings, clock, now, ahead().studyMore(clock.dayOf(now), now))
 
     // ------------------------------------------------------------ dictionary
 
@@ -2074,6 +2073,8 @@ class Repository internal constructor(
             warmUpsDone = home?.done,
             homeNext = home?.next,
             warmUpRow = home?.next?.let(::warmUpRow) ?: 0,
+            // Asked only with nothing left today, the one time the tab offers it (#1851).
+            studyAhead = if (queue.total == 0) studyAheadQueue(now, settings, clock).let { StudyAheadOffer(it.total, it.newCards > 0) } else null,
         )
     }
 

@@ -72,6 +72,8 @@ data class Summary(
     val homeNext: NextUp<ChapterEntry>? = null,
     /** As [Dashboard.warmUpRow], for [homeNext]. */
     val warmUpRow: Int = 0,
+    /** With nothing left to review today, what one more "Study more" would bring in (#1851); null otherwise. */
+    val studyAhead: StudyAheadOffer? = null,
 ) {
     /** Whether any kana was answered today. */
     val kanaToday: Boolean get() = today in kanaDays
@@ -80,6 +82,9 @@ data class Summary(
     val nothingDueYet get() = reviewedToday == 0 && !kanaToday
     val anythingDue get() = newCards + learning + reviews > 0
 }
+
+/** What "Study more" would bring in now: [cards] in all, English → Japanese cards among them when [production] (#606, #1851). */
+data class StudyAheadOffer(val cards: Int, val production: Boolean)
 
 /** The warm-ups' stop as Home's card has it ([done], with the [kana] counts its lines read), for the Read tab (#1777). */
 data class KanaDayStop(val done: WarmUpsDone, val kana: KanaCounts?)

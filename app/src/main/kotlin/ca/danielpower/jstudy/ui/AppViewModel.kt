@@ -368,7 +368,15 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         session = null
         undo = null
         val at = now()
-        _screen.value = Screen.ReviewTab(repo.summary(at), repo.pace(at))
+        val summary = repo.summary(at)
+        val pace = repo.pace(at)
+        // Done with today's cards: the tab's way on is the chapter Home offers, unless the day's stop has come (#1851).
+        val readOn = if (summary.started && summary.studyAhead != null && pace.sittingCards == 0 && (summary.kana?.due ?: 0) == 0) {
+            repo.endNext(at).takeIf { it.stop?.stopped != true && it.warmUpsDone == null }?.chapter
+        } else {
+            null
+        }
+        _screen.value = Screen.ReviewTab(summary, pace, readOn)
     }
 
     /**

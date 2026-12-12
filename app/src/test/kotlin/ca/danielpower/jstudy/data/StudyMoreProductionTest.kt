@@ -59,4 +59,19 @@ class StudyMoreProductionTest {
         store.transaction { db -> store.setSuspended(db, 7, true) }
         assertFalse(repo.studyMoreAddsProduction(now))
     }
+
+    @Test
+    fun theTabSaysHowManyCardsStudyingAheadPullsIn() {
+        // Nothing due and nothing to pull in: no offer of any size.
+        assertEquals(StudyAheadOffer(0, false), repo.summary(now).studyAhead)
+        production(7, daysOn = 1)
+        production(8, daysOn = 1)
+        production(9, daysOn = 2)
+        // Tomorrow's two, not the day after's, and asking changes nothing (#1851).
+        assertEquals(StudyAheadOffer(2, true), repo.summary(now).studyAhead)
+        assertEquals(0, repo.cardsDue(now))
+        // With cards due today it isn't offered, so it isn't counted.
+        repo.studyMore(now)
+        assertNull(repo.summary(now).studyAhead)
+    }
 }
