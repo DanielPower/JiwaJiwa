@@ -32,7 +32,7 @@ class ReviewCardTimeTest {
     fun `no line starts with a dot, as each one stays with what's before it`() {
         // The card holds its line's dots (#1699): the only places it can break are plain spaces, and none comes before one.
         val line = heldLine(reviewCardLine(backlog, paceFor(backlog, due, later = 512), SittingPace.DEFAULT, due))
-        assertEquals("52 today\u00A0· 512 more past today's limit\u00A0· About\u00A013\u00A0minutes", line)
+        assertEquals("52 today\u00A0· About\u00A013\u00A0minutes\n512 more past today's limit", line)
     }
 
     @Test
@@ -50,14 +50,16 @@ class ReviewCardTimeTest {
     }
 
     @Test
-    fun `reviews past today's limit aren't in the time`() {
-        assertEquals("52 today · 512 more past today's limit · About 13 minutes", line(backlog, due, later = 512))
+    fun `reviews past today's limit aren't in the time, and go under it`() {
+        // After the count and the time, not between them: "512 more past today's limit · About 13 minutes" read as the 512's time.
+        assertEquals("52 today · About 13 minutes\n512 more past today's limit", line(backlog, due, later = 512))
     }
 
     @Test
-    fun `reviews at the day's stop say why they lead, then how long they take`() {
+    fun `reviews at the day's stop say how long they take, then why they lead, on a line of its own`() {
+        // "That's today's new words · About 1 minute" read as the new words' time (newcomer pass 2).
         val next = NextUp.Review<Unit>(1, backlog = false, orRead = null)
-        assertEquals("That's today's new words · About 1 minute", line(next, CardsDue(settled = 1), pace = pace.copy(newToday = 20)))
+        assertEquals("About 1 minute\nThat's today's new words", line(next, CardsDue(settled = 1), pace = pace.copy(newToday = 20)))
     }
 
     @Test
@@ -67,7 +69,7 @@ class ReviewCardTimeTest {
         val next = NextUp.Review<Unit>(16, backlog = true, orRead = null)
         assertEquals("16 due today · About 7 minutes", line(next, CardsDue(fresh = 16)))
         assertEquals("22 cards today · About 10 minutes", line(next, CardsDue(fresh = 16, ahead = CardsDue(fresh = 6))))
-        assertEquals("22 cards today · 512 more past today's limit · About 10 minutes", line(next, CardsDue(fresh = 16, ahead = CardsDue(fresh = 6)), later = 512))
+        assertEquals("22 cards today · About 10 minutes\n512 more past today's limit", line(next, CardsDue(fresh = 16, ahead = CardsDue(fresh = 6)), later = 512))
     }
 
     @Test
