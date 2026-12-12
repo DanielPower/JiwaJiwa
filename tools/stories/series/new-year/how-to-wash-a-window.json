@@ -1,11 +1,15 @@
 {
-  "title": "How to wash a window",
-  "plot": "Saturday, nine o'clock: Kenta won't get up, Miho and Sora take the outside windows, and Yuki starts showing Alex how to wash one. It's easy, she says.",
+  "title": "Push or pull",
+  "plot": "Saturday, nine o'clock: Kenta won't get up, Miho and Sora take the outside windows, and Yuki starts showing Alex how to clean one. First, open it: he pushes, and in Japan you slide.",
   "paragraphs": [
     [["土曜日の朝、九時。", "Saturday morning, nine o'clock."], ["掃除の日だ。", "Cleaning day."], ["ミホも、朝から来ている。", "Miho had come over first thing."]],
     [["ミホ|「ケンタ、起きて！もう九時だよ！」", "\"Kenta, get up! It's already nine!\""], ["ケンタ|「…あと、ちょっと…」", "\"…Just a bit longer…\""]],
-    [["ミホとソラは、外の窓を洗いに行った。", "Miho and Sora went out to wash the outside of the windows."], ["ケンタは、やっと部屋から出たけど、まだすごく眠そうな顔だ。", "Kenta finally came out of his room, but he still looked half asleep."]],
-    [["ユキ|「じゃあ、私たちは、中の窓。」", "\"OK, we've got the inside of the windows.\""], ["アレックス|「うん、窓の洗い方、教えて。」", "\"Right, show me how to wash a window.\""]],
-    [["ユキ|「簡単だよ。」", "\"It's easy.\""], ["ユキ|「最初に、窓を開けて。」", "\"First, open the window.\""]]
+    [["ミホとソラは、外の窓の掃除に行った。", "Miho and Sora went out to clean the outside of the windows."], ["ケンタは、やっと部屋から出たけど、まだすごく眠そうな顔だ。", "Kenta finally came out of his room, but he still looked half asleep."]],
+    [["ユキ|「じゃあ、私たちは、中の窓。」", "\"OK, we've got the inside of the windows.\""], ["アレックス|「うん、窓の掃除、教えて。」", "\"Right, show me how to clean a window.\""]],
+    [["ユキ|「すぐできるよ。」", "\"You'll get it in no time.\""], ["ユキ|「最初に、窓を開けて。」", "\"First, open the window.\""]],
+    [["アレックスは、窓を押した。", "Alex pushed the window."], ["もっと強く押したけど、何も変わらない。", "He pushed harder, but nothing happened."], ["アレックス|「…この窓、開けられない。」", "\"…This window won't open.\""]],
+    [["ユキ|「押さないで。横に引くの。」", "\"Don't push it. You slide it sideways.\""]],
+    [["ユキが、窓を横に引いて、開けた。", "Yuki slid the window sideways and opened it."], ["外は、寒い冬の空だ。", "Outside was a cold winter sky."]],
+    [["アレックス|「寒い…」", "\"It's cold…\""], ["ユキ|「掃除の日は、窓を全部開けるの。」", "\"On cleaning day, we open every window.\""], ["アレックス|「カナダの家の窓は、外に押すんだよ。」", "\"In Canada, you push windows outward.\""]]
   ]
 }
