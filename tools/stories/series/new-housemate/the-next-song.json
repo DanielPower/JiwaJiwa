@@ -1,6 +1,6 @@
 {
-  "title": "The next song",
-  "plot": "The morning after: coffee, a new photo for Sora's wall, and Yuki's plans for her own band and an unfinished song.",
+  "title": "The new photo",
+  "plot": "The morning after: coffee, thanks for the open mic, and Miho's photos, one for Sora's wall.",
   "paragraphs": [
     [["朝だ。", "Morning."], ["今日は、静かだ。", "It's quiet today."]],
     [["ユキ|「おはよう、ソラ。コーヒー、飲む？」", "\"Morning, Sora. Coffee?\""], ["ソラ|「飲む！ありがとう。」", "\"Yes! Thanks.\""]],
@@ -12,17 +12,6 @@
     [["ステージのユキさん。", "Yuki on the stage."], ["みんなの写真も。", "And a photo of all of us."], ["ユキさんと、ケンタさんと、ミホさんと、僕。", "Yuki, Kenta, Miho, and me."]],
     [["ソラ|「アレックスさんの部屋の写真と、同じだ！」", "\"It's just like the photo in Alex's room!\""], ["ユキ|「そうだね。新しい写真だね。」", "\"So it is. A new one.\""]],
     [["ソラ|「新しい写真は、ここ？」", "\"The new one goes here?\""], ["ユキ|「うん、そこがいい。」", "\"Yeah, right there.\""]],
-    [["部屋の写真。", "The photos in my room."], ["アレックスさんと、みんな。", "Alex and everyone."], ["僕と、みんな。", "Me and everyone."]],
-    [["ユキ|「次は、新しい曲も歌いたい。」", "\"Next time, I want to sing a new song, too.\""], ["ユキ|「ノートの、最後の曲。まだ、できていないの。」", "\"The last one in my notebook. It isn't finished yet.\""]],
-    [["ソラ|「アレックスさんの曲？」", "\"Alex's song?\""], ["ユキ|「…ソラ、なんで？なんで、知ってるの？」", "\"…Sora, what? How do you know about that?\""]],
-    [["ソラ|「ケンタさんが…」", "\"Kenta told…\""], ["ケンタ|「…ごめん。」", "\"…Sorry.\""]],
-    [["ユキ|「この曲は、まだ。でも、歌うと思う。」", "\"Not that one yet. But I think I'll sing it.\""]],
-    [["ユキ|「私…私のバンド、やりたい。」", "\"I… I want a band of my own.\""], ["ソラ|「ユキさんのバンド！」", "\"Your own band!\""], ["ケンタ|「最高！」", "\"That's awesome!\""]],
-    [["ソラ|「僕、ライブ、毎日行く！」", "\"I'll come to your gigs every day!\""], ["ユキ|「毎日は、無理でしょ。」", "\"Not every day, you won't.\"", {"senses": {"無理": 2}}]],
-    [["春に、僕はこの部屋に来た。", "I came to this room in spring."], ["大きい荷物を持って、一人で。", "With a big bag, on my own."]],
-    [["今は、一人じゃない。", "I'm not on my own now."]],
-    [["ボン、ボン。", "Boom, boom."], ["ドアの向こうから、ユキさんのベースだ。", "Yuki's bass, through the door."]],
-    [["ソラ|「…うるさい。」", "\"…So loud.\""]],
-    [["でも、僕は、ここが好きだ。", "But I love it here."]]
+    [["部屋の写真。", "The photos in my room."], ["アレックスさんと、みんな。", "Alex and everyone."], ["僕と、みんな。", "Me and everyone."]]
   ]
 }

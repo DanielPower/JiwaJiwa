@@ -1714,7 +1714,7 @@ class IntroPathBundledTest {
         const val FADES_BY = 8
         // The day a daily from-zero learner's katakana practice makes each of the first stories' most used names and
         // words read as kana: core KatakanaWordsTest's days (#1374), and ドア's from #1413, whose chapter is why the
-        // walk for this learner goes on through New Housemate; バイト's from #1418 (Alex asks Sora in New Housemate 22).
+        // walk for this learner goes on through New Housemate; バイト's from #1418 (Alex asks Sora in New Housemate 23).
         val KANA_BY = mapOf("ユキ" to 9, "アレックス" to 13, "ケンタ" to 15, "ラーメン" to 17, "コーヒー" to 19, "ミホ" to 19, "ゲーム" to 23, "ゴミ" to 23, "コンビニ" to 25, "バイト" to 25, "ドア" to 27)
         const val TOKI = 1315840L
         const val CHUU = 1620400L
