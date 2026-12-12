@@ -294,14 +294,18 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     internal val busy: Boolean get() = lock.isLocked
 
     /** Recount the Review tab's badge. Most screens do this on the way in. */
-    private fun refreshBadge(at: Long = now(), pace: Pace = repo.pace(at)) {
+    private fun refreshBadge(
+        at: Long = now(),
+        pace: Pace = repo.pace(at),
+        reads: ChapterEntry? = repo.readsBeforeReviews(at, pace),
+    ) {
         // Past the day's time the cards keep for tomorrow, as Home and the Review tab say, so the badge doesn't count them (#1761).
         // Kana light it only with a check due now: new kana and a check later today aren't there to review (#1859).
         // While Home leads with the day's first chapter, the cards wait for it, so the count is quiet, not a call (#1944).
         _due.value = TabBadge(
             if (pace.sittingEnds) 0 else pace.sittingCards,
             repo.kanaCounts(at)?.checkDue == true,
-            waits = repo.readsBeforeReviews(at, pace) != null,
+            waits = reads != null,
         )
         _showLevels.value = repo.readLevel() != ReadLevel.NONE
     }
@@ -376,14 +380,18 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     fun openReviewTab() = launchIo { showReviewTab() }
 
     private fun showReviewTab() {
-        refreshBadge()
         trail.clear()
         session = null
         undo = null
         val at = now()
-        val summary = repo.summary(at)
-        val pace = repo.pace(at)
-        _screen.value = Screen.ReviewTab(summary, pace, chapterOnOffer(at, summary, pace), repo.readsBeforeReviews(at, pace))
+        // One path and one Home pick for the badge and the tab: each worked out alone, the path was built twice (#1973).
+        _screen.value = repo.onePath {
+            val pace = repo.pace(at)
+            val reads = repo.readsBeforeReviews(at, pace)
+            refreshBadge(at, pace, reads)
+            val summary = repo.summary(at)
+            Screen.ReviewTab(summary, pace, chapterOnOffer(at, summary, pace), reads)
+        }
     }
 
     /**
