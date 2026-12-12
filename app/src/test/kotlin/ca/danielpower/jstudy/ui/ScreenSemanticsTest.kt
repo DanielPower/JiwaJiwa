@@ -319,6 +319,20 @@ class ScreenSemanticsTest {
         assertTrue(plan < top("Japanese is written with two sets"))
     }
 
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun `on a short phone the kana question and its plan come before the explanation`() {
+        launch()
+        vm.editSetup { it.copy(kana = KanaKnown.NONE, page = SetupPage.KANA) }
+        await<Screen.Setup> { it.page == SetupPage.KANA }
+        fun top(text: String) = compose.onNodeWithText(text, substring = true).fetchSemanticsNode().positionInRoot.y
+        val plan = top(KanaKnown.NONE.plan!!.line)
+        assertTrue(top("Neither") < plan)
+        // Under the explanation, the answers and the plan they bring were below the fold.
+        assertTrue(plan < top("Japanese is written with two sets"))
+        compose.onNodeWithText(KanaKnown.NONE.plan!!.line, substring = true).assertIsDisplayed()
+    }
+
     /** Setup with both kana and N5 picked, once it has worked out that N5 opens the shelf's library stories. */
     private fun launchToGenres() {
         launch(shelf = true)

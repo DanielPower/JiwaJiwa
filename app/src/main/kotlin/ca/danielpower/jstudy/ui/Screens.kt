@@ -317,7 +317,9 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, vm: AppViewModel) {
                     answered?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold()) }
                 }
 
-                Column {
+                // Whole at the fold, rules and all: a short phone at large text cut it under the numbers,
+                // showing an "8" with no "Learning" under it.
+                Column(Modifier.wholeAtFold()) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.onSurface)
                     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.SpaceBetween) {
                         // Equal thirds cut "Learning" in two at large text; there each is as wide as its word.
@@ -603,8 +605,8 @@ private fun countColor(kind: CardCount): Color = when (kind) {
 @Composable
 private fun Count(label: String, value: Int, color: Color, modifier: Modifier) {
     Column(modifier.padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("$value", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 30.sp, color = color, modifier = Modifier.wholeAtFold())
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold())
+        Text("$value", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 30.sp, color = color)
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
