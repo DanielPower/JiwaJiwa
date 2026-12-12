@@ -83,6 +83,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.Kana
+import ca.danielpower.jstudy.core.cardCount
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaLesson
@@ -866,8 +867,7 @@ private fun MoreKanaLink(label: String, modifier: Modifier = Modifier, onClick: 
 /** The done page's button: on to the [cards] the sitting goes on to, else Done. */
 internal fun kanaDoneMain(cards: Int): String = when (cards) {
     0 -> "Done"
-    1 -> "Now 1 card"
-    else -> "Now $cards cards"
+    else -> "Now ${cardCount(cards)}"
 }
 
 /** The words of the done page's link to the next set, which is extra: today's came in the sitting already. */

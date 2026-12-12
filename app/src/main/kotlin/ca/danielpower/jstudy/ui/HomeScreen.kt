@@ -122,6 +122,8 @@ import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordDay
 import ca.danielpower.jstudy.core.CardsDue
 import ca.danielpower.jstudy.core.reviewCards
+import ca.danielpower.jstudy.core.aboutMinutes
+import ca.danielpower.jstudy.core.newWordCount
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.data.Dashboard
 import ca.danielpower.jstudy.data.RecentItem
@@ -308,31 +310,32 @@ internal fun checksThenWarmUpLine(kana: KanaCounts, row: Int, pace: SittingPace 
 
 /** The kana a sitting asks, then about how long it takes with any [cards] after them, at your own [pace]. */
 private fun kanaTimeLine(kana: KanaCounts, pace: SittingPace, cards: Int = 0, due: CardsDue = CardsDue()): String {
-    return listOfNotNull(kanaCardCount(kana), aboutMinutes(Suggest.sittingMinutes(kana, cards, pace, due))).joinToString(" · ")
+    return listOfNotNull(kanaCardCount(kana), heldMinutes(Suggest.sittingMinutes(kana, cards, pace, due))).joinToString(" · ")
 }
 
 /** About how long a sitting takes, held whole as every count with its unit is ([heldCounts]): never "About" with "1 minute" under it (#1813). */
-private fun aboutMinutes(minutes: Int) = heldCounts("About $minutes minute" + if (minutes == 1) "" else "s")
+private fun heldMinutes(minutes: Int) = heldCounts(aboutMinutes(minutes))
 
 /**
  * Under the review card's title: why it leads, then about how long the [next] reviews take (#1547), the
- * sitting's answers at your own pace, as the kana card counts them ([SittingPace.minutes]). [later] are the
- * reviews past today's limit, which the time leaves out.
+ * sitting's answers at your own pace, as the kana card counts them ([SittingPace.minutes]). The reviews past today's
+ * limit ([Pace.reviewsOverLimit]) are named apart, and the time leaves them out.
  */
-internal fun reviewCardLine(next: NextUp.Review<*>, later: Int, pace: Pace, sittingPace: SittingPace, due: CardsDue): String {
+internal fun reviewCardLine(next: NextUp.Review<*>, pace: Pace, sittingPace: SittingPace, due: CardsDue): String {
+    val later = pace.reviewsOverLimit
     val why = when {
         // Past the day's time the title counts the cards ([Pace.keepReviewingLabel]): the line gives the reason alone (#1412).
-        pace.keepReviewingLabel != null -> FULL_DAY
+        pace.keepReviewingLabel != null -> FULL_DAY_STUDY
         !next.backlog -> reviewsLine(pace, next.nextWouldPass, next.reason)
         // The cards the sitting takes, the words just read coming due too, as the "or review" line counts them (#1681, #1706).
-        later > 0 -> "${reviewCards(next.due, due.ahead?.words ?: 0).removeSuffix(" due")} today · $later more after that"
-        else -> "${reviewCards(next.due, due.ahead?.words ?: 0)} today"
+        later > 0 -> "${pace.reviewsLabel.removeSuffix(" due")} today · $later more after that"
+        else -> "${pace.reviewsLabel} today"
     }
     return "$why · ${reviewTime(next.due, sittingPace, due)}"
 }
 
-/** About how long [due] reviews take at your own pace, every answer counted, held whole ([aboutMinutes]). */
-private fun reviewTime(due: Int, sittingPace: SittingPace, cards: CardsDue) = aboutMinutes(sittingPace.minutes(null, due, cards))
+/** About how long [due] reviews take at your own pace, every answer counted, held whole ([heldMinutes]). */
+private fun reviewTime(due: Int, sittingPace: SittingPace, cards: CardsDue) = heldMinutes(sittingPace.minutes(null, due, cards))
 
 /**
  * The "or" line's reviews under a chapter that leads: "review 25 due · About 6 minutes", the time as the review card
@@ -876,7 +879,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     next.catchUp -> "Catch up on reviews"
                     else -> REVIEW_TODAYS_WORDS
                 },
-                reviewCardLine(next, d.reviewsLater, d.pace, d.sittingPace, d.cardsDue),
+                reviewCardLine(next, d.pace, d.sittingPace, d.cardsDue),
                 vm::startReview,
                 next.orRead?.let(::orKeepReadingLine),
                 { next.orRead?.let { vm.openStory(it.item.story.id) } },
@@ -889,8 +892,8 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 verdigris,
                 // What the sitting takes, the words just read coming due too, so 6 due isn't 9 cards once it opens (#1681).
                 // Past the day's time, keeping on (#1412).
-                d.pace.keepReviewingLabel ?: "Review ${reviewCards(next.due, d.cardsDue.ahead?.words ?: 0)}",
-                reviewCardLine(next, d.reviewsLater, d.pace, d.sittingPace, d.cardsDue),
+                d.pace.keepReviewingLabel ?: "Review ${d.pace.reviewsLabel}",
+                reviewCardLine(next, d.pace, d.sittingPace, d.cardsDue),
                 vm::startReview,
                 reviewsOrLine(next),
                 {
@@ -1008,8 +1011,7 @@ internal fun newWordsLine(series: String?, newWords: Int, lesson: Boolean): Stri
     series,
     when (newWords) {
         0 -> if (lesson) "no new words" else "Easy read"
-        1 -> "1 new word"
-        else -> "$newWords new words"
+        else -> newWordCount(newWords)
     },
 ).joinToString(" · ")
 
@@ -1474,9 +1476,6 @@ private fun WordsChart(history: List<WordDay>) {
 /** The finish page's own phrase: "are in" read as if the new words were in the review (#1641). */
 private const val TODAYS_NEW_WORDS = "That's today's new words"
 
-/** The day's-time stop's reason ([FULL_DAY_STUDY]), as the Read tab's nudge names it too (#1741). */
-private const val FULL_DAY = FULL_DAY_STUDY
-
 /** Home's reviews card on an ordinary day, once a chapter is read: plain, as nothing has slipped (#1715). */
 internal const val REVIEW_TODAYS_WORDS = "Review today's words"
 
@@ -1486,7 +1485,7 @@ internal const val REVIEW_TODAYS_WORDS = "Review today's words"
  * words just read, each asked more than once, and was 21 answers (#1681).
  */
 internal fun reviewsTag(pace: Pace, nextWouldPass: Boolean, reason: StopReason?) =
-    if (reviewsLine(pace, nextWouldPass, reason) == FULL_DAY) "To end the day" else "${newWords(pace.newToday)} today"
+    if (fullDay(pace, nextWouldPass, reason)) "To end the day" else "${newWordCount(pace.newToday)} today"
 
 /**
  * The line under Home's reviews card when they lead for want of a chapter within today's new words (#1472), or
@@ -1495,12 +1494,14 @@ internal fun reviewsTag(pace: Pace, nextWouldPass: Boolean, reason: StopReason?)
  */
 internal fun reviewsLine(pace: Pace, nextWouldPass: Boolean, reason: StopReason?) = when {
     // Not "a few back for another look": after reading they're mostly words just met (#1681).
-    reason == StopReason.REVIEWS -> FULL_DAY
-    pace.atLimit -> TODAYS_NEW_WORDS
-    nextWouldPass -> "The next chapter would take you past today's new words"
-    reason == null && pace.reviewsTookDay -> FULL_DAY
-    else -> TODAYS_NEW_WORDS
+    fullDay(pace, nextWouldPass, reason) -> FULL_DAY_STUDY
+    pace.atLimit || !nextWouldPass -> TODAYS_NEW_WORDS
+    else -> "The next chapter would take you past today's new words"
 }
+
+/** Whether [reviewsLine] gives the day's time as the reason, which heads the card "To end the day" ([reviewsTag]). */
+private fun fullDay(pace: Pace, nextWouldPass: Boolean, reason: StopReason?) =
+    reason == StopReason.REVIEWS || reason == null && pace.reviewsTookDay && !pace.atLimit && !nextWouldPass
 
 /**
  * Good for today's lines. A day that its time filled gives that reason, then any [kanaCheck] time (#1698). So does
@@ -1515,7 +1516,7 @@ internal fun doneSub(done: NextUp.Done<ChapterEntry>, pace: Pace, kanaCheck: Str
     if (stop == StopReason.REVIEWS) {
         if (check == null) return doneLine(pace, stop)
         // With cards left, what keeps for tomorrow, or comes back today, stays beside the reason (#1412, #1717).
-        val why = if (pace.reviewsLeft == 0) "$FULL_DAY." else doneLine(pace, stop)
+        val why = if (pace.reviewsLeft == 0) "$FULL_DAY_STUDY." else doneLine(pace, stop)
         return "$why\n$check"
     }
     // With none started today, only a chapter bigger than the whole limit stops the day, and "0 new words" isn't why: the
@@ -1534,7 +1535,7 @@ internal fun doneSub(done: NextUp.Done<ChapterEntry>, pace: Pace, kanaCheck: Str
  * else the learning cards that come back later today (#1717).
  */
 internal fun doneLine(pace: Pace, reason: StopReason?): String {
-    val why = if (reason == StopReason.REVIEWS) FULL_DAY else newWords(pace.newToday)
+    val why = if (reason == StopReason.REVIEWS) FULL_DAY_STUDY else newWordCount(pace.newToday)
     // In cards, as the sitting's end counts what keeps ([Pace.reviewsLeft]); short of the day's time, learning cards come
     // back later today, not tomorrow (#1717).
     return pace.leftLine?.let { "$why. $it." } ?: "$why, every review done."
@@ -1571,8 +1572,6 @@ internal fun doneReadOn(done: NextUp.Done<ChapterEntry>): Candidate<ChapterEntry
 }
 
 private fun orReadNowLine(c: Candidate<ChapterEntry>) = orReadLine(c) + " now"
-
-private fun newWords(n: Int) = if (n == 1) "1 new word" else "$n new words"
 
 /** The next round number at or above [n]: 1, 2 or 5 times a power of ten, and even, so its half is whole. */
 private fun niceCeiling(n: Int): Int {

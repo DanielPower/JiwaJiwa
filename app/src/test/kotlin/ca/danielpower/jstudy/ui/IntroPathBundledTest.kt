@@ -861,7 +861,7 @@ class IntroPathBundledTest {
             val next = d.next
             val sub = when {
                 kana != null -> kanaCard(kana, Suggest.kanaFirst(next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone).sub
-                next is NextUp.Review -> reviewCardLine(next, d.reviewsLater, d.pace, d.sittingPace, d.cardsDue)
+                next is NextUp.Review -> reviewCardLine(next, d.pace, d.sittingPace, d.cardsDue)
                 next is NextUp.Read -> d.kana?.takeIf { checksThenWarmUp(next.chapter.item, it, d.warmUpRow > 0) != null }?.let { checksThenWarmUpLine(it, d.warmUpRow, d.sittingPace) }
                     // A chapter leads with the reviews on its "or" line, which gives their time too (#1659).
                     ?: next.orRead.let { if (it == null) orReviewLine(next.orReview, d.sittingPace, d.cardsDue, d.pace) else null }

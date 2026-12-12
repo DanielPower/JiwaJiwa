@@ -69,7 +69,7 @@ class ReviewTimeAtYourPaceTest {
         assertEquals(steps.words, due)
 
         // Home's review card and the "or" line under a chapter give the same minutes, and the pile is timed by them too.
-        val shown = minutesIn(reviewCardLine(NextUp.Review<Unit>(due, backlog = true, orRead = null), 0, pace, sitting, steps))
+        val shown = minutesIn(reviewCardLine(NextUp.Review<Unit>(due, backlog = true, orRead = null), pace, sitting, steps))
         assertEquals(shown, minutesIn(orReviewLine(due, sitting, steps)!!))
         assertEquals(shown, ceil(pace.dueMinutes!!).toInt())
         // The first rates would have said more than a third longer.
@@ -93,7 +93,7 @@ class ReviewTimeAtYourPaceTest {
         assertEquals(SittingPace.DEFAULT, sitting)
         val pace = repo.pace(today)
         val steps = repo.cardSteps(today)
-        val shown = minutesIn(reviewCardLine(NextUp.Review<Unit>(52, backlog = true, orRead = null), 0, pace, sitting, steps))
+        val shown = minutesIn(reviewCardLine(NextUp.Review<Unit>(52, backlog = true, orRead = null), pace, sitting, steps))
         assertEquals(SittingPace.DEFAULT.minutes(null, 52, steps), shown)
         assertEquals(shown, ceil(pace.dueMinutes!!).toInt())
         assertEquals(SittingPace.DEFAULT.cardSeconds, pace.cardSeconds, 0.0)

@@ -293,10 +293,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     internal val busy: Boolean get() = lock.isLocked
 
     /** Recount the Review tab's badge. Most screens do this on the way in. */
-    private fun refreshBadge(at: Long = now()) {
+    private fun refreshBadge(at: Long = now(), pace: Pace = repo.pace(at)) {
         // Past the day's time the cards keep for tomorrow, as Home and the Review tab say, so the badge doesn't count them (#1761).
         // Kana light it only with a check due now: new kana and a check later today aren't there to review (#1859).
-        val pace = repo.pace(at)
         _due.value = TabBadge(if (pace.sittingEnds) 0 else pace.sittingCards, repo.kanaCounts(at)?.checkDue == true)
         _showLevels.value = repo.readLevel() != ReadLevel.NONE
     }
@@ -453,10 +452,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      */
     private fun advance(undone: Boolean = false) {
         val s = session ?: return showHome()
-        refreshBadge()
+        // One pace for the badge and the next card. The day's end line reads its own, after [Repository.sittingEnded] keeps the stop.
+        val at = now()
+        val pace = repo.pace(at)
+        refreshBadge(at, pace)
         val counts = ReviewCounts(s.newRemaining, s.learningRemaining, s.reviewRemaining)
         // The day's time used, the sitting ends after the card just answered, or before its first (#1412).
-        val pace = repo.pace(now())
         if (pace.sittingEnds && !undone && !s.isEmpty()) {
             endKeptStop = repo.sittingEnded(now())
             // The answer that crossed the day's time can still be taken back, as on the wait screen (#1295).

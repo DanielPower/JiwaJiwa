@@ -70,6 +70,7 @@ import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.FoundationDone
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KEEP_REVIEWING
+import ca.danielpower.jstudy.core.aboutMinutes
 import ca.danielpower.jstudy.core.StoryTotals
 import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.Kana
@@ -452,7 +453,7 @@ private fun reviewLabel(review: Pace?) = "Review · ${review?.reviewsLabel}"
 
 /** The reviews button that leads: sized in minutes as Home's card is, "Review · 8 cards · About 3 minutes" (#1852). */
 internal fun leadReviewLabel(review: Pace?, minutes: Int?) =
-    reviewLabel(review) + (minutes?.let { " · About $it minute" + if (it == 1) "" else "s" } ?: "")
+    reviewLabel(review) + (minutes?.let { " · ${aboutMinutes(it)}" } ?: "")
 
 /** The end page's reviews past the day's time ([DayStop.keepReviewing], #1412). */
 private fun keepLabel(review: Pace) = review.keepReviewingLabel ?: KEEP_REVIEWING

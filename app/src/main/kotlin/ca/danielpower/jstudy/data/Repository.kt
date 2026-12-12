@@ -1546,7 +1546,6 @@ class Repository internal constructor(
             recent = recent,
             kanaSoFar = earlyKana?.met?.size ?: 0,
             recentKana = earlyKana?.let { k -> k.metSince(Recent.from(k.met.mapNotNull { k.progress[it]?.introducedDay }, today, RECENT_DAYS)) }.orEmpty(),
-            reviewsLater = pace.reviewsOverLimit,
             readAgain = if (next is NextUp.AllRead) readAgain(now) else null,
             kana = kanaCounts(now),
             sittingPace = sittingPace(now),

@@ -97,7 +97,6 @@ class MorningCountTest {
         val home = repo.dashboard(morning)
         assertEquals(3, home.pace.sittingCards)
         assertEquals(2, home.pace.reviewsOverLimit)
-        assertEquals(2, home.reviewsLater)
         assertEquals("About 3 reviews come after, and 2 more in the next few days.", Suggest.welcomeBackLine(home.pace))
     }
 }

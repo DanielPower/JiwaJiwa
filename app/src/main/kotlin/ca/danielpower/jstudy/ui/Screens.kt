@@ -98,6 +98,7 @@ import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.KEEP_REVIEWING
+import ca.danielpower.jstudy.core.cardCount
 import ca.danielpower.jstudy.core.CardCount
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.FuriganaMode
@@ -296,7 +297,7 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SectionLabel("Today", Modifier.wholeAtFold())
                     Text(
-                        if (due == 1) "1 card" else "$due cards",
+                        cardCount(due),
                         fontFamily = Gothic,
                         fontWeight = FontWeight.Bold,
                         fontSize = 44.sp,
@@ -358,7 +359,7 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(kanaButton(kanaFirst), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     // Past the day's time the cards keep for tomorrow: the kana sitting ends at the kana (#1412).
-                    if (due > 0 && keepReviewing == null) Text("Kana first, then ${if (due == 1) "1 card" else "$due cards"}", fontSize = 12.sp)
+                    if (due > 0 && keepReviewing == null) Text("Kana first, then ${cardCount(due)}", fontSize = 12.sp)
                 }
             }
         } else if (beforeFirst && stop == null) {
