@@ -802,7 +802,9 @@ Other features (all shipped):
   today", "Nothing studied today"; #1227, #1250), a link to the Stats page
   (recall, forecast, per-level progress) and Start studying, with the word
   cards due as a badge on the tab; kana are never added in, and while
-  only kana wait it's a dot (app `TabBadge`, #927). Its page never shows a
+  only kana wait it's a dot (app `TabBadge`, #927), lit only by a kana check
+  due now: new kana and a check later today aren't a review, so day 1 has
+  none (core `KanaCounts.checkDue`, #1859). Its page never shows a
   half line over its button: a line the fold would cut waits below it, under
   a quiet "More below ↓" (app `FoldColumn`, `wholeAtFold`, #1732). Its "Word reviews coming up" and the Stats
   forecast count every card a day would open with, new English → Japanese
@@ -822,13 +824,16 @@ Other features (all shipped):
   that, once any warm-up is read, it names and opens the next ("Read
   Warm-up 2", `Summary.nextWarmUp`, #1229). When Home says that one is for
   tomorrow (the day's soft stop), there's no main button: "Good for today ·
-  Warm-up 4 tomorrow", Home's reason and a quiet "One more warm-up" while
-  it's offered, under the lines. While Home's card leads with a warm-up
+  Warm-up 4 tomorrow" heads the tab under a 済, as the day's state does on
+  later days ("Done for now"; #1857, `beforeFirstHeading`), with "Word
+  reviews start after Arrival 1" and its line under it, then Home's reason
+  and a quiet "One more warm-up" while it's offered. While Home's card leads with a warm-up
   (day 1's Warm-up 1, or "Kana check, then Warm-up 4"), the tab's button
   opens it and says the same, "Read Warm-up 1", not Practice kana (#1779,
   `Summary.warmUpLead`). The next kana check is given one way everywhere,
   with its time, "A quick kana check at 12:02 PM": here, on Home and on the
-  done pages (#1776, `kanaCheckLine`). Anyone who
+  done pages (#1776, `kanaCheckLine`); the Review tab says it once, in its
+  Kana section, not again under Done for now (#1856). Anyone who
   learns kana here reads "Word reviews", whether or not any are waiting:
   "Reviews" alone would deny the kana ones (`Summary.learnsKana`, #1197).
 - Home (Daniel, 2026-10-17, layout "Journal"): one next-step card with a
