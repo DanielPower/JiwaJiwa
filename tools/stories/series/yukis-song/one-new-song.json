@@ -1,0 +1,19 @@
+{
+  "title": "One new song",
+  "plot": "The live house wants one new song, and Yuki has only Alex's, still unfinished; at home, Sora owns up to sending the video, and asks first this time.",
+  "split_from": "the-live-house",
+  "paragraphs": [
+    [["ダイチ|「あと、新しい曲も、一つ聞きたいって。」", "\"Oh, and they'd like to hear one new song, too.\"", {"senses": {"あと": 5}}]],
+    [["リン|「…新しい曲。」", "\"…A new song.\""], ["リンが、私を見た。", "Rin looked at me."], ["ダイチも、私を見た。", "So did Daichi."]],
+    [["私は、ノートの最後の曲を思い出した。", "I thought of the last song in my notebook."], ["アレックスの曲。", "Alex's song."]],
+    [["ユキ|「…一つ、ある。」", "\"…There's one.\""], ["ユキ|「でも、まだできてない。」", "\"But it's not finished.\""]],
+    [["リン|「…できたら、三人でやりたい。」", "\"…When it's done, I want the three of us to play it.\"", {"senses": {"できる": "to be finished"}}], ["ダイチ|「うん！冬まで、まだ時間はある！」", "\"Yeah! There's still time till winter!\""], ["リン|「…じゃあ、毎日、練習しなきゃ。」", "\"…Then we'd better practice every day.\""]],
+    [["家に帰った。", "I went home."], ["ソラが、コーヒーを飲んでいる。", "Sora was having a coffee."]],
+    [["ユキ|「ソラ、店に、動画を送ったの？」", "\"Sora, did you send the video to a live house?\""]],
+    [["ソラ|「えーと…はい。あ、うん。送った。」", "\"Um… yes. I mean, yeah. I sent it.\""]],
+    [["ソラ|「ユキさんの歌、もっとたくさんの人に聞いてもらいたいから。」", "\"I want more people to hear you sing.\""]],
+    [["ユキ|「また、私に言わないで？」", "\"Without telling me, again?\""], ["ソラ|「…また。ごめん。」", "\"…Again. Sorry.\""]],
+    [["私は、笑った。", "I laughed."], ["ユキ|「…ありがとう、ソラ。」", "\"…Thanks, Sora.\""]],
+    [["ソラ|「チラシも、僕が作ってもいい？」", "\"Can I make the flyers too?\""], ["ユキ|「…今度は、聞くんだね。」", "\"…This time you ask, huh.\"", {"senses": {"聞く": 3}}]]
+  ]
+}
