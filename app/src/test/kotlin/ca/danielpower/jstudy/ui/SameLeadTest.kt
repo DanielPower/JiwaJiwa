@@ -177,7 +177,7 @@ class SameLeadTest {
         val (finishPage, home) = leads(finishing = "easy/1") {
             assertTrue("the day's time isn't used, or reviews are due: $it", it.reviewsTookDay && it.reviewsDue == 0)
         }
-        assertEquals("$GOOD_FOR_TODAY, Easy 2 tomorrow", finishPage)
+        assertEquals("$GOOD_FOR_TODAY, Easy: Easy 2 tomorrow", finishPage)
         assertEquals(finishPage, home)
         // The Read tab's nudge and meter read the same stop (#1741), not a chapter with nothing new leading.
         vm.openStories()
