@@ -72,6 +72,7 @@ class StudyMoreProductionTest {
 
     @Test
     fun aSuspendedWordsCardIsNotNamed() {
+        metOne()
         production(7, daysOn = 1)
         store.transaction { db -> store.setSuspended(db, 7, true) }
         assertFalse(repo.studyMoreAddsProduction(now))

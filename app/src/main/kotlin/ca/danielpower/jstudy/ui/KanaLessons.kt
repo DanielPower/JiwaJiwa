@@ -67,7 +67,7 @@ fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel, onBack: (() -> Unit)
         // Its kana rows are whole or wait below the foot, as on a set's intro.
         FoldColumn(scroll, Modifier.weight(1f).fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp), Arrangement.spacedBy(4.dp)) {
             when (step.lesson) {
-                KanaLesson.VOWELS -> Vowels(step, vm)
+                KanaLesson.VOWELS -> Vowels(step, vm, buttons = onBack == null)
                 KanaLesson.DAKUTEN -> Dakuten(vm)
                 KanaLesson.HANDAKUTEN -> Handakuten(vm)
                 KanaLesson.SMALL_YA -> SmallYa(vm)
@@ -112,7 +112,7 @@ internal val KanaLesson.title: String
 // ------------------------------------------------------------------ lessons
 
 @Composable
-private fun Vowels(step: KanaStep.Lesson, vm: AppViewModel) {
+private fun Vowels(step: KanaStep.Lesson, vm: AppViewModel, buttons: Boolean) {
     Title(KanaLesson.VOWELS.title)
     Para("Japanese has just five vowels, and each one always sounds the same. Tap one to hear it.", bottom = 4.dp)
     for ((kana, like) in listOf(
@@ -127,6 +127,7 @@ private fun Vowels(step: KanaStep.Lesson, vm: AppViewModel) {
     }
     // The set's intro is skipped, so its lookalike (お and あ) is told apart here.
     if (step.intro.looks.isNotEmpty()) LookAlike(step.intro.looks, vm::sayKana)
+    if (buttons) KnowTheseNote()
     Heading("Every other kana adds a consonant")
     Para("か is k + a, き is k + i, and so on. So the kana chart is a grid: a column for each vowel, a row for each consonant. You’ll learn it a row a day, or two short ones.")
     SoundChart()

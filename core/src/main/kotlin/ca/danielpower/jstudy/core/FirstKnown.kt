@@ -40,7 +40,7 @@ sealed interface FirstKnown {
             return Say(still.map { it.wordId }.distinct())
         }
 
-        /** "Your first 5 words are known: 猫, 犬, 見る and 2 more." [names] are the first [NAMED] of [count], or all of them. */
+        /** "5 words are known now: 猫, 犬, 見る and 2 more." [names] are the first [NAMED] of [count], or all of them. */
         fun line(names: List<String>, count: Int): String {
             val start = if (count == 1) "1 word is known now" else "$count words are known now"
             val more = count - names.size

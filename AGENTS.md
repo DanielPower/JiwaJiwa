@@ -216,7 +216,7 @@ Study and scheduling:
   all are due within the learn-ahead window, else "later today"; past the
   day's time they "keep for tomorrow".
 - The first time reviews make words known (mastery 40), the review done
-  screen says so, once: "Your first 5 words are known: 猫, 犬, 見る and 2
+  screen says so, once: "5 words are known now: 猫, 犬, 見る and 2
   more." (#1433; core `FirstKnown`, the `first_known` value). Never to a
   learner who started with known words (a reading level or an import), nor
   after an update to one whose first came a week or more ago. Words marked
@@ -231,7 +231,9 @@ Study and scheduling:
   an early answer grows its interval by little; three taps one day left a
   tester 56 due a morning where 15 were. On "Done for
   today" Home is the main button and Study more the quieter one, and its line
-  names English → Japanese cards only when it would bring some in (#606).
+  names English → Japanese cards only when it would bring some in and an
+  English → Japanese card has been answered (#606; a newcomer has an unanswered
+  one waiting and hasn't met them, newcomer pass 2, `Repository.hasMetProduction`).
   With today's cards done, the Review tab reads as done too (#1851): its main
   button reads on to the chapter Home offers ("Read Arrival 2"), or finishes
   one left part way, else at the day's stop goes Home; studying ahead is the
@@ -249,8 +251,9 @@ Study and scheduling:
   `past_limit_day` value), pulling nothing from tomorrow; Study ahead comes once none
   are left, with its own day's limit, so it counts only tomorrow's cards (it had
   offered "39 of tomorrow's cards" that were the reviews past the limit, #1897).
-  Every line names them "24 more past today's limit", never "keep for tomorrow",
-  which is the day's own cards' (`keptLine`): a pile past a limit takes days.
+  Every line names them "24 more past today's limit" after a count of cards, and
+  "24 reviews are past today's limit" as a sentence of its own, never "keep for
+  tomorrow", which is the day's own cards' (`keptLine`, `overLimitCount`): a pile past a limit takes days.
   A review sitting's done screen goes by the same rule (#1883): while Home still
   has a chapter for today, it says "Done for now", not "Done for today", and its
   main button reads on to that chapter, Study ahead and a quiet Home under it
@@ -288,8 +291,8 @@ Study and scheduling:
   entries that are one word in two readings (#1442): 良い is learned as いい,
   its changed forms too (よかった, 良く), and the dictionary's なん (何人) as
   何. 風呂 is learned as お風呂, the stories' usual word (#1564), and 早く as 早い (#1566).
-- A word usually written in kana shows "sometimes 何処" on its card's
-  back and its word page, not on the card's front, where in week one it
+- A word usually written in kana shows "sometimes written 何処" on its card's
+  back, centred and never split inside the kanji and its word page, not on the card's front, where in week one it
   read as one more thing to learn (#1116); the line's room is kept so the
   word doesn't move when the answer shows. Not こんにちは or こんばんは: their 今日は and
   今晩は read as 今日 "today" or 今晩 "tonight" and は, so `overrides.csv` drops
@@ -301,7 +304,7 @@ Study and scheduling:
 - The card back is minimal: word, reading, one English sense (the one the
   stories teach, `Word.storySense`, else the first), a speaker and "Full
   entry →" to the word's page (2026-10-19), plus the mastery bar once
-  mastery is above 0. The other senses and the kanji are on the word's
+  mastery is above 0, "Mastery 9 of 100". The other senses and the kanji are on the word's
   page (#104, 2026-12-03); an English → Japanese card's front is that same
   one sense. Cards and a chapter's end page cut it to its first glosses,
   up to three and about 40 characters, without bracketed notes except on an
@@ -502,6 +505,12 @@ version 9 deleted the old kana cards):
   the sitting that checks them and falls short says why ("After a break,
   today starts with the kana you've met already…"), as do Home's card and
   "Good for today" before a warm-up; the Read tab still opens any warm-up.
+- A set's intro has "I know these" beside Practice: each kana is asked once, a
+  quick right one is clear and a miss goes back to ordinary practice
+  (`KanaSession.checkKnown`). Under it, small, "Each kana is checked once. Any
+  you miss get practice."; at the largest text (stacked buttons) the footer
+  can't spare the room, so the line leads the list's foot instead (`KnowTheseNote`,
+  newcomer pass 2).
 - Multiple choice, four answers, mostly kana → sound, one in four sound →
   kana. Wrong answers come from past mix-ups, lookalikes (`KanaLooks`),
   voicing pairs and similar sounds, never one that sounds the same.
@@ -667,7 +676,7 @@ version 9 deleted the old kana cards):
 - Kana practice lives on the Review tab: a Kana section above Today, and
   Start studying runs due kana first, then the cards. Home's Next card
   offers it first while kana are due, as one sitting with one time (#842)
-  and the kana it asks (#1198): "Today's practice · Kana, then 34 words ·
+  and the kana it asks (#1198): "Today's practice · Kana, then 34 word cards ·
   20 kana to check · About 5 minutes", so a day of checks after a big day of new
   kana isn't a surprise; it goes on to the cards only once a chapter is read
   today (reading first, under Pace, #1412), and before then it's "Kana

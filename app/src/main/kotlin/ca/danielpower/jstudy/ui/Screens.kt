@@ -1151,7 +1151,7 @@ private fun QueueCount(label: String, value: Int, color: Color) {
 
 /**
  * A card's word, with furigana; [asVerb] adds a quieter (する) after a noun you've met as a verb ([WordSuffix.SURU], #808).
- * A word usually written in kana says "sometimes 何処" under it, unless [otherSpelling] is off: a card's front leaves it
+ * A word usually written in kana says "sometimes written 何処" under it, unless [otherSpelling] is off: a card's front leaves it
  * out, as in week one it read as one more thing to learn (#1116), but keeps its room so the word doesn't move on reveal.
  * [romaji] is the word cut for romaji over the kana not practised yet ([ReviewCard.face]), drawn in place of its spelling.
  * [onCard], a review card's, the word and its furigana don't grow with the phone's text size: they're the biggest thing
@@ -1199,6 +1199,7 @@ internal fun WordFace(word: Word, showFurigana: Boolean, asVerb: Boolean = false
                     wholeNames("sometimes written ${word.kanji}"), // the kanji never split over two lines at large text
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 4.dp)
                         .then(if (otherSpelling) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}),
                 )

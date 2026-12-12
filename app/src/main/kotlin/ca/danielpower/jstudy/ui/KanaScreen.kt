@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -114,7 +115,7 @@ private fun KanaIntro(step: KanaStep.Intro, vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
         NewKanaBar(step.set, vm::closeKana)
         val scroll = rememberScrollState()
-        KanaIntroList(step, vm::sayKana, Modifier.weight(1f), scroll)
+        KanaIntroList(step, vm::sayKana, Modifier.weight(1f), scroll, knowNote = true)
         MoreBelow(scroll)
         PracticeButtons(vm)
     }
@@ -128,6 +129,8 @@ internal fun KanaIntroList(
     modifier: Modifier = Modifier,
     scroll: ScrollState = rememberScrollState(),
     lines: FoldLines = remember { FoldLines() },
+    /** Whether a set's own buttons follow it, so at the largest text "I know these" is explained at the list's foot. */
+    knowNote: Boolean = false,
 ) {
     // At large text the rows run past Practice: one cut at the foot waits below it whole (#1732's rule).
     FoldColumn(scroll, modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), Arrangement.spacedBy(4.dp), lines) {
@@ -141,6 +144,7 @@ internal fun KanaIntroList(
         }
         for (unit in step.units) IntroRow(unit, step.examples[unit.text], step.likes[unit.text]) { onSay(unit.text) }
         if (step.looks.isNotEmpty()) LookAlike(step.looks, onSay)
+        if (knowNote) KnowTheseNote()
     }
 }
 
@@ -148,10 +152,20 @@ internal fun KanaIntroList(
 @Composable
 internal fun PracticeButtons(vm: AppViewModel) {
     val padding = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp)
-    // Quiet, like a grammar lesson's: a quick check of each, once.
+    // Quiet, like a grammar lesson's: a quick check of each, once. Beside Practice its line sits under it, small, so it
+    // reads as the button's; at the largest text, where the footer can't spare the room, the line is in the list instead
+    // ([KnowTheseNote], newcomer pass 2, W3).
     val quiet: @Composable () -> Unit = {
-        TextButton(onClick = { vm.practiseKana(know = true) }) {
-            Text("I know these", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(horizontalAlignment = Alignment.Start) {
+            TextButton(onClick = { vm.practiseKana(know = true) }) {
+                Text("I know these", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (!stackPracticeButtons()) Text(
+                KNOW_THESE_LINE,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.widthIn(max = 150.dp).padding(start = 12.dp),
+            )
         }
     }
     val practice: @Composable (Modifier) -> Unit = { modifier ->
@@ -161,23 +175,32 @@ internal fun PracticeButtons(vm: AppViewModel) {
     }
     // Side by side, the largest text leaves "Practice" too little room, so it takes a row of its own. At 1.3 they still
     // fit beside each other, and the row under the lesson saves the room of a second button for another kana row (#1835).
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        if (stackPracticeButtons()) Column(padding, horizontalAlignment = Alignment.CenterHorizontally) {
-            practice(Modifier.fillMaxWidth())
-            quiet()
-        } else Row(padding, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            quiet()
-            practice(Modifier.weight(1f))
-        }
-        // What "I know these" does (newcomer pass 2, W3): each kana is asked once, and the quick, right ones are clear.
-        Text(
-            "Checks each kana once; the ones you get right quickly are clear.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
-        )
+    if (stackPracticeButtons()) Column(padding, horizontalAlignment = Alignment.CenterHorizontally) {
+        practice(Modifier.fillMaxWidth())
+        quiet()
+    } else Row(padding, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        quiet()
+        practice(Modifier.weight(1f))
     }
+}
+
+/** What "I know these" does: each kana is asked once, and a miss goes back to ordinary practice (`KanaSession.checkKnown`). */
+internal const val KNOW_THESE_LINE = "Each kana is checked once. Any you miss get practice."
+
+/** [KNOW_THESE_LINE] in the list, for the text sizes where the footer is too full to hold it: "I know these" leads, as it's about that button. */
+@Composable
+internal fun KnowTheseNote() {
+    if (!stackPracticeButtons()) return
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("I know these") }
+            append(": ")
+            append(KNOW_THESE_LINE.replaceFirstChar { it.lowercase() })
+        },
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 8.dp),
+    )
 }
 
 /** Whether Practice and "I know these" take a row each: from text size 1.6, where side by side squeezes "Practice" (#1835). */

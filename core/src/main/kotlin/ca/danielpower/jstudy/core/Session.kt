@@ -436,12 +436,13 @@ const val READ_CREDIT_LINE = "Some words you read counted as reviews, so fewer w
 
 /**
  * The reviews due past today's review limit ([Pace.reviewsOverLimit]), named one way on every screen (#1889): "24 more past
- * today's limit" after a count of cards that leaves them out, or [alone], "24 reviews past today's limit", or [named], "24 more reviews past today's limit" where no count of cards comes before it (W7). "Review limit
+ * today's limit" after a count of cards that leaves them out, or [alone], "24 reviews past today's limit", or [named], "24 reviews are past today's limit" as a sentence of its own, where no count of cards comes before it (W7). "Review limit
  * per day" is the Settings row's own name. Home's reviews card had said "24 more after that", which read as still today,
  * and the welcome back "in the next few days", a promise the day's answers decide.
  */
 fun overLimitCount(n: Int, alone: Boolean = false, named: Boolean = false): String =
-    "${if (alone) (if (n == 1) "1 review" else "$n reviews") else if (named) "$n more ${if (n == 1) "review" else "reviews"}" else "$n more"} past today's limit"
+    if (named) "${if (n == 1) "1 review is" else "$n reviews are"} past today's limit"
+    else "${if (alone) (if (n == 1) "1 review" else "$n reviews") else "$n more"} past today's limit"
 
 /**
  * What keeps for tomorrow (#1887, #1889): [n] cards, said as [what] ("85 cards", "The other 85 cards"), then the [overLimit]
@@ -452,7 +453,7 @@ fun overLimitCount(n: Int, alone: Boolean = false, named: Boolean = false): Stri
  */
 fun keptLine(what: String?, n: Int, overLimit: Int): String? {
     val kept = if (n > 0 && what != null) keepsForTomorrow(what, n) else null
-    // Standing alone, "22 more" would ask more what, so it names them (newcomer pass 2, W7); joined it follows the cards.
+    // Standing alone, "22 more" would ask more what, so it says what they are (newcomer pass 2, W7); joined it follows the cards.
     val over = if (overLimit > 0) overLimitCount(overLimit, named = kept == null) else null
     return listOfNotNull(kept, over).joinToString(", with ").ifEmpty { null }
 }
