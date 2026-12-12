@@ -18,6 +18,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
+import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.NextUp
@@ -195,6 +196,51 @@ class SameLeadTest {
     }
 
     // ------------------------------------------------------------------ the two screens
+
+    @Test
+    fun `with today's cards done, the Review tab goes on to Home's chapter, and studying ahead is the quiet sized choice`() {
+        start()
+        read("alpha/one", System.currentTimeMillis() - day)
+        tomorrowsCards()
+        // Home leads with Alpha 2, and the Review tab's main button reads on to it, not into tomorrow's cards (#1851).
+        vm.openReviewTab()
+        await<Screen.ReviewTab>()
+        compose.onNodeWithTag(REVIEW_TAB_MAIN).assertDoesNotExist()
+        assertEquals(listOf("Read Alpha 2"), texts(REVIEW_TAB_DONE_MAIN))
+        assertEquals(listOf("Study ahead · 3 of tomorrow's cards"), texts(STUDY_AHEAD))
+        compose.onNodeWithText("Optional. Brings tomorrow's reviews forward.").assertExists()
+        compose.onNodeWithTag(REVIEW_TAB_DONE_MAIN).performClick()
+        await<Screen.StoryReader>()
+        assertEquals("Alpha 2", name((vm.screen.value as Screen.StoryReader).reading.story.id))
+        // Studying ahead still pulls tomorrow's cards in, as Study more always has.
+        vm.openReviewTab()
+        await<Screen.ReviewTab>()
+        compose.onNodeWithTag(STUDY_AHEAD).performClick()
+        await<Screen.Review>()
+    }
+
+    @Test
+    fun `at the day's stop with today's cards done, the Review tab's main button goes Home`() {
+        start(newPerDay = 3)
+        read("alpha/one")
+        tomorrowsCards()
+        assertTrue(fixture.repo.dashboard(System.currentTimeMillis()).next is NextUp.Done)
+        vm.openReviewTab()
+        await<Screen.ReviewTab>()
+        assertEquals(listOf("Home"), texts(REVIEW_TAB_DONE_MAIN))
+        compose.onNodeWithTag(REVIEW_TAB_DONE_MAIN).performClick()
+        await<Screen.Home>()
+    }
+
+    /** Every word card a review due tomorrow, so none is due today and studying ahead has some to pull in. */
+    private fun tomorrowsCards() {
+        val clock = fixture.repo.clock()
+        val tomorrow = clock.startOf(clock.dayOf(System.currentTimeMillis()) + 1)
+        val cards = fixture.store.cards("direction = ?", arrayOf(Direction.RECOGNITION.value.toString()), "id")
+        fixture.store.transaction { db ->
+            for (c in cards) fixture.store.updateCard(db, c.copy(state = CardState.REVIEW, step = null, stability = 3.0, difficulty = 5.0, dueAt = tomorrow))
+        }
+    }
 
     /**
      * Finishes [finishing] and fails unless the finish page and Home lead with the same thing. [check] makes sure the

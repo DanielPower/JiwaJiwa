@@ -212,6 +212,13 @@ Study and scheduling:
   tester 56 due a morning where 15 were. On "Done for
   today" Home is the main button and Study more the quieter one, and its line
   names English → Japanese cards only when it would bring some in (#606).
+  With today's cards done, the Review tab reads as done too (#1851): its main
+  button reads on to the chapter Home offers ("Read Arrival 2"), or finishes
+  one left part way, else at the day's stop goes Home; studying ahead is the
+  outlined button under it, sized and optional, "Study ahead · 22 of
+  tomorrow's cards" ("18 more cards" once a day ahead) over "Optional. Brings
+  tomorrow's reviews forward.", on the done screen too, and isn't offered
+  when it would bring nothing in. Its loading rule is unchanged.
 - Interjections of one kana (あ, え, お, む; core `NotReviewed`, a list
   of JMdict ids, #1116, Lesson Planner), and laughter (ははは, #1211),
   never become cards: they stay

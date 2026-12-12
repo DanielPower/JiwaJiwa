@@ -103,6 +103,7 @@ import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.data.FuriganaSegment
+import ca.danielpower.jstudy.data.StudyAheadOffer
 import ca.danielpower.jstudy.data.Summary
 import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.levelLabel
@@ -164,7 +165,7 @@ fun App(vm: AppViewModel, screen: Screen) {
                         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     }
                     is Screen.Home -> HomeScreen(screen.dashboard, vm)
-                    is Screen.ReviewTab -> ReviewTabScreen(screen.summary, screen.pace, vm)
+                    is Screen.ReviewTab -> ReviewTabScreen(screen.summary, screen.pace, screen.readOn, vm)
                     is Screen.Review -> ReviewScreen(
                         screen,
                         ReviewActions(vm::reveal, vm::toggleFurigana, vm::answer, vm::sayWord, vm::openWord, vm::closeReview, vm::undoLast),
@@ -224,7 +225,7 @@ fun App(vm: AppViewModel, screen: Screen) {
 
 /** Today's cards, study days, and the way into a review session. */
 @Composable
-private fun ReviewTabScreen(summary: Summary, pace: Pace, vm: AppViewModel) {
+private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?, vm: AppViewModel) {
     // What the sitting takes, the words just read coming due too: the one count Home, the finish page and Read's nudge
     // give too (#1696, #1762).
     val dueNow = summary.newCards + summary.learning + summary.reviews
@@ -394,26 +395,17 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, vm: AppViewModel) {
                 Text("Start studying", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         } else {
+            // Done with today's cards, so the tab reads as done: its main button goes on to the chapter still on offer
+            // today, else Home, and studying ahead is the quiet, optional choice, saying how many cards it pulls in (#1851).
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                waiting?.let {
-                    PrimaryButton(onClick = { vm.openStory(it.item.story.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
-                        Text("Finish ${shortName(it.item)}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    }
+                val main = waiting?.item ?: readOn
+                PrimaryButton(
+                    onClick = { if (main != null) vm.openStory(main.story.id) else vm.goHome() },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).testTag(REVIEW_TAB_DONE_MAIN),
+                ) {
+                    Text(reviewTabDoneButton(waiting?.item?.let(::shortName), readOn?.let(::storyChapter)), fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 }
-                SecondaryButton(onClick = vm::studyMore, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                    Text("Study more", fontSize = 16.sp)
-                }
-                Text(
-                    buildString {
-                        append("Brings tomorrow's reviews forward.")
-                        if (summary.daysAhead == 1) append(" You're 1 day ahead.")
-                        if (summary.daysAhead > 1) append(" You're ${summary.daysAhead} days ahead.")
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                summary.studyAhead?.takeIf { it.cards > 0 }?.let { offer -> StudyAhead(offer, summary.daysAhead, vm::studyMore) }
             }
         }
     }
@@ -421,6 +413,43 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, vm: AppViewModel) {
 
 /** The Review tab's filled button into kana or cards, for tests: past the day's time it isn't there for cards (#1761). */
 internal const val REVIEW_TAB_MAIN = "review-tab-main"
+
+/** The Review tab's filled button once today's cards are done, for tests (#1851). */
+internal const val REVIEW_TAB_DONE_MAIN = "review-tab-done-main"
+
+/** The Review tab's outlined Study ahead button, and the done screen's, for tests (#1851). */
+internal const val STUDY_AHEAD = "study-ahead"
+
+/**
+ * The Review tab's main button once today's cards are done (#1851): finish the chapter left part way ([unfinished]),
+ * else read the chapter still on offer today ([readOn]), else back Home.
+ */
+internal fun reviewTabDoneButton(unfinished: String?, readOn: String?): String = when {
+    unfinished != null -> "Finish $unfinished"
+    readOn != null -> "Read $readOn"
+    else -> "Home"
+}
+
+/**
+ * Studying ahead, the quieter choice once today's cards are done, on the Review tab and the done screen (#1851): an
+ * outlined button sized in cards, "Study ahead · 22 of tomorrow's cards", over a line saying it's optional.
+ */
+@Composable
+private fun StudyAhead(offer: StudyAheadOffer, daysAhead: Int, onStudyMore: () -> Unit) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SecondaryButton(onClick = onStudyMore, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(STUDY_AHEAD)) {
+            Text(studyAheadLabel(offer.cards, daysAhead), fontSize = 16.sp, textAlign = TextAlign.Center)
+        }
+        val line = studyAheadLine(offer.production, daysAhead)
+        Text(
+            line,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().saidPlainly(line),
+        )
+    }
+}
 
 /**
  * "Good for today", as Home's card and a warm-up's end page put it (#1147, #1229): which warm-up is for
@@ -1195,9 +1224,28 @@ internal fun kanaCheckLine(at: Long?): String? = at?.let {
     "A quick kana check at " + Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalTime().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
 }
 
-/** What "Study more" does, naming English → Japanese cards only when it would bring some in (#606). */
-internal fun studyMoreLine(production: Boolean): String =
-    "Study more brings tomorrow's reviews forward" + (if (production) ", with any English → Japanese cards waiting." else ".")
+/**
+ * The Study ahead button, sized by the [cards] it pulls in (#1851): "Study ahead · 22 of tomorrow's cards", or once
+ * you're [daysAhead] already, the next day's, "Study ahead · 18 more cards".
+ */
+internal fun studyAheadLabel(cards: Int, daysAhead: Int): String =
+    "Study ahead · " + when {
+        daysAhead > 0 -> if (cards == 1) "1 more card" else "$cards more cards"
+        else -> "$cards of tomorrow's cards"
+    }
+
+/**
+ * The line under it: it's optional, what it does, naming English → Japanese cards only when it would bring some in
+ * (#606), and how far ahead you are (#1851).
+ */
+internal fun studyAheadLine(production: Boolean, daysAhead: Int): String = buildString {
+    append("Optional. Brings ")
+    append(if (daysAhead > 0) "later reviews" else "tomorrow's reviews")
+    append(" forward")
+    append(if (production) ", with any English → Japanese cards waiting." else ".")
+    if (daysAhead == 1) append(" You're 1 day ahead.")
+    if (daysAhead > 1) append(" You're $daysAhead days ahead.")
+}
 
 /** "1 answer today, 100% right", under the done screen's title. */
 internal fun doneAnswersLine(answers: Int, correct: Int): String =
@@ -1253,14 +1301,8 @@ internal fun DoneScreen(
         Spacer(Modifier.height(8.dp))
         // The screen says to stop, so leaving is the main button and carrying on the quieter one (#606).
         PrimaryButton(onClick = onHome, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Home", fontSize = 18.sp) }
-        SecondaryButton(onClick = onStudyMore, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Study more", fontSize = 18.sp) }
-        Text(
-            studyMoreLine(moreProduction),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.saidPlainly(studyMoreLine(moreProduction)),
-        )
+        // Sized and optional, as on the Review tab (#1851); with nothing to pull in, not offered.
+        summary.studyAhead?.takeIf { it.cards > 0 }?.let { StudyAhead(it.copy(production = moreProduction), summary.daysAhead, onStudyMore) }
     }
 }
 
