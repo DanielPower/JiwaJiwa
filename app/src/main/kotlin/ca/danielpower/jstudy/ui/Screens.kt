@@ -93,6 +93,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.KEEP_REVIEWING
@@ -241,8 +242,7 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
     val beforeFirst = summary.beforeFirstWord
     // Then, with kana waiting, they're the one thing to do: the word side steps back (#603).
     val kanaFirst = summary.kanaBeforeWords
-    // Today's warm-ups are done. Kana due and a chapter left part way still have the button.
-    val stop = summary.warmUpsDone?.takeIf { beforeFirst && kanaDue == 0 && summary.unfinished == null }
+    val stop = summary.reviewTabStop
     // Home leads with a warm-up, which brings its own kana: so does the button, in place of practice (#1779).
     val warmUp = summary.warmUpLead
     // With nothing left to review, a chapter left part way whose new words are waiting on it.
@@ -258,13 +258,19 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
 
             if (beforeFirst) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        beforeFirstLine(summary.unfinished?.let { shortName(it.item) }, summary.learnsKana, summary.afterWarmUps?.let { storyChapter(it.chapter) }),
-                        style = if (kanaFirst) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.headlineSmall,
-                        fontWeight = if (kanaFirst) FontWeight.Normal else FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.wholeAtFold(),
-                    )
+                    // The day's state heads the tab, as Done for now does later, under the same 済 at the stop (#1857);
+                    // when word reviews start is its explanation, and heads only when it is the day's state.
+                    val heading = beforeFirstHeading(summary)
+                    if (stop != null) DoneSeal(modifier = Modifier.wholeAtFold())
+                    heading?.let {
+                        HeldLine(it, Modifier.wholeAtFold()) { shown, held ->
+                            Text(shown, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = held)
+                        }
+                    }
+                    val starts = reviewsStartLine(summary)
+                    if (starts != heading) {
+                        Text(starts, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.wholeAtFold())
+                    }
                     Text(
                         "The words you meet in it come back here, just before you'd forget them.",
                         style = MaterialTheme.typography.bodyLarge,
@@ -282,22 +288,8 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (carriedOver || !summary.nothingDueYet) DoneSeal(modifier = Modifier.wholeAtFold())
                     Text(reviewDoneTitle(summary, carriedOver), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.wholeAtFold())
-                    // Learning cards due later today are today's: they come back here then (#1717). Past the day's time
-                    // every card left keeps for tomorrow, counted as Home's Good for today counts them (#1720, #1761).
-                    reviewTabLeftLine(summary, pace)?.let {
-                        Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.wholeAtFold())
-                    }
-                    answered?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold()) }
-                    kanaCheckLine(summary.kana)?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold()) }
-                    // Its words only come here once it's finished, as Home says too.
-                    waiting?.let {
-                        Text(
-                            "Finish ${shortName(it.item)} to add its " + if (it.newWords == 1) "new word" else "${it.newWords} new words",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.wholeAtFold(),
-                        )
+                    for (line in reviewTabDoneLines(summary, pace, answered, waiting)) {
+                        Text(line, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.wholeAtFold())
                     }
                 }
             } else {
@@ -452,13 +444,12 @@ private fun StudyAhead(offer: StudyAheadOffer, daysAhead: Int, onStudyMore: () -
 }
 
 /**
- * "Good for today", as Home's card and a warm-up's end page put it (#1147, #1229): which warm-up is for
- * tomorrow, why, and "One more warm-up" while it's still offered (#1198).
+ * Under "Good for today · Warm-up 4 tomorrow", as Home's card and a warm-up's end page put it (#1147, #1229): why, and
+ * "One more warm-up" while it's still offered (#1198).
  */
 @Composable
 private fun WarmUpStop(done: WarmUpsDone, open: () -> Unit) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        HeldLine(warmUpTomorrow(done), Modifier.wholeAtFold()) { shown, held -> Text(shown, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = held) }
         warmUpStopLine(done.newKana, done.offer.kind)?.let {
             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.wholeAtFold())
         }
@@ -489,7 +480,7 @@ internal fun warmUpButton(next: NextUp.Read<ChapterEntry>, kana: KanaCounts?, ro
 }
 
 // The warm-up's name stays on one line where large text wraps.
-private fun warmUpTomorrow(done: WarmUpsDone): String = "$GOOD_FOR_TODAY · ${storyChapter(done.next).replace(' ', '\u00A0')} tomorrow"
+internal fun warmUpTomorrow(done: WarmUpsDone): String = "$GOOD_FOR_TODAY · ${storyChapter(done.next).replace(' ', '\u00A0')} tomorrow"
 
 /** The link to Stats: 48 dp tall to touch, while the row stays the height of its text. */
 @Composable
@@ -514,6 +505,25 @@ private fun Modifier.reachTo(height: Dp): Modifier = layout { measurable, constr
     val tall = maxOf(natural, height.roundToPx())
     val placeable = measurable.measure(constraints.copy(minHeight = tall, maxHeight = tall))
     layout(placeable.width, natural) { placeable.place(0, (natural - tall) / 2) }
+}
+
+/** The Review tab's warm-ups stop: today's are done, with no kana due or chapter left part way, which keep the button. */
+internal val Summary.reviewTabStop: WarmUpsDone?
+    get() = warmUpsDone?.takeIf { beforeFirstWord && (kana?.due ?: 0) == 0 && unfinished == null }
+
+/** When word reviews start, before the first word: "Word reviews start after Arrival 1". */
+internal fun reviewsStartLine(summary: Summary): String =
+    beforeFirstLine(summary.unfinished?.let { shortName(it.item) }, summary.learnsKana, summary.afterWarmUps?.let { storyChapter(it.chapter) })
+
+/**
+ * The Review tab's heading before the first word, one rule with the days after (#1857): the day's state, as "Done for
+ * now" or the day's cards head it later. At the warm-ups' stop it's "Good for today · Warm-up 4 tomorrow", with when
+ * word reviews start under it; with kana waiting, the Kana section above is the day's state, so null; else when word
+ * reviews start is all there is to say.
+ */
+internal fun beforeFirstHeading(summary: Summary): String? {
+    summary.reviewTabStop?.let { return warmUpTomorrow(it) }
+    return if (summary.kanaBeforeWords) null else reviewsStartLine(summary)
 }
 
 /** Before any word's been started there are no word reviews to speak of yet. */
@@ -1215,6 +1225,18 @@ internal fun reviewDoneTitle(summary: Summary, carriedOver: Boolean = false): St
 internal fun reviewTabLeftLine(summary: Summary, pace: Pace): String? =
     if (pace.sittingEnds && pace.sittingCards > 0) pace.leftLine?.let { "$it." }
     else StudySession.comingBackLine(summary.learningAhead, pace.sittingEnds)
+
+/**
+ * The lines under the Review tab's done title: learning cards due later today, which come back here then (#1717), or
+ * past the day's time every card left keeping for tomorrow, counted as Home's Good for today counts them (#1720,
+ * #1761); today's [answered] tally; and a chapter left part way ([waiting]), whose words come here once it's finished,
+ * as Home says too. Not the next kana check: the Kana section above gives it with its time (#1856).
+ */
+internal fun reviewTabDoneLines(summary: Summary, pace: Pace, answered: String?, waiting: Candidate<ChapterEntry>?): List<String> = listOfNotNull(
+    reviewTabLeftLine(summary, pace),
+    answered,
+    waiting?.let { "Finish ${shortName(it.item)} to add its " + if (it.newWords == 1) "new word" else "${it.newWords} new words" },
+)
 
 /** "A quick kana check at 1:10 PM", in the phone's time format, while one is still to come today. */
 internal fun kanaCheckLine(kana: KanaCounts?): String? = kanaCheckLine(kana?.laterAt)
