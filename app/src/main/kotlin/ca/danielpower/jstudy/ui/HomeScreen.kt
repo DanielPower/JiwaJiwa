@@ -1496,7 +1496,7 @@ internal const val REVIEW_TODAYS_WORDS = "Review today's words"
  * words just read, each asked more than once, and was 21 answers (#1681).
  */
 internal fun reviewsTag(pace: Pace, nextWouldPass: Boolean, reason: StopReason?) =
-    if (fullDay(pace, nextWouldPass, reason)) "To end the day" else "${newWordCount(pace.newToday)} today"
+    if (fullDay(pace, reason)) "To end the day" else "${newWordCount(pace.newToday)} today"
 
 /**
  * The line under Home's reviews card when they lead for want of a chapter within today's new words (#1472), or
@@ -1505,14 +1505,17 @@ internal fun reviewsTag(pace: Pace, nextWouldPass: Boolean, reason: StopReason?)
  */
 internal fun reviewsLine(pace: Pace, nextWouldPass: Boolean, reason: StopReason?) = when {
     // Not "a few back for another look": after reading they're mostly words just met (#1681).
-    fullDay(pace, nextWouldPass, reason) -> FULL_DAY_STUDY
+    fullDay(pace, reason) -> FULL_DAY_STUDY
     pace.atLimit || !nextWouldPass -> TODAYS_NEW_WORDS
     else -> "The next chapter would take you past today's new words"
 }
 
-/** Whether [reviewsLine] gives the day's time as the reason, which heads the card "To end the day" ([reviewsTag]). */
-private fun fullDay(pace: Pace, nextWouldPass: Boolean, reason: StopReason?) =
-    reason == StopReason.REVIEWS || reason == null && pace.reviewsTookDay && !pace.atLimit && !nextWouldPass
+/**
+ * Whether [reviewsLine] gives the day's time as the reason, which heads the card "To end the day" ([reviewsTag]): the
+ * card's stop [reason], else with no chapter to stop before the day's own ([Pace.today]), so Home never works it out
+ * apart from every other screen (#1927). At the limit it had said "That's today's new words" there.
+ */
+private fun fullDay(pace: Pace, reason: StopReason?) = (reason ?: pace.today(0).reason) == StopReason.REVIEWS
 
 /**
  * Good for today's lines. A day that its time filled gives that reason, then any [kanaCheck] time (#1698). So does
