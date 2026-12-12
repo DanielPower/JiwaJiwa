@@ -157,6 +157,42 @@ class ReadRowsTest {
         assertEquals("The next chapter will keep for tomorrow.", nudge.stop?.nudgeLine)
     }
 
+    private fun fullDay(vararg short: ChapterEntry, all: List<ChapterEntry>): Screen.Stories {
+        val pace = Pace(4, 20, 0, 20, minutesToday = 21.0, readToday = true)
+        return Screen.Stories(path, pace = pace, stop = pace.today(3), nothingNew = all, shortReads = short.map { it.chapter.story.id }.toSet())
+    }
+
+    @Test
+    fun `past the day's time, the short easy reads lead and the longer follow in full (#1929)`() {
+        val long1 = series("long1", chapters = 1).chapters[0]
+        val short1 = series("short1", chapters = 1).chapters[0]
+        val long2 = series("long2", chapters = 1).chapters[0]
+        val keys = readRows(fullDay(short1, all = listOf(long1, short1, long2)), false, false).map { it.key }.filter { it.startsWith("nothing-new") || it.startsWith("label:") || it == "nudge" }
+        assertEquals(
+            listOf("nudge", "label:Easy reads", "nothing-new:short1/1", "label:Longer easy reads", "nothing-new:long1/1", "nothing-new:long2/1"),
+            keys.take(6),
+        )
+    }
+
+    @Test
+    fun `past the day's time with only long easy reads, the nudge leads and the list follows as before (#1929)`() {
+        val a = series("a", chapters = 1).chapters[0]
+        val b = series("b", chapters = 1).chapters[0]
+        val keys = readRows(fullDay(all = listOf(a, b)), false, false).map { it.key }
+        assertEquals(listOf("nudge", "label:Easy reads", "nothing-new:a/1", "nothing-new:b/1"), keys.subList(keys.indexOf("nudge"), keys.indexOf("nudge") + 4))
+        assertTrue("label:Longer easy reads" !in keys)
+    }
+
+    @Test
+    fun `before the day's time, the easy reads keep their order even with short ones marked (#1929)`() {
+        val a = series("a", chapters = 1).chapters[0]
+        val b = series("b", chapters = 1).chapters[0]
+        val pace = Pace(5, 20, 0, 20, readToday = true)
+        val state = Screen.Stories(path, pace = pace, stop = pace.today(5), nothingNew = listOf(a, b), shortReads = setOf("b/1"))
+        val keys = readRows(state, false, false).map { it.key }
+        assertEquals(listOf("nothing-new:a/1", "nothing-new:b/1"), keys.filter { it.startsWith("nothing-new") })
+    }
+
     @Test
     fun `with no stop, there's no nudge, even at the day's new words (#1741)`() {
         // At 20 of 20 with an easy read next, Home and the finish page carry on, so the Read tab does too.

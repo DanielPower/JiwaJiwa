@@ -1889,6 +1889,15 @@ class Repository internal constructor(
         return Library.quickRead(ranked, Library.quickReadBudget(pace), { c -> readSeconds(c, perChar) }, ::running)
     }
 
+    /**
+     * Whether an easy read [c] is short: it fits [Library.QUICK_READ_SECONDS] at your reading pace. The one rule behind
+     * Home's and the finish page's past-the-day's-time offer ([Candidate.short]) and the Read tab's order there (#1929).
+     */
+    fun isShortRead(c: ChapterEntry): Boolean = readSeconds(c) <= Library.QUICK_READ_SECONDS
+
+    /** The ids of the chapters of [easy] that are short ([isShortRead]), for the Read tab. */
+    fun shortReadIds(easy: List<ChapterEntry>): Set<String> = easy.filter(::isShortRead).mapTo(HashSet()) { it.chapter.story.id }
+
     private fun running(c: ChapterEntry) = needs[c.chapter.story.id]?.running ?: 0
 
     /** About how long reading [c] takes, at your reading pace ([perChar] seconds a character), else at Home's rate a word. */
@@ -1962,7 +1971,7 @@ class Repository internal constructor(
         added = entry.isNew,
         storyRead = path.any { it.series.id == entry.series.id && it.readCount > 0 },
         // Past the day's time only a short easy read is offered (#1882); worked out for easy reads alone, as it reads the text.
-        short = entry.gap.newWords > 0 || entry.newTopic != null || readSeconds(entry) <= Library.QUICK_READ_SECONDS,
+        short = entry.gap.newWords > 0 || entry.newTopic != null || isShortRead(entry),
     )
 
     /** The chapter you left part way, as Home suggests finishing it: see [Suggest.unfinished]. */
