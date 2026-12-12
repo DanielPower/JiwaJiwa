@@ -128,6 +128,9 @@ class EndStopLinksTest {
         val easy = NextStep(next.storyId + 100, EASY_BUTTON)
         show(stop.copy(next = next.copy(easyRead = easy, nothingNew = NextStep(easy.storyId, "or read The Wait · Easy read"))))
         compose.onNodeWithText(EASY_READ_WHY).assertExists()
+        // The why sits under its button, before Next's link, so the fold can't leave it alone over a button out of sight (#1947).
+        assertTrue(top(EASY_READ_WHY) > top(EASY_BUTTON))
+        assertTrue(top(EASY_READ_WHY) < top(next.label))
         assertTrue(width(EASY_BUTTON) == width(GOOD_FOR_TODAY))
         assertTrue(width(next.label) < width(EASY_BUTTON))
         // One offer of the easy read, not the quiet link as well.
