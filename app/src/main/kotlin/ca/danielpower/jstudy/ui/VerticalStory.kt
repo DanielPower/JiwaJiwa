@@ -177,22 +177,30 @@ fun VerticalStory(
             Speech.columns(reading.speakers, longestName) { lengths[it] ?: 0f }
         }
         val nameRows = remember(nameLengths) { nameLengths.map { it?.let { r -> ceil(r + NAME_GAP).toInt() } } }
-        val apart = remember(pieces, nameLengths, nameRows, rows) {
+        val long = remember(pieces, nameLengths, nameRows, rows) {
             val lengths = pieces.filter { !it.note }.groupBy { it.p }.mapValues { (_, ps) -> ps.sumOf { it.chars.size } }
             nameLengths.mapIndexed { p, name ->
                 name != null && Speech.nameAbove(name, rows.toFloat(), NAME_GAP) && (lengths[p] ?: 0) > rows - nameRows[p]!!
             }
         }
-        val spots = remember(pieces, rows, perPage, apart) {
+        // The share of a cell the page has below the spare cell, its bottom padding too: a closing mark hangs there
+        // only where it takes the mark's ink (#1847).
+        val foot = (height + pad) / cell - (rows + 1)
+        // A name is set apart too where its quote would leave a column of only 「『 (#1848), or start one with a
+        // closing mark that can't hang there (#1847).
+        val (apart, spots) = remember(pieces, rows, perPage, long, foot) {
             val runs = pieces.map { piece ->
                 val names = nameRows[piece.p]
                 if (names == null) VerticalRun(piece.chars, piece.paragraphStart, glued = piece.note)
                 else {
-                    if (apart[piece.p]) VerticalRun(piece.chars, piece.paragraphStart, indent = 1, wrapIndent = 2, glued = piece.note, apart = true)
+                    if (long[piece.p]) VerticalRun(piece.chars, piece.paragraphStart, indent = 1, wrapIndent = 2, glued = piece.note, apart = true)
                     else VerticalRun(piece.chars, piece.paragraphStart, indent = names, wrapIndent = names + 1, glued = piece.note)
                 }
             }
-            VerticalText.paginate(runs, VerticalText.place(runs, rows), perPage)
+            val (set, placed) = VerticalText.placeNamed(runs, rows, foot) { k -> nameRows[pieces[k].p] != null }
+            val apart = long.toMutableList()
+            set.forEachIndexed { k, run -> if (run.paragraphStart && run.apart) apart[pieces[k].p] = true }
+            apart to VerticalText.paginate(set, placed, perPage)
         }
         // The pieces on each page, by index.
         val pages = remember(spots, perPage) {

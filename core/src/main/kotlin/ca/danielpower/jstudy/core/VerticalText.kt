@@ -33,9 +33,12 @@ object VerticalText {
      * a mark that may hang ([Kinsoku.mayHang]) hangs a cell lower, in the
      * page's bottom padding, as horizontal text hangs one past the line's end
      * when nothing can move down; else the characters before it move on with
-     * it.
+     * it. It hangs only where [foot], the share of a cell the page has below
+     * the spare cell, its bottom padding included, takes the mark's ink
+     * ([Kinsoku.inkDepth]), so it never reaches the page number's row at any
+     * page height (#1847). Left out, the page has a whole cell there.
      */
-    fun place(runs: List<VerticalRun>, rows: Int): List<VerticalSpot> {
+    fun place(runs: List<VerticalRun>, rows: Int, foot: Float = 1f): List<VerticalSpot> {
         val spots = ArrayList<VerticalSpot>(runs.size)
         var col = 0
         var row = 0
@@ -79,10 +82,11 @@ object VerticalText {
                 }
                 if (start == k && closing(run)) {
                     // That cell is taken, by the ！ of 大丈夫！？」 or the 』 of 『飛行機』って, in a column too short for
-                    // all it can't part, under a speaker's name. A 」 or 。 hangs a cell lower: its ink is in the top
-                    // of its cell, so within the page's bottom padding (19.5 dp of it at the largest text, 34 × 2.0).
+                    // all it can't part, under a speaker's name. A 」 or 。 hangs a cell lower where the page's bottom
+                    // padding takes its ink, which is in the top of its cell: at 34 × 2.0 a 418 dp page has 19.5 dp
+                    // there, a dp short of a 」's in the deepest font, so it moves on there.
                     val text = run.chars.joinToString("")
-                    if (row + n <= rows + 2 && Kinsoku.mayHang(text) && Kinsoku.inkAtTop(text)) {
+                    if (row + n <= rows + 2 && Kinsoku.mayHang(text) && Kinsoku.inkAtTop(text) && Kinsoku.inkDepth(text.last()) <= foot) {
                         spots.add(VerticalSpot(col, row))
                         row += n
                         return@forEachIndexed
@@ -102,6 +106,34 @@ object VerticalText {
             row += n
         }
         return spots
+    }
+
+    /**
+     * [place], with a speaker's name set apart ([VerticalRun.apart], #1752) wherever its quote, set beside it, would
+     * keep only opening brackets in a column (「『 beside the name, or a 『 alone further on), which reads as a name
+     * or a column with a stray bracket (#1848); or would start a column with a mark that can't start one, as where a
+     * 」 can't hang because the page's bottom padding doesn't take its ink and nothing can go on with it (#1847). A
+     * column of its own gives the quote a whole column's room. [named] says which paragraphs, by their first run,
+     * have a name beside them. The runs as set, and their spots.
+     */
+    fun placeNamed(runs: List<VerticalRun>, rows: Int, foot: Float, named: (Int) -> Boolean): Pair<List<VerticalRun>, List<VerticalSpot>> {
+        val spots = place(runs, rows, foot)
+        val cramped = runs.indices.filter { k -> runs[k].paragraphStart && !runs[k].apart && named(k) && cramped(runs, spots, k) }.toSet()
+        if (cramped.isEmpty()) return runs to spots
+        // A paragraph's layout starts afresh in its own column, so setting these apart moves no other's breaks.
+        val apart = runs.mapIndexed { k, run ->
+            if (k in cramped) VerticalRun(run.chars, paragraphStart = true, indent = 1, wrapIndent = 2, glued = run.glued, apart = true) else run
+        }
+        return apart to place(apart, rows, foot)
+    }
+
+    /** Whether the paragraph starting at run [k] has a column of only opening brackets, or starts one after its first with a closing mark. */
+    private fun cramped(runs: List<VerticalRun>, spots: List<VerticalSpot>, k: Int): Boolean {
+        var end = k + 1
+        while (end < runs.size && !runs[end].paragraphStart) end++
+        val columns = (k until end).groupBy { spots[it].col }.values
+        if (columns.any { ks -> ks.all { j -> runs[j].chars.all { it in Kinsoku.OPENING } } }) return true
+        return (k + 1 until end).any { j -> spots[j].col != spots[j - 1].col && runs[j].chars.first() in Kinsoku.CLOSING }
     }
 
     /**

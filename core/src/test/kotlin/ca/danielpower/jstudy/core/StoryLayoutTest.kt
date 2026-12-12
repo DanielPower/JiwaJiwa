@@ -13,7 +13,10 @@ import kotlin.test.assertTrue
  * fit beside it (#1724, #1752), and that no chapter ends on a page of one
  * short line or column that the page before could have taken back or given
  * more to, nor gets round it by leaving the page before nearly empty (#1758,
- * #1769, #1812). Pages are the reader's real ones (#1812, #1818).
+ * #1769, #1812). Pages are the reader's real ones (#1812, #1818). Vertically, at
+ * page heights between those too, no closing mark hung below a column's foot
+ * reaches past the page's bottom padding (#1847), and no column holds only
+ * opening brackets (#1848).
  * Widths are estimated
  * (a full-width character one em, others half, furigana at its own size),
  * so it catches what the rules allow, not a font's exact fit.
@@ -106,6 +109,58 @@ class StoryLayoutTest {
         // fits there, wrapped a character in (「ソラです！よろしくお願いします！」 beside アレックス's run at 30 has
         // no room for よろしくお願いします, and its name goes above, the quote set as speech under it, #1752).
         assertTrue(alone.isEmpty(), "${alone.size} names alone on a line:\n" + alone.take(40).joinToString("\n"))
+    }
+
+    @Test
+    fun `at any page height a mark hung below a vertical column keeps its ink inside the page's bottom padding, and no column starts with a closing mark or keeps only a 「`() {
+        // Pages from the largest text's (418 dp) to a tall phone's, a dp at a time, so the room left
+        // under a column's spare cell runs from none to nearly a cell (#1847). Names set apart turn on the page too (#1848),
+        // and where a mark can't hang, nothing else may leave a column starting with it (#1818).
+        val heights = (418..640).map { it.toFloat() }
+        val marks = "、。，．」』）】〕".toList()
+        val problems = mutableListOf<String>()
+        var hung = 0
+        BundledStories.tools().let { tools ->
+            for (story in tools.catalog.series.flatMap { it.chapters }.map { it.story }) {
+                val paragraphs = tools.text[story.id] ?: continue
+                val speakers = Speech.speakers(story.body)
+                // A chapter's runs turn only on the column's rows, whatever the size, and how they're placed only on
+                // which marks' ink the room under the spare cell takes, so each is set once.
+                val sets = HashMap<Pair<Boolean, Int>, Pair<List<VerticalRun>, Set<Int>>>()
+                val layouts = HashMap<Triple<Boolean, Int, Int>, Pair<String?, List<Pair<Int, Char>>>>()
+                for (size in listOf(30f, 34f)) for (scale in scales) for (ruby in listOf(true, false)) {
+                    val cell = dp(size * 1.15f, scale)
+                    for ((rows, tall) in heights.groupBy { ((it / cell).toInt() - 1).coerceAtLeast(4) }) {
+                        for (height in tall) {
+                            val foot = (height + pagePadding) / cell - (rows + 1)
+                            val (lone, hangs) = layouts.getOrPut(Triple(ruby, rows, marks.count { Kinsoku.inkDepth(it) <= foot })) {
+                                val (runs, spots) = placed(sets.getOrPut(ruby to rows) { verticalRuns(paragraphs, speakers, ruby, rows) }, rows, cell, height)
+                                // A column that starts with a mark that can't start one (#1818) or holds only opening brackets,
+                                // and each run whose last cell is below the spare one: that cell's row and its mark.
+                                val opens = spots.indices.firstOrNull { k ->
+                                    k > 0 && !runs[k].paragraphStart && spots[k].col != spots[k - 1].col && starts(runs[k].chars.first())
+                                }?.let { k -> "a column starts with ${runs[k].chars.joinToString("")}" }
+                                (opens ?: lone(runs, spots)) to spots.indices.mapNotNull { k ->
+                                    val last = spots[k].row + runs[k].chars.size - 1
+                                    if (last > rows) last to runs[k].chars.last().first() else null
+                                }
+                            }
+                            fun where() = "${story.id} at ${size.toInt()} × $scale, ${height.toInt()} dp tall${if (ruby) " with furigana" else ""}"
+                            lone?.let { problems += "${where()}: $it" }
+                            for ((row, mark) in hangs) {
+                                hung++
+                                val ink = (row + Kinsoku.inkDepth(mark)) * cell
+                                if (ink > height + pagePadding) {
+                                    problems += "${where()}: $mark reaches ${"%.1f".format(ink - height - pagePadding)} dp past the padding"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        println("$hung marks hung below a column; ${problems.size} problems")
+        assertTrue(problems.isEmpty(), "${problems.size} hung marks past the padding, or columns starting with a closing mark or of only brackets:\n" + problems.take(40).joinToString("\n"))
     }
 
     /** The first line or page that starts with closing punctuation, as the horizontal reader sets it. */
@@ -235,9 +290,37 @@ class StoryLayoutTest {
         val rubyCell = dp(size * rubyRatio * 1.15f, scale)
         val gap = cell * 0.45f
         val rows = ((height / cell).toInt() - 1).coerceAtLeast(4)
+        val set = verticalRuns(paragraphs, speakers, ruby, rows)
+        val (runs, placed) = placed(set, rows, cell, height)
+        for ((n, phone) in phones.withIndex()) {
+            val perPage = ((phone - 2 * pagePadding + gap) / (cell + rubyCell + gap)).toInt().coerceAtLeast(1)
+            val spots = VerticalText.paginate(runs, placed, perPage)
+            // Pages move whole columns, so what starts a column is the same at every width: checked at the first.
+            if (n == 0) {
+                lone(runs, spots)?.let { return it }
+                val firstInColumn = spots.indices.groupBy { spots[it].col }.mapValues { (_, ks) -> ks.minBy { spots[it].row } }
+                for ((col, k) in firstInColumn) {
+                    if (!runs[k].paragraphStart && starts(runs[k].chars.first())) {
+                        val page = col / perPage
+                        return (if (col % perPage == 0) "page ${page + 1}" else "a column") + " starts with ${runs[k].chars.joinToString("")}"
+                    }
+                }
+            }
+            verticalEnd(runs, spots, perPage)?.let { return "$it, ${phone.toInt()} dp wide" }
+        }
+        return null
+    }
+
+    /**
+     * The runs VerticalStory sets a chapter in, [rows] cells down a column, each speaker's name beside or apart from
+     * its quote, and the first runs of the paragraphs with a name beside them.
+     */
+    private fun verticalRuns(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, ruby: Boolean, rows: Int): Pair<List<VerticalRun>, Set<Int>> {
         val longest = Speech.longestName(rows.toFloat(), nameGap)
         val names = Speech.columns(speakers.take(paragraphs.size), longest) { it.length * nameRatio }
-        val runs = paragraphs.flatMapIndexed { p, words ->
+        val named = mutableSetOf<Int>()
+        var count = 0
+        return paragraphs.flatMapIndexed { p, words ->
             var start = true
             val length = words.sumOf { word -> word.ruby.sumOf { part -> part.base.codePoints().toArray().count { !Character.isWhitespace(it) } } }
             words.flatMap { word ->
@@ -250,6 +333,8 @@ class StoryLayoutTest {
                         // A long name has a column of its own only when its quote runs past the first column (#1752).
                         val apart = n != null && n > longest && indent != null && length > rows - indent
                         // A name too long to set the run by has a column of its own, its quote set as speech in the next (#1752).
+                        if (start && indent != null && !apart) named += count
+                        count++
                         (
                             if (indent == null) VerticalRun(piece, start)
                             else if (apart) VerticalRun(piece, start, indent = 1, wrapIndent = 2, apart = true)
@@ -258,22 +343,25 @@ class StoryLayoutTest {
                     }
                 }
             }
-        }
-        val placed = VerticalText.place(runs, rows)
-        for ((n, phone) in phones.withIndex()) {
-            val perPage = ((phone - 2 * pagePadding + gap) / (cell + rubyCell + gap)).toInt().coerceAtLeast(1)
-            val spots = VerticalText.paginate(runs, placed, perPage)
-            // Pages move whole columns, so what starts a column is the same at every width: checked at the first.
-            if (n == 0) {
-                val firstInColumn = spots.indices.groupBy { spots[it].col }.mapValues { (_, ks) -> ks.minBy { spots[it].row } }
-                for ((col, k) in firstInColumn) {
-                    if (!runs[k].paragraphStart && starts(runs[k].chars.first())) {
-                        val page = col / perPage
-                        return (if (col % perPage == 0) "page ${page + 1}" else "a column") + " starts with ${runs[k].chars.joinToString("")}"
-                    }
-                }
-            }
-            verticalEnd(runs, spots, perPage)?.let { return "$it, ${phone.toInt()} dp wide" }
+        } to named
+    }
+
+    /** [VerticalText.placeNamed] on a chapter's runs, with the share of a cell a page [height] tall has below a column's spare cell. */
+    private fun placed(set: Pair<List<VerticalRun>, Set<Int>>, rows: Int, cell: Float, height: Float) =
+        VerticalText.placeNamed(set.first, rows, foot = (height + pagePadding) / cell - (rows + 1)) { it in set.second }
+
+    /**
+     * A column of only opening brackets, 「『, the rest of its paragraph moved on to the next column: beside a
+     * speaker's name it reads as the name with a stray bracket, and elsewhere as an empty quote (#1848).
+     */
+    private fun lone(runs: List<VerticalRun>, spots: List<VerticalSpot>): String? {
+        var k = 0
+        while (k < runs.size) {
+            var end = k + 1
+            while (end < runs.size && !runs[end].paragraphStart) end++
+            val columns = (k until end).groupBy { spots[it].col }.values.map { ks -> ks.joinToString("") { runs[it].chars.joinToString("") } }
+            columns.firstOrNull { column -> column.all { it.toString() in Kinsoku.OPENING } }?.let { return "a column holds only $it: " + columns.joinToString(" / ") }
+            k = end
         }
         return null
     }
