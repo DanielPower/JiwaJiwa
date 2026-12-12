@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -86,10 +87,14 @@ class ReminderPickerTest {
     }
 
     @Test
-    fun `the time shown is announced as it changes`() {
+    fun `the time shown is announced after a chip, but not after a stepper, which says it itself`() {
         open(start = 7 * 60 + 10, h24 = false)
-        val live = compose.onNodeWithText("7:10 AM").fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
-        assertTrue(live != null)
+        fun live(time: String) = compose.onNodeWithText(time).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion) != null
+        assertTrue(live("7:10 AM"))
+        compose.onNodeWithContentDescription("5 minutes later").performScrollTo().performClick()
+        assertFalse(live("7:15 AM"))
+        tap("PM")
+        assertTrue(live("7:15 PM"))
     }
 
     @Test

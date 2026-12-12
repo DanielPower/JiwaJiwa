@@ -118,6 +118,10 @@ private fun ReminderTimeDialog(start: Int, h24: Boolean, onCancel: () -> Unit, o
 @Composable
 internal fun ReminderTimePicker(start: Int, h24: Boolean, onCancel: () -> Unit, onSet: (Int) -> Unit) {
     var minute by rememberSaveable { mutableStateOf(Math.floorMod(start, ReminderClock.DAY)) }
+    // A stepper says the whole time itself, so the large time is announced only after a chip, or TalkBack said it twice.
+    var stepped by remember { mutableStateOf(false) }
+    val pick = { to: Int -> stepped = false; minute = to }
+    val step = { to: Int -> stepped = true; minute = to }
     val shown = reminderTime(minute, h24)
     val scroll = rememberScrollState()
     Column(Modifier.semantics { paneTitle = "Reminder time" }) {
@@ -137,7 +141,7 @@ internal fun ReminderTimePicker(start: Int, h24: Boolean, onCancel: () -> Unit, 
             )
             Text(
                 shown,
-                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                modifier = Modifier.fillMaxWidth().semantics { if (!stepped) liveRegion = LiveRegionMode.Polite },
                 textAlign = TextAlign.Center,
                 fontFamily = Gothic,
                 fontWeight = FontWeight.Bold,
@@ -150,7 +154,7 @@ internal fun ReminderTimePicker(start: Int, h24: Boolean, onCancel: () -> Unit, 
             ) {
                 ReminderClock.PRESETS.forEach { preset ->
                     Box(Modifier.wholeAtFold()) {
-                        WashiChip(selected = preset == minute, onClick = { minute = preset }, label = reminderTime(preset, h24))
+                        WashiChip(selected = preset == minute, onClick = { pick(preset) }, label = reminderTime(preset, h24))
                     }
                 }
             }
@@ -161,7 +165,7 @@ internal fun ReminderTimePicker(start: Int, h24: Boolean, onCancel: () -> Unit, 
                     "An hour earlier",
                     "An hour later",
                     said = shown,
-                ) { minute = ReminderClock.stepHour(minute, it) }
+                ) { step(ReminderClock.stepHour(minute, it)) }
             }
             Box(Modifier.wholeAtFold()) {
                 Stepper(
@@ -170,7 +174,7 @@ internal fun ReminderTimePicker(start: Int, h24: Boolean, onCancel: () -> Unit, 
                     "${ReminderClock.MINUTE_STEP} minutes earlier",
                     "${ReminderClock.MINUTE_STEP} minutes later",
                     said = shown,
-                ) { minute = ReminderClock.stepMinutes(minute, it) }
+                ) { step(ReminderClock.stepMinutes(minute, it)) }
             }
             if (!h24) {
                 Row(
@@ -179,8 +183,8 @@ internal fun ReminderTimePicker(start: Int, h24: Boolean, onCancel: () -> Unit, 
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val pm = ReminderClock.isPm(minute)
-                    WashiChip(selected = !pm, onClick = { minute = ReminderClock.withPm(minute, false) }, label = "AM")
-                    WashiChip(selected = pm, onClick = { minute = ReminderClock.withPm(minute, true) }, label = "PM")
+                    WashiChip(selected = !pm, onClick = { pick(ReminderClock.withPm(minute, false)) }, label = "AM")
+                    WashiChip(selected = pm, onClick = { pick(ReminderClock.withPm(minute, true)) }, label = "PM")
                 }
             }
         }
