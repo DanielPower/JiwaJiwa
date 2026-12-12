@@ -23,6 +23,16 @@ class PastLimitTest {
     }
 
     @Test
+    fun `with learning cards still to come back, it counts the cards its sitting asks (#1942)`() {
+        // Day 60 of JWJ Returning Student's replay: 6 learning cards later today and 15 past a limit of 50. Home said 15,
+        // the sitting asked 21.
+        val day60 = done.copy(reviewsAhead = 6, reviewsOverLimit = 15, overLimitMinutes = 4)
+        assertEquals(21, day60.pastLimitCards)
+        assertEquals("Keep reviewing · 21 cards, 15 past today's limit · About 4 minutes", day60.pastLimitLabel)
+        assertEquals("Keep reviewing · 21 cards, 15 past today's limit · About 4 minutes", day60.copy(minutesToday = 25.0).wayOn().pastLimit)
+    }
+
+    @Test
     fun `it isn't offered while any of today's share is due, nor with none past the limit`() {
         assertNull(done.pastLimitLabel)
         assertNull(done.copy(reviewsDue = 5, reviewsOverLimit = 24).pastLimitLabel)

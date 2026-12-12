@@ -455,7 +455,8 @@ class Repository internal constructor(
             aheadLater = comingDue(now).later,
             // Reviews past today's limit, named apart where a line says what waits (#1826).
             reviewsOverLimit = queue.later,
-            overLimitMinutes = sitting.minutes(null, queue.later),
+            // Timed with the learning cards that sitting takes as well (#1942).
+            overLimitMinutes = sitting.minutes(null, queue.later, steps),
         )
     }
 
