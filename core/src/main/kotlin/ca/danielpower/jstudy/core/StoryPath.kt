@@ -996,7 +996,7 @@ object StoryPath {
      * What opens [gaps], a story's locked chapters, in a few words: the main thing missing. Grammar comes
      * first where it's what locks a chapter ([StepGap.grammarLocked]), since no words open it without it:
      * for the first such chapter, the lessons it waits on ([waits]), [lessons] giving that chapter's
-     * locking topics ([StepGap.locking]) by its index in [gaps], each as its title and, when an open
+     * locking topics ([StepGap.locking]) by its index in [gaps], each as its [topicLabel] and, when an open
      * chapter brings it in, that chapter in short ("Arrival 7"). Each chapter names its own, so a later
      * one's lesson is never put on the first. Else how many more of their words to learn, the most any
      * of them needs. Null when neither says.
@@ -1007,7 +1007,7 @@ object StoryPath {
             val named = lessons(locked)
             val phrase = when (val w = gaps[locked].waits(named.map { it.first })) {
                 is Waits.Gate -> "at $GATE common words"
-                is Waits.One -> "after the ${w.topic} lesson" + named.first().second?.let { " ($it)" }.orEmpty()
+                is Waits.One -> "after the ${w.topic} lesson" + named.first().second?.let { " in $it" }.orEmpty()
                 is Waits.Either -> "after the ${w.a} or ${w.b} lesson"
                 is Waits.Some -> "after ${w.needed} of ${w.of} lessons"
                 null -> null

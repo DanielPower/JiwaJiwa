@@ -95,6 +95,7 @@ import ca.danielpower.jstudy.data.pastFoundation
 import ca.danielpower.jstudy.data.partWay
 import ca.danielpower.jstudy.core.branchStatus
 import ca.danielpower.jstudy.core.startReason
+import ca.danielpower.jstudy.core.topicLabel
 import ca.danielpower.jstudy.core.easyRead
 import ca.danielpower.jstudy.core.newLabel
 import ca.danielpower.jstudy.core.nowIn
@@ -934,7 +935,7 @@ internal fun PathRow(
                                     // Each its own: a later chapter's lesson may be one the first brings in itself.
                                     run[i].missingTopics.map { (topic, taught) ->
                                         // Short: "Arrival 7", or a one-chapter story's title.
-                                        topic.title to taught?.let { (s, c) -> if (s.single) s.title else "${s.title} ${c.number}" }
+                                        topicLabel(topic) to taught?.let { (s, c) -> if (s.single) s.title else "${s.title} ${c.number}" }
                                     }
                                 } ?: "as you learn"
                                 "Chapter ${run.first().chapter.number} opens $after"
