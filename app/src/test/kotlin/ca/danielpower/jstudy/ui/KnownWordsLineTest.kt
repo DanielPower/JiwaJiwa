@@ -41,6 +41,12 @@ class KnownWordsLineTest {
         assertEquals("To end the day", reviewsTag(reviewed, nextWouldPass = false, null))
         assertEquals("4 new words today", reviewsTag(reviewed, nextWouldPass = true, StopReason.NEW_WORDS))
         assertEquals("4 new words today", reviewsTag(reviewed.copy(readToday = false), nextWouldPass = false, null))
+        // With no chapter to stop before, the reason is the day's own (Pace.today), at the day's new words too (#1927):
+        // Home had said "That's today's new words" where every other screen said a full day's study.
+        val atLimit = reviewed.copy(newToday = 20)
+        assertEquals(StopReason.REVIEWS, atLimit.today(0).reason)
+        assertEquals("A full day's study", reviewsLine(atLimit, nextWouldPass = false, null))
+        assertEquals("To end the day", reviewsTag(atLimit, nextWouldPass = false, null))
         // The new-word stop keeps its own lines.
         assertEquals("The next chapter would take you past today's new words", reviewsLine(reviewed.copy(newToday = 18), nextWouldPass = true, StopReason.NEW_WORDS))
         assertEquals("20 new words, every review done.", doneLine(Pace(20, 20, 0, 20, minutesToday = 21.0, readToday = true), StopReason.NEW_WORDS))
@@ -51,9 +57,11 @@ class KnownWordsLineTest {
     fun `with no chapter to stop before, Home's reviews line names the reviews that took the day, else the new words`() {
         // #1666: reviews leading with no chapter left to offer carry no stop reason; the line still names what filled the day.
         assertEquals("A full day's study", reviewsLine(Pace(4, 20, 3, 20, minutesToday = 21.0, readToday = true), nextWouldPass = false, null))
-        assertEquals("That's today's new words", reviewsLine(Pace(20, 20, 3, 20, minutesToday = 21.0, readToday = true), nextWouldPass = false, null))
-        // At the limit the new words win over the reviews unless the stop says reviews (#1649).
+        // At the limit too, as the day's own reason (Pace.today) is the day's time, which every other screen gives (#1927).
+        assertEquals("A full day's study", reviewsLine(Pace(20, 20, 3, 20, minutesToday = 21.0, readToday = true), nextWouldPass = false, null))
         assertEquals("A full day's study", reviewsLine(Pace(20, 20, 3, 20, minutesToday = 21.0, readToday = true), nextWouldPass = false, StopReason.REVIEWS))
+        // The new words, when they're what stopped the day.
+        assertEquals("That's today's new words", reviewsLine(Pace(20, 20, 3, 20, readToday = true), nextWouldPass = false, StopReason.NEW_WORDS))
     }
 }
 
