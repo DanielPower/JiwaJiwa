@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import ca.danielpower.jstudy.core.WayOn
 import ca.danielpower.jstudy.core.KEEP_REVIEWING
 import android.content.Context
 import android.graphics.Bitmap
@@ -103,7 +104,7 @@ class DayEndScreenTest {
 
     @Test
     fun `the done screen a sitting of a hundred answers ended on before`() {
-        draw { DoneScreen(summary(110, 93), moreProduction = false, firstKnown = null, onStudyMore = {}, onHome = {}) }
+        draw { DoneScreen(summary(110, 93), moreProduction = false, firstKnown = null, onStudyMore = {}, onHome = {}, wayOn = WayOn.None) }
         assertTrue(read(compose.onRoot().fetchSemanticsNode()).contains("Done for today"))
         save("before-1.0")
     }

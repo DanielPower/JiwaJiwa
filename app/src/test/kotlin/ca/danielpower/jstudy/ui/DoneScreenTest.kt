@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.onRoot
+import ca.danielpower.jstudy.core.WayOn
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.data.Summary
 import org.junit.Assert.assertEquals
@@ -32,7 +33,7 @@ class DoneScreenTest {
 
     @Test
     fun `the first words known come right under the title, read as written`() {
-        compose.setContent { WithDefaultFonts { DoneScreen(summary, false, line, {}, {}) } }
+        compose.setContent { WithDefaultFonts { DoneScreen(summary, false, line, {}, {}, wayOn = WayOn.None) } }
 
         val texts = read(compose.onRoot().fetchSemanticsNode())
         assertEquals(

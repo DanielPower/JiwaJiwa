@@ -105,6 +105,7 @@ import ca.danielpower.jstudy.core.FuriganaMode
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.core.Pace
+import ca.danielpower.jstudy.core.WayOn
 import ca.danielpower.jstudy.data.FuriganaSegment
 import ca.danielpower.jstudy.data.StudyAheadOffer
 import ca.danielpower.jstudy.data.Summary
@@ -177,7 +178,7 @@ fun App(vm: AppViewModel, screen: Screen) {
                     is Screen.Done -> DoneScreen(
                         screen.summary, screen.moreProduction, screen.firstKnown, vm::studyMore, vm::goHome, screen.carriedOver,
                         readOn = screen.readOn, onRead = { screen.readOn?.let { vm.openStory(it.story.id) } }, left = screen.left,
-                        pastLimit = screen.pastLimit, onPastLimit = vm::reviewPastLimit,
+                        wayOn = screen.wayOn, onPastLimit = vm::reviewPastLimit,
                     )
                     is Screen.DayEnd -> DayEndScreen(screen, vm::keepReviewing, vm::goHome, if (screen.canUndo) vm::undoLast else null)
                     is Screen.Settings -> SettingsScreen(
@@ -399,13 +400,27 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
                 ) {
                     Text(reviewTabDoneButton(waiting?.item?.let(::shortName), readOn?.let(::storyChapter)), fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 }
-                val pastLimit = pace.pastLimitLabel
-                if (pastLimit != null) PastLimit(pastLimit, vm::reviewPastLimit)
-                else summary.studyAhead?.takeIf { it.cards > 0 }?.let { offer -> StudyAhead(offer, summary.daysAhead, vm::studyMore) }
+                WayOnButton(reviewTabWayOn(pace, summary), summary, summary.studyAhead, vm::reviewPastLimit, vm::studyMore)
             }
         }
     }
 }
+
+/**
+ * The Review tab's and a done screen's optional way on, as [Pace.wayOn] chose it ([reviewTabWayOn]): the reviews past
+ * today's limit, or Study ahead with [offer], or nothing (#1896, #1926).
+ */
+@Composable
+private fun WayOnButton(way: WayOn, summary: Summary, offer: StudyAheadOffer?, onPastLimit: () -> Unit, onStudyAhead: () -> Unit) {
+    when (way) {
+        is WayOn.PastLimit -> PastLimit(way.label, onPastLimit)
+        WayOn.StudyAhead -> offer?.let { StudyAhead(it, summary.daysAhead, onStudyAhead) }
+        WayOn.None -> Unit
+    }
+}
+
+/** The way on the Review tab and a sitting's done screen offer once today's cards are done ([Pace.wayOn], #1926). */
+internal fun reviewTabWayOn(pace: Pace, summary: Summary): WayOn = pace.wayOn(summary.studyAhead?.cards ?: 0)
 
 /** The Review tab's filled button into kana or cards, for tests: past the day's time it isn't there for cards (#1761). */
 internal const val REVIEW_TAB_MAIN = "review-tab-main"
@@ -1352,8 +1367,8 @@ internal fun DoneScreen(
     onRead: () -> Unit = {},
     /** What's left ([Pace.leftLine]), closed with a full stop. */
     left: String? = null,
-    /** Keep reviewing past today's limit ([Pace.pastLimitLabel], #1896), in place of Study ahead. */
-    pastLimit: String? = null,
+    /** Keep reviewing past today's limit or Study ahead ([Pace.wayOn], #1896, #1926). */
+    wayOn: WayOn,
     onPastLimit: () -> Unit = {},
 ) {
     Column(
@@ -1406,8 +1421,7 @@ internal fun DoneScreen(
         }
         // Sized and optional, as on the Review tab (#1851); with nothing to pull in, not offered.
         // The reviews past today's limit come before any of tomorrow's (#1896).
-        if (pastLimit != null) PastLimit(pastLimit, onPastLimit)
-        else summary.studyAhead?.takeIf { it.cards > 0 }?.let { StudyAhead(it.copy(production = moreProduction), summary.daysAhead, onStudyMore) }
+        WayOnButton(wayOn, summary, summary.studyAhead?.copy(production = moreProduction), onPastLimit, onStudyMore)
         if (readOn != null) {
             TextButton(onClick = onHome) { Text("Home", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }

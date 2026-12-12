@@ -269,7 +269,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 else EndReview(review, vm, main = false)
             }
             // With today's share done, the reviews past today's limit, a quiet link as reviews at the stop are (#1896).
-            pace?.pastLimitLabel?.takeIf { review == null }?.let { EndLink(it, Modifier.align(Alignment.CenterHorizontally), vm::reviewPastLimit) }
+            endPastLimit(pace, review != null)?.let { EndLink(it, Modifier.align(Alignment.CenterHorizontally), vm::reviewPastLimit) }
             // Home's pick past the limit, something with nothing new, and any new story this one opened. With the
             // easy read on its button, that's the one offer of it.
             for (link in listOfNotNull(nextStep?.nothingNew.takeIf { easy == null }, nextStep?.branch?.takeIf { it.storyId != easy?.storyId })) {
@@ -822,3 +822,9 @@ internal fun knewSaid(knew: Boolean, wasKnown: Boolean): String? = when {
 
 /** [text] ending as a sentence: a full stop unless it already ends in punctuation ("Which way?"). */
 internal fun sentence(text: String) = if (text.lastOrNull()?.let { it in ".?!…。？！" } == true) text else "$text."
+
+/**
+ * The finish page's quiet link to the reviews past today's limit ([Pace.wayOn], #1896, #1926), with no other way into
+ * reviews on the page ([reviewing]). It never offers Study ahead.
+ */
+internal fun endPastLimit(pace: Pace?, reviewing: Boolean): String? = pace?.wayOn()?.pastLimit?.takeIf { !reviewing }

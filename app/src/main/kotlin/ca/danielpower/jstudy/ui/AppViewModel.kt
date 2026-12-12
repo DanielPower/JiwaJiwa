@@ -490,7 +490,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                     summary, repo.studyMoreAddsProduction(now()), s.leftForLater, repo.takeFirstKnownLine(now()), pace.sittingEnds,
                     readOn = chapterOnOffer(now(), summary, pace),
                     left = reviewTabLeftLine(pace),
-                    pastLimit = pace.pastLimitLabel,
+                    wayOn = reviewTabWayOn(pace, summary),
                 )
             }
             return
