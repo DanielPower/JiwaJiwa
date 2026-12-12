@@ -28,6 +28,14 @@ class StudyMoreProductionTest {
         return store.transaction { db -> store.insertNewCard(db, wordId, Direction.PRODUCTION, 0, dueAt = clock.startOf(clock.dayOf(now) + daysOn)) }
     }
 
+    /** An English → Japanese card answered long ago and not due for months: the learner has met these cards (W6). */
+    private fun metOne() = store.transaction { db ->
+        db.execSQL(
+            "INSERT INTO card (word_id, direction, state, stability, difficulty, due_at, last_review_at, reps, lapses, start_source, sort_key) " +
+                "VALUES (99, ${Direction.PRODUCTION.value}, 2, 30, 5, ${now + 400 * day}, ${now - day}, 3, 0, 0, 0)",
+        )
+    }
+
     @Test
     fun noneAreNamedWhenNoneAreWaiting() {
         assertFalse(repo.studyMoreAddsProduction(now))
@@ -35,6 +43,7 @@ class StudyMoreProductionTest {
 
     @Test
     fun aCardUnlockedTodayIsWaitingAndStudyMoreBringsItIn() {
+        metOne()
         production(7, daysOn = 1)
         assertEquals(0, repo.cardsDue(now))
         assertTrue(repo.studyMoreAddsProduction(now))
@@ -46,11 +55,19 @@ class StudyMoreProductionTest {
 
     @Test
     fun aCardOneStudyMoreWouldNotReachIsNotNamed() {
+        metOne()
         production(7, daysOn = 2)
         assertFalse(repo.studyMoreAddsProduction(now))
         // After one Study more, the next would reach it.
         repo.studyMore(now)
         assertTrue(repo.studyMoreAddsProduction(now))
+    }
+
+    @Test
+    fun noneAreNamedToALearnerWhoHasNotMetOne() {
+        production(7, daysOn = 1)
+        assertFalse(repo.studyMoreAddsProduction(now))
+        assertEquals(StudyAheadOffer(1, false), repo.summary(now).studyAhead)
     }
 
     @Test
@@ -62,6 +79,7 @@ class StudyMoreProductionTest {
 
     @Test
     fun theTabSaysHowManyCardsStudyingAheadPullsIn() {
+        metOne()
         // Nothing due and nothing to pull in: no offer of any size.
         assertEquals(StudyAheadOffer(0, false), repo.summary(now).studyAhead)
         production(7, daysOn = 1)

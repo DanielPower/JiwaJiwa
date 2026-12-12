@@ -673,10 +673,13 @@ class Repository internal constructor(
     }
 
     /** Whether one more "Study more" would leave any English → Japanese cards to review. */
-    fun studyMoreAddsProduction(now: Long): Boolean = studyAheadQueue(now).newCards > 0 && hasProductionCard()
+    fun studyMoreAddsProduction(now: Long): Boolean = studyAheadQueue(now).newCards > 0 && hasMetProduction()
 
-    /** Whether any English → Japanese card is unlocked: before one is, the study-ahead line doesn't mention them (newcomer pass 2, W6). */
-    private fun hasProductionCard(): Boolean = store.count("SELECT COUNT(*) FROM card WHERE direction = ?", Direction.PRODUCTION.value) > 0
+    /**
+     * Whether an English → Japanese card has been answered: until one has, the study-ahead line doesn't mention them,
+     * as a learner who hasn't met one reads "with any English → Japanese cards waiting" as noise (newcomer pass 2, W6).
+     */
+    private fun hasMetProduction(): Boolean = store.count("SELECT COUNT(*) FROM card WHERE direction = ? AND reps > 0", Direction.PRODUCTION.value) > 0
 
     /** The queue one more "Study more" would leave: only unlocked production cards are new in reviews. */
     private fun studyAheadQueue(now: Long, settings: StudySettings = settings(), clock: StudyClock = clock(settings)): Queue =
@@ -2150,7 +2153,7 @@ class Repository internal constructor(
             homeNext = home?.next,
             warmUpRow = home?.next?.let(::warmUpRow) ?: 0,
             // Asked only with nothing left today, the one time the tab offers it (#1851).
-            studyAhead = if (queue.total == 0) studyAheadQueue(now, settings, clock).let { StudyAheadOffer(it.total, it.newCards > 0 && hasProductionCard()) } else null,
+            studyAhead = if (queue.total == 0) studyAheadQueue(now, settings, clock).let { StudyAheadOffer(it.total, it.newCards > 0 && hasMetProduction()) } else null,
         )
     }
 
