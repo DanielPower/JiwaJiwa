@@ -15,7 +15,7 @@
     [["田中|「このゲームには、まだ問題が多いです。」", "\"This game still has a lot of problems.\""], ["田中|「毎日、一緒に見ましょう。」", "\"Let's look for them together, every day.\""]],
     [["夜だ。", "Night."], ["ケンタ|「田中さん、まだ仕事ですか？」", "\"Tanaka-san, are you still working?\""]],
     [["田中|「はい。でも、ケンタさんは帰ってもいいですよ。」", "\"Yes. But you can go home, Kenta.\""]],
-    [["ケンタ|「僕も、もうちょっとやりたいです。」", "\"I'd like to do a little more too.\""], ["田中|「じゃあ、もうちょっと頑張りましょうか。」", "\"Then shall we keep at it a little longer?\""]],
+    [["ケンタ|「僕も、もうちょっとやりたいです。」", "\"I'd like to do a little more too.\""], ["田中|「じゃあ、もうちょっとだけ頑張りましょうか。」", "\"Then shall we keep at it just a little longer?\""]],
     [["ケンタと田中さんは、もうちょっと仕事をした。", "Kenta and Tanaka worked a little longer."]],
     [["田中|「じゃあ、また明日。」", "\"See you tomorrow, then.\""], ["ケンタ|「また明日！」", "\"See you tomorrow!\""]]
   ]
