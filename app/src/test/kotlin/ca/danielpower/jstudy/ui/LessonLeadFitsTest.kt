@@ -81,7 +81,7 @@ class LessonLeadFitsTest {
     }
 
     @Test
-    fun `at text size 2 every lesson's first sentence shows on the first screen, but one that is the whole summary`() {
+    fun `at text size 2 every lesson's first sentence shows on the first screen`() {
         val places = measure(2f)
         val misses = places.filter { it.sentenceBottom > it.fold }
         assertEquals("first sentences under the fold", ONE_LONG_SENTENCE, misses.map { it.id }.toSet())
@@ -216,10 +216,10 @@ class LessonLeadFitsTest {
         const val FIRST_LINES = 150f
 
         /**
-         * A lesson whose summary is one long sentence, taller at 2.0 than the room under the pane: ～始める / ～続ける /
-         * ～終わる. Splitting its summary is the lesson text's call, not the layout's.
+         * Lessons whose summary is one long sentence, taller at 2.0 than the room under the pane, which must still show
+         * their first lines. None since the empty pane became a strip (#1832): ～始める / ～続ける / ～終わる's fits now.
          */
-        val ONE_LONG_SENTENCE = setOf("hajimeru")
+        val ONE_LONG_SENTENCE = emptySet<String>()
         val ABBREVIATIONS = setOf("e.g.", "i.e.", "etc.")
     }
 }
