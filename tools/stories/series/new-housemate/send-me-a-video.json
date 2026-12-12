@@ -1,0 +1,18 @@
+{
+  "title": "Send me a video",
+  "plot": "Alex asks how Sora and Kenta are doing, and hears that Yuki is going to sing.",
+  "split_from": "a-call-from-canada",
+  "senses": {"緊張する": 4},
+  "paragraphs": [
+    [["アレックス|「ソラは、バイト、してる？」", "\"Sora, got a part-time job?\""], ["ソラ|「まだ。大学が、忙しいから。」", "\"Not yet. University keeps me busy.\""]],
+    [["アレックス|「ケンタは？仕事、どう？」", "\"And you, Kenta? How's work?\""], ["ケンタ|「忙しい…疲れた…」", "\"Busy… tired…\""], ["アレックス|「ケンタ、頑張って！」", "\"Hang in there, Kenta!\""]],
+    [["ケンタ|「アレックス、ユキがね、夏に歌うんだ。」", "\"Alex, guess what. Yuki's singing this summer.\""]],
+    [["アレックス|「ユキが歌う！？本当に？」", "\"Yuki's singing?! Really?\""], ["ユキ|「…ソラが、私の名前を書いたの。」", "\"…Sora put my name down.\""]],
+    [["アレックス|「俺がいたときは、歌わなかったよね。」", "\"When I was there, you never sang.\""], ["ユキ|「…うん。」", "\"…No.\""]],
+    [["アレックス|「ソラ、ありがとう！」", "\"Sora, thank you!\""], ["ソラ|「えーと…」", "\"Um…\""]],
+    [["アレックス|「ユキの歌、俺も聞きたい。動画、送って！」", "\"I want to hear Yuki sing too. Send me a video!\""], ["ユキ|「無理！」", "\"No way!\""]],
+    [["アレックス|「ユキ、もう緊張してる？」", "\"Yuki, nervous already?\""], ["ユキ|「…まだ、夏じゃないよ。」", "\"…It isn't summer yet.\""]],
+    [["アレックス|「ユキ、頑張って！」", "\"Yuki, good luck!\""], ["ユキ|「…頑張る。」", "\"…I'll do my best.\""]],
+    [["ユキ|「アレックス、元気だったね。」", "\"Alex sounded good.\""], ["ソラ|「アレックスさん、いい人だね。」", "\"Alex seems like a nice guy.\""], ["ユキ|「…うん。」", "\"…Yeah.\""]]
+  ]
+}

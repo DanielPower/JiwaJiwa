@@ -1,7 +1,6 @@
 {
   "title": "A call from Canada",
-  "plot": "Alex calls from Canada, meets Sora, and hears that Yuki is going to sing.",
-  "senses": {"緊張する": 4},
+  "plot": "Alex calls from Canada, meets Sora on the screen, and misses the manager's ramen.",
   "paragraphs": [
     [["夜だ。", "Night."], ["ケンタさんに、電話だ。", "A call for Kenta."]],
     [["ケンタ|「アレックスだ！」", "\"It's Alex!\""]],
@@ -11,16 +10,6 @@
     [["ソラ|「ソラです！よろしくお願いします！」", "\"I'm Sora! Nice to meet you!\""], ["アレックス|「よろしく！俺の部屋、どう？」", "\"Nice to meet you! How's my room?\""]],
     [["ソラ|「いい部屋です。…あ、いい部屋だよ。」", "\"It's a nice room. …Oh, I mean, nice room.\""], ["アレックス|「でも、ユキのベースは、うるさいでしょ？」", "\"But Yuki's bass is loud, right?\""], ["ソラ|「うるさい！」", "\"So loud!\""]],
     [["ユキ|「もう…」", "\"Come on…\"", {"senses": {"もう": 4}}]],
-    [["アレックス|「カナダは、今、朝だよ。まだ寒い。」", "\"It's morning here in Canada. Still cold.\""], ["アレックス|「店長のラーメン、食べに行きたい！」", "\"I want to go eat the manager's ramen!\""], ["アレックス|「日本のコンビニにも、行きたい…」", "\"And a Japanese konbini, too…\""]],
-    [["アレックス|「ソラは、バイト、してる？」", "\"Sora, got a part-time job?\""], ["ソラ|「まだ。大学が、忙しいから。」", "\"Not yet. University keeps me busy.\""]],
-    [["アレックス|「ケンタは？仕事、どう？」", "\"And you, Kenta? How's work?\""], ["ケンタ|「忙しい…疲れた…」", "\"Busy… tired…\""], ["アレックス|「ケンタ、頑張って！」", "\"Hang in there, Kenta!\""]],
-    [["ケンタ|「アレックス、ユキがね、夏に歌うんだ。」", "\"Alex, guess what. Yuki's singing this summer.\""]],
-    [["アレックス|「ユキが歌う！？本当に？」", "\"Yuki's singing?! Really?\""], ["ユキ|「…ソラが、私の名前を書いたの。」", "\"…Sora put my name down.\""]],
-    [["アレックス|「俺がいたときは、歌わなかったよね。」", "\"When I was there, you never sang.\""], ["ユキ|「…うん。」", "\"…No.\""]],
-    [["アレックス|「ソラ、ありがとう！」", "\"Sora, thank you!\""], ["ソラ|「えーと…」", "\"Um…\""]],
-    [["アレックス|「ユキの歌、俺も聞きたい。動画、送って！」", "\"I want to hear Yuki sing too. Send me a video!\""], ["ユキ|「無理！」", "\"No way!\""]],
-    [["アレックス|「ユキ、もう緊張してる？」", "\"Yuki, nervous already?\""], ["ユキ|「…まだ、夏じゃないよ。」", "\"…It isn't summer yet.\""]],
-    [["アレックス|「ユキ、頑張って！」", "\"Yuki, good luck!\""], ["ユキ|「…頑張る。」", "\"…I'll do my best.\""]],
-    [["ユキ|「アレックス、元気だったね。」", "\"Alex sounded good.\""], ["ソラ|「アレックスさん、いい人だね。」", "\"Alex seems like a nice guy.\""], ["ユキ|「…うん。」", "\"…Yeah.\""]]
+    [["アレックス|「カナダは、今、朝だよ。まだ寒い。」", "\"It's morning here in Canada. Still cold.\""], ["アレックス|「店長のラーメン、食べに行きたい！」", "\"I want to go eat the manager's ramen!\""], ["アレックス|「日本のコンビニにも、行きたい…」", "\"And a Japanese konbini, too…\""]]
   ]
 }
