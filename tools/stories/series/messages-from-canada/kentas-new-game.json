@@ -1,0 +1,23 @@
+{
+  "title": "Kenta's new game",
+  "plot": "Yuki complains about the noise, Kenta's company has a new game coming out with his name in it, and the two remember last winter's promise to keep playing together.",
+  "senses": {"起きる": 2},
+  "split_from": "morning-game",
+  "paragraphs": [
+    [["ユキ|「ケンタ、ソラ、うるさい。」", "\"Kenta, Sora, you're too loud.\""]],
+    [["ソラ|「ユキさん、起きてた！？ごめん！」", "\"Yuki, you're awake?! Sorry!\""], ["ユキ|「この家は、全部聞こえる。」", "\"You can hear everything in this house.\""]],
+    [["アレックス|「ユキも、遊ぼう！」", "\"Yuki, come and play!\""], ["ユキ|「…寝る。」", "\"…I'm going to sleep.\""]],
+    [["ケンタ|「アレックス、俺の会社の新しいゲーム、春に出る。」", "\"Alex, my company's new game comes out in spring.\""]],
+    [["アレックス|「おめでとう！ケンタの名前も、出る？」", "\"Congratulations! Is your name in it?\""]],
+    [["ケンタ|「…出る。最後に、ちょっとだけ。」", "\"…It is. Just a little, at the end.\""]],
+    [["アレックス|「すごい！そのゲーム、やってみたい！カナダで買える？」", "\"Amazing! I want to try that game! Can I get it in Canada?\""]],
+    [["ケンタ|「買える。」", "\"You can.\""], ["ソラ|「僕も、欲しい！」", "\"I want it too!\""]],
+    [["アレックス|「去年の冬、ケンタは、『来年も一緒にゲーム』って言ったね。」", "\"Last winter, you said 'Games together next year, too.'\""]],
+    [["ケンタ|「…言った。」", "\"…I did.\""]],
+    [["アレックス|「カナダから、できた！」", "\"And we did it, from Canada!\""]],
+    [["ケンタ|「…うん。」", "\"…Yeah.\""], ["ケンタ|「でも、隣の部屋のほうが、いい。」", "\"But next door was better.\""]],
+    [["アレックス|「…うん。」", "\"…Yeah.\""]],
+    [["カナダの朝が、終わった。", "Morning in Canada was over."], ["東京は、もう寝る時間だ。", "In Tokyo, it was time for bed."]],
+    [["ケンタ|「また遊ぼう。」", "\"Let's play again.\""], ["アレックス|「また週末！」", "\"Next weekend!\""]]
+  ]
+}

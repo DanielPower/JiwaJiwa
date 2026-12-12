@@ -1,0 +1,28 @@
+{
+  "title": "Reading Miho's manga",
+  "plot": "Alex reads Miho's manga that night, knows every face in the band, cries a little at the last page, and works out who her next one is about.",
+  "split_from": "mihos-news",
+  "paragraphs": [
+    [["店の仕事が終わって、家で、ミホのマンガを読んだ。", "When my shift was over, I read Miho's manga at home."]],
+    [["ベースを弾いて、歌う主人公。", "A heroine who sings and plays bass."], ["うるさいドラムの人と、静かなギターの人。", "A loud drummer, a quiet guitarist."]],
+    [["そして、夏の祭りのステージ。", "And a stage at a summer festival."]],
+    [["アレックス|「ミホさん、この主人公、ユキだね。」", "\"Miho, this heroine is Yuki, right?\""]],
+    [["ユキ|「違う。」", "\"No.\""], ["ミホ|「違う！」", "\"No!\""]],
+    [["ソラ|「ユキさんだよ。」", "\"It's Yuki.\""], ["ケンタ|「ユキだ。」", "\"It's Yuki.\""]],
+    [["アレックス|「このドラムの人は、ダイチだね。汗が、すごい。」", "\"And the drummer's Daichi. Look at all that sweat.\"", {"senses": {"すごい": 1}}]],
+    [["ソラ|「ダイチさん、『俺の汗が、雑誌に出た！』って、すごく元気だったよ。」", "\"Daichi was so pumped. 'My sweat's in a magazine!'\"", {"senses": {"元気": 1}}]],
+    [["アレックス|「最後のページで、ちょっと泣いた。」", "\"I cried a bit at the last page.\""]],
+    [["ミホ|「アレックスさんも！？」", "\"You too, Alex?!\""]],
+    [["アレックス|「母にも、見せた。」", "\"I showed my mom, too.\""], ["アレックス|「母は、『絵が、きれい』って。」", "\"She says the art's beautiful.\""]],
+    [["ミホ|「お母さんに、『ありがとう』って言って！」", "\"Tell your mom thank you!\""]],
+    [["アレックス|「ミホさん、次のマンガは？」", "\"Miho, what's your next manga?\""]],
+    [["ミホ|「もう描いてるよ。ゲームの会社の、いつも眠い人の話！」", "\"I've already started. It's about someone at a game company who's always sleepy!\""]],
+    [["アレックス|「…ケンタ？」", "\"…Kenta?\""]],
+    [["ケンタ|「…なんで、俺。」", "\"…Why me.\""]],
+    [["ケンタ|「俺は、いつも眠くない。」", "\"I'm not always sleepy.\""]],
+    [["ユキ|「眠い。」", "\"You are.\""], ["ソラ|「眠いよ。」", "\"You are.\""], ["ミホ|「眠い！」", "\"You are!\""]],
+    [["ケンタ|「…寝る。」", "\"…I'm going to bed.\""]],
+    [["ケンタは、いつも同じだ。", "Kenta never changes."]],
+    [["ミホの雑誌が来たら、母と一緒に読む。", "When Miho's magazine comes, I'll read it with Mom."]]
+  ]
+}

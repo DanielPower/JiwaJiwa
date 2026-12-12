@@ -1,0 +1,28 @@
+{
+  "title": "Watching with Mom",
+  "plot": "Alex watches the festival video again with his mom, tells Yuki what he likes best, and Daichi wants to know about his drums.",
+  "split_from": "the-festival-video",
+  "paragraphs": [
+    [["母が、コーヒーを入れて、部屋に来た。", "Mom made coffee and came into my room."]],
+    [["母|「アレックス、何を見てるの？」", "\"Alex, what are you watching?\""], ["アレックス|「ユキのバンド！」", "\"Yuki's band!\""]],
+    [["母と、もう一回、見た。", "I watched it again, with Mom."]],
+    [["母|「ユキさん、歌うのが上手ね。」", "\"Yuki's a good singer.\""]],
+    [["アレックス|「去年は、人の前で歌うのが、好きじゃなかった。」", "\"Last year, she didn't like singing in front of people.\"", {"senses": {"前": 5}}]],
+    [["アレックス|「でも、今は、好きだと思う。」", "\"But I think she likes it now.\""]],
+    [["母|「いい顔で、歌ってる。」", "\"She looks happy when she sings.\""]],
+    [["ユキにメッセージを送った。", "I messaged Yuki."]],
+    [["アレックス|「ユキ！祭りの動画、見た！」", "\"Yuki! I watched the festival video!\""]],
+    [["ユキ|「…見たの？」", "\"…You watched it?\""], ["アレックス|「見た！母と一緒に！」", "\"I did! With my mom!\""]],
+    [["ユキ|「…恥ずかしい。」", "\"…That's embarrassing.\""], ["ユキ|「一番じゃなかったよ。」", "\"We didn't come first, you know.\""]],
+    [["アレックス|「でも、ステージで笑うユキが、一番好き。」", "\"Still, what I like best is you smiling on stage.\"", {"senses": {"笑う": 2}}]],
+    [["ユキ|「…ありがとう。」", "\"…Thanks.\""]],
+    [["ダイチからも、メッセージが来た。", "Then a message from Daichi."]],
+    [["ダイチ|「アレックスさん！俺のドラムは！？」", "\"Alex! What about my drums?!\""]],
+    [["アレックス|「うるさいのが、いい！」", "\"Loud is good!\""], ["ダイチ|「やった！」", "\"Yes!\""]],
+    [["ダイチ|「リンも、『ありがとう』って。」", "\"Rin says thanks too.\""]],
+    [["ダイチ|「リンは、ちょっと恥ずかしいって。」", "\"Rin says it's a bit embarrassing.\""]],
+    [["寝る前に、もう一回、動画を見た。", "Before bed, I watched the video one more time."]],
+    [["夏の東京の夜。", "A summer night in Tokyo."], ["花火の音。", "The sound of fireworks."]],
+    [["その夜、俺も、あの公園にいたかった。", "I wished I'd been in that park that night too."]]
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "The ticket box",
+  "plot": "There's a box in Alex's room marked 'ticket' that he calls a secret, though his mom can guess, and the group chat argues again over whose winter is colder.",
+  "split_from": "saving-up",
+  "paragraphs": [
+    [["俺の部屋の窓の前に、箱がある。", "By the window in my room, there's a box.", {"senses": {"前": 1}}]],
+    [["箱には、俺の字で、『チケット』。", "On the box, in my writing: 'Ticket'."]],
+    [["毎日、働いたお金を、少し、ここに入れる。", "Every day, I put a bit of my pay in it."]],
+    [["お客さんが多い日は、もっと。", "More on days with lots of customers."]],
+    [["母が、箱を見た。", "Mom saw the box."]],
+    [["母|「アレックス、その『チケット』は？」", "\"Alex, what's that 'ticket'?\""]],
+    [["アレックス|「…秘密。」", "\"…It's a secret.\""]],
+    [["母|「何のチケット？」", "\"A ticket for what?\""], ["アレックス|「秘密！」", "\"Secret!\""]],
+    [["母は、笑った。", "Mom just smiled.", {"senses": {"笑う": 2}}], ["母|「…東京でしょうね。」", "\"…Tokyo, I'd guess.\""]],
+    [["夜、またメッセージが来た。", "That night, more messages came."]],
+    [["ユキ|「アレックス、東京も、寒くなったよ。」", "\"Alex, it's gotten cold in Tokyo too.\""]],
+    [["アレックス|「カナダのほうが、寒い！」", "\"Canada's colder!\""]],
+    [["ソラ|「北海道！」", "\"Hokkaido!\""], ["ケンタ|「…どっちも、寒い。」", "\"…They're both cold.\""]],
+    [["窓の外は、雪。", "Outside the window, snow."]],
+    [["箱のお金は、まだ少しだけ。", "There's only a little in the box so far."], ["でも、明日も、入れる。", "But I'll put more in tomorrow."]],
+    [["みんなには、まだ秘密だ。", "It's still a secret from everyone."]]
+  ]
+}
