@@ -1,6 +1,6 @@
 {
-  "title": "Narita again",
-  "plot": "On the first Monday of the year Alex packs, Kenta slips a letter for his parents into the bag, and the house walks him to the station; Yuki rides with him to Narita, gives him a present for the plane, and doesn't answer when he promises to pay back her coin next year.",
+  "title": "The last coffee",
+  "plot": "On the first Monday of the year Alex packs, Kenta slips a letter for his parents into the bag, and Yuki makes his last coffee. The last one this year, she says.",
   "senses": {"着る": "to wear"},
   "paragraphs": [
     [["今年の最初の月曜日、アレックスはカナダに帰る。", "The first Monday of the year: today, Alex was going home to Canada."]],
@@ -11,24 +11,6 @@
     [["アレックスは、カナダの冬のコートを着た。", "Alex put on his Canadian winter coat."], ["外は、風が冷たい。", "The wind outside was cold."]],
     [["ミホ|「ホテルじゃなくて、楽しかったでしょ？」", "\"More fun than a hotel, right?\""], ["アレックス|「うん。本当に、楽しかった。」", "\"Yeah. It was really fun.\""]],
     [["ケンタ|「でも、短かったね。」", "\"It went by fast, though.\""], ["アレックス|「うん、すごく短かった。」", "\"Yeah. Way too short.\""]],
-    [["アレックス|「みんな、ありがとう。」", "\"Thanks, everyone.\""], ["アレックス|「この家が、一番好きだ。」", "\"I love this house more than anywhere.\""], ["ミホ|「知ってる！」", "\"We know!\""]],
-    [["みんなで、家を出た。", "They all left the house together."], ["木村さんが、隣の庭に立っていた。", "Kimura-san was standing in his garden next door."]],
-    [["木村さん|「アレックスさん、また、ここに住む？」", "\"Alex, will you live here again?\""], ["アレックス|「…はい。住みたいです。」", "\"…Yes. I'd like to.\""], ["木村さん|「じゃあ、待ってるよ。」", "\"Then I'll be waiting.\""]],
-    [["駅で、ミホが、大きい声で泣いた。", "At the station, Miho burst into tears."], ["ミホ|「また、来てね！絶対ね！」", "\"Come back, OK? Promise!\""]],
-    [["ソラ|「アレックスさんの動画、毎日、見ます。」", "\"I'll watch your videos every day.\""], ["アレックス|「毎日は、見ないで。」", "\"Not every day.\""]],
-    [["ケンタ|「結婚する時は、俺も呼んで！」", "\"Invite me when you get married!\""], ["ユキ|「ケンタ！」", "\"Kenta!\""], ["ケンタ|「…ごめんなさい。」", "\"…Sorry.\""]],
-    [["ユキとアレックスは、電車に乗った。", "Yuki and Alex got on the train."], ["成田まで、二人だけだ。", "Just the two of them, all the way to Narita."], ["電車の中は静かで、二人は、ずっと外を見ている。", "It was quiet on the train, and they both kept looking out the window."]],
-    [["アレックス|「ユキは、ずっと東京に住むの？」", "\"Are you going to live in Tokyo for good?\""], ["ユキ|「うん。ここが、私の家だから。」", "\"Yeah. This is my home.\""]],
-    [["ユキ|「次のライブ、見に来て。」", "\"Come see the next show.\""], ["アレックス|「うん、来年、絶対に行く。」", "\"Yeah, next year, I'll be there. Promise.\""]],
-    [["成田に着く前に、ユキは、小さい箱を出した。", "Before they reached Narita, Yuki took out a small box."], ["ユキ|「プレゼント。飛行機の中で、開けて。」", "\"A present. Open it on the plane.\""]],
-    [["アレックス|「ありがとう。ユキが貸したお金、来年、返すね。」", "\"Thank you. I'll pay you back that coin next year.\""], ["ユキは、答えないで、笑っている。", "Yuki didn't answer. She was smiling.", {"senses": {"笑う": 2}}]],
-    [["空港には、人がたくさんいる。", "The airport was full of people."], ["アレックスがここに来た時は、一人だった。", "When Alex first came here, he was alone."], ["今日は、ユキが横にいる。", "Today, Yuki was beside him."]],
-    [["アレックス|「ユキ、ありがとう。全部。」", "\"Yuki, thank you. For everything.\""], ["アレックス|「じゃあ、また。」", "\"See you, then.\""], ["ユキ|「うん、また。」", "\"Yeah. See you.\""]],
-    [["ユキは、アレックスを、軽く押した。", "Yuki gave Alex a light push."], ["ユキ|「ほら、行って。」", "\"Go on, go.\""]],
-    [["アレックスは、空港の人の中に消えた。", "Alex disappeared into the airport crowd."], ["ユキは、そこに立って、ずっと見ていた。", "Yuki stood there, watching, for a long time."]],
-    [["飛行機の中で、アレックスは、プレゼントを開けた。", "On the plane, Alex opened the present."], ["中には、ユキの字の手紙が一つ。", "Inside was a letter, in Yuki's handwriting."]],
-    [["『お金は、来年、ここで返して。待ってる。』", "'Pay me back next year. Here. I'll be waiting.'"]],
-    [["アレックスは、手紙を、もう一度読んで、大切に持っていた。", "Alex read the letter again and held on to it carefully."], ["飛行機のご飯が来た。", "The in-flight meal came."], ["アレックスは、一人で、「いただきます」と言った。", "Alone, Alex said, \"Itadakimasu.\""], ["ご飯は、あまりおいしくない。", "It wasn't very good."], ["でも、アレックスは、全部食べた。", "But Alex ate all of it."]],
-    [["窓の外は、白い空だ。", "Outside the window, the sky was white."]]
+    [["アレックス|「みんな、ありがとう。」", "\"Thanks, everyone.\""], ["アレックス|「この家が、一番好きだ。」", "\"I love this house more than anywhere.\""], ["ミホ|「知ってる！」", "\"We know!\""]]
   ]
 }

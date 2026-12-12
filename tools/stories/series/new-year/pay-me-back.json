@@ -1,0 +1,16 @@
+{
+  "title": "Pay me back",
+  "plot": "Yuki sees Alex off without answering his promise to pay back her coin, and on the plane her present tells him how.",
+  "split_from": "narita-again",
+  "paragraphs": [
+    [["アレックス|「ありがとう。ユキが貸したお金、来年、返すね。」", "\"Thank you. I'll pay you back that coin next year.\""], ["ユキは、答えないで、笑っている。", "Yuki didn't answer. She was smiling.", {"senses": {"笑う": 2}}]],
+    [["空港には、人がたくさんいる。", "The airport was full of people."], ["アレックスがここに来た時は、一人だった。", "When Alex first came here, he was alone."], ["今日は、ユキが横にいる。", "Today, Yuki was beside him."]],
+    [["アレックス|「ユキ、ありがとう。全部。」", "\"Yuki, thank you. For everything.\""], ["アレックス|「じゃあ、また。」", "\"See you, then.\""], ["ユキ|「うん、また。」", "\"Yeah. See you.\""]],
+    [["ユキは、アレックスを、軽く押した。", "Yuki gave Alex a light push."], ["ユキ|「ほら、行って。」", "\"Go on, go.\""]],
+    [["アレックスは、空港の人の中に消えた。", "Alex disappeared into the airport crowd."], ["ユキは、そこに立って、ずっと見ていた。", "Yuki stood there, watching, for a long time."]],
+    [["飛行機の中で、アレックスは、プレゼントを開けた。", "On the plane, Alex opened the present."], ["中には、ユキの字の手紙が一つ。", "Inside was a letter, in Yuki's handwriting."]],
+    [["『お金は、来年、ここで返して。待ってる。』", "'Pay me back next year. Here. I'll be waiting.'"]],
+    [["アレックスは、手紙を、もう一度読んで、大切に持っていた。", "Alex read the letter again and held on to it carefully."], ["飛行機のご飯が来た。", "The in-flight meal came."], ["アレックスは、一人で、「いただきます」と言った。", "Alone, Alex said, \"Itadakimasu.\""], ["ご飯は、あまりおいしくない。", "It wasn't very good."], ["でも、アレックスは、全部食べた。", "But Alex ate all of it."]],
+    [["窓の外は、白い空だ。", "Outside the window, the sky was white."]]
+  ]
+}

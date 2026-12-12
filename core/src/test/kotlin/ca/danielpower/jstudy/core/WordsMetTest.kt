@@ -81,7 +81,7 @@ class WordsMetTest {
 
     @Test
     fun `a line's pin on the entry's spelling with some kanji in kana isn't kept, as on its own spelling`() {
-        // New Year's kentas-box: 卵とご飯の, ご飯 pinned "cooked rice" for the line (#1629). The entry is shown as 御飯.
+        // New Year's a-letter-from-home (split from kentas-box): 卵とご飯の, ご飯 pinned "cooked rice" for the line (#1629). The entry is shown as 御飯.
         val gohan = word("ご飯", "ご飯", "ごはん", 1270590, sense = 0, gloss = "cooked rice").copy(linePin = true)
         assertEquals(MetWord("ご飯"), MetWord.firstIn(listOf(listOf(gohan))) { "御飯" }.getValue(1270590))
         for ((spelling, display) in listOf("ご飯" to "御飯", "お金" to "御金", "子ども" to "子供", "友だち" to "友達", "時どき" to "時々")) {

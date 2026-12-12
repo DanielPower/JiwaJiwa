@@ -1,0 +1,18 @@
+{
+  "title": "A Monday next year",
+  "plot": "Alex says he's moving to a hotel: he flies home on a Monday night, but the first Monday of next year. The house won't hear of it and gives him the floor beside the table.",
+  "split_from": "two-more-weeks",
+  "senses": {"横": 4},
+  "paragraphs": [
+    [["アレックスは、コーヒーを飲んで、スマホを見せた。", "Alex had some coffee and showed them his phone."], ["アレックス|「今日から、駅の近くの安いホテルに行くよ。」", "\"From today I'm at a cheap hotel near the station.\""]],
+    [["ユキ|「…ホテル？」", "\"…A hotel?\""], ["ユキ|「月曜日の夜に、カナダに帰るんでしょ？」", "\"Aren't you going back to Canada Monday night?\""]],
+    [["アレックス|「うん、月曜日の夜。」", "\"Yeah, Monday night.\""], ["アレックス|「でも、来年の月曜日。」", "\"But a Monday next year.\""]],
+    [["ユキ|「…何？」", "\"…What?\""]],
+    [["アレックス|「来年の、最初の月曜日。」", "\"The first Monday of next year.\""], ["アレックス|「月曜日って、言っただけだよ。」", "\"I only said Monday.\""]],
+    [["ミホ|「じゃあ、来年まで、ここにいるの？」", "\"So you're here into next year?\""], ["アレックス|「うん、だからホテル。」", "\"Yeah, so, a hotel.\""]],
+    [["ミホ|「だめ！ここにいて！」", "\"No way! Stay here!\""], ["ケンタ|「そうだよ。東京のホテル、高いじゃん。」", "\"Yeah. Hotels in Tokyo cost a fortune, you know.\"", {"senses": {"高い": 2}}], ["アレックス|「でも、部屋が、一つもないし。ホテルしかないよ。」", "\"But there isn't a single room free. It's a hotel or nothing.\""]],
+    [["ソラ|「僕の部屋を使ってください。」", "\"Use my room.\""], ["ソラ|「昔は、アレックスさんの部屋だったし。」", "\"It used to be yours, anyway.\""], ["アレックス|「だめだよ、今はソラの部屋だから。」", "\"No way, it's your room now.\""]],
+    [["ミホは、机の横を見た。", "Miho looked at the floor beside the table."], ["ミホ|「じゃあ、ここ！」", "\"Then here!\""], ["アレックス|「ここで、寝てもいいの？」", "\"I can sleep here?\""], ["ミホ|「もちろん！ゲームの横より、いいでしょ。」", "\"Of course! It beats next to the games.\""]],
+    [["ソラ|「でも、ここは窓の近くだから、夜はすごく寒いですよ。」", "\"But it's by the window, so it gets really cold at night.\""], ["アレックス|「大丈夫。カナダの冬のほうが、ずっと寒いから。」", "\"It's fine. Winter in Canada is way colder.\"", {"senses": {"ずっと": 2}}]]
+  ]
+}

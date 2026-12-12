@@ -1,0 +1,18 @@
+{
+  "title": "Kenta's question",
+  "plot": "Kenta asks loudly whether Yuki is Alex's girlfriend and gets sent out with the trash, Yuki only says the coffee's hot, and Alex settles in until the first Monday of next year.",
+  "split_from": "two-more-weeks",
+  "senses": {"横": 4, "彼女": 2},
+  "paragraphs": [
+    [["ユキは、何も言わない。", "Yuki didn't say anything."], ["でも、ちょっとうれしそうだ。", "But she looked a little happy."]],
+    [["ケンタ|「あと、ここはユキの部屋の近くだし。」", "\"Plus, it's close to Yuki's room.\"", {"senses": {"あと": 5}}], ["ケンタは、大きい声で聞いた。", "Kenta asked, loudly,", {"senses": {"聞く": 3}}], ["ケンタ|「ユキは、アレックスの彼女でしょ？」", "\"Yuki's your girlfriend, right?\""]],
+    [["ユキ|「えっと…」", "\"Um…\""], ["ユキの顔が、赤くなった。", "Yuki went red."]],
+    [["アレックス|「…ケンタ、うるさい。」", "\"…Kenta, shut up.\"", {"senses": {"うるさい": 4}}], ["ユキ|「ケンタ、うるさいから、ゴミを出して。」", "\"Kenta, you're noisy, so go take out the trash.\""], ["ケンタ|「…はい。」", "\"…Yes, ma'am.\""]],
+    [["ケンタは、ゴミを持って、寒い外に出た。", "Kenta took the trash out into the cold."], ["ミホも、ソラも、笑った。", "Miho and Sora both laughed."]],
+    [["ちょっとして、ケンタが戻った。", "A little later, Kenta came back."], ["ケンタ|「アレックス、夜は、ここで一緒にゲームやろう！」", "\"Alex, let's play games out here tonight!\""], ["ミホ|「だめ！」", "\"No!\""]],
+    [["アレックス|「ユキ、あの…ケンタの話…」", "\"Yuki, um… what Kenta said…\"", {"senses": {"話": 1}}], ["ユキ|「…えっと、コーヒー、熱いよ。」", "\"…Um, the coffee's hot.\""], ["アレックス|「…うん、ありがとう。」", "\"…Right, thanks.\""]],
+    [["ユキのコーヒーは、熱いけど、やっぱりおいしい。", "Yuki's coffee was hot, but good as ever."]],
+    [["ソラ|「アレックスさん、荷物、持ちましょうか？」", "\"Alex, shall I carry your bag?\""], ["アレックス|「大丈夫、ありがとう。」", "\"I'm fine, thanks.\""], ["アレックスは、荷物を机の横に置いた。", "Alex put his bag down beside the table."]],
+    [["窓の外は、白い。", "It was white outside the window."], ["昨日の雪は、もう降っていない。", "Last night's snow had stopped."], ["来年の最初の月曜日まで、アレックスは、この家にいる。", "Until the first Monday of next year, Alex would be in this house."]]
+  ]
+}

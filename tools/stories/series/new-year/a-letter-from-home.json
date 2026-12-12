@@ -1,0 +1,21 @@
+{
+  "title": "A letter from home",
+  "plot": "At the bottom of the box are school photos and a letter from Kenta's parents, sent in his first spring in Tokyo, which Kenta reads alone.",
+  "split_from": "kentas-box",
+  "paragraphs": [
+    [["箱の一番下に、学校の写真があった。", "At the very bottom were some school photos."]],
+    [["アレックス|「これ、ケンタ？」", "\"Is this you, Kenta?\""], ["ケンタ|「うん。学校の祭りの写真。」", "\"Yeah. From the school festival.\""]],
+    [["写真の中のケンタは、小さいけど、もうゲームを持っている。", "The Kenta in the photo was small, but he was already holding a game."]],
+    [["アレックス|「子供が多いね。大きい学校？」", "\"So many kids. Was it a big school?\""], ["ケンタ|「小さい学校だよ。」", "\"It was small.\""], ["ケンタ|「みんな、友達だった。」", "\"Everyone was friends.\""]],
+    [["アレックス|「ケンタは、昔から、ケンタだね。」", "\"You've always been you, huh.\""], ["ケンタ|「うるさい。」", "\"Shut up.\"", {"senses": {"うるさい": 4}}]],
+    [["写真の下に、古い手紙が一つあった。", "Under the photos was an old letter."], ["ケンタは、手紙の字を見て、ちょっと静かになった。", "Kenta looked at the handwriting and went a little quiet."]],
+    [["ケンタ|「…これ、両親の手紙だ。」", "\"It's from my parents.\""], ["ケンタ|「東京に来て、最初の春に来た。」", "\"It came my first spring in Tokyo.\""]],
+    [["アレックス|「…俺、ちょっとユキの掃除を見に行くね。」", "\"…I'll go see how Yuki's doing.\""]],
+    [["アレックスが部屋を出てから、ケンタは、一人で手紙を開けた。", "Once Alex had left the room, Kenta opened the letter alone."]],
+    [["『ケンタへ。』", "'To Kenta.'"]],
+    [["『東京は、どう？大学は、楽しい？』", "'How's Tokyo? Is university fun?'"]],
+    [["『ご飯は、ちゃんと食べてる？』", "'Are you eating properly?'"], ["『卵とご飯の、簡単な料理の作り方を書いたよ。』", "'We wrote down how to make an easy dish with eggs and rice.'", {"senses": {"ご飯": "cooked rice"}}]],
+    [["『ゲームもいいけど、友達も作ってね。』", "'Games are fine, but make some friends too.'"]],
+    [["『寂しい時は、電話してね。』", "'When you're lonely, call us.'"]]
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "The last sound",
+  "plot": "Back home, Yuki and Alex stay up watching the snow, and a temple bell from far off rings the year out.",
+  "split_from": "new-years-eve",
+  "readings": {"家": "うち"},
+  "paragraphs": [
+    [["家に帰ったら、ケンタは、すぐに寝た。", "As soon as they got home, Kenta fell asleep."], ["ミホも、ソラも、寝た。", "Miho and Sora went to bed too."]],
+    [["ユキとアレックスは、まだ起きていて、窓の外の雪を見ている。", "Yuki and Alex were still up, watching the snow outside the window."]],
+    [["ユキ|「今日は、一日中、忙しかった。」", "\"Today was busy all day.\"", {"senses": {"一日": 2}}], ["ユキは、アレックスの横に座った。", "Yuki sat down beside Alex."]],
+    [["アレックス|「カナダの最後の夜は、すごくうるさいよ。」", "\"The last night of the year is really loud in Canada.\""], ["アレックス|「みんなで、大きな声を出す。」", "\"Everyone shouts together.\"", {"senses": {"出す": 6}}]],
+    [["ユキ|「日本は、静か。」", "\"It's quiet in Japan.\""], ["アレックス|「うん、静かで、いいね。」", "\"Yeah, quiet is nice.\""]],
+    [["十一時ごろ、アレックスが、窓を開けた。", "Around eleven, Alex opened the window."], ["外は、すごく寒い。", "It was freezing outside."]],
+    [["遠い所から、大きな音が、小さく聞こえた。", "A big sound came faintly from far away."]],
+    [["アレックス|「…何の音？」", "\"…What's that sound?\""], ["ユキ|「お寺の音だよ。今年の、最後の音。」", "\"It's the temple. The last sound of the year.\""]],
+    {"note": "That's 除夜の鐘, the year-end bell: around midnight on New Year's Eve, temples across Japan ring their big bells 108 times, one for each worldly desire, so the new year starts clean."},
+    [["音が、ゆっくり消えた。", "The sound slowly faded."]],
+    [["ユキ|「…今年が、終わった。」", "\"…The year's over.\""], ["アレックス|「…今年？」", "\"…This year?\""]],
+    [["ユキ|「もう、来年になった。」", "\"It's already next year.\""], ["ユキ|「だから、来年は、今年。」", "\"So next year is this year now.\""]],
+    [["アレックス|「…難しいね。」", "\"…That's confusing.\""], ["ユキは、ちょっと笑った。", "Yuki smiled a little.", {"senses": {"笑う": 2}}]],
+    [["アレックス|「…ユキ、今年も、よろしく。」", "\"…Yuki, here's to this year.\""], ["ユキ|「…うん、よろしく。」", "\"…Yeah, here's to it.\""]],
+    [["二人は、長い時間、窓の外を見た。", "For a long time, the two of them looked out the window."]]
+  ]
+}

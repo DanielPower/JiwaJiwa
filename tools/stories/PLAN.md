@@ -103,7 +103,7 @@ The band gets a slot at a real live house in Shimokitazawa. Yuki finishes the so
 
 ### New Year at the House (year end and New Year, #552)
 
-Alex stays two more weeks after the show, until the first Monday of the new year. The house's big year-end clean, 木村さん (the owner, a retired teacher in his seventies who lives next door; voiced by 浩明 Hiroaki) and his old building, shopping for New Year food, New Year's Eve, the first shrine visit before dawn, and New Year's lunch. Ends with the train to Narita again. It moves the main walk toward the N4 gate: about 58 of the 522 common N5 words, no new N4 topic. ～方 comes in at chapter 3, ～中 at 6 and ～ておく (`early`) at 9, with lesson-free chapters between. Told in the third person by the usual narrator.
+Alex stays two more weeks after the show, until the first Monday of the new year. The house's big year-end clean, 木村さん (the owner, a retired teacher in his seventies who lives next door; voiced by 浩明 Hiroaki) and his old building, shopping for New Year food, New Year's Eve, the first shrine visit before dawn, and New Year's lunch. Ends with the train to Narita again. It moves the main walk toward the N4 gate: about 58 of the 522 common N5 words, no new N4 topic. Its one lesson, ～ておく (`early`), comes in at Made the day before (～方 and ～中, planned here, now come in earlier on the path). Told in the third person by the usual narrator.
 
 ### Spring Next Door (late winter into spring, #553)
 

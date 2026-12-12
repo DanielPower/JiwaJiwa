@@ -1,0 +1,16 @@
+{
+  "title": "The train to Narita",
+  "plot": "Kimura-san says he'll be waiting, Miho cries at the station, and Yuki rides with Alex to Narita and gives him a present for the plane.",
+  "split_from": "narita-again",
+  "paragraphs": [
+    [["みんなで、家を出た。", "They all left the house together."], ["木村さんが、隣の庭に立っていた。", "Kimura-san was standing in his garden next door."]],
+    [["木村さん|「アレックスさん、また、ここに住む？」", "\"Alex, will you live here again?\""], ["アレックス|「…はい。住みたいです。」", "\"…Yes. I'd like to.\""], ["木村さん|「じゃあ、待ってるよ。」", "\"Then I'll be waiting.\""]],
+    [["駅で、ミホが、大きい声で泣いた。", "At the station, Miho burst into tears."], ["ミホ|「また、来てね！絶対ね！」", "\"Come back, OK? Promise!\""]],
+    [["ソラ|「アレックスさんの動画、毎日、見ます。」", "\"I'll watch your videos every day.\""], ["アレックス|「毎日は、見ないで。」", "\"Not every day.\""]],
+    [["ケンタ|「結婚する時は、俺も呼んで！」", "\"Invite me when you get married!\""], ["ユキ|「ケンタ！」", "\"Kenta!\""], ["ケンタ|「…ごめんなさい。」", "\"…Sorry.\""]],
+    [["ユキとアレックスは、電車に乗った。", "Yuki and Alex got on the train."], ["成田まで、二人だけだ。", "Just the two of them, all the way to Narita."], ["電車の中は静かで、二人は、ずっと外を見ている。", "It was quiet on the train, and they both kept looking out the window."]],
+    [["アレックス|「ユキは、ずっと東京に住むの？」", "\"Are you going to live in Tokyo for good?\""], ["ユキ|「うん。ここが、私の家だから。」", "\"Yeah. This is my home.\""]],
+    [["ユキ|「次のライブ、見に来て。」", "\"Come see the next show.\""], ["アレックス|「うん、来年、絶対に行く。」", "\"Yeah, next year, I'll be there. Promise.\""]],
+    [["成田に着く前に、ユキは、小さい箱を出した。", "Before they reached Narita, Yuki took out a small box."], ["ユキ|「プレゼント。飛行機の中で、開けて。」", "\"A present. Open it on the plane.\""]]
+  ]
+}

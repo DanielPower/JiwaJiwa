@@ -1,0 +1,16 @@
+{
+  "title": "Windows for two",
+  "plot": "Miho reads the list: the windows go to Alex and Yuki together, the outside to Sora and Miho, and Kenta's room, the dirtiest in the house, to Kenta, who suddenly has something to do on Saturday.",
+  "split_from": "the-list",
+  "paragraphs": [
+    [["店の仕事の後で来ていたミホが、ノートを見た。", "Miho, who'd come over after work at the shop, looked at the notebook."], ["ミホ|「土曜日、朝から。窓は、アレックスとユキ。」", "\"Saturday, from the morning. Windows: Alex and Yuki.\""], ["ミホ|「…二人で、一緒に？」", "\"…The two of you, together?\""]],
+    [["ユキ|「…窓は、二人がいいの。」", "\"…Windows need two people.\""], ["ユキの顔が、また赤くなった。", "Yuki went red again."]],
+    [["ソラ|「僕は、何をしますか？」", "\"What do I do?\""], ["ユキ|「ソラとミホは、外の窓や、家の前の道。」", "\"You and Miho do the outside windows and the street in front of the house.\"", {"senses": {"前": 1}}], ["ミホ|「外！？寒いじゃん！」", "\"Outside?! But it's cold!\""]],
+    [["ソラ|「外の掃除、頑張ります！」", "\"I'll do my best outside!\""], ["ミホ|「ソラは、北海道の人だから、いいよね…」", "\"You're from Hokkaido, so you're fine…\""]],
+    [["ケンタ|「俺は？」", "\"And me?\""], ["ユキ|「ケンタは、自分の部屋。」", "\"You do your own room.\""]],
+    [["ケンタ|「俺の部屋は、いいよ。きれいだから。」", "\"My room's fine. It's clean.\"", {"senses": {"きれい": 2}}], ["ミホ|「嘘！ケンタの部屋が、この家で一番汚い！」", "\"Liar! Your room's the dirtiest in the house!\"", {"senses": {"嘘": 4}}]],
+    [["アレックス|「狭いし、汚い。」", "\"It's cramped, and it's dirty.\""], ["アレックス|「ゲームの横で寝たから、よく知ってる。」", "\"I slept next to the games, so I'd know.\""]],
+    [["ケンタ|「…ゲームは、汚くない。」", "\"…The games aren't dirty.\""], ["ミホ|「ゲームの下が、汚いの！」", "\"It's under the games that's dirty!\""]],
+    [["ケンタは、ちょっと考えてから、言った。", "Kenta thought for a moment, then said,"], ["ケンタ|「あ…俺、土曜日は、用事がある。」", "\"Oh… I've got something to do on Saturday.\""]]
+  ]
+}
