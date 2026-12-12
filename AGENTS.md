@@ -230,6 +230,18 @@ Study and scheduling:
   tomorrow's cards" ("18 more cards" once a day ahead) over "Optional. Brings
   tomorrow's reviews forward.", on the done screen too, and isn't offered
   when it would bring nothing in. Its loading rule is unchanged.
+  With today's share done and reviews left past today's review limit, the way on is
+  those instead, never Study ahead (#1896, JWJ Orchestrator): "Keep reviewing · 24
+  past today's limit · About 3 minutes" (core `Pace.pastLimitLabel`), outlined over
+  "Optional. They're due today, held back by your review limit." on the Review tab
+  and the done screen, a quiet link on the finish page and an "or" line on Home
+  (Good for today, or under a chapter where the reviews line would be). It lifts the
+  limit for that day's own due cards only (`StudyAhead.pastLimitDay`, the
+  `past_limit_day` value), pulling nothing from tomorrow; Study ahead comes once none
+  are left, with its own day's limit, so it counts only tomorrow's cards (it had
+  offered "39 of tomorrow's cards" that were the reviews past the limit, #1897).
+  Every line names them "24 more past today's limit", never "keep for tomorrow",
+  which is the day's own cards' (`keptLine`): a pile past a limit takes days.
   A review sitting's done screen goes by the same rule (#1883): while Home still
   has a chapter for today, it says "Done for now", not "Done for today", and its
   main button reads on to that chapter, Study ahead and a quiet Home under it

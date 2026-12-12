@@ -38,7 +38,7 @@ class DayFlowWordsTest {
         assertEquals("You've done a full day's study. 34 cards keep for tomorrow.", pace.sittingEndLine(answered = false))
         assertEquals("You've done a full day's study. The last card keeps for tomorrow.", pace.copy(reviewsDue = 1).sittingEndLine())
         assertEquals("34 cards keep for tomorrow", pace.leftLine)
-        assertEquals("1 card keeps for tomorrow, and 3 more past today's limit", pace.copy(reviewsDue = 1, reviewsOverLimit = 3).leftLine)
-        assertEquals("1 review past today's limit keeps for tomorrow", pace.copy(reviewsDue = 0, reviewsOverLimit = 1).leftLine)
+        assertEquals("1 card keeps for tomorrow, with 3 more past today's limit", pace.copy(reviewsDue = 1, reviewsOverLimit = 3).leftLine)
+        assertEquals("1 more past today's limit", pace.copy(reviewsDue = 0, reviewsOverLimit = 1).leftLine)
     }
 }

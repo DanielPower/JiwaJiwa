@@ -52,14 +52,25 @@ class WhatsLeftScreensTest {
     @Test
     fun `with a kana check to come, Good for today still names what's left, the reviews past the limit too (#1888)`() {
         val over = full.copy(reviewsOverLimit = 24)
-        assertEquals("A full day's study. 24 reviews past today's limit keep for tomorrow.", doneSub(done(over), over, null))
-        assertEquals("A full day's study. 24 reviews past today's limit keep for tomorrow.\n$check.", doneSub(done(over), over, check))
+        assertEquals("A full day's study. 24 more past today's limit.", doneSub(done(over), over, null))
+        assertEquals("A full day's study. 24 more past today's limit.\n$check.", doneSub(done(over), over, check))
         val both = full.copy(reviewsDue = 85, reviewsOverLimit = 24)
-        assertEquals("A full day's study. 85 cards keep for tomorrow, and 24 more past today's limit.\n$check.", doneSub(done(both), both, check))
+        assertEquals("A full day's study. 85 cards keep for tomorrow, with 24 more past today's limit.\n$check.", doneSub(done(both), both, check))
         // Under the limit, as before: the cards that keep, or the reason alone with nothing left.
         val under = full.copy(reviewsDue = 85)
         assertEquals("A full day's study. 85 cards keep for tomorrow.\n$check.", doneSub(done(under), under, check))
         assertEquals("A full day's study.\n$check.", doneSub(done(full), full, check))
         assertTrue("every review done" in doneSub(done(full), full, null))
+    }
+
+    @Test
+    fun `with today's share done, Home offers the reviews past the limit as the Review tab and done screen do (#1896)`() {
+        val over = full.copy(reviewsOverLimit = 24, overLimitMinutes = 3)
+        assertEquals("keep reviewing · 24 past today's limit · About 3 minutes", doneKeepLine(over))
+        assertEquals("keep reviewing · 24 past today's limit · About 3 minutes", orPastLimitLine(over))
+        assertTrue(doneLineUnder(done(over), over)!!.contains("or keep reviewing · 24 past today's limit · About 3 minutes"))
+        // Cards of the day's own still due come first, as Keep reviewing past the day's time; none past the limit, nothing.
+        assertEquals("keep reviewing · 85 cards", doneKeepLine(over.copy(reviewsDue = 85)))
+        assertEquals(null, doneKeepLine(full))
     }
 }

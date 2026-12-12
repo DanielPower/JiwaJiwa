@@ -172,6 +172,8 @@ sealed interface Screen {
         val readOn: ChapterEntry? = null,
         /** What's left ([Pace.leftLine]), closed with a full stop, as the Review tab gives it (#1887). */
         val left: String? = null,
+        /** Keep reviewing past today's limit ([Pace.pastLimitLabel], #1896), in place of Study ahead. */
+        val pastLimit: String? = null,
     ) : Screen
 
     /**

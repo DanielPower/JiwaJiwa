@@ -67,6 +67,8 @@ data class Pace(
      * cards has them, but the lines that say what waits name them apart ([overLimit], #1826).
      */
     val reviewsOverLimit: Int = 0,
+    /** About how many minutes the [reviewsOverLimit] take at your pace ([SittingPace.minutes]), for [pastLimitLabel]. */
+    val overLimitMinutes: Int = 1,
 ) {
     /** The cards a review sitting takes now, as the finish page's Review button names them ([reviewCards], #1681). */
     val reviewsLabel get() = reviewCards(reviewsDue, reviewsAhead)
@@ -158,6 +160,17 @@ data class Pace(
      * sitting started from any of them carries on rather than ending before its first card. Null short of it.
      */
     val keepReviewingLabel: String? get() = if (sittingEnds) "$KEEP_REVIEWING · ${cardCount(reviewsLeft)}" else null
+
+    /**
+     * The way on once the day's share of reviews is done and some wait past today's limit (#1896, JWJ Orchestrator):
+     * "Keep reviewing · 24 past today's limit · About 3 minutes", the real count and its time. It's the quiet, optional
+     * choice on Home, the finish page, the Review tab and a sitting's done screen, in place of Study ahead, which comes
+     * only once none are left: Study ahead had offered "39 of tomorrow's cards" over 176 already due, and its sitting
+     * asked those first ([StudyAhead.pastLimitDay] lifts the limit for the day instead). Null with any due inside the
+     * limit, or none past it.
+     */
+    val pastLimitLabel: String? get() =
+        if (reviewsDue == 0 && reviewsOverLimit > 0) "$KEEP_REVIEWING · $reviewsOverLimit past today's limit · ${aboutMinutes(overLimitMinutes)}" else null
 
     /**
      * The line under Good for today when a sitting ends at the day's time ([sittingEnds]), [reviewsLeft] still to do,
@@ -396,14 +409,15 @@ fun overLimitCount(n: Int, alone: Boolean = false): String =
 
 /**
  * What keeps for tomorrow (#1887, #1889): [n] cards, said as [what] ("85 cards", "The other 85 cards"), then the [overLimit]
- * reviews past today's limit, which no sitting today takes ([overLimitCount]): "85 cards keep for tomorrow, and 24 more past
- * today's limit", or with no cards left "24 reviews past today's limit keep for tomorrow". Null with neither.
+ * reviews past today's limit, named as every screen names them ([overLimitCount]): "85 cards keep for tomorrow, with 24
+ * more past today's limit", or with no cards left "24 more past today's limit". Those aren't promised a day (#1896,
+ * JWJ Orchestrator): 176 past a limit of 50 take several, and Keep reviewing can take them today ([Pace.pastLimitLabel]).
+ * "keep for tomorrow" is only for the day's own cards. Null with neither.
  */
-fun keptLine(what: String?, n: Int, overLimit: Int): String? = when {
-    n > 0 && what != null && overLimit > 0 -> "${keepsForTomorrow(what, n)}, and ${overLimitCount(overLimit)}"
-    n > 0 && what != null -> keepsForTomorrow(what, n)
-    overLimit > 0 -> keepsForTomorrow(overLimitCount(overLimit, alone = true), overLimit)
-    else -> null
+fun keptLine(what: String?, n: Int, overLimit: Int): String? {
+    val kept = if (n > 0 && what != null) keepsForTomorrow(what, n) else null
+    val over = if (overLimit > 0) overLimitCount(overLimit) else null
+    return listOfNotNull(kept, over).joinToString(", with ").ifEmpty { null }
 }
 
 /**
@@ -566,11 +580,24 @@ data class StudyAhead(
      * by "Review 6 due" (#1730). Unknown (saved before it was kept), it brings in every one, as it did.
      */
     val at: Long = Long.MAX_VALUE,
+    /**
+     * The study day Keep reviewing past today's limit was chosen on ([Pace.pastLimitLabel], #1896): that day the review
+     * limit no longer holds back cards due that day, and no schedule moves. Null on any other.
+     */
+    val pastLimitDay: Long? = null,
 ) {
+    /** Whether the review limit is lifted for [today]'s own due cards ([pastLimitDay]). */
+    fun pastLimitOn(today: Long) = pastLimitDay == today
+
     /** Days Study more has pulled [today]'s schedules ahead, and the days' worth of new cards it adds: none on another day. */
     fun extraOn(today: Long) = if (day == today) extraDaysToday else 0
 
+    // Study ahead comes only once none are past the limit, and its own limit (a day's more) holds again, so it counts
+    // only tomorrow's cards (#1896, #1897).
     fun studyMore(today: Long, now: Long = Long.MAX_VALUE) = StudyAhead(today, extraOn(today) + 1, now)
+
+    /** Keep reviewing past today's limit, for the rest of [today] ([pastLimitDay]). */
+    fun pastLimit(today: Long) = copy(pastLimitDay = today)
 }
 
 /** What today's queue may contain. */

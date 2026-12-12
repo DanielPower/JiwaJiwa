@@ -19,6 +19,7 @@ class SavedKeysTest {
         "AHEAD_DAY" to "ahead_day",
         "AHEAD_EXTRA" to "ahead_extra",
         "AHEAD_AT" to "ahead_at",
+        "PAST_LIMIT_DAY" to "past_limit_day",
         "REVIEW_BUDGET" to "review_budget",
         "READ_LEVEL" to "read_level",
         "LEVEL_WORDS" to "level_words",

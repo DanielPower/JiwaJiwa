@@ -1,0 +1,54 @@
+package ca.danielpower.jstudy.core
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/**
+ * Once the day's share of reviews is done, the way on is the reviews past today's limit, with their count and time,
+ * and Study ahead only once none are left (#1896, #1897, JWJ Orchestrator).
+ */
+class PastLimitTest {
+    private val done = Pace(newToday = 12, limit = 20, reviewsDue = 0, dayMinutes = 20, minutesToday = 14.0, readToday = true)
+
+    @Test
+    fun `with today's share done and some past the limit, Keep reviewing offers them with their count and time`() {
+        val over = done.copy(reviewsOverLimit = 24, overLimitMinutes = 3)
+        assertEquals("Keep reviewing · 24 past today's limit · About 3 minutes", over.pastLimitLabel)
+        assertEquals("Keep reviewing · 1 past today's limit · About 1 minute", done.copy(reviewsOverLimit = 1).pastLimitLabel)
+        // Past the day's time too: they're still optional, and the sitting's other cards are done.
+        assertEquals("Keep reviewing · 24 past today's limit · About 3 minutes", over.copy(minutesToday = 25.0).pastLimitLabel)
+    }
+
+    @Test
+    fun `it isn't offered while any of today's share is due, nor with none past the limit`() {
+        assertNull(done.pastLimitLabel)
+        assertNull(done.copy(reviewsDue = 5, reviewsOverLimit = 24).pastLimitLabel)
+        assertNull(done.copy(reviewsDue = 5, reviewsOverLimit = 24, minutesToday = 25.0).pastLimitLabel)
+    }
+
+    @Test
+    fun `the reviews past the limit aren't promised a day`() {
+        val over = done.copy(reviewsOverLimit = 176)
+        assertEquals("176 more past today's limit", over.leftLine)
+        assertFalse("tomorrow" in over.leftLine!!)
+        // The day's own cards still keep for tomorrow, past the day's time.
+        val evening = over.copy(minutesToday = 25.0, reviewsDue = 12)
+        assertEquals("12 cards keep for tomorrow, with 176 more past today's limit", evening.leftLine)
+    }
+
+    @Test
+    fun `keeping on past the limit lifts it for that day only, and moves no schedule`() {
+        val today = 20_000L
+        val ahead = StudyAhead().pastLimit(today)
+        assertTrue(ahead.pastLimitOn(today))
+        assertFalse(ahead.pastLimitOn(today + 1))
+        assertEquals(0, ahead.extraOn(today))
+        // Study ahead comes after, with a day's more limit of its own: the lift goes, so it counts only tomorrow's.
+        val more = ahead.studyMore(today)
+        assertFalse(more.pastLimitOn(today))
+        assertEquals(1, more.extraOn(today))
+    }
+}
