@@ -118,7 +118,7 @@ internal sealed interface ReadRow {
 
     data object Title : ReadRow { override val key = "title" }
     data object Progress : ReadRow { override val key = "progress" }
-    data class PaceMeter(val pace: Pace, val stop: DayStop? = null) : ReadRow { override val key = "pace" }
+    data class PaceMeter(val pace: Pace, val stop: DayStop? = null, val noWords: Boolean = false) : ReadRow { override val key = "pace" }
     /** Over a [Pace.backlog], or at the day's [stop], which heads it with Good for today's reason (#1741). */
     data class Nudge(val pace: Pace, val overdue: Boolean, val stop: DayStop? = null) : ReadRow { override val key = "nudge" }
     /** The kana warm-ups' stop, as Home's card gives it (#1777). */
@@ -259,7 +259,9 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
     // more to take in ahead of the first story. Any chapter read brings both, a kana warm-up too (#605).
     val begun = state.path.any { e -> e.chapters.any { it.read } }
     if (begun && progressStories(state.path).isNotEmpty()) add(ReadRow.Progress)
-    if (begun && pace != null) add(ReadRow.PaceMeter(pace, state.stop))
+    // With only warm-ups read there are no words yet: "0 of about 20 words today" read as falling short (#1863).
+    val noWords = pace?.newToday == 0 && state.path.none { e -> e.chapters.any { it.read && !it.warmUp } }
+    if (begun && pace != null) add(ReadRow.PaceMeter(pace, state.stop, noWords))
     val lead = state.next?.let { n -> state.path.firstOrNull { it.series.id == n.series.id } }
     // The nudge shows over a pile of reviews, or at the day's stop, the one the finish page and Home show ([Pace.today]),
     // so the Read tab never looks like an ordinary day after Good for today (#1741).
@@ -451,7 +453,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
             when (row) {
                 ReadRow.Title -> Text("Read", style = MaterialTheme.typography.headlineMedium)
                 ReadRow.Progress -> PathProgress(state.path, state.next?.series?.id, state.offMain, state.reading, state.foundationHeading)
-                is ReadRow.PaceMeter -> PaceMeter(row.pace, row.stop)
+                is ReadRow.PaceMeter -> PaceMeter(row.pace, row.stop, row.noWords)
                 is ReadRow.Nudge -> NudgeCard(row.pace, row.overdue, row.stop, onReview = vm::startReview)
                 is ReadRow.WarmUpStop -> WarmUpStopCard(row.stop) { vm.openStory(row.stop.done.next.story.id) }
                 // Headings, so TalkBack can jump from the path to the library to what's locked.
@@ -1071,9 +1073,13 @@ internal fun whereLine(stories: List<SeriesEntry>, current: Int, title: SpanStyl
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PaceMeter(pace: Pace, stop: DayStop?) {
+internal fun PaceMeter(pace: Pace, stop: DayStop?, noWords: Boolean = false) {
     val color = MaterialTheme.colorScheme.primary
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Before any word, the line goes under the label: beside it, it ran into the label with no room between (#1863).
+    if (noWords) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        SectionLabel("New vocabulary")
+        Text(NO_WORDS_METER, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    } else Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // The count goes under the label when large text won't fit both on a line, rather than breaking the label (#378).
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             SectionLabel("New vocabulary", Modifier.align(Alignment.CenterVertically))
@@ -1089,6 +1095,9 @@ internal fun PaceMeter(pace: Pace, stop: DayStop?) {
         }
     }
 }
+
+/** The meter's line before any word is met, with only warm-ups read (#1863). */
+internal const val NO_WORDS_METER = "Words start with your first story"
 
 /**
  * The nudge's title and line over a [Pace.backlog], [due] the cards the sitting takes, as every screen counts them

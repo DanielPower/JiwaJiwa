@@ -944,6 +944,10 @@ class ProgressStore(
             buildList { while (c.moveToNext()) add(KnownCrossing(c.getLong(0), c.getLong(1), LogKind.of(c.getInt(2)), StartSource.of(c.getInt(3)))) }
         }
 
+    /** Whether any card has ever been answered, so the first card ever can say how reviews work (#1863). */
+    fun anyAnswer(): Boolean =
+        readableDatabase.rawQuery("SELECT 1 FROM review_log WHERE kind = 0 LIMIT 1", null).use { it.moveToFirst() }
+
     /** Answers per study day, from [fromDay] on. */
     fun answersPerDay(fromDay: Long): Map<Long, Int> =
         readableDatabase.rawQuery(

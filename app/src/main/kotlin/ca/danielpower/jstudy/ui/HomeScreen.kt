@@ -160,7 +160,7 @@ fun HomeScreen(d: Dashboard, vm: AppViewModel) {
             HomeHeader(d.today, vm::openSettings)
             NextCard(d, vm)
             StreakWeek(d.activeDays, d.streak, d.today)
-            WordsSection(d.words, d.waiting, d.afterWarmUps?.let { storyChapter(it.chapter) }, studied = d.activeDays.isNotEmpty(), kana = d.kanaSoFar)
+            WordsSection(d.words, d.waiting, d.afterWarmUps?.let { firstStory(it.chapter) }, studied = d.activeDays.isNotEmpty(), kana = d.kanaSoFar)
             // The version keeps close to Recent rather than taking a gap of its own.
             Column {
                 RecentSection(d, vm)
@@ -400,6 +400,13 @@ internal fun kanaCard(
         is NextUp.Done -> then.orRead
         else -> null
     }
+    // At the day's stop the chapter it holds back isn't offered to read first: Home had just said it's for tomorrow (#1863).
+    // An easy read, which the stop doesn't hold back, still is.
+    val stopped = when (val then = first.then) {
+        is NextUp.Done -> then.orRead.item == then.tomorrow.item
+        is NextUp.Review -> then.reason != null && then.orRead == null
+        else -> false
+    }
     val verb = if ((first.then as? NextUp.Read)?.kind == ReadKind.CONTINUE) "finish" else "read"
     return KanaCard(
         when {
@@ -411,6 +418,8 @@ internal fun kanaCard(
             cards > 0 -> "Kana, then $cards " + (if (cards == 1) "word" else "words")
             // One new set and no checks: name it, so a hiragana reader isn't left asking which kana (#1327).
             kana.check == 0 && kana.held == 0 -> kana.setName ?: "Kana"
+            // Checks alone, named as the time line names them: "A quick kana check at 12:00 PM" (#1863).
+            kana.new == 0 && kana.held == 0 -> QUICK_KANA_CHECK
             else -> "Kana"
         },
         listOfNotNull(
@@ -420,11 +429,14 @@ internal fun kanaCard(
             welcomeLine.takeIf { first.welcomeBack && cards == 0 && first.then is NextUp.Read },
         ).joinToString("\n"),
         cards,
-        read?.item,
+        read?.item?.takeUnless { stopped },
         if (done != null) stopWayOn(done)?.replaceFirstChar { it.lowercase() }
-        else read?.item?.let { "$verb ${storyChapter(it)} first" },
+        else read?.item?.takeUnless { stopped }?.let { "$verb ${storyChapter(it)} first" },
     )
 }
+
+/** Home's kana card when it's only checks (#1863). */
+internal const val QUICK_KANA_CHECK = "Quick kana check"
 
 /**
  * The kana a sitting asks, beside its time on Home's card (#1198) and on the Review tab: "217 kana to check",
@@ -998,8 +1010,7 @@ private fun DoneStamp() {
     val seal = MaterialTheme.colorScheme.primary
     Text(
         "済",
-        // The card's words say it's done.
-        modifier = Modifier.stampGrain().border(2.dp, seal, RoundedCornerShape(4.dp)).padding(horizontal = 8.dp, vertical = 1.dp).clearAndSetSemantics {},
+        modifier = Modifier.stampGrain().border(2.dp, seal, RoundedCornerShape(4.dp)).padding(horizontal = 8.dp, vertical = 1.dp).doneSeal(),
         fontFamily = Gothic,
         fontWeight = FontWeight.Bold,
         fontSize = 20.sp,
@@ -1187,6 +1198,13 @@ internal fun noWordsLine(afterWarmUps: String?, levelOnly: Boolean = false): Str
     if (afterWarmUps == null && levelOnly) "Words you learn or review will show here."
     else "Your words will show here once you've read ${afterWarmUps ?: "your first story"}."
 
+/**
+ * The chapter after the warm-ups as the Words box names it: "your first story, Arrival", as a newcomer doesn't know
+ * what Arrival is (#1863); a later chapter by its number, "Arrival 3".
+ */
+internal fun firstStory(e: ChapterEntry): String =
+    if (e.series.single || e.chapter.number == 1) "your first story, ${e.series.title}" else storyChapter(e)
+
 /** Under "15 kana so far", before any word: the kana are the progress until a story brings words in (#1447). */
 internal fun kanaWordsLine(afterWarmUps: String?): String = "Words start with ${afterWarmUps ?: "your first story"}."
 
@@ -1266,9 +1284,35 @@ private fun WordsSection(words: List<WordDay>, waiting: String?, afterWarmUps: S
         } else Row(Modifier.fillMaxWidth()) {
             totals(Modifier.weight(1f))
         }
+        // What the three mean, as nothing else says (#1854), each in its total's colour.
+        val stageColors = listOf(MaterialTheme.colorScheme.tertiary, MaterialTheme.washi.verdigris, MaterialTheme.washi.pine)
+        Text(
+            buildAnnotatedString {
+                WORD_STAGES.forEachIndexed { i, (stage, means) ->
+                    if (i > 0) append(" ")
+                    withStyle(SpanStyle(color = stageColors[i], fontWeight = FontWeight.Bold)) { append(stage) }
+                    append(": $means")
+                }
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
         Waiting()
     }
 }
+
+/**
+ * Home's legend under the words totals (#1854), from mastery's thresholds ([ca.danielpower.jstudy.core.MasteryRules]): a word is seen once
+ * started (by a story, or for a level or import's word, its first answer), known at 40 (a stability of 7 days, where its furigana starts to hide) and mastered at 70 (30 days, where
+ * it's gone). At 90% target retention the stability is how long you'd likely remember it.
+ */
+internal val WORD_STAGES = listOf(
+    "Seen" to "met in a story or a review.",
+    "Known" to "you'd remember it for a week; its furigana starts to fade.",
+    "Mastered" to "for a month; its furigana is gone.",
+)
 
 private const val GRAPH_DAYS = 30
 

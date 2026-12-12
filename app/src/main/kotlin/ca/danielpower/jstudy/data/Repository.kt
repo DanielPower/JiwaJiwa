@@ -1075,6 +1075,9 @@ class Repository internal constructor(
     fun showsTapIntro(story: StoryRef): Boolean = reader.showsTapIntro(story)
     fun wordTapped() = reader.wordTapped()
 
+    /** Whether no card has been answered yet: the first card ever says how to answer it (#1863). */
+    fun reviewIntroPending(): Boolean = !store.anyAnswer()
+
     /** Whether the first English → Japanese card still needs its line saying what it asks (#1329). */
     fun productionIntroPending(): Boolean = store.getValue(SavedKeys.PRODUCTION_INTRO) == null
 
