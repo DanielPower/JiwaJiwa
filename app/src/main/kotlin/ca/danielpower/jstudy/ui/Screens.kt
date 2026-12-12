@@ -1281,7 +1281,8 @@ private fun WaitingScreen(state: Screen.Waiting, vm: AppViewModel) {
 @Composable
 internal fun WaitContent(dueAt: Long, waiting: Int, onDone: () -> Unit, onUndo: (() -> Unit)? = null, tally: List<String> = emptyList()) {
     // The title counts down while you stay, and a line under it fills to the card, so staying is plainly the way to it (#1950).
-    val start = remember(dueAt) { System.currentTimeMillis() }
+    // Saved, so a rotation doesn't refill the line from empty while the title goes on counting.
+    val start = rememberSaveable(dueAt) { System.currentTimeMillis() }
     val now by produceState(start, dueAt) {
         while (value < dueAt) {
             delay(1_000)
