@@ -256,6 +256,8 @@ internal fun LessonPage(
             return@LaunchedEffect
         }
         val (back, down) = reveal(tapY + pushed - wordRoom, coveredPx, scroll.value.toFloat())
+        // Used once: a word opened with no tap of its own (a keyboard, switch access) moves nothing.
+        tapY = Float.MAX_VALUE
         pushed += down
         if (back > 0f) scroll.animateScrollBy(-back)
     }
