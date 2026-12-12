@@ -1,6 +1,8 @@
 package ca.danielpower.jstudy.core
 
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -1035,8 +1037,75 @@ class HomeTest {
     fun `a streak runs to today, or to yesterday while today is empty`() {
         assertEquals(3, Streak.current(setOf(8L, 9L, 10L), today = 10))
         assertEquals(3, Streak.current(setOf(7L, 8L, 9L), today = 10))
-        assertEquals(0, Streak.current(setOf(7L, 8L), today = 10))
-        assertEquals(1, Streak.current(setOf(8L, 10L), today = 10))
+        assertNull(Streak.note(setOf(8L, 9L, 10L), today = 10))
+    }
+
+    @Test
+    fun `one missed day is a rest day and keeps the streak, adding nothing (#1943)`() {
+        // Studied 1 to 12, missed 13: on day 14, before studying, the 12 days hold.
+        val twelve = (1L..12L).toSet()
+        assertEquals(12, Streak.current(twelve, today = 14))
+        assertTrue(Streak.restedYesterday(twelve, today = 14))
+        assertEquals("Yesterday was a rest day. One rest day won't break your streak.", Streak.note(twelve, today = 14))
+        // A rest day inside the run is bridged too.
+        assertEquals(2, Streak.current(setOf(8L, 10L), today = 10))
+        assertEquals(4, Streak.current(setOf(5L, 6L, 8L, 9L), today = 10))
+    }
+
+    @Test
+    fun `studying after a rest day carries the streak on`() {
+        val back = (1L..12L).toSet() + 14L
+        assertEquals(13, Streak.current(back, today = 14))
+        assertTrue(Streak.restedYesterday(back, today = 14))
+        // The next day, yesterday was studied: no rest day to mention.
+        assertEquals(13, Streak.current(back, today = 15))
+        assertFalse(Streak.restedYesterday(back, today = 15))
+        assertNull(Streak.note(back, today = 15))
+    }
+
+    @Test
+    fun `two missed days in a row end it, and Home offers a new one, never 0 days`() {
+        val twelve = (1L..12L).toSet()
+        assertEquals(0, Streak.current(twelve, today = 15))
+        assertFalse(Streak.restedYesterday(twelve, today = 15))
+        assertEquals("Start a new streak today.", Streak.note(twelve, today = 15))
+        // Two missed days inside the run end it there: only the days after them count.
+        assertEquals(2, Streak.current(setOf(5L, 6L, 9L, 10L), today = 10))
+        assertEquals(1, Streak.current(twelve + 15L, today = 15))
+        assertNull(Streak.note(twelve + 15L, today = 15))
+        assertEquals("Start a streak today.", Streak.note(emptySet(), today = 15))
+    }
+
+    @Test
+    fun `a first study day's yesterday was before the app, not a rest day`() {
+        assertEquals(1, Streak.current(setOf(10L), today = 10))
+        assertFalse(Streak.restedYesterday(setOf(10L), today = 10))
+        assertNull(Streak.note(setOf(10L), today = 10))
+    }
+
+    @Test
+    fun `a long streak counts every day, and studying every other day keeps it`() {
+        assertEquals(400, Streak.current((1L..400L).toSet(), today = 400))
+        assertEquals(50, Streak.current((1L..99L step 2).toSet(), today = 100))
+    }
+
+    @Test
+    fun `the days are study days, turning at the learner's new-day hour`() {
+        val clock = StudyClock(ZoneOffset.UTC, rolloverHour = 4)
+        fun at(date: String, time: String) = clock.dayOf(LocalDateTime.parse("${date}T$time").toInstant(ZoneOffset.UTC).toEpochMilli())
+        // Studied Monday evening and again at 2am Wednesday, which is still Tuesday's study day: no day missed.
+        val days = setOf(at("2026-10-12", "20:00"), at("2026-10-14", "02:00"))
+        val wednesday = at("2026-10-14", "09:00")
+        assertEquals(2, Streak.current(days, wednesday))
+        assertFalse(Streak.restedYesterday(days, wednesday))
+        // Studied only at 5am Wednesday instead: Tuesday was a rest day.
+        val late = setOf(at("2026-10-12", "20:00"), at("2026-10-14", "05:00"))
+        assertEquals(2, Streak.current(late, wednesday))
+        assertTrue(Streak.restedYesterday(late, wednesday))
+        // Nothing by 3:59am Thursday is still Wednesday: the streak holds until the new day starts at 4.
+        val monday = setOf(at("2026-10-12", "20:00"))
+        assertEquals(1, Streak.current(monday, at("2026-10-15", "03:59")))
+        assertEquals(0, Streak.current(monday, at("2026-10-15", "04:00")))
     }
 
     @Test

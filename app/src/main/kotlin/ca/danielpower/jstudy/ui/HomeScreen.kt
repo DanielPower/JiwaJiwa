@@ -1040,7 +1040,8 @@ private fun DoneStamp() {
 /**
  * A week, Monday first, with each day you reviewed or finished a chapter
  * filled in, and the streak so far. Arrows step back to earlier weeks, as
- * far as the first study day.
+ * far as the first study day. Under it, a rest day the streak kept through,
+ * or a new streak to start ([Streak.note]).
  */
 @Composable
 internal fun StreakWeek(days: Set<Long>, streak: Int, today: Long) {
@@ -1061,15 +1062,16 @@ internal fun StreakWeek(days: Set<Long>, streak: Int, today: Long) {
                 }
             },
             end = {
-                Text(
-                    buildAnnotatedString {
-                        // Vermilion marks a run kept up; a 0, as on the day back after a break, is no alarm (#1249).
-                        val run = if (streak > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        withStyle(SpanStyle(color = run)) { append("$streak") }
-                        append(if (streak == 1) " day" else " days")
-                    },
-                    style = MaterialTheme.typography.titleSmall,
-                )
+                // Never "0 days": with no streak, the line under the week offers a new one instead (#1943).
+                if (streak > 0) {
+                    Text(
+                        buildAnnotatedString {
+                            withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) { append("$streak") }
+                            append(if (streak == 1) " day" else " days")
+                        },
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                }
             },
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -1084,6 +1086,9 @@ internal fun StreakWeek(days: Set<Long>, streak: Int, today: Long) {
                     future = day > today || before,
                 )
             }
+        }
+        Streak.note(days, today)?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
