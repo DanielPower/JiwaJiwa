@@ -1,0 +1,21 @@
+{
+  "title": "His wife's tree",
+  "plot": "The tree was Kimura-san's late wife's, and this was her season. With Yuki at his side he walks down his steps to it, a little at a time.",
+  "split_from": "warmer",
+  "paragraphs": [
+    [["木村さん|「この木は、奥さんの木なんだ。」", "\"This tree was my wife's.\""], ["木村さん|「奥さんは、この季節が、一番好きだった。」", "\"This was her favorite season.\""]],
+    [["木村さん|「寒いけど、花がある季節。」", "\"Still cold, but with flowers.\""]],
+    [["木村さん|「奥さんは、いつも、この木の写真を撮っていた。」", "\"She was always taking pictures of this tree.\""]],
+    [["ユキ|「先生、木の下まで、歩いてみますか？」", "\"Sensei, do you want to try walking down to the tree?\""], ["木村さん|「でも、医者が…」", "\"But the doctor…\""]],
+    [["ユキ|「少しだけ。私が、横を歩きますから。」", "\"Just a little. I'll walk beside you.\""]],
+    [["木村さんは、コートを着て、ゆっくり立った。", "Kimura-san put on his coat and stood up slowly."], ["足は、まだちょっと痛い。", "His foot still hurt a little."]],
+    [["家の前の階段は、危ない。", "The steps in front of the house were dangerous.", {"senses": {"前": 1}}], ["ユキが、木村さんの横を歩いた。", "Yuki walked at his side."]],
+    [["一つ、また一つ。", "One step, then another."], ["木村さん|「…庭は、遠いな。」", "\"…The garden's a long way.\""], ["木村さん|「前は、近かったのに。」", "\"It used to be so close.\""]],
+    [["やっと、木の下に来た。", "At last, they reached the tree."], ["木村さんは、花を見た。", "Kimura-san looked at the flowers."], ["マルも、木村さんの足の横に座った。", "Maru sat down by his foot."], ["マルは、眠そうだ。", "She looked sleepy."]],
+    [["ユキ|「奥さんは、どんな人でしたか？」", "\"What was your wife like?\""], ["木村さん|「よく笑う人。それから、よく怒る人。」", "\"She laughed a lot. And she got angry a lot.\"", {"senses": {"よく": 2}}]],
+    [["ユキ|「先生と、同じですね。」", "\"Just like you, then.\""], ["木村さんは、笑った。", "Kimura-san laughed."]],
+    [["木村さん|「暖かいね。」", "\"It's warm.\""], ["ユキ|「はい。春みたいです。」", "\"Yes. It feels like spring.\""]],
+    [["木村さん|「春は、まだだよ。でも、近い。」", "\"Spring's not here yet. But it's close.\""]],
+    [["鳥が、木から飛んだ。", "The bird flew out of the tree."], ["空は、どこまでも晴れている。", "The sky was clear as far as you could see."]]
+  ]
+}

@@ -58,7 +58,7 @@ class LibraryMentionBundledTest {
 
         // Up to the foundation's end, three chapters a day.
         var guard = 0
-        while (!pastFoundation(repo.storyPath()) && guard++ < 300) {
+        while (!pastFoundation(repo.storyPath()) && guard++ < 600) {
             read()
             if (guard % 3 == 0) now += day
         }

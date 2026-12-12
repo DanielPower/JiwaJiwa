@@ -1,0 +1,15 @@
+{
+  "title": "A clear morning",
+  "plot": "A bright morning: Kenta still asleep, Sora back with a few vegetables, and Yuki in her best clothes cutting flowers for the table.",
+  "split_from": "getting-ready",
+  "paragraphs": [
+    [["次の日の朝。", "The next morning."], ["今朝は、よく晴れている。", "It was a clear morning."], ["空も、庭も、明るい。", "The sky and the garden were bright."]],
+    [["ケンタは、まだ部屋で寝ている。", "Kenta was still asleep in his room."], ["ミホ|「ケンタ！起きて！準備しなきゃ！」", "\"Kenta! Get up! We've got to get ready!\""]],
+    [["ソラが、スーパーから帰った。", "Sora came back from the supermarket."], ["ソラ|「…野菜も、少し、買いました。」", "\"…I got a few vegetables, too.\""], ["ミホ|「本当！？」", "\"Seriously?!\""], ["ソラ|「僕も、少しだけ、食べます。」", "\"I'll even eat a little myself.\""]],
+    [["ユキは、一番いい服を着た。", "Yuki put on her best clothes."], ["ミホ|「ユキ、その服、かわいい！」", "\"Yuki, those clothes are so cute!\""], ["ユキ|「先生の庭だから。」", "\"It's Sensei's garden, after all.\""]],
+    [["ユキは、庭の花を少しだけ切って、テーブルの上に置いた。", "Yuki cut just a few flowers from the garden and put them on the table."], ["小さくて、明るい色の花だ。", "Small, brightly colored flowers."]],
+    [["木村さんも、いい服を着て、ゆっくり庭に出た。", "Kimura-san came slowly out into the garden in good clothes too."]],
+    [["木村さん|「みんな、ありがとう。」", "\"Thank you, everyone.\""], ["木村さん|「本当に、いい庭だね。」", "\"It really is a fine garden.\""]],
+    [["マルは、また、先生の椅子で寝ている。", "Maru was asleep on Sensei's chair again."], ["あとは、みんなが来るだけ。", "All that was left was for everyone to come."]]
+  ]
+}

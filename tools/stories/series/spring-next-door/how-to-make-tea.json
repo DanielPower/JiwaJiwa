@@ -1,0 +1,14 @@
+{
+  "title": "How to make tea",
+  "plot": "Yuki thinks of Alex's town and pours tea the way Kimura-san taught her; the wind blows and the sky is blue, and it's almost spring.",
+  "split_from": "tea-in-the-garden",
+  "paragraphs": [
+    [["ユキは、アレックスの町を、思い出した。", "Yuki thought of Alex's town."]],
+    [["ソラ|「僕も、大学の勉強、頑張ります。」", "\"I'll work hard at university too.\""], ["木村さん|「授業で、寝ないでね。」", "\"No sleeping in class.\""], ["店長|「…はい。」", "\"…Yes, Sensei.\""]],
+    [["ユキが、みんなに、お茶を入れた。", "Yuki poured tea for everyone.", {"senses": {"入れる": 7}}], ["ミホ|「ユキ、お茶の入れ方、上手じゃん！」", "\"Yuki, you're good at making tea!\"", {"senses": {"入れる": 7}}], ["ユキ|「先生に、教えてもらったの。」", "\"Sensei taught me.\""]],
+    [["木村さん|「ゆっくり入れることが、大事。」", "\"The trick is to take your time.\"", {"senses": {"入れる": 7}}]],
+    [["風が、吹いた。", "The wind blew."], ["木の白い花が、少し、空に飛んだ。", "A few white petals flew up off the tree."]],
+    [["空は、青くて、広い。", "The sky was blue and wide."]],
+    [["ソラ|「もうすぐ、春ですね。」", "\"It's almost spring, isn't it?\""], ["木村さん|「うん。もうすぐ、桜の季節だね。」", "\"Yes. Cherry blossom season's almost here.\""]]
+  ]
+}

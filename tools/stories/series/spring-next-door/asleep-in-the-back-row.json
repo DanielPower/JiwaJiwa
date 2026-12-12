@@ -1,0 +1,14 @@
+{
+  "title": "The sleepy student",
+  "plot": "In the back row of the photo, a student is asleep: tired from working late in his family's ramen shop, the one Kimura-san got angry at most. It's the manager.",
+  "split_from": "the-old-classroom",
+  "paragraphs": [
+    [["ソラ|「僕も、大学で、毎日、勉強しています。」", "\"I study every day at university too.\""], ["木村さん|「本当？授業は、楽しい？」", "\"Really? Are your classes fun?\""], ["ソラ|「…ちょっと、難しいです。でも、楽しいです。」", "\"…They're a bit hard. But fun.\""], ["木村さん|「僕の授業も、難しかったと思う。生徒は、いつも、眠そうだった。」", "\"I think mine were hard too. My students always looked sleepy.\""]],
+    [["ミホは、写真を、もう一度見た。", "Miho looked at the photo again."], ["一番後ろに、寝ている生徒がいる。", "In the very back row, a student was asleep."]],
+    [["ミホ|「あ！この生徒、寝てる！」", "\"Oh! This one's asleep!\""], ["木村さん|「うん。その生徒は、いつも寝ていた。授業で、一回も、質問しなかった。」", "\"Yes. He was always asleep. He never asked a single question in class.\""]],
+    [["ソラ|「先生、質問してもいいですか？」", "\"Sensei, can I ask a question?\""], ["木村さん|「どうぞ。」", "\"Go ahead.\""], ["ソラ|「先生は、生徒を、怒ったことがありますか？」", "\"Have you ever gotten angry at a student?\""], ["木村さん|「あるよ。たくさん。寝る生徒、話す生徒、走る生徒…」", "\"Yes. Lots of times. Students who slept, students who talked, students who ran in the halls…\""]],
+    [["木村さん|「この生徒を、一番よく怒ったね。」", "\"This one, I got angry at most of all.\"", {"senses": {"よく": 2}}], ["木村さん|「でも、本当は、疲れていたんだ。」", "\"But really, he was just worn out.\""], ["木村さん|「毎晩、遅くまで、家の店で働いていたから。ラーメン屋だよ。」", "\"Because he worked late every night in his family's shop. A ramen shop.\"", {"senses": {"家": 2}}], ["木村さん|「でも、優しい生徒だった。」", "\"He was a kind student, though.\""]],
+    [["ミホとソラは、写真を、よく見た。", "Miho and Sora took a good look at the photo."], ["ミホ|「この顔…店長！？」", "\"That face… it's the manager?!\""], ["木村さん|「そう。店長だよ。」", "\"That's right. The manager.\""]],
+    [["ミホ|「だから、店長も、先生って呼ぶんだ！」", "\"So that's why the manager calls you Sensei too!\""], ["ミホ|「店長、授業で寝ていたんだ！」", "\"The manager slept in class!\""], ["ソラ|「今は、いつも起きているのに。」", "\"And now he's always up.\""]]
+  ]
+}

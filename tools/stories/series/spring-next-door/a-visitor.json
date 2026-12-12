@@ -1,32 +1,13 @@
 {
   "title": "A visitor",
-  "plot": "Saturday noon, a man in a good coat brings Kimura-san a box of sweets: Ishii-san, now the president of a small company, once the smallest boy in the class, with long hair and odd questions, who Kimura-san still calls Hiroshi.",
+  "plot": "Saturday noon, a man in a good coat comes to Kimura-san's with a box of sweets: Ishii-san, one of his old students, who Kimura-san still calls Hiroshi.",
   "meets": [{"name": "石井さん", "about": "One of Kimura-san's old high school students, about fifty; now the president of a small company", "voice": "man", "pitch": 0.95}],
-  "senses": {"結構": 4, "社長": "company president"},
   "paragraphs": [
     [["次の土曜日。", "The next Saturday."], ["今日は、ユキの順番だ。", "It was Yuki's turn today."]],
     [["ユキは、木村さんの家で、お昼ご飯を作っていた。", "Yuki was making lunch at Kimura-san's."], ["お昼に、男の人が来た。", "At noon, a man came to the house."], ["いいコートを着て、大きな箱を持っている。", "He wore a good coat and carried a big box."], ["ユキが、急いで外に出た。", "Yuki hurried out to him."]],
     [["石井さん|「すみません。木村先生の家は、ここですか？」", "\"Excuse me. Is this Mr. Kimura's house?\""], ["ユキ|「はい。」", "\"Yes.\""], ["石井さん|「石井です。昔、先生の生徒でした。」", "\"I'm Ishii. I used to be one of his students.\""]],
     [["窓から、木村さんの声が聞こえた。", "Kimura-san's voice came from the window."], ["木村さん|「…ヒロシ？ヒロシか！」", "\"…Hiroshi? Is that you, Hiroshi?\""]],
     [["石井さん|「先生！久しぶりです！」", "\"Sensei! It's been so long!\""], ["石井さん|「先生が、足が痛くて、家にいるって、友達から聞きました。近くで仕事があったので、来ました。」", "\"A friend told me your foot hurt and you were stuck at home. I had work nearby, so I came by.\""]],
-    [["石井さんは、箱を出した。", "Ishii-san held out the box."], ["石井さん|「お菓子です。先生、甘いのが好きでしたよね。」", "\"Some sweets. You always liked sweet things, didn't you?\""], ["木村さん|「よく、覚えているね。」", "\"You remember that?\""]],
-    [["マルが、石井さんを見て、大きな声を出した。", "Maru saw Ishii-san and barked loudly.", {"senses": {"出す": 6}}], ["石井さん|「犬は、ちょっと…」", "\"I'm not great with dogs…\"", {"senses": {"ちょっと": 6}}], ["ユキ|「マル、静かに！」", "\"Maru, quiet!\""]],
-    [["ユキが、みんなのコーヒーを入れて、ケンタも、隣から来た。", "Yuki made everyone coffee, and Kenta came over from next door too.", {"senses": {"入れる": 7}}]],
-    [["石井さん|「先生、この家に、一人ですか？」", "\"Sensei, do you live here on your own?\""], ["木村さん|「マルと二人だよ。でも、隣に、みんながいるから。」", "\"Just me and Maru. But they're all next door.\""]],
-    [["石井さん|「買い物は、どうしていますか？」", "\"What do you do about shopping?\""], ["木村さん|「ソラさんが、スーパーに行ってくれる。」", "\"Sora goes to the supermarket for me.\""], ["ケンタ|「野菜も、パンも、全部です。」", "\"Vegetables, bread, everything.\""], ["ケンタ|「先生の生徒だったんですか？」", "\"You were one of Sensei's students?\""], ["石井さん|「はい。高校の時の。」", "\"Yes. In high school.\""]],
-    [["石井さんは、ユキとケンタに、名刺を出した。", "Ishii-san gave Yuki and Kenta his business card."], ["ユキ|「社長…！」", "\"President…!\""], ["石井さん|「小さい会社です。」", "\"It's a small company.\""], ["木村さん|「ヒロシが、社長！教室では、一番小さい男の子だったのに。」", "\"Hiroshi, a company president! And you were the smallest boy in the class.\""]],
-    [["木村さん|「髪も、長かったね。」", "\"Long hair, too.\""], ["石井さん|「先生、それは、言わないでください。」", "\"Sensei, please don't tell them that.\""]],
-    [["ケンタは、笑った。", "Kenta laughed."], ["石井さんの髪は、今は、とても短くて、顔も、ちょっと怖い。", "Ishii-san's hair was very short now, and his face a little stern."], ["でも、笑った顔は、少し子供みたいだ。", "But when he laughed, he looked a bit like a kid."]],
-    [["木村さん|「結構、立派になったね。」", "\"You've turned out pretty well.\""], ["石井さん|「先生の授業が、あったからです。」", "\"Because I had your classes.\""]],
-    [["石井さん|「僕は、勉強が、嫌いでした。」", "\"I didn't like studying.\""], ["石井さん|「でも、先生は、いつも、僕の質問に答えてくれました。変な質問が、多かったのに。」", "\"But you always answered my questions. Even though most of them were strange.\""], ["木村さん|「変じゃなかったよ。いい質問だった。」", "\"They weren't strange. They were good questions.\""]],
-    [["箱の中は、小さくて、きれいなお菓子だ。", "Inside the box were small, beautiful sweets."], ["ケンタ|「おいしそう！」", "\"Those look good!\""], ["ユキ|「ケンタ、先生のお菓子だよ。」", "\"Kenta, they're Sensei's.\""]],
-    [["木村さん|「いいよ。みんなで、食べよう。」", "\"It's fine. Let's all have some.\""], ["お菓子は、甘くて、おいしい。", "The sweets were sweet and delicious."], ["ケンタは、すぐ三つ食べちゃった。", "Kenta had eaten three before anyone noticed."], ["ユキ|「ケンタ！」", "\"Kenta!\""], ["ケンタ|「まだ、三つしか食べてないよ。」", "\"I've only had three.\""]],
-    [["石井さん|「先生の教室は、いつも、窓がきれいでした。」", "\"Your classroom always had clean windows.\"", {"senses": {"きれい": 2}}], ["木村さん|「僕が、毎日、洗ったからね。」", "\"Because I washed them every day.\""], ["ユキとケンタは、顔を見た。", "Yuki and Kenta looked at each other."]],
-    [["木村さん|「ヒロシ、仕事は、忙しい？」", "\"Hiroshi, is work busy?\""], ["石井さん|「はい、忙しいです。でも、楽しいです。」", "\"Yes, it's busy. But I enjoy it.\""]],
-    [["石井さんは、帰る前に、紙に名前と電話を書いた。", "Before he left, Ishii-san wrote his name and number on a piece of paper."], ["石井さん|「先生、困った時は、電話してください。」", "\"Sensei, call me if you ever need anything.\""]],
-    [["木村さん|「ありがとう、ヒロシ。」", "\"Thank you, Hiroshi.\""], ["木村さんは、とてもうれしそうだ。", "Kimura-san looked very happy."]],
-    [["ユキ|「先生、いい生徒ですね。」", "\"Sensei, he's a good student.\""], ["木村さん|「うん。昔は、髪が長くて、ちょっと変な男の子だったけどね。」", "\"Yes. Though back then he was an odd little boy with long hair.\""]],
-    [["木村さんは、名刺を、昔の写真の横に置いた。", "Kimura-san put the business card beside the old photos."], ["木村さん|「僕の生徒は、みんな、立派だ。」", "\"All my students turned out well.\""]],
-    [["ユキ|「店長も？」", "\"The manager too?\""], ["木村さん|「…店長も。」", "\"…The manager too.\""], ["ユキとケンタは、笑った。", "Yuki and Kenta laughed."]]
+    [["石井さんは、箱を出した。", "Ishii-san held out the box."], ["石井さん|「お菓子です。先生、甘いのが好きでしたよね。」", "\"Some sweets. You always liked sweet things, didn't you?\""], ["木村さん|「よく、覚えているね。」", "\"You remember that?\""]]
   ]
 }

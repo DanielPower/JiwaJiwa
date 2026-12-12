@@ -1,0 +1,14 @@
+{
+  "title": "On his steps",
+  "plot": "Yuki finds Kimura-san sitting on his snowy front steps: he slipped on his way to walk Maru and can't walk on his own. She runs to wake Kenta.",
+  "split_from": "snow-on-the-steps",
+  "senses": {"足": "foot"},
+  "paragraphs": [
+    [["木村さんの家の前の階段に、木村さんが座っている。", "Kimura-san was sitting on the steps in front of his house.", {"senses": {"前": 1}}], ["マルは、その横で、木村さんの顔を見ている。", "Maru was beside him, looking up at his face."]],
+    [["ユキ|「木村さん、大丈夫ですか！？」", "\"Kimura-san, are you all right?!\""]],
+    [["木村さん|「あ、ユキちゃん、おはよう。」", "\"Oh, Yuki. Morning.\""], ["木村さん|「マルの散歩に行く前に、階段の雪で…足が、痛くなっちゃった。」", "\"I was about to take Maru for her walk, and the snow on the steps… I've hurt my foot.\""], ["木村さん|「…一人で、歩けないんだ。」", "\"…I can't walk on my own.\""]],
+    [["木村さん|「…ちょっと、立ってみる。」", "\"…Let me try standing.\""], ["ユキ|「立たないで！無理しないでください。」", "\"Don't get up! Don't push it.\"", {"senses": {"無理": 5}}], ["ユキ|「ケンタを呼びます！」", "\"I'll get Kenta!\""]],
+    [["ユキは、急いで家に走った。", "Yuki hurried back to the house."], ["ユキ|「ケンタ！起きて！」", "\"Kenta! Get up!\""], ["ケンタ|「…まだ暗いよ。何？」", "\"…It's still dark. What?\""], ["ユキ|「木村さんが、階段で！足が！」", "\"Kimura-san, on his steps! His foot!\""]],
+    [["ケンタは、コートも着ないで、すぐ外に走った。", "Kenta ran straight outside, without even a coat."]]
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "title": "Until spring",
+  "plot": "Sora and Maru are waiting at home, there's nothing in Kimura-san's kitchen but eggs, and he's never once had to rest until spring. But the house is right next door.",
+  "split_from": "snow-on-the-steps",
+  "senses": {"足": "foot"},
+  "paragraphs": [
+    [["病院から帰る時、空は、もう白かった。", "By the time they left the hospital, the sky had gone pale."], ["家の前で、ソラとマルが待っていた。", "Sora and Maru were waiting outside the house.", {"senses": {"前": 1}}]],
+    [["ソラ|「先生、足は大丈夫ですか？」", "\"Sensei, how's your foot?\""], ["ソラ|「マルは、僕がずっと見ていました。…ちょっと、怖かったです。」", "\"I looked after Maru. …It was a bit scary.\""]],
+    [["マルは、木村さんを見て、また大きな声を出した。", "Maru saw Kimura-san and barked again.", {"senses": {"出す": 6}}], ["木村さん|「マル、ごめんね。今日は、散歩、だめなんだ。」", "\"Sorry, Maru. No walk today.\""]],
+    [["ケンタ|「先生は、春まで、家にいなきゃだめなんだって。」", "\"The doctor says Sensei has to stay home until spring.\""]],
+    [["ソラ|「先生、ご飯は、ありますか？」", "\"Sensei, do you have any food in?\""], ["木村さん|「家には、卵しかない。」", "\"Nothing but eggs.\""]],
+    [["ソラ|「卵だけ！？」", "\"Just eggs?!\""], ["ソラ|「じゃあ、今夜は、ミホさんと僕が作ります！」", "\"Then Miho and I will cook tonight!\""]],
+    [["木村さん|「ユキちゃん、ケンタさん、来てくれて、ありがとう。」", "\"Yuki, Kenta, thank you for coming.\""], ["木村さん|「朝早く、ごめんね。」", "\"Sorry, so early in the morning.\""]],
+    [["ケンタ|「大丈夫です。今朝は、早く起きたかったんです。」", "\"It's fine. I wanted to get up early this morning anyway.\""], ["ユキ|「嘘でしょ。」", "\"Liar.\"", {"senses": {"嘘": 4}}]],
+    [["木村さんは、ちょっと笑ったけど、すぐ暗い顔になった。", "Kimura-san laughed a little, but his face soon fell."], ["木村さん|「春まで、家か。」", "\"Stuck at home until spring, then.\""], ["木村さん|「春まで休んだことは、一回もないな。」", "\"I've never once had to rest till spring.\""], ["木村さん|「マル、お腹すいてるかな。」", "\"I wonder if Maru's hungry.\""]],
+    [["ユキ|「先生、私たちがいます。隣ですから。」", "\"Sensei, you've got us. We're right next door.\""], ["ケンタ|「俺も、ミホも、ソラも、いますよ。」", "\"And so are Miho and Sora and me.\""]]
+  ]
+}

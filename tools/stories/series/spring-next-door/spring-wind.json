@@ -1,0 +1,16 @@
+{
+  "title": "Spring wind",
+  "plot": "He asks them to keep walking Maru now and then, a warm spring wind blows, and Sora lines everyone up under the tree for a photo.",
+  "split_from": "tea-in-the-garden",
+  "paragraphs": [
+    [["木村さん|「それから、一つ、頼んでもいい？」", "\"And can I ask one thing?\""], ["木村さん|「足は、もう大丈夫。でも、時々、マルの散歩に、行ってもらえる？」", "\"My foot's fine now. But could you take Maru for a walk now and then?\""]],
+    [["ケンタ|「もちろんです！」", "\"Of course!\""], ["ケンタ|「マルは、俺の朝の友達だから。」", "\"Maru's my morning buddy.\""], ["ケンタ|「明日の朝も、川まで行きます。」", "\"I'll take her to the river tomorrow morning too.\""]],
+    [["ソラ|「僕も、行きます。もう、マルは、怖くないです。」", "\"I'll go too. I'm not scared of Maru anymore.\""]],
+    [["木村さん|「ソラさん、野菜は？」", "\"Sora, what about vegetables?\""], ["ソラ|「…野菜は、まだ、ちょっと嫌いです。」", "\"…I still don't like vegetables much.\""], ["みんな、笑った。", "Everyone laughed."]],
+    [["石井さん|「先生、また、来てもいいですか？」", "\"Sensei, may I come again?\""], ["木村さん|「もちろん。今度は、髪を長くして、来て。」", "\"Of course. Grow your hair long for next time.\""]],
+    [["風が、また吹いた。", "The wind blew again."], ["暖かい、春の風だ。", "A warm spring wind."], ["木の上に、小さい鳥が来た。", "A small bird landed in the tree."]],
+    [["ユキは、明るい空を、ゆっくり見た。", "Yuki looked up at the bright sky for a while."], ["ユキ|「…アレックスにも、見せたいな。」", "\"…I wish Alex could see this too.\""]],
+    [["ソラ|「写真、撮りましょう！みんなで！」", "\"Let's take a picture! All of us!\""], ["ソラは、みんなを、木の下に並べた。", "Sora lined everyone up under the tree."]],
+    [["ソラ|「はい、みんな、笑って！」", "\"OK, everyone, smile!\"", {"senses": {"笑う": 2}}], ["マルも、木村さんの足の横に座った。", "Maru sat down by Kimura-san's foot too."]]
+  ]
+}

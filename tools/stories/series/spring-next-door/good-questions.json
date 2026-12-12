@@ -1,0 +1,13 @@
+{
+  "title": "Good questions",
+  "plot": "Ishii-san didn't like studying, but Kimura-san always answered his odd questions. Kenta eats three of the sweets, and Kimura-san used to wash his classroom windows every day.",
+  "split_from": "a-visitor",
+  "senses": {"結構": 4},
+  "paragraphs": [
+    [["木村さん|「結構、立派になったね。」", "\"You've turned out pretty well.\""], ["石井さん|「先生の授業が、あったからです。」", "\"Because I had your classes.\""]],
+    [["石井さん|「僕は、勉強が、嫌いでした。」", "\"I didn't like studying.\""], ["石井さん|「でも、先生は、いつも、僕の質問に答えてくれました。変な質問が、多かったのに。」", "\"But you always answered my questions. Even though most of them were strange.\""], ["木村さん|「変じゃなかったよ。いい質問だった。」", "\"They weren't strange. They were good questions.\""]],
+    [["箱の中は、小さくて、きれいなお菓子だ。", "Inside the box were small, beautiful sweets."], ["ケンタ|「おいしそう！」", "\"Those look good!\""], ["ユキ|「ケンタ、先生のお菓子だよ。」", "\"Kenta, they're Sensei's.\""]],
+    [["木村さん|「いいよ。みんなで、食べよう。」", "\"It's fine. Let's all have some.\""], ["お菓子は、甘くて、おいしい。", "The sweets were sweet and delicious."], ["ケンタは、すぐ三つ食べちゃった。", "Kenta had eaten three before anyone noticed."], ["ユキ|「ケンタ！」", "\"Kenta!\""], ["ケンタ|「まだ、三つしか食べてないよ。」", "\"I've only had three.\""]],
+    [["石井さん|「先生の教室は、いつも、窓がきれいでした。」", "\"Your classroom always had clean windows.\"", {"senses": {"きれい": 2}}], ["木村さん|「僕が、毎日、洗ったからね。」", "\"Because I washed them every day.\""], ["ユキとケンタは、顔を見た。", "Yuki and Kenta looked at each other."]]
+  ]
+}

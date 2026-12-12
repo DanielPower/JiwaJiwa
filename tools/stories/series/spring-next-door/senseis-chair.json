@@ -1,0 +1,18 @@
+{
+  "title": "Sensei's chair",
+  "plot": "Maru sleeps on Sensei's chair, the old table is heavy, everyone picks a job for tomorrow, and Ishii-san, away on work, says he'll fly back in time.",
+  "split_from": "getting-ready",
+  "paragraphs": [
+    [["マルは、もう、椅子の上で寝ている。", "Maru was already asleep on one of the chairs."], ["ケンタ|「マル、それは、先生の椅子だよ。」", "\"Maru, that's Sensei's chair.\""]],
+    [["ソラは、マルの横に、ゆっくり座った。", "Sora sat down slowly beside her."], ["ソラ|「…寝ているマルは、怖くないです。」", "\"…Maru's not scary when she's asleep.\""]],
+    [["ミホ|「テーブルは？」", "\"What about a table?\""], ["木村さん|「家の中に、古いテーブルがあるよ。」", "\"There's an old table in the house.\""]],
+    [["ソラとケンタが、テーブルを持った。", "Sora and Kenta lifted the table."], ["ケンタ|「重い！すごく重い！」", "\"Heavy! Really heavy!\""], ["木村さん|「結構、重いでしょ。」", "\"Pretty heavy, huh?\""]],
+    [["木村さんは、椅子に座って、庭を見た。", "Kimura-san sat down in a chair and looked at the garden."], ["木村さん|「この椅子から、木が、よく見えるね。」", "\"You can see the tree nicely from this chair.\""]],
+    [["ソラ|「僕は、明日の朝、スーパーに行きます。」", "\"I'll go to the supermarket tomorrow morning.\""], ["ミホ|「お菓子は、私が作ってあげる！」", "\"I'll make the sweets!\""]],
+    [["ミホ|「ソラ、野菜も買ってね。」", "\"Sora, get some vegetables too.\""], ["ソラ|「…野菜は、いいです。」", "\"…No vegetables, thanks.\""]],
+    [["ユキ|「私は、テーブルの花を切る。」", "\"I'll cut flowers for the table.\""]],
+    [["夜、木村さんは、石井さんに電話した。", "That night, Kimura-san called Ishii-san."], ["木村さん|「もしもし、ヒロシ？明日、庭に来られる？」", "\"Hello, Hiroshi? Can you come to the garden tomorrow?\""]],
+    [["石井さん|「今、仕事中で、遠い所にいるんです。」", "\"I'm away on work right now, a long way off.\""], ["石井さん|「でも、今夜、帰りますから、行きます！」", "\"But I'm flying back tonight, so I'll be there!\""]],
+    [["木村さん|「忙しいのに、無理しないでね。」", "\"You're busy. Don't push yourself.\"", {"senses": {"無理": 5}}], ["石井さん|「大丈夫です！」", "\"It's no trouble!\""]]
+  ]
+}

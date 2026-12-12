@@ -1,0 +1,15 @@
+{
+  "title": "Still snowing in Canada",
+  "plot": "Sora, off to university, takes a photo of Sensei under the tree and sends it to Alex, where it's still snowing. Next, Kimura-san wants to walk to the river.",
+  "split_from": "warmer",
+  "paragraphs": [
+    [["ソラが、大学に出かける時、二人を見た。", "Sora, heading out to university, saw the two of them."], ["ソラ|「先生！外に出られたんですね！」", "\"Sensei! You made it outside!\""]],
+    [["木村さん|「庭までだよ。」", "\"Only as far as the garden.\""], ["ソラ|「すごい！写真、撮ってもいいですか？」", "\"That's great! Can I take a picture?\""]],
+    [["ソラは、木と、花と、先生の写真を撮った。", "Sora took a picture of the tree, the flowers and Sensei."], ["ソラ|「アレックスさんに、送ります。」", "\"I'll send it to Alex.\""]],
+    [["木村さん|「カナダにも、こんな花がある？」", "\"Do they have flowers like these in Canada?\""], ["ソラ|「聞いてみます！」", "\"I'll ask him!\"", {"senses": {"聞く": 3}}]],
+    [["アレックスから、すぐ、メッセージが来た。", "A message came back from Alex right away."], ["アレックス|「きれい！カナダは、まだ雪だよ！」", "\"Beautiful! It's still snowing in Canada!\""]],
+    [["ソラ|「カナダは、まだ冬みたいです。」", "\"Sounds like it's still winter in Canada.\""], ["木村さん|「じゃあ、アレックスさんにも、この花を見せたいね。」", "\"Then I'd like to show Alex these flowers too.\""]],
+    [["木村さんは、もう一度、木を見た。", "Kimura-san looked at the tree once more."], ["木村さん|「いい木だろう？」", "\"It's a fine tree, isn't it?\""], ["ユキ|「はい。とても。」", "\"Yes. Very.\""]],
+    [["木村さん|「次は、川まで、歩いてみたいな。」", "\"Next, I'd like to try walking to the river.\""], ["ユキは、木村さんの横で、ずっと花を見ていた。", "Yuki stood at his side, looking at the flowers for a long time."]]
+  ]
+}

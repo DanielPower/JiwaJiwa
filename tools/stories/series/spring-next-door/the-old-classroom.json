@@ -1,24 +1,11 @@
 {
   "title": "The old classroom",
-  "plot": "Kimura-san, bored, has his old photos out: a high school classroom, rows of students and one asleep in the back row, who turns out to be the manager. His wife taught at the same school, and her lessons nobody slept through.",
+  "plot": "Kimura-san, bored, has his old photos out: a high school classroom across the river, where he taught reading and writing all his working life.",
   "paragraphs": [
     [["次の日の午後。", "The next afternoon."], ["ミホとソラは、木村さんの家にいる。", "Miho and Sora were at Kimura-san's."]],
     [["木村さん|「暇だから、昔の写真を見ていたんだ。」", "\"I was bored, so I've been looking at old photos.\""], ["机の上に、古い写真が、たくさんある。", "There were lots of old photos on the table."]],
     [["ミホは、写真を一つ取って、よく見た。", "Miho picked one up and looked closely."], ["教室の写真だ。", "It was a classroom."], ["生徒が、たくさん座っている。", "Lots of students were sitting there."], ["みんな、まだ子供の顔だ。", "They all still had children's faces."]],
     [["ミホ|「これは、先生の教室ですか？」", "\"Is this your classroom, Sensei?\""], ["木村さん|「そう。高校の教室。」", "\"That's right. A high school classroom.\""], ["木村さん|「若い時から、ずっと、高校の先生だった。」", "\"I was a high school teacher from when I was young.\""], ["木村さん|「言葉と字を、教えていたんだ。」", "\"I taught reading and writing.\"", {"senses": {"言葉": 1}}]],
-    [["ソラ|「先生の高校は、どこですか？」", "\"Where was your high school?\""], ["木村さん|「この近くだよ。川の向こう。」", "\"Near here. Across the river.\""], ["ミホ|「ケンタが、朝、マルと行く川？」", "\"The river Kenta walks Maru to?\""], ["木村さん|「そう。」", "\"That's the one.\""]],
-    [["ソラ|「僕も、大学で、毎日、勉強しています。」", "\"I study every day at university too.\""], ["木村さん|「本当？授業は、楽しい？」", "\"Really? Are your classes fun?\""], ["ソラ|「…ちょっと、難しいです。でも、楽しいです。」", "\"…They're a bit hard. But fun.\""], ["木村さん|「僕の授業も、難しかったと思う。生徒は、いつも、眠そうだった。」", "\"I think mine were hard too. My students always looked sleepy.\""]],
-    [["ミホは、写真を、もう一度見た。", "Miho looked at the photo again."], ["一番後ろに、寝ている生徒がいる。", "In the very back row, a student was asleep."]],
-    [["ミホ|「あ！この生徒、寝てる！」", "\"Oh! This one's asleep!\""], ["木村さん|「うん。その生徒は、いつも寝ていた。授業で、一回も、質問しなかった。」", "\"Yes. He was always asleep. He never asked a single question in class.\""]],
-    [["ソラ|「先生、質問してもいいですか？」", "\"Sensei, can I ask a question?\""], ["木村さん|「どうぞ。」", "\"Go ahead.\""], ["ソラ|「先生は、生徒を、怒ったことがありますか？」", "\"Have you ever gotten angry at a student?\""], ["木村さん|「あるよ。たくさん。寝る生徒、話す生徒、走る生徒…」", "\"Yes. Lots of times. Students who slept, students who talked, students who ran in the halls…\""]],
-    [["木村さん|「この生徒を、一番よく怒ったね。」", "\"This one, I got angry at most of all.\"", {"senses": {"よく": 2}}], ["木村さん|「でも、本当は、疲れていたんだ。」", "\"But really, he was just worn out.\""], ["木村さん|「毎晩、遅くまで、家の店で働いていたから。ラーメン屋だよ。」", "\"Because he worked late every night in his family's shop. A ramen shop.\"", {"senses": {"家": 2}}], ["木村さん|「でも、優しい生徒だった。」", "\"He was a kind student, though.\""]],
-    [["ミホとソラは、写真を、よく見た。", "Miho and Sora took a good look at the photo."], ["ミホ|「この顔…店長！？」", "\"That face… it's the manager?!\""], ["木村さん|「そう。店長だよ。」", "\"That's right. The manager.\""]],
-    [["ミホ|「だから、店長も、先生って呼ぶんだ！」", "\"So that's why the manager calls you Sensei too!\""], ["ミホ|「店長、授業で寝ていたんだ！」", "\"The manager slept in class!\""], ["ソラ|「今は、いつも起きているのに。」", "\"And now he's always up.\""]],
-    [["次の写真には、若い女の人がいる。", "In the next photo was a young woman."], ["木村さん|「それは、奥さん。奥さんも、同じ高校の先生だった。」", "\"That's my wife. She taught at the same high school.\""], ["ミホ|「先生も、奥さんも！」", "\"You both did!\""]],
-    [["木村さん|「でも、奥さんの授業は、誰も寝なかったよ。僕の授業より、ずっと、おもしろかったから。」", "\"But nobody slept in her classes. They were much more interesting than mine.\"", {"senses": {"ずっと": 2}}], ["ソラ|「どんな先生でしたか？」", "\"What kind of teacher was she?\""], ["木村さん|「優しくて、怖い先生。」", "\"Kind, and scary.\""]],
-    [["写真の下に、古い手紙があった。", "Under the photos was an old letter."], ["生徒の字だ。", "It was in a student's handwriting."], ["木村さん|「生徒が、最後の授業の時に、書いた手紙だよ。」", "\"My students wrote it for my last class.\""]],
-    [["ソラは、手紙を読んだ。", "Sora read the letter."], ["『先生の授業、ずっと忘れません。』", "'We'll never forget your classes.'"]],
-    [["ソラ|「先生、また、授業をしてください。」", "\"Sensei, give us a lesson again sometime.\""], ["木村さん|「暇だから、いいよ。でも、寝ないでね。」", "\"I'm bored, so sure. But no sleeping.\""], ["ミホとソラは、笑った。", "Miho and Sora laughed."]],
-    [["ミホ|「店長の写真、店長に、見せてもいい？」", "\"Can I show the manager his photo?\""], ["木村さん|「だめ。秘密だよ。」", "\"No. That's a secret.\""]]
+    [["ソラ|「先生の高校は、どこですか？」", "\"Where was your high school?\""], ["木村さん|「この近くだよ。川の向こう。」", "\"Near here. Across the river.\""], ["ミホ|「ケンタが、朝、マルと行く川？」", "\"The river Kenta walks Maru to?\""], ["木村さん|「そう。」", "\"That's the one.\""]]
   ]
 }

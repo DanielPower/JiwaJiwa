@@ -1,0 +1,14 @@
+{
+  "title": "Everyone says hello",
+  "plot": "Miho and Sora come too, Kenta tells Alex he walks Maru in the mornings, and they all take the phone next door to Kimura-san.",
+  "split_from": "far-away",
+  "paragraphs": [
+    [["ミホとソラも、来た。", "Miho and Sora came too."], ["ミホ|「アレックス！元気？」", "\"Alex! How are you?\""], ["アレックス|「元気だよ！ミホは？」", "\"Good! You, Miho?\""]],
+    [["ミホ|「元気！マンガ、毎日、描いてる！アレックスの絵も、描いたよ。」", "\"Good! I'm drawing manga every day! I drew you too.\""]],
+    [["ソラ|「アレックスさん、こんばんは！…じゃなくて、おはようございます！」", "\"Alex, good evening! …I mean, good morning!\""], ["ソラ|「カナダの冬は、北海道より寒いですか？」", "\"Are Canadian winters colder than Hokkaido's?\""], ["アレックス|「たぶん、同じくらいかな。」", "\"About the same, probably.\""]],
+    [["ケンタ|「アレックス、マルの話、聞いた？」", "\"Alex, did you hear about Maru?\"", {"senses": {"話": 1}}], ["アレックス|「マル？」", "\"Maru?\""]],
+    [["ケンタ|「木村さんの犬。俺、よく、散歩に行ってるんだ。朝。」", "\"Kimura-san's dog. I walk her a lot. In the mornings.\"", {"senses": {"よく": 2}}], ["アレックス|「ケンタが、朝？本当？」", "\"You? In the morning? Really?\""], ["ケンタ|「本当！」", "\"Really!\""]],
+    [["ユキ|「先生も、アレックスと話したいって。」", "\"Sensei wants to talk to you too.\""], ["ユキは、スマホを持って、みんなと、隣の家に行った。", "Yuki took her phone next door, and everyone came along."]],
+    [["木村さんは、スマホを見て、ちょっと驚いた。", "Kimura-san looked at the phone, a little startled."], ["木村さん|「…アレックスさんの顔が、近いね。」", "\"…Your face is very close, Alex.\""]]
+  ]
+}

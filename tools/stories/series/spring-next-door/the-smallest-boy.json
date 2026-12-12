@@ -1,0 +1,15 @@
+{
+  "title": "The smallest boy",
+  "plot": "Maru barks, Kenta comes over, and Ishii-san's business card says he's a company president now, though he was the smallest boy in the class, with long hair. When he laughs, he still looks a bit like a kid.",
+  "split_from": "a-visitor",
+  "senses": {"社長": "company president"},
+  "paragraphs": [
+    [["マルが、石井さんを見て、大きな声を出した。", "Maru saw Ishii-san and barked loudly.", {"senses": {"出す": 6}}], ["石井さん|「犬は、ちょっと…」", "\"I'm not great with dogs…\"", {"senses": {"ちょっと": 6}}], ["ユキ|「マル、静かに！」", "\"Maru, quiet!\""]],
+    [["ユキが、みんなのコーヒーを入れて、ケンタも、隣から来た。", "Yuki made everyone coffee, and Kenta came over from next door too.", {"senses": {"入れる": 7}}]],
+    [["石井さん|「先生、この家に、一人ですか？」", "\"Sensei, do you live here on your own?\""], ["木村さん|「マルと二人だよ。でも、隣に、みんながいるから。」", "\"Just me and Maru. But they're all next door.\""]],
+    [["石井さん|「買い物は、どうしていますか？」", "\"What do you do about shopping?\""], ["木村さん|「ソラさんが、スーパーに行ってくれる。」", "\"Sora goes to the supermarket for me.\""], ["ケンタ|「野菜も、パンも、全部です。」", "\"Vegetables, bread, everything.\""], ["ケンタ|「先生の生徒だったんですか？」", "\"You were one of Sensei's students?\""], ["石井さん|「はい。高校の時の。」", "\"Yes. In high school.\""]],
+    [["石井さんは、ユキとケンタに、名刺を出した。", "Ishii-san gave Yuki and Kenta his business card."], ["ユキ|「社長…！」", "\"President…!\""], ["石井さん|「小さい会社です。」", "\"It's a small company.\""], ["木村さん|「ヒロシが、社長！教室では、一番小さい男の子だったのに。」", "\"Hiroshi, a company president! And you were the smallest boy in the class.\""]],
+    [["木村さん|「髪も、長かったね。」", "\"Long hair, too.\""], ["石井さん|「先生、それは、言わないでください。」", "\"Sensei, please don't tell them that.\""]],
+    [["ケンタは、笑った。", "Kenta laughed."], ["石井さんの髪は、今は、とても短くて、顔も、ちょっと怖い。", "Ishii-san's hair was very short now, and his face a little stern."], ["でも、笑った顔は、少し子供みたいだ。", "But when he laughed, he looked a bit like a kid."]]
+  ]
+}

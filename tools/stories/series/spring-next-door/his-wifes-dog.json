@@ -1,0 +1,13 @@
+{
+  "title": "His wife's dog",
+  "plot": "A photo on the table: Maru was Kimura-san's late wife's dog, and she still needs her morning walk, but his steps are too dangerous now. Kenta says he'll do it, a little too fast.",
+  "split_from": "home-all-day",
+  "paragraphs": [
+    [["ソラは、机の上の古い写真を見た。", "Sora looked at an old photo on the table."], ["女の人と、小さい犬の写真だ。", "A photo of a woman and a small dog."]],
+    [["ソラ|「この人は…？」", "\"Who's this…?\""], ["木村さん|「僕の奥さん。」", "\"My wife.\""]],
+    [["木村さん|「マルは、奥さんの犬だったんだ。」", "\"Maru was her dog.\""], ["木村さん|「奥さんは、もういない。」", "\"She's gone now.\""], ["木村さん|「それから、マルと二人だよ。」", "\"Since then, it's been the two of us.\""]],
+    [["みんな、ちょっと静かになった。", "Everyone went a little quiet."], ["マルは、木村さんの足の横で、寝ている。", "Maru was asleep beside Kimura-san's foot."]],
+    [["木村さん|「朝は、いつも、マルと散歩に行く。」", "\"I always take Maru for a walk in the morning.\""], ["木村さん|「でも、今は、階段も危ない。」", "\"But now even the steps are dangerous.\""], ["木村さん|「マルは、散歩が大好きなのに、この三日は、庭だけだった。」", "\"And she loves her walks, but for three days she's only had the garden.\""], ["木村さん|「春になったら、また、マルと散歩に行きたいな。」", "\"Once it's spring, I want to take Maru for walks again.\""]],
+    [["ケンタ|「俺が行きます！」", "\"I'll go!\""]]
+  ]
+}

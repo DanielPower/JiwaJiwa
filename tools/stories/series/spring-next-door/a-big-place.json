@@ -1,0 +1,13 @@
+{
+  "title": "A big place",
+  "plot": "Canada is much bigger than Japan, and the world's a big place, but a call is close. Then Kenta pushes in with his short hair and news of a real company president.",
+  "split_from": "far-away",
+  "paragraphs": [
+    [["ユキ|「カナダは、広いね。」", "\"Canada's so big.\""], ["アレックス|「すごく広いよ。日本より、ずっと大きいから。」", "\"Really big. It's much bigger than Japan.\"", {"senses": {"ずっと": 2}}]],
+    [["アレックス|「でも、人は、東京のほうが多いかも。」", "\"But Tokyo might have more people.\""]],
+    [["ユキ|「世界は、広いね。」", "\"The world's a big place.\""], ["アレックス|「うん。でも、電話は、近い。」", "\"Yeah. But a call's close.\""]],
+    [["ケンタが、急いで、ユキの部屋に来た。", "Kenta hurried into Yuki's room."], ["ケンタ|「アレックス！？俺も！」", "\"Alex?! Let me in!\""]],
+    [["アレックス|「ケンタ！髪、短くなった？」", "\"Kenta! Did you cut your hair?\""], ["ケンタ|「うん。社長みたいでしょ。」", "\"Yeah. Like a company president, right?\""], ["ユキ|「全然。」", "\"Not at all.\""]],
+    [["ケンタ|「先生の昔の生徒が、来たんだよ。本当の社長！」", "\"One of Sensei's old students came over. A real company president!\""]]
+  ]
+}
