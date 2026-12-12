@@ -85,12 +85,16 @@ internal fun lookedInto(entry: SeriesEntry, place: ReaderPlace?) = entry.library
 /**
  * Each open story's next chapter when it has nothing new to learn ([SeriesEntry.nothingNewNext]), best first
  * ([Library.nothingNew]): the story you're [reading], then those you've started, then the main line's in path
- * order, then the library's by liked genres and the shortest by [running] words. Stories waiting on their scene ([SeriesEntry.waitsOnScene]) are left out.
+ * order, then the library's: the latest `from` you've reached first (#1828), then liked genres and the shortest
+ * by [running] words. Stories waiting on their scene ([SeriesEntry.waitsOnScene]) are left out.
  */
 internal fun rankNothingNew(path: List<SeriesEntry>, liked: Set<String>, reading: String?, running: (ChapterEntry) -> Int): List<ChapterEntry> {
+    val passed = passedChapters(path)
+    val at = path.flatMap { it.chapters }.withIndex().associate { it.value.chapter.story.id to it.index }
     val options = path.withIndex().filter { !it.value.waitsOnScene }.mapNotNull { (i, e) ->
         val c = e.nothingNewNext ?: return@mapNotNull null
-        c to NothingNewOption(c.chapter.story.id, e.series.id == reading, e.readCount > 0, e.library, e.series.genres, running(c), i)
+        val from = e.series.from?.takeIf { it in passed }?.let { at[it] }
+        c to NothingNewOption(c.chapter.story.id, e.series.id == reading, e.readCount > 0, e.library, e.series.genres, running(c), i, from)
     }
     val byId = options.associate { it.second.id to it.first }
     return Library.nothingNew(options.map { it.second }, liked).map { byId.getValue(it.id) }

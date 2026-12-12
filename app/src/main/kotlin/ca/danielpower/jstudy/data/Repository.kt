@@ -1788,7 +1788,8 @@ class Repository internal constructor(
         fun ready(c: ChapterEntry) = c.ready && bySeries[c.series.id]?.waitsOnScene != true
         fun library(c: ChapterEntry) = c.series.kind == StoryKind.LIBRARY
         // Any story's next chapter with nothing new for you, worked out from what you know (#705), best first (#707).
-        val nothingNew = nothingNew(path, liked, place).firstOrNull { it.story.id != current?.story?.id }
+        val pace = pace(now)
+        val nothingNew = quickRead(nothingNew(path, liked, place).filter { it.story.id != current?.story?.id }, pace)
         // The "or" line (#952): under a library story, the main line's next; under the main line, the library story
         // you looked into and left, else the one you read last while it has more to read.
         val lastLibrary = path.filter { it.library && it.readCount > 0 && !it.finished }
@@ -1809,7 +1810,6 @@ class Repository internal constructor(
                 passed = { it.passed },
             )
         }
-        val pace = pace(now)
         val currentCandidate = current?.let { candidate(it, place, path) }
         val easyCandidate = nothingNew?.let { candidate(it, place, path) }
         keepStop(now, pace, currentCandidate)
@@ -1846,6 +1846,23 @@ class Repository internal constructor(
     ): List<ChapterEntry> {
         return rankNothingNew(path, liked, reading) { needs.getValue(it.chapter.story.id).running }
     }
+
+    /**
+     * The one easy read Home's "Time left?" and the finish page name, of [ranked] ([nothingNew]'s order): the first
+     * that fits what's left of the day at your reading pace, else the shortest ([Library.quickRead], #1828).
+     */
+    fun quickRead(ranked: List<ChapterEntry>, pace: Pace): ChapterEntry? {
+        val perChar = readingPace().secondsPerChar
+        fun running(c: ChapterEntry) = needs[c.chapter.story.id]?.running ?: 0
+        return Library.quickRead(ranked, Library.quickReadBudget(pace), { c ->
+            perChar?.let { chapterChars(c.chapter.story.id) * it } ?: (running(c) * SittingPace.READ_SECONDS_PER_WORD)
+        }, ::running)
+    }
+
+    /** Each chapter's characters, read from its text once ([chapterLength]): Home asks of several at each build. */
+    private val charsOf = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    private fun chapterChars(pathId: String): Int = charsOf.getOrPut(pathId) { chapterLength(pathId, chars = true).chars }
 
     /** The story you're reading, by id: the one you left part way, else the one you read last. */
     fun reading(path: List<SeriesEntry>, place: ReaderPlace? = readerPlace()): String? {
