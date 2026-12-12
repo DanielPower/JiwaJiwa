@@ -377,7 +377,7 @@
       "が comes after です or ます more often than after the plain form."
     ],
     "more": [
-      "At the end of a sentence, ～けど leaves the rest unsaid, which softens it: 声は大きいけど, (it's) loud, though."
+      "At the end of a sentence, ～けど leaves the rest unsaid, which softens it: 声は大きいけど, her voice is loud, though."
     ]
   },
   {
@@ -385,7 +385,7 @@
     "summary": "～おう / ～よう on a verb is a casual \"let's\": 行こう, let's go. Said about yourself, it's what you've decided: 歌おう, I'll sing.",
     "parts": [
       ["あ…ゲーム、しよう！", "Oh… let's play!"],
-      "Verbs like 食べる (most that end -eru or -iru) swap る for ～よう: 食べよう. Other verbs change their last sound to an o sound and add う: 行く, 行こう; 歌う, 歌おう.",
+      "Verbs like 食べる (most that end -eru or -iru) swap る for ～よう. Other verbs change their last sound to an o sound and add う.",
       "Among friends it's how you suggest anything; ～ましょう is the polite version."
     ],
     "forms": {"head": ["Verb", "Let's"], "rows": [["行く", "行こう", "go"], ["歌う", "歌おう", "sing"], ["食べる", "食べよう", "eat"], ["する", "しよう", "do"], ["来る", "来よう", "come"]]},
@@ -580,7 +580,7 @@
   },
   {
     "id": "naru", "title": "～くなる / ～になる / ～く", "title_en": "Become; -ly", "forms_en": ["become", "become", "-ly"], "points": ["naru", "ku-adverb"],
-    "summary": "なる means become: 暑くなる, get hot; 夜になる, turn to night. An adjective's く form on its own says how something's done: おいしく食べた, really enjoyed it.",
+    "summary": "なる means become: 暑くなる, get hot; 夜になる, turn to night. An adjective's く form on its own says how something's done: おいしく食べた, enjoyed eating it.",
     "parts": [
       ["夜になった。", "Night came."],
       ["公園は、人が多くなった。", "The park got crowded."],
