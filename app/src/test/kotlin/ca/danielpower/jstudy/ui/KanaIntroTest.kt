@@ -3,6 +3,9 @@ package ca.danielpower.jstudy.ui
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -82,14 +85,21 @@ class KanaIntroTest {
         val step = KanaStep.Intro(set.kana.map { KanaCourse.unit(it)!! }, emptyMap(), 6, KanaCourse.introLine(set), emptyList())
         val lines = FoldLines()
         var fold = 0
+        var px = 1f
+        var foot by mutableStateOf(300.dp)
         compose.setContent {
             WithDefaultFonts {
                 CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
-                    fold = with(LocalDensity.current) { 300.dp.roundToPx() }
-                    JStudyTheme(ThemeMode.LIGHT) { KanaIntroList(step, onSay = {}, modifier = Modifier.height(300.dp + 16.dp), scroll = ScrollState(0), lines = lines) }
+                    px = LocalDensity.current.density
+                    fold = with(LocalDensity.current) { foot.roundToPx() }
+                    JStudyTheme(ThemeMode.LIGHT) { KanaIntroList(step, onSay = {}, modifier = Modifier.height(foot + 16.dp), scroll = ScrollState(0), lines = lines) }
                 }
             }
         }
+        compose.waitForIdle()
+        // The foot goes through the middle of the second row, wherever the rows' sizes put it.
+        val second = lines.spans.values.sortedBy { it.first }[1]
+        compose.runOnIdle { foot = with(Density(px, 2f)) { ((second.first + second.second) / 2).toDp() } }
         compose.waitForIdle()
         // Every row is marked, and some row crosses the foot, so the page stops above it, cutting none.
         assertEquals(set.kana.size, lines.spans.size)
