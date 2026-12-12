@@ -226,6 +226,10 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             // that lead go over the line about Next, which is then under them.
             if (!reviewFirst) Continues()
             if (hasMain) Main()
+            // Reviews lead after a chapter that started words: say why now, not later (#1863).
+            if (reviewFirst && !state.impact?.seen.isNullOrEmpty()) {
+                Text(REVIEW_FRESH, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            }
             if (reviewFirst) Continues()
             if (go != null && open != null) {
                 val done = go.warmUpsDone
@@ -407,8 +411,14 @@ internal const val END_FOUNDATION = "end-foundation"
 /** Over the easy read's button at the day's stop (#1634). */
 internal const val EASY_READ_WHY = "Reading what you know helps it stick."
 
-/** The easy read's button at the day's stop: "Read The Wait · no new words" (#1634). */
-internal fun easyReadButton(e: ChapterEntry) = "Read ${storyChapter(e)} · no new words"
+/** Under the end page's Review when it leads after a chapter that started words (#1863). */
+internal const val REVIEW_FRESH = "The words you just read, while they're fresh."
+
+/**
+ * The easy read's button at the day's stop (#1634): "Read Rush Hour · a short story, no new words" for a story of one
+ * chapter, so a newcomer knows what Rush Hour is (#1863); a chapter of a longer one is "Read Spring Again 3 · no new words".
+ */
+internal fun easyReadButton(e: ChapterEntry) = "Read ${storyChapter(e)} · ${if (e.series.single && !e.warmUp) "a short story, " else ""}no new words"
 
 /** "Review · 6 due", or "Review · 9 cards" with the words just read coming due too, as Home's card counts them (#1681). */
 private fun reviewLabel(review: Pace?) = "Review · ${review?.reviewsLabel}"
@@ -543,7 +553,7 @@ internal fun warmUpStopLine(newKana: Int, offer: KanaOffer.Kind = KanaOffer.Kind
  */
 internal fun warmUpKanaNote(offer: KanaOffer.Kind? = null): String {
     val words = "The words come back in the stories, to learn there."
-    return if (offer == KanaOffer.Kind.CAUTION) words else "Kana practice checks them again over the next few days, until they're clear. $words"
+    return if (offer == KanaOffer.Kind.CAUTION) words else "Kana practice checks them again over the next few days, until they're clear: you read them at a glance. $words"
 }
 
 /** The quieter way on past it: the next warm-up, now. */
@@ -625,7 +635,17 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, allKnown: Boolean, s
     if (impact.firstWords && cards > 0) {
         Text(cardsLine(cards), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
     }
+    // The first page with "I know this" says what it does: the word skips its first steps, not its reviews (#1863).
+    if (impact.knowNote) {
+        Text(KNOW_THIS_LINE, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = if (impact.firstWords && cards > 0) 0.dp else 8.dp))
+    }
 }
+
+/**
+ * What "I know this" does (#1863): the word starts as known (mastery 40, [ca.danielpower.jstudy.core.Reviewer.markKnown]),
+ * first due on a day within a week, so it skips its first reviews, not all of them.
+ */
+internal const val KNOW_THIS_LINE = "\u201CI know this\u201D skips a word's first reviews: it comes back within a week."
 
 /**
  * One word in the end page's lists: its spelling as the story [written] it

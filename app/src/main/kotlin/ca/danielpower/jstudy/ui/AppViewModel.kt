@@ -152,6 +152,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     private lateinit var repo: Repository
     private var session: StudySession? = null
+
+    /** The sitting whose first card was the first ever, so its once-only header lines wait a card (#1863). */
+    private var introSession: StudySession? = null
     // One progress cue for a sitting, its kana and the word cards after them.
     private val sitting = SittingProgress()
     private var undo: Undo? = null
@@ -477,6 +480,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         // As first met in a story (#1035): 空く "to be vacant", where the entry's own heading is 開く "to open".
         val met = repo.metWord(word.id)
         val current = reviewCard(card, word.asMet(met), repo.progress(card.wordId).mastery, met?.spelling ?: repo.storySpelling(word.id), reviewKana, asVerb = word.id in reviewVerbs)
+        val reviewIntro = card.direction != Direction.PRODUCTION && repo.reviewIntroPending()
+        if (reviewIntro) introSession = s
+        // The first card ever has its own line under the header; the sitting's lines come on the card after.
+        val after = if (introSession === s) 1 else 0
         _screen.value = Screen.Review(
             current = current,
             revealed = false,
@@ -484,9 +491,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             counts = counts,
             canUndo = undo != null,
             comesBackHint = s.comesBackHint,
-            comingDue = StudySession.comingDueLine(counts.new + counts.learning + counts.review, s.comingDue(now())),
+            comingDue = StudySession.comingDueLine(counts.new + counts.learning + counts.review, s.comingDue(now(), after)),
             progress = sitting.at(s.asksLeft(now())),
             productionIntro = card.direction == Direction.PRODUCTION && repo.productionIntroPending(),
+            reviewIntro = reviewIntro,
+            stepsAhead = s.stepsAhead(now(), after),
         )
     }
 

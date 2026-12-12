@@ -451,4 +451,32 @@ class SessionTest {
         assertEquals("This one comes due in the next few minutes.", StudySession.comingDueLine(1, StudySession.ComingDue(1, 0)))
         assertEquals("2 due now, plus 2 coming due later today.", StudySession.comingDueLine(4, StudySession.ComingDue(1, 1)))
     }
+
+    @Test
+    fun `a sitting with new words in their steps says at the start that they come back`() {
+        val now = at("2026-12-09T10:00")
+        val session = StudySession(listOf(review(1)), emptyList(), listOf(learningAt(2, now), learningAt(3, now + 60_000)))
+        assertTrue(session.stepsAhead(now), "a word at its first step is asked again before it's done")
+        val first = session.next(now)!!
+        session.answered(first.copy(step = 1, dueAt = now + 10 * 60_000), at("2026-12-10T04:00"))
+        assertFalse(session.stepsAhead(now), "it's said once, before the first answer")
+    }
+
+    @Test
+    fun `after the first card ever, the sitting's lines wait for the card after it`() {
+        val now = at("2026-12-09T10:00")
+        val session = StudySession(emptyList(), emptyList(), listOf(learningAt(2, now), learningAt(3, now)))
+        assertFalse(session.stepsAhead(now, after = 1), "not on the first card, which has its own line")
+        val first = session.next(now)!!
+        session.answered(first.copy(step = 1, dueAt = now + 10 * 60_000), at("2026-12-10T04:00"))
+        assertTrue(session.stepsAhead(now, after = 1), "on the second card instead")
+        assertFalse(session.stepsAhead(now), "never twice")
+    }
+
+    @Test
+    fun `a sitting of reviews alone says nothing of new words coming back`() {
+        val now = at("2026-12-09T10:00")
+        val last = Card(id = 4, wordId = 4, direction = Direction.RECOGNITION, state = CardState.LEARNING, step = 1, dueAt = now)
+        assertFalse(StudySession(listOf(review(1), review(2)), emptyList(), listOf(last)).stepsAhead(now))
+    }
 }

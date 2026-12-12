@@ -679,19 +679,28 @@ class StudySession(
     /** Cards answered Right this sitting that are still in their learning steps. */
     private val steppedForward = mutableSetOf<Long>()
 
-    /** Whether a card has been answered this sitting, so [comingDue] has had its say. */
-    private var answeredAny = false
+    /** Cards answered this sitting, so [comingDue] and [stepsAhead] have had their say. */
+    private var answers = 0
 
     /**
      * Learning cards this sitting counts that aren't due yet at [now], before its first answer, else 0 (#1397).
      * Home and the badge count a learning card once it's due (#1297), but the sitting takes the ones coming due
      * within [learnAheadMillis] too, so its header says once why it's more than Home said ([comingDueLine]).
+     * [after] answers in, as the first card ever has its own line there (#1863).
      */
-    fun comingDue(now: Long): ComingDue {
-        if (answeredAny) return ComingDue(0, 0)
+    fun comingDue(now: Long, after: Int = 0): ComingDue {
+        if (answers != after) return ComingDue(0, 0)
         val ahead = learning.filter { it.dueAt > now }
         return ComingDue(ahead.count { it.dueAt <= now + learnAheadMillis }, ahead.count { it.dueAt > now + learnAheadMillis })
     }
+
+    /**
+     * Before the first answer, whether the sitting asks some card more than once: a new word's learning steps
+     * (#1863). Its header says so at the start ([STEPS_LINE]), so "14 learning · 0 of about 28" isn't a puzzle,
+     * or [after] that many answers, as for [comingDue].
+     */
+    fun stepsAhead(now: Long, after: Int = 0): Boolean =
+        answers == after && (main.asSequence() + learning.asSequence().filter { it.dueAt <= now + learnAheadMillis }).any { asks(it) > 1 }
 
     /** When the next learning card is due, if any are waiting. */
     val nextLearningDue: Long? get() = learning.firstOrNull()?.dueAt
@@ -765,7 +774,7 @@ class StudySession(
     fun answered(updated: Card, endOfDay: Long) {
         val before = learning.firstOrNull { it.id == updated.id }
         val shown = before ?: main.firstOrNull { it.id == updated.id }
-        answeredAny = true
+        answers++
         if (updated.id == hintId) hintAnswered = true
         remove(updated.id)
         val staysLearning = updated.state.inSteps && updated.dueAt < endOfDay
@@ -839,6 +848,12 @@ class StudySession(
             coming.total == 1 -> "1 card you're learning comes back ${coming.whenBack}."
             else -> "${coming.total} cards you're learning come back ${coming.whenBack}."
         }
+
+        /**
+         * Why a sitting with new words asks more answers than it has cards ([stepsAhead]). Not "twice": a word started
+         * yesterday may have a step left, and a miss adds more (#1863).
+         */
+        const val STEPS_LINE = "New words come back a few times today."
 
         fun comingDueLine(counted: Int, coming: ComingDue): String? {
             if (coming.total == 0) return null

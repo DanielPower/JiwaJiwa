@@ -598,7 +598,7 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
         if (kana == null) {
             // The day the last kana came clear.
             Row(Modifier.wholeAtFold(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(Modifier.size(44.dp).stampGrain().border(2.dp, colors.primary, RoundedCornerShape(4.dp)).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(44.dp).stampGrain().border(2.dp, colors.primary, RoundedCornerShape(4.dp)).doneSeal(), contentAlignment = Alignment.Center) {
                     Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = colors.primary)
                 }
                 Text("All ${summary.kanaLearned} kana clear", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -634,12 +634,15 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
     }
 }
 
+/** A 済 seal is said as "Done" (#1863): a beginner can't read the kanji, and the screen's words say what's done. */
+internal fun Modifier.doneSeal(): Modifier = clearAndSetSemantics { contentDescription = "Done" }
+
 /** A large 済 ("done") seal, grained like the reader's 読了. */
 @Composable
 internal fun DoneSeal(size: Dp = 88.dp, kanji: TextUnit = 52.sp, modifier: Modifier = Modifier, line: TextUnit = TextUnit.Unspecified) {
     val seal = MaterialTheme.colorScheme.primary
     Box(
-        modifier.size(size).stampGrain().border(3.dp, seal, RoundedCornerShape(6.dp)).clearAndSetSemantics {},
+        modifier.size(size).stampGrain().border(3.dp, seal, RoundedCornerShape(6.dp)).doneSeal(),
         contentAlignment = Alignment.Center,
     ) {
         Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = kanji, lineHeight = line, color = seal)
@@ -713,7 +716,11 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
             WashiIconButton(WashiIcons.Undo, "Undo", actions.undo, enabled = state.canUndo)
         }
         SittingBar(state.progress, Modifier.padding(horizontal = 20.dp))
-        val hint = if (state.comesBackHint) "New words come back once more before they're done for today." else state.comingDue
+        // At the start, why there are more answers than cards, as well as at the first card back (#1863). The first
+        // card ever says how to answer it here instead, one line at a time, as two pushed the card sideways at 2.0.
+        val hint = if (state.comesBackHint) "New words come back once more before they're done for today."
+        else if (state.reviewIntro) if (revealed) REVIEW_INTRO_BACK else REVIEW_INTRO_FRONT
+        else listOfNotNull(state.comingDue, StudySession.STEPS_LINE.takeIf { state.stepsAhead }).joinToString(" ").ifEmpty { null }
         if (hint != null) {
             Text(
                 hint,
@@ -917,6 +924,12 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
         }
     }
 }
+
+/** The first card ever's line under the header (#1863). */
+internal const val REVIEW_INTRO_FRONT = "Think of the meaning, then tap Show answer."
+
+/** The same card's line once the answer shows. */
+internal const val REVIEW_INTRO_BACK = "Say honestly whether you knew it."
 
 /**
  * The word on the answer side, which takes focus as the answer shows. Show answer gives way to Wrong
@@ -1304,7 +1317,7 @@ internal fun DoneScreen(
     ) {
         if (!summary.nothingDueYet) {
             Box(
-                Modifier.size(88.dp).border(3.dp, MaterialTheme.colorScheme.primary, WashiShape).clearAndSetSemantics {},
+                Modifier.size(88.dp).border(3.dp, MaterialTheme.colorScheme.primary, WashiShape).doneSeal(),
                 contentAlignment = Alignment.Center,
             ) {
                 Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 52.sp, color = MaterialTheme.colorScheme.primary)
@@ -1366,7 +1379,7 @@ internal fun DayEndScreen(state: Screen.DayEnd, onKeepReviewing: () -> Unit, onH
             // Smaller at large text, so the reason isn't pushed off the first screen.
             val seal = if (large) 56.dp else 88.dp
             Box(
-                Modifier.size(seal).border(3.dp, MaterialTheme.colorScheme.primary, WashiShape).clearAndSetSemantics {},
+                Modifier.size(seal).border(3.dp, MaterialTheme.colorScheme.primary, WashiShape).doneSeal(),
                 contentAlignment = Alignment.Center,
             ) {
                 Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = if (large) 26.sp else 52.sp, color = MaterialTheme.colorScheme.primary)
