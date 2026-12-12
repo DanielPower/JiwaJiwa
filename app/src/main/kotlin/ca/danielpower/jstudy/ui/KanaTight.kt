@@ -23,3 +23,33 @@ internal fun tightKana(text: String): AnnotatedString = buildAnnotatedString {
         if (next != null && next in SMALL && c !in SMALL) withStyle(SpanStyle(letterSpacing = SMALL_KANA_PULL)) { append(c) } else append(c)
     }
 }
+
+/** How far a small kana standing alone in a sentence ("small ャ ュ ョ") is pulled in on its own side, and its space on the other (#1827). */
+internal val ALONE_PULL = (-0.12).em
+internal val ALONE_SPACE_PULL = (-0.08).em
+
+private fun isKanaLetter(c: Char?): Boolean = c != null && (c in 'ぁ'..'ゖ' || c in 'ァ'..'ヺ' || c == 'ー' || c == '⁠')
+
+/**
+ * The spacing a character in [text] needs so a small kana standing alone reads evenly (#1827): the font draws it
+ * small in a full-width box, so "small ャ ュ ョ" had a wide gap on both sides of each one beside the letters' own.
+ * The kana is pulled toward the one before it and its space before it closes up. Null for any other character.
+ */
+internal fun aloneSpacing(text: String, i: Int): androidx.compose.ui.unit.TextUnit? {
+    val c = text[i]
+    if (c in SMALL && !isKanaLetter(text.getOrNull(i - 1)) && !isKanaLetter(text.getOrNull(i + 1))) return ALONE_PULL
+    if ((c == ' ' || c == ' ') && text.getOrNull(i + 1)?.let { it in SMALL } == true && !isKanaLetter(text.getOrNull(i + 2))) return ALONE_SPACE_PULL
+    return null
+}
+
+/**
+ * [text] with each small kana standing alone kept on its line with what it's named by: "small ャ ュ ョ" and "small ッ"
+ * never break inside, which left ャ at a line's end and ュ ョ at the next (#1827). Spaces elsewhere still break.
+ */
+internal fun keepSmallKana(text: String): String {
+    if (text.none { it in SMALL }) return text
+    val small = "[$SMALL]"
+    return text
+        .replace(Regex("(?<=[A-Za-z]) (?=$small)"), " ")
+        .replace(Regex("(?<=$small) (?=$small)"), " ")
+}

@@ -76,6 +76,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -272,14 +273,18 @@ internal fun LookAlike(notes: List<KanaLookNote>, onSay: (String) -> Unit) {
 @Composable
 internal fun MarkedText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
     // Its Japanese is marked, so TalkBack says the kana in a Japanese voice and the English around them in the phone's own.
-    if ('゛' !in text && '゜' !in text) return Text(WordSpeech.marked(text), style = style, color = color, modifier = modifier)
     val marked = buildAnnotatedString {
-        for (c in text) when (c) {
-            '゛' -> appendInlineContent(DAKUTEN, "゛")
-            '゜' -> appendInlineContent(HANDAKUTEN, "゜")
-            else -> append(c)
+        for ((i, c) in text.withIndex()) {
+            val gap = aloneSpacing(text, i)
+            when {
+                c == '゛' -> appendInlineContent(DAKUTEN, "゛")
+                c == '゜' -> appendInlineContent(HANDAKUTEN, "゜")
+                gap != null -> withStyle(SpanStyle(letterSpacing = gap)) { append(c) }
+                else -> append(c)
+            }
         }
     }
+    if ('゛' !in text && '゜' !in text) return Text(WordSpeech.marked(marked), style = style, color = color, modifier = modifier)
     val ink = MaterialTheme.colorScheme.onSurface
     val box = Placeholder(1.1.em, 1.1.em, PlaceholderVerticalAlign.TextCenter)
     val content = mapOf(

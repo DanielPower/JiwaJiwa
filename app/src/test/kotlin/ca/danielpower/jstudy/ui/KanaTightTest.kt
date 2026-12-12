@@ -30,4 +30,26 @@ class KanaTightTest {
     fun `the text itself never changes`() {
         assertEquals("ティ", tightKana("ティ").text)
     }
+
+    @Test
+    fun `a small kana standing alone is pulled in with its space, one in a word is not (#1827)`() {
+        val line = "small ャ ュ and small ッ work"
+        assertEquals(ALONE_SPACE_PULL, aloneSpacing(line, 5))
+        assertEquals(ALONE_PULL, aloneSpacing(line, 6))
+        assertEquals(ALONE_SPACE_PULL, aloneSpacing(line, 7))
+        assertEquals(ALONE_PULL, aloneSpacing(line, 8))
+        assertEquals(ALONE_SPACE_PULL, aloneSpacing(line, 19))
+        assertEquals(ALONE_PULL, aloneSpacing(line, 20))
+        assertEquals(null, aloneSpacing(line, 0))
+        assertEquals(null, aloneSpacing(line, 9))
+        assertEquals(null, aloneSpacing("ファ", 1))
+        assertEquals(null, aloneSpacing("きゃ", 1))
+    }
+
+    @Test
+    fun `small ャ ュ ョ and small ッ never break inside (#1827)`() {
+        assertEquals("small\u00a0ャ\u00a0ュ\u00a0ョ and small\u00a0ッ work", keepSmallKana("small ャ ュ ョ and small ッ work"))
+        assertEquals("no small kana here", keepSmallKana("no small kana here"))
+        assertEquals("ファ is fa", keepSmallKana("ファ is fa"))
+    }
 }
