@@ -1,6 +1,6 @@
 {
   "title": "Mistakes are fine here",
-  "plot": "Then too wide, onto the white line, and Yuki's hands go white again. Kobayashi-san says mistakes are fine here and shows her how to take a corner, but Yuki brakes too hard again.",
+  "plot": "Then too wide, onto the white line, and Yuki's hands go white again. Kobayashi-san says mistakes are fine here and shows her how to take a corner, but Yuki brakes too hard again. Was Kobayashi-san bad at it at first too? Very.",
   "split_from": "the-corner",
   "readings": {"角": "かど"},
   "senses": {"曲がる": 2, "急に": 2},
@@ -13,6 +13,6 @@
     [["角の前で、ユキは、また強く押しすぎた。", "At the corner, she pressed too hard again.", {"senses": {"前": 1}}], ["車が、急に止まって、二人の体が、前に飛んだ。", "The car stopped dead, and they both lurched forward.", {"senses": {"前": 4}}]],
     [["ユキ|「あ！また、強すぎた！」", "\"Oh no! Too hard again!\""], ["小林さん|「急に止まっても、大丈夫です。足を、ゆっくり上げてください。」", "\"It's all right if you stop suddenly. Lift your foot slowly.\""]],
     [["車が、また動いた。", "The car moved again."], ["ユキ|「すみません。また、失敗しちゃった。」", "\"Sorry. I messed up again.\""]],
-    [["小林さん|「たくさん練習すれば、体が覚えます。」", "\"Practice enough, and your body learns.\""]]
+    [["小林さん|「たくさん練習すれば、体が覚えます。」", "\"Practice enough, and your body learns.\""], ["ユキ|「小林さんも、最初は、下手でしたか？」", "\"Were you bad at it at first too?\""], ["小林さん|「はい。すごく。」", "\"Yes. Very.\""], ["ユキは、ちょっと笑った。", "Yuki laughed a little."]]
   ]
 }

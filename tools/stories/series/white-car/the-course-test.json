@@ -1,6 +1,6 @@
 {
   "title": "The course test",
-  "plot": "The day of the test on the school's course, at four. Yuki is too nervous to eat and keeps looking at the clock, and Sora asks her one last question.",
+  "plot": "The day of the test on the school's course, at four. Yuki is too nervous to eat and keeps looking at the clock, and Sora asks her one last question. A little before four, she walks into a waiting room full of quiet students.",
   "paragraphs": [
     [["テストの日。", "Test day."], ["教習所の中の、最初の試験だ。", "Yuki's first test, on the school's course."]],
     [["テストは、午後の四時から。", "It started at four in the afternoon."], ["でも、ユキは、朝から、ずっと時計を見ている。", "But Yuki had been watching the clock since morning."]],
@@ -8,6 +8,7 @@
     [["ミホ|「ユキ、ご飯、食べた？」", "\"Yuki, have you eaten?\""], ["ユキ|「緊張して、食べられない…。」", "\"I'm too nervous to eat…\""], ["ミホ|「食べなきゃ、だめだよ。」", "\"You have to eat.\""]],
     [["ユキは、パンを、少しだけ食べた。", "Yuki ate a little bread."], ["ミホのパンだ。", "Miho had made it."], ["ユキ|「…おいしい。」", "\"…It's good.\""]],
     [["ケンタ|「テスト、何時から？」", "\"What time's your test?\""], ["ユキ|「四時。」", "\"Four.\""], ["ケンタ|「まだ、お昼じゃん。」", "\"It's only noon.\""]],
-    [["ソラ|「最後の問題です。赤になれば？」", "\"One last question. If it turns red?\""], ["ユキ|「止まる！」", "\"Stop!\""], ["ソラ|「大丈夫ですね！」", "\"You'll be fine!\""]]
+    [["ソラ|「最後の問題です。赤になれば？」", "\"One last question. If it turns red?\""], ["ユキ|「止まる！」", "\"Stop!\""], ["ソラ|「大丈夫ですね！」", "\"You'll be fine!\""]],
+    [["四時の少し前、ユキは、教習所のドアを開けた。", "A little before four, Yuki opened the door of the driving school."], ["中には、テストの学生が、たくさんいて、みんな、静かだった。", "Inside were lots of students waiting for their tests, all of them quiet."]]
   ]
 }
