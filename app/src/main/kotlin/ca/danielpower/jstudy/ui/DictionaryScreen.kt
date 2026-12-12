@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.chapterName
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
@@ -229,11 +230,11 @@ private fun ColumnScope.GrammarList(rows: List<GrammarRow>, vm: AppViewModel) {
             if (!row.seen && rows.indexOf(row) == met) {
                 SectionLabel("Not yet", Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 4.dp))
             }
-            val where = row.taughtIn?.let { c -> if (c.series.single) c.series.title else "${c.series.title} ${c.chapter.number}" }
+            val where = row.taughtIn?.let(::chapterName)
             GrammarListRow(
                 row.topic.title, row.topic.titleEn, row.seen,
                 taught = if (row.seen) row.fromLevel ?: where else null,
-                opens = if (row.seen) null else GrammarOpens.line(row.opensIn?.let { GrammarOpens.Where(it.series.title, it.chapter.number, it.series.single) }),
+                opens = if (row.seen) null else GrammarOpens.line(row.opensIn?.let { GrammarOpens.Where(chapterName(it)) }),
                 tight = tightRows(),
                 onOpen = { vm.openGrammar(row.pageId) },
             )
@@ -553,7 +554,7 @@ private fun StoryUseRow(use: StoryUse, reading: StoryReading?, onOpen: () -> Uni
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen), verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                if (use.series.single) use.series.title else "${use.series.title}, ch. ${use.chapter.number}",
+                chapterName(use.series, use.chapter),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

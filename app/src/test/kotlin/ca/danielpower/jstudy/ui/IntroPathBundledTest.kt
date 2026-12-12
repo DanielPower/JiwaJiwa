@@ -1078,7 +1078,7 @@ class IntroPathBundledTest {
                 is NextUp.Read -> {
                     val e = next.chapter.item
                     val title = checksThenWarmUp(e, d.kana, d.warmUpRow > 0)?.let { "$it (${d.kana?.check} to check, ${d.warmUpRow} new)" }
-                        ?: "${next.kind.name.lowercase()} ${storyChapter(e)} · ${e.chapter.story.title}"
+                        ?: "${next.kind.name.lowercase()} ${logName(e)} · ${e.chapter.story.title}"
                     val what = listOfNotNull(
                         count(next.chapter.newWords, "new word").takeIf { !e.warmUp },
                         e.lessons.joinToString(", ") { it.title }.takeIf { it.isNotEmpty() }?.let { "lesson $it" },
@@ -1203,7 +1203,7 @@ class IntroPathBundledTest {
             checkMade(entry, reader.reading, made, end.impact!!)
             countPointReads(reader.reading, firstRead = !entry.read)
 
-            val name = "${storyChapter(entry)} · ${entry.chapter.story.title}"
+            val name = "${logName(entry)} · ${entry.chapter.story.title}"
             val parts = listOfNotNull(
                 kana?.describe(),
                 lessons.takeIf { it.isNotEmpty() }?.let { "lesson ${it.joinToString(", ")}" },
@@ -1270,7 +1270,7 @@ class IntroPathBundledTest {
             settle()
             val end = vm.screen.value as? Screen.StoryReader
             if (end?.impact == null) return problem("${entry.chapter.story.id}'s end page went to ${vm.screen.value::class.simpleName}")
-            ends += "${storyChapter(entry)} · ${entry.chapter.story.title}" to end
+            ends += "${logName(entry)} · ${entry.chapter.story.title}" to end
         }
 
         /** A chapter opens only when it's open, after every earlier chapter of its story, within its allowance. */
@@ -1742,4 +1742,14 @@ class IntroPathBundledTest {
         /** End pages known to hide their main button, as "chapter id@text size" ("@stop" after, for the soft stop) to its issue, until it's fixed. */
         val KNOWN_END: Map<String, String> = mapOf()
     }
+}
+
+/**
+ * A chapter as the walk's log names it, by its place in its story, "Arrival 2 · Landed?": the log is read beside
+ * the story files, so it keeps the numbers the app no longer shows out of a story's list (#1923).
+ */
+private fun logName(e: ChapterEntry) = when {
+    e.warmUp -> "Warm-up ${e.chapter.number}"
+    e.series.single -> e.series.title
+    else -> "${e.series.title} ${e.chapter.number}"
 }

@@ -399,7 +399,7 @@ fun gateHeld(chapters: List<ChapterEntry>): String? {
     if (held.ready || gap.gated.isEmpty()) return null
     // Only when the count is all it waits on, so "opens at 400" is true.
     if (!gap.copy(topics = gap.topics - gap.gated.toSet(), gated = emptyList()).ready) return null
-    val opens = if (held.series.single) "Opens" else "Ch. ${held.chapter.number} opens"
+    val opens = if (held.series.single) "Opens" else "${held.tag} opens"
     return "$opens at ${StoryPath.GATE} common words · ${held.common} so far"
 }
 
@@ -424,11 +424,11 @@ fun lockTopicRows(topics: List<LockTopic>): Pair<List<LockTopic>, List<LockTopic
 /** A number in a sentence: "two", "three", up to ten, then digits. */
 private fun count(n: Int) = listOf("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten").getOrNull(n) ?: "$n"
 
-/** A lock sheet's row for a topic: "～たら (if, when) · The Band 5 · If we win", or "～なきゃ (have to, don't have to) · comes later in The Band". */
+/** A lock sheet's row for a topic: "～たら (if, when) · The Band: If we win", or "～なきゃ (have to, don't have to) · comes later in The Band". */
 fun lockRow(t: LockTopic): String {
     val open = t.open
     return topicLabel(t.topic) + " · " + when {
-        open != null -> if (open.series.single) open.series.title else "${chapterName(open)} · ${open.chapter.story.title}"
+        open != null -> chapterName(open)
         t.later != null -> "comes later in ${t.later}"
         else -> "comes later"
     }
@@ -466,6 +466,30 @@ internal fun unbracketed(english: String): String =
         }
     }
 
-/** A chapter as the lock sheet names it: "Ramen Night 3", or a one-chapter story's title. */
-fun chapterName(entry: ChapterEntry) =
-    if (entry.series.single) entry.series.title else "${entry.series.title} ${entry.chapter.number}"
+/**
+ * A chapter as a line names it out of its story's list, Home's "Yuki's Song: Front row tomorrow", a lock sheet's
+ * row: a one-chapter story's title, "Warm-up 4", or its story and title. By title, not number (#1923): a chapter
+ * added earlier in the story (an easy read back-filled) moved "Yuki's Song 11", announced the day before, to 15.
+ * One titled as its story keeps its number, "The Letter 1", as "The Letter: The letter" reads as a typo (#1533).
+ */
+fun chapterName(series: PathSeries, chapter: Chapter): String = when {
+    series.prologue -> "Warm-up ${chapter.number}"
+    series.single -> series.title
+    titledAsStory(series, chapter) -> "${series.title} ${chapter.number}"
+    // A title naming its narrator has a colon already ("Kenta: Every last flyer"), so a dot keeps the two apart.
+    else -> series.title + (if (':' in chapter.story.title) " · " else ": ") + chapter.story.title
+}
+
+fun chapterName(entry: ChapterEntry) = chapterName(entry.series, entry.chapter)
+
+/** A chapter's name beside its story, where the story's already said: its title, "Warm-up 4", or "Ch. 1" when titled as its story ([chapterName]). */
+fun chapterOwnName(series: PathSeries, chapter: Chapter): String = when {
+    series.prologue -> "Warm-up ${chapter.number}"
+    titledAsStory(series, chapter) -> "Ch. ${chapter.number}"
+    else -> chapter.story.title
+}
+
+/** A chapter headed alone, as Home's card and the end page's Next head it: "Front row", "Warm-up 4 · Aiueo", or "Ch. 1 · The letter". */
+fun chapterHeading(entry: ChapterEntry): String = entry.tag.let { if (it == entry.chapter.story.title) it else "$it · ${entry.chapter.story.title}" }
+
+private fun titledAsStory(series: PathSeries, chapter: Chapter) = chapter.story.title.equals(series.title, ignoreCase = true)

@@ -33,8 +33,8 @@ class HomeReturningTest {
     @Test
     fun `the chapter read last is offered again, unless the card already offers it`() {
         val back = Returning(7, 17, chapter(7))
-        assertEquals("read Ch. 7 again", rereadChapter(back, chapter(8))?.let { rereadLine(it, chapter(8)) })
-        assertEquals("read Arrival 7 again", rereadChapter(back, null)?.let { rereadLine(it, null) })
+        assertEquals("read Chapter 7 again", rereadChapter(back, chapter(8))?.let { rereadLine(it, chapter(8)) })
+        assertEquals("read Arrival: Chapter 7 again", rereadChapter(back, null)?.let { rereadLine(it, null) })
         assertNull(rereadChapter(back, chapter(7)))
         assertNull(rereadChapter(Returning(0, 3, null), chapter(1)))
     }

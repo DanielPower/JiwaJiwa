@@ -108,6 +108,7 @@ class PathWaitsTest {
         val locked = car.copy(chapters = listOf(first.copy(gap = first.gap.copy(grammar = listOf("a", "b"), topics = listOf("a", "b")))) + car.chapters.drop(1))
         val held = nextHeld(locked, path, offered = null)!!
         assertNull(held.words)
-        assertEquals("The White Car, Ch. 1: " + lockReason(locked.chapters.first(), locked.chapters).replaceFirstChar { it.lowercase() }, held.line)
+        // By its title, which an added chapter wouldn't move (#1923).
+        assertEquals("The White Car, ${first.tag}: " + lockReason(locked.chapters.first(), locked.chapters).replaceFirstChar { it.lowercase() }, held.line)
     }
 }

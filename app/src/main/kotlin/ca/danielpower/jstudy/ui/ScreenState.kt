@@ -487,7 +487,7 @@ data class KanaChart(val state: KanaState, val today: Long)
 data class LimitPrompt(
     val storyId: Long,
     val title: String,
-    /** "Chapter 2", for a story with more than one. */
+    /** "Front row" or "Warm-up 2" ([ChapterEntry.tag]), for a story with more than one. */
     val chapter: String?,
     /** Today's count and what the story adds to it ([DayStop.sheet]). */
     val line: String,

@@ -573,13 +573,13 @@ class ReadRowsTest {
     }
 
     @Test
-    fun `a folded story numbers the chapter open next when it isn't the first`() {
+    fun `a folded story names the chapter open next when it isn't the first`() {
         assertEquals("Easy read", branchStatus(series("sora", chapters = 8)))
         // Chapters 1 to 3 locked: the story waits on them, never offering 4 first (#800).
         assertEquals("Needs grammar you haven't met yet", branchStatus(branch(series("sora", chapters = 8), locked = 3)))
-        assertEquals("Ch. 4 · Easy read", branchStatus(branch(series("sora", chapters = 8, read = 3))))
+        assertEquals("sora 4 · Easy read", branchStatus(branch(series("sora", chapters = 8, read = 3))))
         assertEquals("1 new word", branchStatus(branch(series("sora", chapters = 8), newWord = 1)))
-        assertEquals("Ch. 2 · 1 new word", branchStatus(branch(series("sora", chapters = 8, read = 1), newWord = 2)))
+        assertEquals("sora 2 · 1 new word", branchStatus(branch(series("sora", chapters = 8, read = 1), newWord = 2)))
         // Something new further on: the open one is still an easy read, by its own label.
         assertEquals("Easy read", branchStatus(branch(series("sora", chapters = 8), newWord = 3)))
         assertEquals("Easy read", branchStatus(series("short", chapters = 1)))
@@ -658,7 +658,7 @@ class ReadRowsTest {
     @Test
     fun `a branch with nothing new says which chapter to start on, in one label`() {
         val sora = branch(series("sora", chapters = 8), locked = 3)
-        assertEquals("Ch. 4 · Easy read", easyRead(sora, sora.chapters[3]))
+        assertEquals("sora 4 · Easy read", easyRead(sora, sora.chapters[3]))
     }
 
     @Test
