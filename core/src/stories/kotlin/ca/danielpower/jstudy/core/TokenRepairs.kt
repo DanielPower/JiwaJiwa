@@ -994,6 +994,12 @@ internal object TokenRepairs {
             val waits = at(wait)?.let { it.pos == "動詞" && it.base == "待つ" && it.surface == "待っ" } == true && at(wait + 1)?.surface == "て"
             if (t.surface == "ちょっと" && waits) t.copy(sense = "just a minute") else null
         },
+        // 全然 before 違う in any form (全然違う, 全然、違います) is "completely": its pane would lead with "(not) at all" over
+        // a sentence with no negative in it (#1959). Its 13 lines need no pins.
+        Repair("全然 before 違う", "全然、違う。") {
+            val differs = if (next?.surface == "、") 2 else 1
+            if (t.surface == "全然" && at(differs)?.let { it.pos == "動詞" && it.base == "違う" } == true) t.copy(sense = "completely") else null
+        },
         // できる is pinned "to be able to do", what most of the stories mean by it. What it's said of gives its other
         // everyday senses: a friend (友達、できたよ) is made, something made (ご飯ができた, 曲ができた) is made or ready, and
         // できている is done (まだ、できていない, not finished yet).

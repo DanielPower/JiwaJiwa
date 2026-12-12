@@ -77,6 +77,28 @@ object Gloss {
     /** Notes that say the gloss goes with a negative: "not in the least (with neg. verb)", "(not) either (in a negative sentence)". */
     private val negativeUse = Regex("""(with|in) (a )?neg(\.|ative)?( verb| sentence)?""")
 
+    /**
+     * What the reader's pane says after a sense's glosses when its dictionary [info] says the sense goes with a negative
+     * ([negativeUse]), in plain words TalkBack reads right: "with a negative verb", else "with a negative sentence"; null
+     * for none (#1959). いつも's "never" is "with neg. verb" there, and a bare "never" reads as what いつも means.
+     */
+    fun negativeInfo(info: String?): String? {
+        val parts = info?.split(";")?.map { it.trim().lowercase() }?.filter { negativeUse.matches(it) }.orEmpty()
+        if (parts.isEmpty()) return null
+        return if (parts.any { "verb" in it }) "with a negative verb" else "with a negative sentence"
+    }
+
+    /**
+     * Whether [gloss] already says it's negative, so [negativeInfo]'s note would say it twice: a bracketed "(not)",
+     * "(none)", "(cannot)" and the like ("(not) at all", "absolutely (not)"), one that says so ("(with neg. verb)"),
+     * or "not …" or "no …" ("no longer"). A bare "never" doesn't: いつも's needs the note (#1959).
+     */
+    fun saysNegative(gloss: String): Boolean =
+        negativeNote.containsMatchIn(gloss) || innermost.findAll(gloss).any { keeps(it.groupValues[1]) } ||
+            gloss.trim().lowercase().let { it.startsWith("not ") || it.startsWith("no ") }
+
+    private val negativeNote = Regex("""\((not|never|none|nothing|nobody|cannot|no)\b[^)]*\)""", RegexOption.IGNORE_CASE)
+
     private fun keeps(note: String): Boolean {
         val n = note.trim().lowercase()
         return n in negations || negativeUse.matches(n)

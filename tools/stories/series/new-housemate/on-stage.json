@@ -22,7 +22,7 @@
     [["ユキさんが、こっちを見た。", "Yuki looked our way."]],
     [["ソラ|「ユキさん！頑張って！」", "\"Yuki! You can do it!\""]],
     [["ケンタ|「ユキ！」", "\"Yuki!\""], ["ミホ|「ユキ！」", "\"Yuki!\""]],
-    [["ユキさんは、こっちを見て、笑った。", "Yuki looked at us, and smiled."]],
+    [["ユキさんは、こっちを見て、笑った。", "Yuki looked at us, and smiled.", {"senses": {"笑う": 2}}]],
     [["ユキ|「…もう一回、お願いします。」", "\"…Once more, please.\""]],
     [["ボン、ボン。", "Boom, boom."]]
   ]

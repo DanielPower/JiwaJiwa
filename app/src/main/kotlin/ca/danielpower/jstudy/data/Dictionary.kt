@@ -55,7 +55,7 @@ data class Word(
      * Every meaning a screen shows for the word, with the stories' pins ([StoryGloss], #808):
      * cards, the end page, the word's page, the pane, rows and kana examples all go through it.
      */
-    val meanings: StoryGloss by lazy { StoryGloss(senses.map { it.glosses }, storySenseIndex, storyGloss, SenseNotes.byWord[id], kana) }
+    val meanings: StoryGloss by lazy { StoryGloss(senses.map { it.glosses }, storySenseIndex, storyGloss, SenseNotes.byWord[id], kana, senses.map { it.info }) }
 
     /**
      * The sense the stories teach: the one a chapter pins (うまい, delicious,
