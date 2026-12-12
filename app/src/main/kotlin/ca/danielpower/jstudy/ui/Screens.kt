@@ -343,12 +343,12 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
             }
 
             if (summary.studyDaysShown) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(Modifier.wholeAtFold(), verticalAlignment = Alignment.CenterVertically) {
+                // The heading waits below the foot with its calendar: alone, it sat over a blank gap (newcomer pass 3).
+                StudyHeatmap(summary.answersPerDay, summary.readDays, summary.kanaDays, summary.today) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         SectionLabel("Study days", Modifier.weight(1f))
                         StatsLink(vm::openStats)
                     }
-                    StudyHeatmap(summary.answersPerDay, summary.readDays, summary.kanaDays, summary.today)
                 }
             }
 
@@ -1586,11 +1586,13 @@ internal fun comingUpSaid(days: List<Int>, today: Long): String = days.withIndex
  */
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun ComingUp(days: List<Int>, today: Long) {
+internal fun ComingUp(days: List<Int>, today: Long) {
     val verdigris = MaterialTheme.washi.verdigris
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val max = days.maxOrNull()?.coerceAtLeast(1) ?: 1
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Whole or not at all at the Review tab's foot: its bars were cut in half there, with no days under them, the
+    // heading alone over them (newcomer pass 3).
+    Column(Modifier.wholeAtFold(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // The totals go under the heading when large text leaves no room beside it.
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             SectionLabel("Word reviews coming\u00A0up", Modifier.align(Alignment.CenterVertically).padding(end = 8.dp).wholeAtFold())
