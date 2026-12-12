@@ -48,9 +48,11 @@ class DayStopTest {
         // At the limit, the soft stop (#1487), whatever this chapter taught.
         Case("reached the limit", pace(20), adding = 4, stopped = true, reason = StopReason.NEW_WORDS, passes = true),
         Case("past the limit", pace(23), adding = 1, stopped = true, reason = StopReason.NEW_WORDS, passes = true),
-        // An easy read adds nothing, so it's never a reason to stop.
+        // An easy read adds no words, so the words' limit never stops before it.
         Case("a 0-new-word chapter at the limit", pace(20), adding = 0, stopped = false),
-        Case("a 0-new-word chapter after a day of reviews", pace(0, minutes = 20.0), adding = 0, stopped = false),
+        // The day's time does (#1905): reading counts toward it, so an easy read spends it as any chapter does.
+        Case("a 0-new-word chapter after a full day", pace(0, minutes = 20.0), adding = 0, stopped = true, reason = StopReason.REVIEWS),
+        Case("a 0-new-word chapter just short of a full day", pace(0, minutes = 19.9), adding = 0, stopped = false),
         // Once the stop has come it holds until tomorrow whatever Next adds (#1620), and it's kept only the first time.
         Case("held, Next fits", pace(19, shown = true), adding = 1, stopped = true, reason = StopReason.NEW_WORDS),
         Case("held, Next is an easy read", pace(19, shown = true), adding = 0, stopped = true, reason = StopReason.NEW_WORDS),
@@ -164,7 +166,7 @@ class DayStopTest {
         assertEquals("You've done a full day's study. The next chapter will keep for tomorrow.", pace(0, minutes = 21.5).today(4).line)
         assertEquals("You've done a full day's study. The next chapter will keep for tomorrow.", pace(0, minutes = 1.0, day = 1).today(1).line)
         assertEquals("20 new words is enough for one day. They'll stick better after a night's sleep.", pace(20, minutes = 20.0).today(4).line)
-        assertNull(pace(0, minutes = 20.0).today(0).line)
+        assertEquals("You've done a full day's study. The next chapter will keep for tomorrow.", pace(0, minutes = 20.0).today(0).line)
         // Held (#1620): Next fits within the guide, so the line doesn't say it would pass it; past the guide it says so.
         val held = pace(19, shown = true)
         assertEquals("19 new words is enough for one day. They'll stick better after a night's sleep.", held.today(1).line)
@@ -390,6 +392,33 @@ class DayStopTest {
         val easyNext = Candidate("Mountain Day 3", newWords = 0, teachesGrammar = false)
         assertEquals(NextUp.Done(easyNext, easyNext), Suggest.next(held, 0, easyNext, null, anyRead = true))
         assertEquals(NextUp.Done(easyNext, easy), Suggest.next(held, 0, easyNext, easy, anyRead = true))
+    }
+
+    @Test
+    fun `after a full day Home says Good for today even when the next chapter is an easy read (#1905)`() {
+        // JWJ Returning Student's day 45: 124 answers took 14.5 minutes and five easy reads 6.8, 21.3 by the app's own
+        // count, every review done. Home led with "Ch. 16 · Everyone's faces · Easy read" and never said the day was done.
+        val day45 = Pace(0, 20, 0, 20, minutesToday = 21.3, readToday = true)
+        val faces = Candidate("Miho's Manga 16", newWords = 0, teachesGrammar = false)
+        val done = assertIs<NextUp.Done<String>>(Suggest.next(day45, 0, faces, null, anyRead = true))
+        assertEquals(faces, done.tomorrow)
+        // It's still there to read, never locked: a plain "or" line when it's short (#1882), else "or read … now".
+        assertNull(done.easyRead, "no \"Time left?\" after a full day")
+        assertEquals(faces, done.shortRead)
+        assertNull(assertIs<NextUp.Done<String>>(Suggest.next(day45, 0, faces.copy(short = false), null, anyRead = true)).shortRead)
+        // The finish page before it says the same, Next outlined under Good for today, and no sheet asks before it.
+        val stop = day45.today(0)
+        assertEquals(StopLead.GOOD_FOR_TODAY, stop.lead)
+        assertEquals(NextAs.OUTLINED, stop.next)
+        assertEquals("You've done a full day's study. The next chapter will keep for tomorrow.", stop.line)
+        assertNull(stop.sheet)
+        // With no chapter with new words open, only the easy read, it's tomorrow's too.
+        assertEquals(NextUp.Done(faces, faces, timeLeft = false), Suggest.next(day45, 0, null, faces, anyRead = true))
+        // Short of the day's time, or with nothing read today, the easy read leads as before.
+        val short = day45.copy(minutesToday = 19.9)
+        assertEquals(NextUp.Read(faces, ReadKind.NOTHING_NEW, 0, afterKana = 0), Suggest.next(short, 0, null, faces, anyRead = true))
+        assertIs<NextUp.Read<String>>(Suggest.next(short, 0, faces, null, anyRead = true))
+        assertIs<NextUp.Read<String>>(Suggest.next(day45.copy(readToday = false), 0, faces, null, anyRead = true))
     }
 
     @Test

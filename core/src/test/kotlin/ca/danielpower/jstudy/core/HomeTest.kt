@@ -825,8 +825,8 @@ class HomeTest {
             NextUp.Review(3, backlog = false, orRead = easy, nextWouldPass = false, reason = StopReason.REVIEWS),
             Suggest.next(reviewed.copy(reviewsDue = 3, keepReviewing = true), 3, ch5, easy, anyRead = true),
         )
-        // An easy read is never held back.
-        assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 0), Suggest.next(reviewed, 0, null, easy, anyRead = true))
+        // With only an easy read open, it's tomorrow's too: reading it spends the day's time as any chapter does (#1905).
+        assertEquals(NextUp.Done(easy, easy, timeLeft = false), Suggest.next(reviewed, 0, null, easy, anyRead = true))
         // Past the new words as well, the day's time used, no easy read either.
         assertEquals(done, Suggest.next(reviewed.copy(newToday = 18), 0, ch5, easy, anyRead = true))
         // A little short, or with nothing read today however long the reviews, the chapter leads as ever.

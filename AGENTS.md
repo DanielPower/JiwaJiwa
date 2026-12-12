@@ -1473,8 +1473,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   it timed counts at your reading pace (the median second a character of
   your last 30 pages, `ReadingPace`, the `read_pace` value), else 9 s a
   counted word (`READ_SECONDS_PER_WORD`). The same stop
-  comes before a chapter with new words (an easy read isn't held back by it,
-  though once the stop has come it holds, #1620). Never on a day with nothing
+  comes before any chapter, an easy read too (#1905: reading counts toward
+  the day's time, and Home had led with "Easy read" after 21 minutes); only
+  the over-limit sheet still asks before a chapter with new words alone.
+  With only an easy read open, it's Good for today's tomorrow. Never on a day with nothing
   read, however heavy its reviews: Jiwa Jiwa is reading-first (JWJ
   Orchestrator, #1655). "You've done a full day's study. The next chapter
   will keep for tomorrow." on the end page and the over-limit sheet, as kana,
