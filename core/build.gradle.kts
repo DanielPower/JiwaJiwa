@@ -118,3 +118,10 @@ tasks.test {
     // EntryMovesTest reads the dictionary build's link overrides.
     inputs.file("../tools/dictionary/overrides.csv").withPropertyName("dictionaryOverrides")
 }
+
+// MODEL BRANCH (#1820): replays JWJ Returning Student's day-28 save on core's scheduler (ReplaySim.kt), -Pruns="new,old,...".
+tasks.register<JavaExec>("replaySim") {
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("ca.danielpower.jstudy.core.ReplaySimKt")
+    args(file("src/test/resources/replay1820"), layout.buildDirectory.dir("replay1820").get().asFile, findProperty("runs")?.toString() ?: "new")
+}
