@@ -508,8 +508,7 @@
     "summary": "～える / ～られる on a verb says you can: 歌える, can sing; 出られる, can take part.",
     "parts": [
       ["「ベースを弾いて、歌も歌える！最高！」", "You play bass and you can sing! Amazing!"],
-      "Verbs like 出る and 食べる (most that end -eru or -iru) take ～られる: 出られる, often just 出れる in speech. Other verbs change their last sound to an e sound and add る: 行く, 行ける; 歌う, 歌える.",
-      "The new verb changes like 食べる: 行けない (can't go), 歌えた (could sing)."
+      "Verbs like 出る and 食べる (most that end -eru or -iru) take ～られる: 出られる, often just 出れる in speech. Other verbs change their last sound to an e sound and add る: 行く, 行ける."
     ],
     "forms": {
       "head": ["Verb", "Can"],
@@ -519,6 +518,7 @@
       ]
     },
     "more": [
+      "The new verb changes like 食べる: 行けない (can't go), 歌えた (could sing).",
       ["歌えるよ！", "Sure you can!"],
       "来る becomes 来られる (in speech, often 来れる), and する becomes できる, which you know already.",
       ["明日は行けない。", "I can't go tomorrow."],
@@ -943,7 +943,7 @@
       ["今日は、三時間くらい練習した。", "We practiced for about three hours today."],
       "～くらい and ～ぐらい are the same; say whichever comes easier. It goes after an amount: a number of hours, days, times or people.",
       ["三日ぐらい、雨だった。", "It rained for about three days."],
-      "～ごろ goes after a point in time instead: a clock time, a date or a season. For an amount, it's ～くらい.",
+      "～ごろ goes after a point in time: a clock time, a date or a season.",
       ["来年の春ごろ、また来る。", "I'll come again around next spring."]
     ],
     "more": [
