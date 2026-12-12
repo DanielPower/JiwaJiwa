@@ -501,9 +501,7 @@ class Reviewer(
         } else {
             MasteryRules.fromStability(result.memory.stability)
         }
-        val unlock = unlocks && card.direction == Direction.RECOGNITION &&
-            !progress.productionUnlocked &&
-            newMastery >= MasteryRules.PRODUCTION_AT
+        val unlock = unlocks && unlocksProduction(card, progress, newMastery)
 
         val updated = card.copy(
             state = state,
@@ -637,17 +635,22 @@ class Reviewer(
      */
     fun meet(card: Card, progress: WordProgress): WordProgress? =
         progress.copy(productionUnlocked = true).takeIf {
-            card.direction == Direction.RECOGNITION && card.state == CardState.REVIEW &&
-                !progress.productionUnlocked && progress.mastery >= MasteryRules.PRODUCTION_AT
+            card.state == CardState.REVIEW && unlocksProduction(card, progress, progress.mastery)
         }
+
+    /**
+     * Whether [card], at [mastery], unlocks its word's English → Japanese card: a Japanese → English card reaching
+     * [MasteryRules.PRODUCTION_AT] with it still locked. The one rule for answers, reads and read credits ([grade]), words
+     * marked known ([known]) and filled words becoming ordinary ([meet]), so a change to it is made once (#1925).
+     */
+    private fun unlocksProduction(card: Card, progress: WordProgress, mastery: Int) =
+        card.direction == Direction.RECOGNITION && !progress.productionUnlocked && mastery >= MasteryRules.PRODUCTION_AT
 
     private fun known(card: Card, progress: WordProgress, newMastery: Int, stability: Double, firstDue: Int, now: Long, source: StartSource, unlocks: Boolean = true): Known {
         require(card.wordId == progress.wordId)
         val today = clock.dayOf(now)
         val startsToday = card.state == CardState.NEW || card.introducedDay == today
-        val unlock = unlocks && card.direction == Direction.RECOGNITION &&
-            !progress.productionUnlocked &&
-            newMastery >= MasteryRules.PRODUCTION_AT
+        val unlock = unlocks && unlocksProduction(card, progress, newMastery)
         val updated = card.copy(
             state = CardState.REVIEW,
             step = null,
