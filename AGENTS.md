@@ -775,7 +775,10 @@ Other features (all shipped):
   of the reader's height (`PANE_SHARE`), its card scrolling inside, and at
   large text a page's top and bottom margins are halved, so a 360 × 568 dp
   phone at text size 2.0 reads two lines a page, not one (#1576).
-- Daily reminder has **no default time**; the user picks one. Don't request
+- Daily reminder has **no default time**; the user picks one, in the app's
+  own sheet, not Android's clock face (#1837): six common times a tap each,
+  hour and 5-minute steppers and AM / PM, on the phone's 12- or 24-hour
+  clock (core `ReminderClock`). Don't request
   notification permission until they turn it on. With the reminder on and
   notifications off, Settings says so and links to the app's notification
   settings (2026-10-19).
