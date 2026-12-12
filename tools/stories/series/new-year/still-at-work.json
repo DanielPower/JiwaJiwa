@@ -1,0 +1,18 @@
+{
+  "title": "Still at work",
+  "plot": "The manager turns up with meat for the shop, Kenta messages that he wants meat, and back home Sora calls Hokkaido to find his dad still at work.",
+  "split_from": "all-day",
+  "senses": {"肉": 2},
+  "paragraphs": [
+    [["その時、後ろから、声が聞こえた。", "Just then, they heard a voice behind them."], ["店長|「ユキちゃん！アレックス！」", "\"Yuki! Alex!\""]],
+    [["店長も、買い物に来ていた。", "The manager was out shopping too."], ["荷物が、すごく重そうだ。", "His bags looked really heavy."]],
+    [["店長|「店の肉だよ。」", "\"It's meat for the shop.\""], ["店長|「今年の最後の夜は、みんなで店に来てね。」", "\"Come to the shop together on the last night of the year.\""], ["ユキ|「もちろん！」", "\"Of course!\""]],
+    [["ユキのスマホに、ケンタからメッセージが来た。", "A message from Kenta came to Yuki's phone."], ["ケンタ|「肉、買う？俺、肉がいい！」", "\"Are you buying meat? I want meat!\""], ["ユキ|「ケンタは、仕事中でしょ。」", "\"Kenta, you're at work.\""], ["アレックスは、笑った。", "Alex laughed."]],
+    [["二人は、肉と魚と、それから卵も買った。", "They bought meat and fish, and eggs too."], ["荷物は、重い。", "The bags were heavy."]],
+    [["アレックス|「荷物は、俺が全部持つよ。」", "\"I'll carry the bags.\""], ["ユキ|「一つは、私。」", "\"I'll take one.\""]],
+    [["家に帰ったら、ソラが電話をしていた。", "When they got home, Sora was on the phone."]],
+    [["ソラ|「お母さん？うん、元気だよ。」", "\"Mom? Yeah, I'm fine.\""], ["ソラ|「こっちは、みんな元気。」", "\"Everyone here's fine.\""], ["ソラ|「お父さんは？」", "\"Where's Dad?\""], ["ソラ|「…まだ仕事？今日も？」", "\"…Still at work? Today too?\""], ["ソラ|「北海道は、雪、たくさん降ってる？」", "\"Is it snowing a lot in Hokkaido?\""]],
+    [["電話の後で、ソラは、ちょっと寂しそうだった。", "After the call, Sora looked a little lonely."]],
+    [["ユキ|「お父さん、忙しいの？」", "\"Is your dad busy?\""], ["ソラ|「はい。北海道の冬は、仕事が多いので。」", "\"Yes. Winter in Hokkaido means lots of work.\""], ["ソラ|「でも、今年の最後の日は、お父さんも休みです。」", "\"But Dad has the last day of the year off.\""], ["ソラ|「その日に、電話で話します。」", "\"We'll talk on the phone then.\""], ["ソラ|「今夜は、みんなの写真を送ります。」", "\"Tonight I'll send him a photo of everyone.\""]]
+  ]
+}
