@@ -1419,10 +1419,13 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   · no new words", which takes Next's button, Next staying as a quiet link under
   it when it's another chapter. One offer, from one rule (`Suggest.easyRead`):
   another story's chapter with nothing new, else the one you're on when it has
-  no new words and no lesson. Not once the day's time is used (#1882,
-  `DayStop.easyRead`): "Time left?" under "A full day's study." asked about time
-  just said to be gone, so there Good for today keeps only its quiet "or keep
-  reviewing" and "or read … now" lines, and the finish page keeps Next. With none, the end page keeps Next as its button,
+  no new words and no lesson. Not as a question once the day's time is used
+  (#1882, `DayStop.easyRead`): "Time left?" under "A full day's study." asked
+  about time just said to be gone. There Home's Good for today offers it as a plain
+  "or" line, "or read Day Off · no new words", over "or keep reviewing" and "or
+  read … now", only when it's a short read (at most 5 minutes at your pace,
+  `Candidate.short`, `NextUp.Done.shortRead`; Lesson Planner), and the finish page
+  keeps Next with no easy read. With none, the end page keeps Next as its button,
   and Home's Good for today offers "or read Arrival 9 now", so it's never left
   with nothing to tap (#1639). At the new-word stop its card leads with the
   reason, "22 new words is enough for one day.", before any kana check time,

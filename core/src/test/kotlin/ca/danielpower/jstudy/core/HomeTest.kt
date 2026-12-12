@@ -810,6 +810,10 @@ class HomeTest {
         val done = NextUp.Done(ch5, orRead = easy, timeLeft = false)
         assertEquals(done, Suggest.next(reviewed, 0, ch5, easy, anyRead = true))
         assertEquals(null, done.easyRead)
+        // It's still offered, as a plain line, when it's a short read (#1882, Lesson Planner); a long one isn't.
+        assertEquals(easy, done.shortRead)
+        assertEquals(null, NextUp.Done(ch5, orRead = easy.copy(short = false), timeLeft = false).shortRead)
+        assertEquals(null, NextUp.Done(ch5, orRead = easy).shortRead)
         assertEquals(NextUp.Done(ch5, orRead = ch5, timeLeft = false), Suggest.next(reviewed, 0, ch5, null, anyRead = true))
         // Nor tomorrow's chapter when it's an easy read itself: it's offered to read now, not as time left.
         val easyNext = ch5.copy(newWords = 0)

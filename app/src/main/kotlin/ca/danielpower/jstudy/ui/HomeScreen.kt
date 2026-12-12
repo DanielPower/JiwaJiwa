@@ -266,6 +266,9 @@ internal class NextContent(
      */
     val keep: String? = null,
     val onKeep: () -> Unit = {},
+    /** Past the day's time, a short easy read as a plain "or" line over [keep] ([shortReadLine], #1882); [onShortRead] opens it. */
+    val shortRead: String? = null,
+    val onShortRead: () -> Unit = {},
 )
 
 /**
@@ -567,6 +570,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         Column {
             // At the day's stop the easy read comes first, then the next chapter, never locked (#1634, #1661).
             c.timeLeft?.let { TimeLeftLine(it, c.onTimeLeft) }
+            c.shortRead?.let { OrLine(it, c.onShortRead) }
             c.keep?.let { OrLine(it, c.onKeep) }
             if (c.alt != null) OrLine(c.alt, c.onAlt)
             reread?.let { e -> OrLine(rereadLine(e, offered(d.next))) { vm.openStory(e.story.id) } }
@@ -615,7 +619,7 @@ internal fun NextContent.welcomedBack(line: String?): NextContent {
     val welcomed = NextContent(
         heading, tagColor, title, sub, onClick, alt, onAlt,
         progress = progress, clickLabel = clickLabel, unreadKana = unreadKana, premise = premise, timeLeft = timeLeft, onTimeLeft = onTimeLeft,
-        keep = keep, onKeep = onKeep,
+        keep = keep, onKeep = onKeep, shortRead = shortRead, onShortRead = onShortRead,
     )
     return line?.let { welcomed.withLine(it) } ?: welcomed
 }
@@ -626,7 +630,7 @@ internal const val WELCOME_BACK = "Welcome back"
 internal fun NextContent.withLine(line: String) = NextContent(
     tag, tagColor, title, listOf(sub, line).filter { it.isNotEmpty() }.joinToString("\n"), onClick, alt, onAlt,
     progress = progress, clickLabel = clickLabel, unreadKana = unreadKana, premise = premise, timeLeft = timeLeft, onTimeLeft = onTimeLeft,
-    keep = keep, onKeep = onKeep,
+    keep = keep, onKeep = onKeep, shortRead = shortRead, onShortRead = onShortRead,
 )
 
 /** The quiet "or …" line under the next-step card, its link indigo. */
@@ -672,6 +676,9 @@ internal fun TimeLeftLine(name: String, onClick: () -> Unit) {
 }
 
 internal fun timeLeftLine(name: String) = "Time left? $name has no new words."
+
+/** Past the day's time, the short easy read under Good for today, with no question (#1882): "read Day Off · no new words". */
+internal fun shortReadLine(c: Candidate<ChapterEntry>) = "read ${storyChapter(c.item)} · no new words"
 
 /**
  * The next-step card's title. A lesson's names its grammar in Japanese ("だ / です, then Ch. 1"), so it gets romaji
@@ -904,6 +911,8 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             { doneReadOn(next)?.let { vm.openStory(it.item.story.id, anyway = true) } },
             timeLeft = next.easyRead?.let { storyChapter(it.item) },
             onTimeLeft = { vm.openStory(next.orRead.item.story.id) },
+            shortRead = next.shortRead?.let(::shortReadLine),
+            onShortRead = { vm.openStory(next.orRead.item.story.id) },
             keep = doneKeepLine(d.pace),
             // Choosing it is keeping on, so the sitting doesn't end before its first card (#1412).
             onKeep = vm::startReview,
@@ -1538,6 +1547,7 @@ internal fun doneLine(pace: Pace, reason: StopReason?): String {
 internal fun doneLineUnder(done: NextUp.Done<ChapterEntry>, pace: Pace? = null): String? =
     listOfNotNull(
         done.easyRead?.let { timeLeftLine(storyChapter(it.item)) },
+        done.shortRead?.let { "or ${shortReadLine(it)}" },
         pace?.let(::doneKeepLine)?.let { "or $it" },
         doneReadOn(done)?.let { "or ${orReadNowLine(it)}" },
     ).joinToString("\n").ifEmpty { null }
@@ -1556,7 +1566,7 @@ internal fun doneKeepLine(pace: Pace): String? =
  * read (#1647), so Home's stop always opens the next chapter too (#1661); an easy read that is tomorrow's is that link.
  */
 internal fun doneReadOn(done: NextUp.Done<ChapterEntry>): Candidate<ChapterEntry>? {
-    val easy = done.easyRead
+    val easy = done.easyRead ?: done.shortRead
     return done.tomorrow.takeUnless { easy != null && it.item == easy.item }
 }
 

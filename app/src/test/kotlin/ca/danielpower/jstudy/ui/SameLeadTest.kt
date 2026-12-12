@@ -156,9 +156,11 @@ class SameLeadTest {
         }
         assertEquals("$GOOD_FOR_TODAY, Beta 1 tomorrow", finishPage)
         assertEquals(finishPage, home)
-        // JWJ Student's Dec 21: "A full day's study." over "Time left? Day Off has no new words." on Home.
+        // JWJ Student's Dec 21: "A full day's study." over "Time left? Day Off has no new words." on Home. The easy read
+        // stays, as a plain "or" line with no question.
         compose.onNodeWithText("A full day's study", substring = true).assertExists()
         compose.onNodeWithText("Time left?", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("· no new words", substring = true).assertExists()
         compose.onNodeWithText("or read Beta 1 now").assertExists()
     }
 
