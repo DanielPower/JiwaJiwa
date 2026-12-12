@@ -58,8 +58,9 @@ class ReviewTabTest {
         // Left a sitting with 29 learning cards due in 4 to 9 minutes and none due now.
         val left = dayOne.copy(started = true, kana = null, reviewedToday = 40, correctToday = 30, learningAhead = StudySession.ComingDue(29, 0))
         assertEquals("Done for now", reviewDoneTitle(left))
-        assertEquals("29 cards you're learning come back in the next few minutes.", StudySession.comingBackLine(left.learningAhead))
-        assertEquals("1 card you're learning comes back later today.", StudySession.comingBackLine(StudySession.ComingDue(0, 1)))
+        val pace = Pace(newToday = 12, limit = 20, reviewsDue = 0, dayMinutes = 20, minutesToday = 5.0, readToday = true, reviewsAhead = 29)
+        assertEquals("29 cards you're learning come back in the next few minutes.", reviewTabLeftLine(pace))
+        assertEquals("1 card you're learning comes back later today.", reviewTabLeftLine(pace.copy(reviewsAhead = 1, aheadLater = 1)))
         // With none to come, the day's done.
         assertEquals("Done for today", reviewDoneTitle(left.copy(learningAhead = StudySession.ComingDue(0, 0))))
     }
@@ -72,15 +73,16 @@ class ReviewTabTest {
         val left = dayOne.copy(started = true, kana = null, reviewedToday = 40, correctToday = 30, learningAhead = StudySession.ComingDue(6, 0))
         val carriedOver = pace.keepReviewingLabel != null
         assertEquals("6 cards keep for tomorrow", pace.leftLine)
-        assertEquals("6 cards you're learning keep for tomorrow.", StudySession.comingBackLine(left.learningAhead, carriedOver))
-        assertEquals("1 card you're learning keeps for tomorrow.", StudySession.comingBackLine(StudySession.ComingDue(0, 1), carriedOver))
+        // One line for both (#1887): the Review tab says what Home says, in Home's words.
+        assertEquals("6 cards keep for tomorrow.", reviewTabLeftLine(pace))
+        assertEquals("1 card keeps for tomorrow.", reviewTabLeftLine(pace.copy(reviewsAhead = 1, aheadLater = 1)))
         assertEquals("Done for today", reviewDoneTitle(left, carriedOver = carriedOver))
         // A kana check still to come keeps the day open, as it does short of the day's time.
         assertEquals("Done for now", reviewDoneTitle(left.copy(kana = waiting.copy(new = 0, later = 5)), carriedOver = carriedOver))
         // Kept reviewing, the day's time no longer carries them over: they come back in minutes on both screens.
         val kept = pace.copy(keepReviewing = true)
-        assertEquals("6 cards come back in the next few minutes", kept.leftLine)
-        assertEquals("6 cards you're learning come back in the next few minutes.", StudySession.comingBackLine(left.learningAhead, kept.keepReviewingLabel != null))
+        assertEquals("6 cards you're learning come back in the next few minutes", kept.leftLine)
+        assertEquals("6 cards you're learning come back in the next few minutes.", reviewTabLeftLine(kept))
     }
 
     @Test
@@ -91,15 +93,15 @@ class ReviewTabTest {
         val tab = dayOne.copy(started = true, kana = null, reviews = 25, learningAhead = StudySession.ComingDue(3, 0))
         // Done, with a 済, though nothing was answered today: the day's full with the chapter read.
         assertEquals("Done for today", reviewDoneTitle(tab, carriedOver = true))
-        assertEquals("28 cards keep for tomorrow.", reviewTabLeftLine(tab, pace))
+        assertEquals("28 cards keep for tomorrow.", reviewTabLeftLine(pace))
         // Keep reviewing counts the same cards, and the sitting's end says the same of them.
         assertEquals("Keep reviewing · 28 cards", pace.keepReviewingLabel)
         assertEquals("You've done a full day's study. 28 cards keep for tomorrow.", pace.sittingEndLine(answered = false))
-        assertEquals("1 card keeps for tomorrow.", reviewTabLeftLine(tab, pace.copy(reviewsDue = 1, reviewsAhead = 0)))
+        assertEquals("1 card keeps for tomorrow.", reviewTabLeftLine(pace.copy(reviewsDue = 1, reviewsAhead = 0)))
         // Kept reviewing, they're today's again: the tab counts them as before, with Start studying.
         assertEquals(null, pace.copy(keepReviewing = true).keepReviewingLabel)
-        // With none due, past the day's time, the learning cards keep for tomorrow in #1720's words.
-        assertEquals("3 cards you're learning keep for tomorrow.", reviewTabLeftLine(tab.copy(reviews = 0), pace.copy(reviewsDue = 0)))
+        // With none due, past the day's time, the learning cards keep for tomorrow in Home's words (#1720, #1887).
+        assertEquals("3 cards keep for tomorrow.", reviewTabLeftLine(pace.copy(reviewsDue = 0)))
         assertEquals("Nothing due yet", reviewDoneTitle(tab.copy(reviews = 0, learningAhead = StudySession.ComingDue(0, 0))))
     }
 
@@ -149,18 +151,18 @@ class ReviewTabTest {
         val answered = dayOne.copy(started = true, kana = null, reviewedToday = 3)
         val one = answered.copy(learningAhead = StudySession.ComingDue(1, 0))
         assertEquals("Done for now", reviewDoneTitle(one))
-        assertEquals("1 card you're learning comes back in the next few minutes.", StudySession.comingBackLine(one.learningAhead))
+        val pace = Pace(newToday = 12, limit = 20, reviewsDue = 0, dayMinutes = 20, minutesToday = 5.0, readToday = true, reviewsAhead = 1)
+        assertEquals("1 card you're learning comes back in the next few minutes.", reviewTabLeftLine(pace))
         // One due past the next few minutes isn't promised in minutes.
-        assertEquals("2 cards you're learning come back later today.", StudySession.comingBackLine(StudySession.ComingDue(1, 1)))
-        assertEquals(null, StudySession.comingBackLine(answered.learningAhead))
+        assertEquals("2 cards you're learning come back later today.", reviewTabLeftLine(pace.copy(reviewsAhead = 2, aheadLater = 1)))
+        assertEquals(null, reviewTabLeftLine(pace.copy(reviewsAhead = 0)))
     }
 
     @Test
     fun `every screen says when a learning card comes back in the same words (#1725)`() {
         for ((coming, phrase) in listOf(StudySession.ComingDue(2, 0) to "in the next few minutes", StudySession.ComingDue(1, 1) to "later today")) {
             val pace = Pace(newToday = 12, limit = 20, reviewsDue = 0, dayMinutes = 20, minutesToday = 5.0, readToday = true, reviewsAhead = coming.total, aheadLater = coming.later)
-            assertEquals("2 cards come back $phrase", pace.leftLine)
-            assertEquals("2 cards you're learning come back $phrase.", StudySession.comingBackLine(coming))
+            assertEquals("2 cards you're learning come back $phrase", pace.leftLine)
             assertEquals("These 2 come due $phrase.", StudySession.comingDueLine(2, coming))
         }
     }

@@ -141,11 +141,16 @@ data class Pace(
         if (dayMinutes > 0 && readToday && !keepReviewing) ((dayMinutes - minutesToday) * 60).coerceAtLeast(0.0) else null
 
     /**
-     * The cards a sitting started now takes, due and ahead ([reviewsLabel]): the one count of what's left that the sitting's
-     * end, Home's Good for today and every Keep reviewing give, in cards. The words just read, still in their learning
-     * steps, count from the start, so Home's count doesn't grow after the end as they come due.
+     * What's left of today's cards, the one count every line about it gives (#1887): every card due and every learning card
+     * still to come back, the words just read among them, counted from the start, so Home's count doesn't grow after the end
+     * as they come due. While any are due it's [sittingCards]; with none due no sitting is offered, so [sittingCards] is 0,
+     * but the learning cards are still left. The reviews past today's limit are apart ([reviewsOverLimit]). Home's Good for
+     * today, the Review tab, a sitting's done screen and its end at the day's time all word it with [leftLine].
      */
     val reviewsLeft get() = reviewsDue + reviewsAhead
+
+    /** The learning cards of [reviewsLeft] not due yet, by when they come back ([StudySession.ComingDue], #1717). */
+    val comingDue get() = StudySession.ComingDue(reviewsAhead - aheadLater, aheadLater)
 
     /**
      * Every way into reviews past the day's time ([sittingEnds]) is Keep reviewing, as choosing reviews then is
@@ -164,40 +169,26 @@ data class Pace(
         val reason = today(adding).reason ?: StopReason.REVIEWS
         val why = if (reason == StopReason.NEW_WORDS) endLine(reason, adding)!!.substringBefore(". ").removeSuffix(".") + "." else "You've done a full day's study."
         val left = reviewsLeft
-        return when {
-            left == 0 && reviewsOverLimit > 0 -> "$why ${overLimitKept()}."
-            left == 0 -> why
-            !answered -> "$why ${keepsForTomorrow(cardCount(left), left)}${overLimit()}."
-            left == 1 -> "$why ${keepsForTomorrow("The last card", 1)}${overLimit()}."
-            else -> "$why ${keepsForTomorrow("The other $left cards", left)}${overLimit()}."
+        val what = when {
+            !answered || left == 0 -> cardCount(left)
+            left == 1 -> "The last card"
+            else -> "The other $left cards"
         }
+        return keptLine(what, left, reviewsOverLimit)?.let { "$why $it." } ?: why
     }
 
     /**
-     * ", and 24 more past today's limit": the reviews past today's review limit, after a count of cards that leaves them
-     * out (#1826). Keep reviewing still says 85, as a sitting takes no more, so the line says why there are more; the
-     * old reviews card's "45 more after that" was the only place a returning learner heard of them. Empty with none.
+     * What's left, as every screen says it (#1717, #1887, #1888): with none, null. Past the day's time ([sittingEnds]) the
+     * [reviewsLeft] keep for tomorrow, as a sitting ending then says; short of it they're learning cards on today's steps,
+     * which come back later the same day and are offered then, so "keep for tomorrow" was wrong: 29 of them were asked
+     * 12 minutes on. Either way the reviews past today's limit follow, named one way ([keptLine]). Home's Good for today,
+     * the Review tab and a sitting's done screen all give this line; the Review tab and the done screen had their own,
+     * "3 cards you're learning keep for tomorrow", where Home said "3 cards keep for tomorrow" of the same cards.
      */
-    private fun overLimit(): String = if (reviewsOverLimit > 0) ", and $reviewsOverLimit more past today's limit" else ""
-
-    /** With nothing left of today's share, the reviews past its limit alone: "24 reviews past today's limit keep for tomorrow". */
-    private fun overLimitKept() =
-        keepsForTomorrow("${if (reviewsOverLimit == 1) "1 review" else "$reviewsOverLimit reviews"} past today's limit", reviewsOverLimit)
-
-    /**
-     * What Good for today says of the [reviewsLeft] (#1717), null with none: past the day's time they keep for tomorrow,
-     * as a sitting ending then says ([sittingEnds]); short of it they're learning cards on today's steps, which come back
-     * later the same day and are offered then, so "keep for tomorrow" was wrong: 29 of them were asked 12 minutes on.
-     */
-    val leftLine: String? get() {
-        val left = reviewsLeft
-        return when {
-            left == 0 && reviewsOverLimit > 0 -> overLimitKept()
-            left == 0 -> null
-            sittingEnds -> "${keepsForTomorrow(cardCount(left), left)}${overLimit()}"
-            else -> "${cardCount(left)} ${if (left == 1) "comes" else "come"} back ${StudySession.ComingDue(left - aheadLater, aheadLater).whenBack}${overLimit()}"
-        }
-    }
+    val leftLine: String? get() =
+        if (sittingEnds) keptLine(cardCount(reviewsLeft), reviewsLeft, reviewsOverLimit)
+        // Short of it, cards due aren't left but up next; the screens that give this line have none.
+        else listOfNotNull(comingBack(comingDue), keptLine(null, 0, reviewsOverLimit)).joinToString(". ").ifEmpty { null }
 
     /**
      * The meter's count. The limit is a guide, so within it "5 of about 20 words today" and past it only
@@ -393,6 +384,38 @@ fun aboutMinutes(n: Int): String = "About $n minute${if (n == 1) "" else "s"}"
 
 /** "[what] keeps for tomorrow", or "keep" when [n] isn't 1: what's left past the day's time, said one way everywhere (#1720). */
 fun keepsForTomorrow(what: String, n: Int): String = "$what ${if (n == 1) "keeps" else "keep"} for tomorrow"
+
+/**
+ * The reviews due past today's review limit ([Pace.reviewsOverLimit]), named one way on every screen (#1889): "24 more past
+ * today's limit" after a count of cards that leaves them out, or [alone], "24 reviews past today's limit". "Review limit
+ * per day" is the Settings row's own name. Home's reviews card had said "24 more after that", which read as still today,
+ * and the welcome back "in the next few days", a promise the day's answers decide.
+ */
+fun overLimitCount(n: Int, alone: Boolean = false): String =
+    "${if (!alone) "$n more" else if (n == 1) "1 review" else "$n reviews"} past today's limit"
+
+/**
+ * What keeps for tomorrow (#1887, #1889): [n] cards, said as [what] ("85 cards", "The other 85 cards"), then the [overLimit]
+ * reviews past today's limit, which no sitting today takes ([overLimitCount]): "85 cards keep for tomorrow, and 24 more past
+ * today's limit", or with no cards left "24 reviews past today's limit keep for tomorrow". Null with neither.
+ */
+fun keptLine(what: String?, n: Int, overLimit: Int): String? = when {
+    n > 0 && what != null && overLimit > 0 -> "${keepsForTomorrow(what, n)}, and ${overLimitCount(overLimit)}"
+    n > 0 && what != null -> keepsForTomorrow(what, n)
+    overLimit > 0 -> keepsForTomorrow(overLimitCount(overLimit, alone = true), overLimit)
+    else -> null
+}
+
+/**
+ * The learning cards that come back later today, short of the day's time (#1717, #1725): "3 cards you're learning come
+ * back later today". They're all learning cards, so it says so; past the day's time the cards left may be due reviews
+ * too, and [keptLine] says "cards" alone. Null with none.
+ */
+fun comingBack(coming: StudySession.ComingDue): String? = when (coming.total) {
+    0 -> null
+    1 -> "1 card you're learning comes back ${coming.whenBack}"
+    else -> "${coming.total} cards you're learning come back ${coming.whenBack}"
+}
 
 /**
  * How many cards a review sitting started now takes: the [due] count and, while any are due, the learning cards it
@@ -868,19 +891,6 @@ class StudySession(
     }
 
     companion object {
-        /**
-         * Under the Review tab's and a sitting's done screen's title while nothing is due but learning cards come due
-         * later today (#1717, #1725): they're today's, not tomorrow's. Null with none. Once the day's time is used ([Pace.sittingEnds],
-         * [carriedOver]), a sitting would end before asking them, so they keep for tomorrow, as Home's Good for today
-         * says ([Pace.leftLine], #1720).
-         */
-        fun comingBackLine(coming: ComingDue, carriedOver: Boolean = false): String? = when {
-            coming.total == 0 -> null
-            carriedOver -> "${keepsForTomorrow("${cardCount(coming.total)} you're learning", coming.total)}."
-            coming.total == 1 -> "1 card you're learning comes back ${coming.whenBack}."
-            else -> "${coming.total} cards you're learning come back ${coming.whenBack}."
-        }
-
         /**
          * Why a sitting with new words asks more answers than it has cards ([stepsAhead]). Not "twice": a word started
          * yesterday may have a step left, and a miss adds more (#1863).

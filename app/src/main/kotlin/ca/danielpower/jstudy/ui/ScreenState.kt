@@ -170,6 +170,8 @@ sealed interface Screen {
         val firstKnown: String? = null,
         val carriedOver: Boolean = false,
         val readOn: ChapterEntry? = null,
+        /** What's left ([Pace.leftLine]), closed with a full stop, as the Review tab gives it (#1887). */
+        val left: String? = null,
     ) : Screen
 
     /**

@@ -152,8 +152,8 @@ class KanaCardTest {
         val wait = chapter("The Wait", 1, chapters = 1).copy(newWords = 0, teachesGrammar = false)
         val left = Pace(17, 20, 0, 20, minutesToday = 12.0, readToday = true, reviewsAhead = 29, aheadLater = 0, reviewedSinceRead = true)
         val done = Suggest.next(left, 0, arrival9.copy(newWords = 5), wait, anyRead = true) as NextUp.Done
-        assertEquals("17 new words. 29 cards come back in the next few minutes.", doneSub(done, left, null))
-        assertEquals("17 new words. 29 cards come back later today.", doneSub(done, left.copy(aheadLater = 3), null))
+        assertEquals("17 new words. 29 cards you're learning come back in the next few minutes.", doneSub(done, left, null))
+        assertEquals("17 new words. 29 cards you're learning come back later today.", doneSub(done, left.copy(aheadLater = 3), null))
         // Once due they're offered: the stop's reviews card, not Good for today.
         assertTrue(Suggest.next(left.copy(reviewsDue = 29, reviewsAhead = 0), 29, arrival9.copy(newWords = 5), wait, anyRead = true) is NextUp.Review)
         // Only the day's time carries cards over: then, and only then, they keep for tomorrow.
