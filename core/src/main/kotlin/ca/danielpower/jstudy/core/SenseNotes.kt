@@ -283,7 +283,7 @@ object SenseNotes {
         1486650L to Note(0, listOf("good(-tasting)", "nice", "delicious"), null, "delicious", replaces = true), // おいしい
         1347750L to Note(0, listOf("small"), null), // 小さい
         1497980L to Note(0, listOf("to lose"), null), // 負ける
-        1161310L to Note(0, listOf("once"), null), // 一回
+        1161310L to Note(0, listOf("once", "one time"), null, "one time"), // 一回
         1009290L to Note(0, listOf("which (of three or more)"), "of three or more", "which one"), // どれ
         1526920L to Note(0, listOf("cartoon"), null, "comics"), // マンガ
         1582120L to Note(0, listOf("store", "shop"), null, "shop"), // 店
@@ -303,7 +303,7 @@ object SenseNotes {
         1540170L to Note(0, listOf("friend"), null), // 友達
         1303490L to Note(0, listOf("to fall (e.g. blossoms, leaves)"), "blossoms or leaves", "to fall"), // 散る
         1443840L to Note(0, listOf("telephone call", "phone call"), null, "phone call"), // 電話
-        1260720L to Note(1, listOf("healthy"), null), // 元気
+        1260720L to Note(1, listOf("healthy", "well"), "in health", "well"), // 元気
         1371260L to Note(0, listOf("water (esp. cool or cold)"), null, "water"), // 水
         1604130L to Note(0, listOf("festival"), null), // 祭り
         1000320L to Note(0, listOf("there", "over there"), null, "over there"), // あそこ
