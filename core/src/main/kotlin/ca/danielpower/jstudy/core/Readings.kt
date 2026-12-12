@@ -95,6 +95,15 @@ object Furigana {
         return isNew || word.kind == WordKind.NAME || MasteryRules.furigana(mastery) == FuriganaMode.SHOWN ||
             (held && KanjiReading.of(word.ruby) != null) || !readings.has(word)
     }
+
+    /**
+     * The words of a chapter's [words] read at least once with furigana (or romaji) over their kanji, as [shows] says
+     * the reader drew each use: a read credited as a review that takes one across known holds its reading for a bare
+     * test, as a Right with the reading shown does ([Reviewer.readCredit], #1142, #1881). A use written in kana alone
+     * has nothing over kanji, so a kana-only word is never here.
+     */
+    fun aided(words: Iterable<ReadingWord>, shows: (ReadingWord) -> Boolean): Set<Long> =
+        words.mapNotNullTo(HashSet()) { w -> w.wordId?.takeIf { KanjiReading.of(w.ruby) != null && shows(w) } }
 }
 
 /**

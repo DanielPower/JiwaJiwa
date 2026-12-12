@@ -4,6 +4,7 @@ import android.content.Context
 import ca.danielpower.jstudy.core.CastMember
 import ca.danielpower.jstudy.core.CastVoice
 import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.core.Furigana
 import ca.danielpower.jstudy.core.GrammarFirst
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.KanaCourse
@@ -20,6 +21,7 @@ import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.ReadingsMet
 import ca.danielpower.jstudy.core.Recording
 import ca.danielpower.jstudy.core.Recordings
+import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StepNeeds
@@ -225,6 +227,25 @@ internal class ChapterReader(
     }
 
     private val texts = StoryTexts { file -> assetText("stories/read/$file") }
+
+    /**
+     * The words of [paragraphs] the reader drew with furigana (or romaji) over their kanji at least once, as
+     * [StoryReading.showsFurigana] does, from the same cards and readings met: a credit that takes one across known
+     * holds its reading ([Furigana.aided], [Reviewer.readCredit], #1881). Worked out at the finish, before it moves any
+     * card, from the cards as they are then: a review answered while the chapter was open can differ from what it drew.
+     */
+    fun aidedWords(paragraphs: List<List<ReadingWord>>): Set<Long> {
+        val words = paragraphs.flatten()
+        val ids = words.mapNotNullTo(HashSet()) { it.wordId }
+        if (ids.isEmpty()) return emptySet()
+        val statuses = store.wordStatuses()
+        val furigana = dictionary.words(ids).mapValues { (_, w) -> w.furigana?.map { Ruby(it.base, it.ruby) }.orEmpty() }.filterValues { it.isNotEmpty() }
+        val readings = ReadingsMet(store.metReadings(ids), furigana)
+        return Furigana.aided(words) { w ->
+            val status = statuses[w.wordId]
+            Furigana.shows(w, status?.mastery ?: 0, status == null, readings, status?.readingHeld ?: false)
+        }
+    }
 
     /** [story]'s paragraphs of words. */
     fun paragraphs(story: StoryRef): List<List<ReadingWord>> = text(story.pathId)

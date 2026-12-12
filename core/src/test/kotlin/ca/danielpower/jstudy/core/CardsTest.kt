@@ -241,7 +241,7 @@ class CardsTest {
     }
 
     @Test
-    fun `a hold remembers when it was set, so a story lets it go a week on`() {
+    fun `a hold remembers when it was set, so a story lets it go 4 days on`() {
         val now = at("2026-10-14T12:00")
         val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = 5.0, difficulty = 5.0, lastReviewAt = at("2026-10-09T12:00"))
         val progress = WordProgress(7, mastery = MasteryRules.fromStability(5.0))
@@ -253,7 +253,7 @@ class CardsTest {
         assertEquals(now, reviewer.answer(across.card, across.progress, correct = true, now = later).card.heldAt)
         assertEquals(later, reviewer.answer(across.card, across.progress, correct = false, now = later, bare = true).card.heldAt)
         assertNull(reviewer.answer(across.card, across.progress, correct = true, now = later, bare = true).card.heldAt)
-        assertEquals(7 * 24 * 3_600_000L, Reviewer.HOLD_MILLIS)
+        assertEquals(4 * 24 * 3_600_000L, Reviewer.HOLD_MILLIS)
     }
 
     @Test
@@ -461,10 +461,13 @@ class CardsTest {
     @Test
     fun `a word filled in by level becoming ordinary releases its English to Japanese card, once`() {
         val now = at("2026-10-10T20:00")
-        val known = reviewer.markKnownFor(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 15, 40, now)
+        val known = reviewer.markKnownFor(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 30, 40, now)
         val met = reviewer.meet(known.card, known.progress)
         assertEquals(true, met?.productionUnlocked)
         assertNull(reviewer.meet(known.card, met!!))
+        // Your own level's words (15 days, mastery 50) wait for mastery 70, as a story's do (#1820).
+        val own = reviewer.markKnownFor(Card(id = 3, wordId = 9, direction = Direction.RECOGNITION), WordProgress(9), 15, 40, now)
+        assertNull(reviewer.meet(own.card, own.progress))
         val low = reviewer.markKnown(Card(id = 2, wordId = 8, direction = Direction.RECOGNITION), WordProgress(8), 20, now, Random(1))
         assertNull(reviewer.meet(low.card, low.progress))
     }
