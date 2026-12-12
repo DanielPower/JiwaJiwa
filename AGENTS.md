@@ -1226,7 +1226,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   (`SeriesEntry.nothingNewNext`), best first (core `Library.nothingNew`,
   #707): the story you're reading, then others you've started, then the
   main line's in path order (a later one would give the plot away), then
-  library stories by liked genre, then the shortest chapter. Home, Read's "Nothing new to
+  library stories written for where you are: the one whose `from` is the
+  latest chapter on the path you've reached (read, at your level or passed
+  over) first, then earlier ones, then those still ahead or with none
+  (#1828: past the foundation The Wait's ビールが来た had led); from one point,
+  a liked genre, then the shortest chapter. Home, Read's "Nothing new to
   learn" and a chapter's end page go by it.
 - The library (#711, per #684): Read has "Next on your path" (Home's
   pick, library or not, or at the day's stop the end page's Next, #1662,

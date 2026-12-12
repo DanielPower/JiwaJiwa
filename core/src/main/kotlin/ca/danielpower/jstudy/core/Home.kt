@@ -495,6 +495,11 @@ data class NothingNewOption(
     val running: Int,
     /** Its story's place in the listing. */
     val order: Int,
+    /**
+     * Where a library story's `from` is on the path, a later chapter higher, once you've reached it (read, at your
+     * level or passed over); null when it has none or it's still ahead. The nearest reached ranks first (#1828).
+     */
+    val from: Int? = null,
 )
 
 object Library {
@@ -573,8 +578,11 @@ object Library {
     /**
      * The chapters with nothing new to learn, best first, as Home picks one and Read lists them (#707): the
      * story you're reading, then others you've started, then the main line's in path order, so a later story
-     * never gives away what comes before it (#516), then the library's: a genre you [liked], then the shortest,
-     * then story order. Each is an open story's next unread chapter, never one part way into a story not started.
+     * never gives away what comes before it (#516), then the library's: the one written for where you are, its
+     * `from` the latest you've reached, first, then earlier ones, then those still ahead or with none (#1828: past
+     * the foundation, the first beginner stories had led); among those from one point, a genre you [liked], then
+     * the shortest, then story order. Each is an open story's next unread chapter, never one part way into a
+     * story not started.
      */
     fun nothingNew(options: List<NothingNewOption>, liked: Set<String>): List<NothingNewOption> =
         options.sortedWith(
@@ -582,6 +590,7 @@ object Library {
                 { if (it.reading) 0 else 1 },
                 { if (it.started) 0 else 1 },
                 { if (it.library) 1 else 0 },
+                { if (it.library) -(it.from ?: -1) else 0 },
                 { if (it.library && it.genres.any(liked::contains)) 0 else 1 },
                 { if (it.library) it.running else 0 },
                 { it.order },

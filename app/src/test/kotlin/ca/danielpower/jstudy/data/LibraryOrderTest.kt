@@ -70,6 +70,24 @@ class LibraryOrderTest {
     }
 
     @Test
+    fun `nothing new leads the library with the story whose from you reached last, then earlier ones, then those ahead`() {
+        // Past the foundation the first beginner chapters had led for being the shortest (#1828).
+        val path = listOf(
+            series("arrival", 1, library = false, read = 2),
+            series("village", 2, library = false, read = 2),
+            series("next", 3, library = false, fresh = true),
+            series("beer", 4, from = "arrival/2"),
+            series("end", 5, from = "village/2"),
+            series("ahead", 6, from = "next/2"),
+            series("loose", 7),
+        )
+        val running = mapOf("beer" to 50, "end" to 900, "ahead" to 10, "loose" to 20)
+        val ranked = rankNothingNew(path, emptySet(), reading = "village") { running.getValue(it.series.id) }
+        // Those not reached, or with no `from`, go by length as before.
+        assertEquals(listOf("end/1", "beer/1", "ahead/1", "loose/1"), ranked.map { it.chapter.story.id })
+    }
+
+    @Test
     fun `a story waiting on the scene it carries on from is never offered as nothing new`() {
         val path = markSceneWaits(listOf(series("arrival", 1, library = false, fresh = true), series("scene", 2, set = true, from = "arrival/2")))
         assertEquals(emptyList<String>(), rankNothingNew(path, emptySet(), null) { 100 }.map { it.chapter.story.id })

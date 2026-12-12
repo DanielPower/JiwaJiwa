@@ -126,8 +126,34 @@ class LibraryTest {
         assertEquals(listOf("grandma", "curry"), ids(Library.offers(past, pastFoundation = true)))
     }
 
-    private fun option(id: String, order: Int, reading: Boolean = false, started: Boolean = false, library: Boolean = true, genres: List<String> = emptyList(), running: Int = 300) =
-        NothingNewOption(id, reading, started, library, genres, running, order)
+    private fun option(id: String, order: Int, reading: Boolean = false, started: Boolean = false, library: Boolean = true, genres: List<String> = emptyList(), running: Int = 300, from: Int? = null) =
+        NothingNewOption(id, reading, started, library, genres, running, order, from)
+
+    @Test
+    fun `nothing new leads the library with the story written for where you are, then earlier ones, then those ahead`() {
+        // Past the foundation, the first beginner chapters had led for being the shortest (#1828).
+        val options = listOf(
+            option("beer", 0, running = 60, from = 14),
+            option("credits", 1, running = 400, from = 180),
+            option("food-late", 2, genres = listOf("food"), running = 900, from = 180),
+            option("band", 3, running = 200, from = 120),
+            option("ahead", 4, running = 50),
+            option("reading", 5, reading = true, started = true, running = 900, from = 2),
+            option("kentas-village", 6, library = false, running = 900),
+        )
+        assertEquals(
+            listOf("reading", "kentas-village", "food-late", "credits", "band", "beer", "ahead"),
+            Library.nothingNew(options, setOf("food")).map { it.id },
+        )
+        // From one point, the shortest still leads when no genre is liked.
+        assertEquals(listOf("credits", "food-late"), Library.nothingNew(options, emptySet()).map { it.id }.filter { it == "credits" || it == "food-late" })
+    }
+
+    @Test
+    fun `for a beginner the nearest from is an early one, so a story still ahead never jumps it`() {
+        val options = listOf(option("the-wait", 0, running = 300, from = 20), option("rush-hour", 1, running = 200, from = 14), option("later", 2, running = 50))
+        assertEquals(listOf("the-wait", "rush-hour", "later"), Library.nothingNew(options, emptySet()).map { it.id })
+    }
 
     @Test
     fun `nothing new puts the story you're reading first, then others started, then liked genres, then the shortest`() {
