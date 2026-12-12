@@ -56,9 +56,9 @@ class FirstKnownTest {
 
     @Test
     fun `the line names a few words and counts the rest`() {
-        assertEquals("Your first word is known: 猫.", FirstKnown.line(listOf("猫"), 1))
-        assertEquals("Your first 2 words are known: 猫 and 犬.", FirstKnown.line(listOf("猫", "犬"), 2))
-        assertEquals("Your first 3 words are known: 猫, 犬 and 見る.", FirstKnown.line(listOf("猫", "犬", "見る"), 3))
-        assertEquals("Your first 26 words are known: 猫, 犬, 見る and 23 more.", FirstKnown.line(listOf("猫", "犬", "見る"), 26))
+        assertEquals("1 word is known now: 猫.", FirstKnown.line(listOf("猫"), 1))
+        assertEquals("2 words are known now: 猫 and 犬.", FirstKnown.line(listOf("猫", "犬"), 2))
+        assertEquals("3 words are known now: 猫, 犬 and 見る.", FirstKnown.line(listOf("猫", "犬", "見る"), 3))
+        assertEquals("26 words are known now: 猫, 犬, 見る and 23 more.", FirstKnown.line(listOf("猫", "犬", "見る"), 26))
     }
 }

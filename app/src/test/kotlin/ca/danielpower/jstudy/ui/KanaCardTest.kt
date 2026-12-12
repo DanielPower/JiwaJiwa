@@ -41,7 +41,7 @@ class KanaCardTest {
     fun `with reviews due, the card is one sitting of kana then the words, and the time counts both`() {
         val c = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34))
         assertEquals("Today's practice", c.tag)
-        assertEquals("Kana, then 34 words", c.title)
+        assertEquals("Kana, then 34 word cards", c.title)
         // 20 checks at 4 s and 34 reviews at 10 s, 1 in 8 of each missed, read for 5 s more and asked again (#1114,
         // #1321): 519 s, about 9 minutes, where the kana alone were 2.
         assertEquals("20 kana to check · About\u00A09\u00A0minutes", c.sub)
@@ -52,7 +52,7 @@ class KanaCardTest {
         assertEquals("About\u00A05\u00A0minutes", kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), 1), SittingPace(3.0, 6.0, 0.05, 0.05)).sub.substringAfter(" · "))
         // Words started yesterday come back at each learning step, so 34 of them take longer (#1114).
         val fresh = kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), 1), due = CardsDue(fresh = 34))
-        assertEquals("Kana, then 34 words", fresh.title)
+        assertEquals("Kana, then 34 word cards", fresh.title)
         assertEquals("20 kana to check · About\u00A017\u00A0minutes", fresh.sub)
     }
 
@@ -278,13 +278,13 @@ class KanaCardTest {
         assertEquals("Kana", card(next, kana = fresh.copy(setName = null)).title)
         // With checks to do first, or reviews after, the title says what the sitting is.
         assertEquals("Kana", card(next, kana = fresh.copy(check = 3)).title)
-        assertEquals("Kana, then 34 words", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), kana = fresh).title)
+        assertEquals("Kana, then 34 word cards", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), kana = fresh).title)
     }
 
     @Test
     fun `the card counts the kana beside the time, so a big day of checks is no surprise (#1198)`() {
         val c = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), kana = checks.copy(new = 5))
-        assertEquals("Kana, then 34 words", c.title)
+        assertEquals("Kana, then 34 word cards", c.title)
         assertTrue(c.sub, c.sub.startsWith("20 kana to check, 5\u00A0new · About\u00A0"))
         // The first count says what it counts, whichever it is, so none reads as words (#1219).
         assertEquals("5 new kana", kanaCardCount(checks.copy(check = 0, new = 5)))
@@ -314,14 +314,14 @@ class KanaCardTest {
 
     @Test
     fun `one word is a word`() {
-        assertEquals("Kana, then 1 word", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 1)).title)
+        assertEquals("Kana, then 1 word card", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 1)).title)
         assertEquals("3 kana to check · About\u00A01\u00A0minute", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 1), kana = checks.copy(check = 3)).sub)
     }
 
     @Test
     fun `reviews piled up go in the sitting, and the or line names the chapter to read instead`() {
         val c = card(NextUp.Review(73, backlog = true, orRead = arrival9))
-        assertEquals("Kana, then 73 words", c.title)
+        assertEquals("Kana, then 73 word cards", c.title)
         assertEquals(73, c.cards)
         assertEquals("read Arrival: Part 9 first", c.alt)
         assertNull(card(NextUp.Review(73, backlog = false, orRead = null)).alt)
@@ -340,7 +340,7 @@ class KanaCardTest {
         // With nothing to read, the kana go on to the reviews, as before.
         val nothing = kanaCard(checks, Suggest.kanaFirst(NextUp.Review(41, backlog = true, orRead = null, welcomeBack = true), 4), welcomeLine = line)
         assertEquals("Welcome back", nothing.tag)
-        assertEquals("Kana, then 41 words", nothing.title)
+        assertEquals("Kana, then 41 word cards", nothing.title)
         assertEquals(1, nothing.sub.lines().size)
     }
 

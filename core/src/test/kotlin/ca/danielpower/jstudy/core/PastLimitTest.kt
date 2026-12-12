@@ -56,7 +56,7 @@ class PastLimitTest {
     @Test
     fun `the reviews past the limit aren't promised a day`() {
         val over = done.copy(reviewsOverLimit = 176)
-        assertEquals("176 more past today's limit", over.leftLine)
+        assertEquals("176 more reviews past today's limit", over.leftLine)
         assertFalse("tomorrow" in over.leftLine!!)
         // The day's own cards still keep for tomorrow, past the day's time.
         val evening = over.copy(minutesToday = 25.0, reviewsDue = 12)

@@ -433,7 +433,7 @@ data class KanaState(
             met.singleOrNull()?.first == KanaLesson.SMALL_TSU -> "Small ッ works just as っ does."
             else -> "${list(met).replaceFirstChar { it.uppercase() }} work just as they do in hiragana."
         }
-        return listOfNotNull(first, "${list(later).replaceFirstChar { it.uppercase() }} come later, and work the same way in both.").joinToString(" ")
+        return listOfNotNull(first, "${list(later).replaceFirstChar { it.uppercase() }} come later.").joinToString(" ")
     }
 
     /**

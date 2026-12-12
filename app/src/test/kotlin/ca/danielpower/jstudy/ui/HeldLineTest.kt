@@ -41,7 +41,7 @@ class HeldLineTest {
         assertEquals("Next: 8. The konbini\u00a0· 3\u00a0new\u00a0words", heldLine("Next: 8. The konbini · 3 new words"))
         assertEquals("15\u00a0kana to check\u00a0· About\u00a01\u00a0minute", heldLine("15 kana to check · About 1 minute"))
         assertEquals("25\u00a0kana to check, 5\u00a0new\u00a0· About\u00a04\u00a0minutes", heldLine("25 kana to check, 5 new · About 4 minutes"))
-        assertEquals("Kana, then 12\u00a0words", heldLine("Kana, then 12 words"))
+        assertEquals("Kana, then 12\u00a0word\u00a0cards", heldLine("Kana, then 12 word cards"))
         assertEquals("5 of about\u00a020\u00a0words today", heldLine("5 of about 20 words today"))
         assertEquals("Sora's First Term continues: 3\u00a0new\u00a0chapters", heldLine("Sora's First Term continues: 3 new chapters"))
         // Not a count: a chapter's number, or a word that only starts like a unit.

@@ -971,7 +971,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                     ) {
                         Text("Mastery", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         MasteryBar(state.current.mastery, Modifier.weight(1f), masteryColor(state.current.mastery))
-                        Text("${state.current.mastery}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                        Text("${state.current.mastery} of 100", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                     }
                     // The word's page; Back comes back to this card.
                     TextButton(onClick = { actions.openWord(word.id) }, modifier = Modifier.align(Alignment.End)) {
@@ -1196,7 +1196,7 @@ internal fun WordFace(word: Word, showFurigana: Boolean, asVerb: Boolean = false
             if (word.usuallyKana && word.kanji != null) {
                 // Usually written in kana, but the kanji spelling turns up too.
                 Text(
-                    "sometimes ${word.kanji}",
+                    "sometimes written ${word.kanji}",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp)

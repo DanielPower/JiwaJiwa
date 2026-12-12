@@ -143,15 +143,15 @@ class ReviewSemanticsTest {
     fun `a card's front leaves out the other spelling, and its back shows it`() {
         show(word = doko)
         compose.onNodeWithText("どこ").assertExists()
-        compose.onNodeWithText("sometimes 何処").assertDoesNotExist()
+        compose.onNodeWithText("sometimes written 何処").assertDoesNotExist()
         compose.onNodeWithText("Show answer").performClick()
-        compose.onNodeWithText("sometimes 何処").assertExists()
+        compose.onNodeWithText("sometimes written 何処").assertExists()
     }
 
     @Test
     fun `an English to Japanese card's answer shows the other spelling`() {
         show(Direction.PRODUCTION, word = doko)
         compose.onNodeWithText("Show answer").performClick()
-        compose.onNodeWithText("sometimes 何処").assertExists()
+        compose.onNodeWithText("sometimes written 何処").assertExists()
     }
 }

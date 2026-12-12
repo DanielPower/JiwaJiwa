@@ -44,11 +44,11 @@ class WhatsLeftTest {
     @Test
     fun `over the limit, the reviews past it follow, named one way`() {
         assertEquals("28 cards keep for tomorrow, with 24 more past today's limit", full.copy(reviewsDue = 25, reviewsAhead = 3, reviewsOverLimit = 24).leftLine)
-        assertEquals("24 more past today's limit", full.copy(reviewsOverLimit = 24).leftLine)
-        assertEquals("1 more past today's limit", short.copy(reviewsOverLimit = 1).leftLine)
+        assertEquals("24 more reviews past today's limit", full.copy(reviewsOverLimit = 24).leftLine)
+        assertEquals("1 more review past today's limit", short.copy(reviewsOverLimit = 1).leftLine)
         // Short of the day's time the learning cards still come back today; the reviews past the limit don't.
         assertEquals(
-            "3 cards you're learning come back later today. 24 more past today's limit",
+            "3 cards you're learning come back later today. 24 more reviews past today's limit",
             short.copy(reviewsAhead = 3, aheadLater = 3, reviewsOverLimit = 24).leftLine,
         )
     }

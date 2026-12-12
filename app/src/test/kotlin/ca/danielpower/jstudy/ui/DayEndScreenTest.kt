@@ -72,7 +72,7 @@ class DayEndScreenTest {
 
     @Test
     fun `at text size 2 on a 360 by 640 phone both buttons are on the first screen, the first-known line too`() {
-        val known = Screen.DayEnd(summary(64, 52), line, left = 34, firstKnown = "Your first 5 words are known: 猫, 犬, 見る and 2 more.")
+        val known = Screen.DayEnd(summary(64, 52), line, left = 34, firstKnown = "5 words are known now: 猫, 犬, 見る and 2 more.")
         draw(scale = 2f, height = 640) { DayEndScreen(known, onKeepReviewing = {}, onHome = {}) }
         for (button in listOf("Home", KEEP_REVIEWING)) assertTrue("$button below the fold: ${bottom(button)}", bottom(button) <= 640f)
         save("after-2.0")

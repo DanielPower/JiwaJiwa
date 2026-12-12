@@ -427,7 +427,7 @@ internal fun kanaCard(
             else -> "Kana practice"
         },
         when {
-            cards > 0 -> "Kana, then $cards " + (if (cards == 1) "word" else "words")
+            cards > 0 -> "Kana, then $cards " + (if (cards == 1) "word card" else "word cards")
             // One new set and no checks: name it, so a hiragana reader isn't left asking which kana (#1327).
             kana.check == 0 && kana.held == 0 -> kana.setName ?: "Kana"
             // Checks alone, named as the time line names them: "A quick kana check at 12:00 PM" (#1863).

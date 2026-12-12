@@ -161,12 +161,22 @@ internal fun PracticeButtons(vm: AppViewModel) {
     }
     // Side by side, the largest text leaves "Practice" too little room, so it takes a row of its own. At 1.3 they still
     // fit beside each other, and the row under the lesson saves the room of a second button for another kana row (#1835).
-    if (stackPracticeButtons()) Column(padding, horizontalAlignment = Alignment.CenterHorizontally) {
-        practice(Modifier.fillMaxWidth())
-        quiet()
-    } else Row(padding, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        quiet()
-        practice(Modifier.weight(1f))
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        if (stackPracticeButtons()) Column(padding, horizontalAlignment = Alignment.CenterHorizontally) {
+            practice(Modifier.fillMaxWidth())
+            quiet()
+        } else Row(padding, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            quiet()
+            practice(Modifier.weight(1f))
+        }
+        // What "I know these" does (newcomer pass 2, W3): each kana is asked once, and the quick, right ones are clear.
+        Text(
+            "Checks each kana once; the ones you get right quickly are clear.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
+        )
     }
 }
 
