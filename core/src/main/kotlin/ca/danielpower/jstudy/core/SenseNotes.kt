@@ -294,6 +294,7 @@ object SenseNotes {
         1390980L to Note(0, listOf("washing", "laundry"), null, "laundry"), // 洗濯
         1282790L to Note(0, listOf("to fall (of rain, snow, ash, etc.)"), "rain or snow", "to fall"), // 降る
         1138270L to Note(1, listOf("live performance"), null, "live show"), // ライブ
+        1138290L to Note(0, listOf("shop, bar, etc. where live jazz, pop, rock, etc. is performed", "live music club"), null, "live music club", replaces = true), // ライブハウス, so the pane drops the description too
         1578850L to Note(0, listOf("to go"), null), // 行く
         1207250L to Note(1, listOf("anticipation", "looking forward to"), null, "looking forward to"), // 楽しみ
         1341000L to Note(0, listOf("spring"), null), // 春
@@ -321,10 +322,10 @@ object SenseNotes {
         1293990L to Note(0, listOf("beginning", "outset", "first"), null, "first"), // 最初
         1451750L to Note(0, listOf("same"), null), // 同じ
         1195430L to Note(0, listOf("luggage"), null), // 荷物
-        1413240L to Note(0, listOf("university"), null), // 大学
+        1413240L to Note(0, listOf("university"), null, alone = true), // 大学
         1577980L to Note(0, listOf("to be (of animate objects)"), "people and animals", "to be"), // いる
         1288850L to Note(0, listOf("now"), null), // 今
-        1066680L to Note(0, listOf("suit (clothing)"), null, "suit"), // スーツ
+        1066680L to Note(0, listOf("suit (clothing)"), null, "suit", alone = true), // スーツ
         1188890L to Note(0, listOf("always"), null), // いつも
         1305990L to Note(0, listOf("to use (a tool, method, etc.)"), null, "to use"), // 使う
         1390990L to Note(0, listOf("washing machine"), null), // 洗濯機

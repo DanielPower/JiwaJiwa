@@ -664,6 +664,17 @@ class ReaderTrapsTest {
     }
 
     @Test
+    fun `全然 before 違う is "completely", and "(not) at all" elsewhere`() {
+        BundledStories.tools().let { tools ->
+            fun zenzen(text: String) = tools.reader.words(text).first { it.surface == "全然" }
+            val differs = listOf("全然違う。", "全然、違う。", "服は全然違う。", "全然違います。", "全然違った。", "全然違うよ！")
+            val other = listOf("全然わからない。", "全然、来ない。", "全然いい。")
+            val wanted = differs.associateWith { 1 to "completely" } + other.associateWith { null to null }
+            assertEquals(wanted, wanted.mapValues { (text, _) -> zenzen(text).let { it.sense to it.gloss } })
+        }
+    }
+
+    @Test
     fun `what follows すごく, 大きい, 小さい, 一番 and 最後 gives the sense they mean`() {
         BundledStories.tools().let { tools ->
             /** The gloss [word]'s use in [text] shows, or "pinned" where no repair gives one, so the stories' pin holds. */

@@ -25,6 +25,8 @@ class StoryGloss(
     val note: SenseNotes.Note? = null,
     /** The word's kana, so [Gloss.tidy] keeps the definition after a gloss that is only its name in romaji. */
     val reading: String? = null,
+    /** Each sense's dictionary info, in [senses]' order, for the pane's [Gloss.negativeInfo]; empty for none. */
+    val infos: List<String?> = emptyList(),
 ) {
     /** The sense the stories teach, from 0: the pinned one, else the first. Null only for a word with no senses. */
     val sense: Int? = pinnedSense?.takeIf { it in senses.indices } ?: 0.takeIf { senses.isNotEmpty() }
@@ -65,7 +67,18 @@ class StoryGloss(
      * A pinned gloss that leads in their place (a chapter pinning 私's "me") leaves the note out, as the card does.
      * The note is matched against the dictionary's glosses; what the pane shows is [Gloss.tidy]'s.
      */
-    fun paneGlosses(index: Int): List<String> = Gloss.tidy(noted(index), reading)
+    fun paneGlosses(index: Int): List<String> = withNegative(Gloss.tidy(noted(index), reading), index)
+
+    /**
+     * [glosses] with a note after the last when sense [index]'s info says it goes with a negative (#1959): いつも's
+     * second sense reads "never (with a negative verb)", not a bare "never" a beginner takes as what いつも means.
+     * Not where every gloss already says it's negative ([Gloss.saysNegative]): 全然's "(not) at all".
+     */
+    private fun withNegative(glosses: List<String>, index: Int): List<String> {
+        val note = Gloss.negativeInfo(infos.getOrNull(index)) ?: return glosses
+        if (glosses.isEmpty() || glosses.all(Gloss::saysNegative)) return glosses
+        return glosses.dropLast(1) + "${glosses.last()} ($note)"
+    }
 
     private fun noted(index: Int): List<String> {
         val all = glosses(index)
@@ -106,7 +119,7 @@ class StoryGloss(
         val story = sense ?: return emptyList()
         val own = pin?.takeIf { alone }?.let { p -> shown(pinAt?.let { senses[story][it] } ?: p) }
             ?: return pane(limit).map { (number, i) -> number to paneGlosses(i) }
-        val plain = StoryGloss(senses, note = note, reading = reading)
+        val plain = StoryGloss(senses, note = note, reading = reading, infos = infos)
         val order = listOf(story) + senses.indices.filter { it != story }
         return listOf(null to listOf(own)) + order.take(limit - 1).map { i -> i.takeIf { senses.size > 1 } to plain.paneGlosses(i) }
     }

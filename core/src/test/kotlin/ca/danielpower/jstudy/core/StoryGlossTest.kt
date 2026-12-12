@@ -144,4 +144,40 @@ class StoryGlossTest {
         assertEquals(listOf("fox"), pinned.paneLines(alone = true).first().second)
         assertEquals("fox", StoryGloss(fox, pinnedSense = 0, pin = "fox").brief())
     }
+
+    /** いつも, as the dictionary has it: sense 2's info says it goes with a negative verb. */
+    private val itsumo = listOf(listOf("always", "all the time", "at all times"), listOf("never"), listOf("usual", "regular", "habitual", "customary"))
+    private val itsumoInfo = listOf(null, "with neg. verb", null)
+
+    @Test
+    fun `the pane says after a sense's glosses when its dictionary info says it goes with a negative`() {
+        val gloss = StoryGloss(itsumo, note = SenseNotes.Note(0, listOf("always"), null), infos = itsumoInfo)
+        assertEquals(
+            listOf(0 to listOf("always", "all the time", "at all times"), 1 to listOf("never (with a negative verb)"), 2 to listOf("usual", "regular", "habitual", "customary")),
+            gloss.paneLines(),
+        )
+        // The card and the word's page are as before: the page shows the info on its own line.
+        assertEquals("always", gloss.brief())
+        assertEquals(listOf("never"), gloss.glosses(1))
+        // In plain words, whichever spelling the dictionary uses: a verb, else a sentence.
+        assertEquals(listOf("by no means (with a negative sentence)"), StoryGloss(listOf(listOf("by no means")), infos = listOf("colloquial; in a negative sentence")).paneGlosses(0))
+        assertEquals(listOf("I wish that", "I hope that (with a negative sentence)"), StoryGloss(listOf(listOf("I wish that", "I hope that")), infos = listOf("with a negative")).paneGlosses(0))
+        assertEquals(listOf("rarely (with a negative verb)"), StoryGloss(listOf(listOf("rarely")), infos = listOf("with negative verb")).paneGlosses(0))
+        // Not where every gloss already says it's negative: 全然, もはや, 一切 and a gloss with the dictionary's note in it.
+        assertEquals(listOf("(not) at all", "(not) in the slightest"), StoryGloss(listOf(listOf("(not) at all", "(not) in the slightest")), infos = listOf("with neg. sentence")).paneGlosses(0))
+        assertEquals(listOf("no longer", "not any more"), StoryGloss(listOf(listOf("no longer", "not any more")), infos = listOf("with negative verb")).paneGlosses(0))
+        assertEquals(listOf("absolutely (not)", "(none) whatsoever"), StoryGloss(listOf(listOf("absolutely (not)", "(none) whatsoever")), infos = listOf("with neg. verb")).paneGlosses(0))
+        assertEquals(listOf("not in the least (with neg. verb)"), StoryGloss(listOf(listOf("not in the least (with neg. verb)")), infos = listOf("with neg. verb")).paneGlosses(0))
+        // A sense with one gloss that isn't negative still gets it: 遂に's "in the end; after all; never (happened)".
+        assertEquals(listOf("in the end", "never (happened) (with a negative verb)"), StoryGloss(listOf(listOf("in the end", "never (happened)")), infos = listOf("with neg. verb")).paneGlosses(0))
+        assertEquals(listOf("usually"), StoryGloss(listOf(listOf("usually")), infos = listOf("colloquial")).paneGlosses(0))
+    }
+
+    @Test
+    fun `a plain wording that replaces its glosses leaves a description out of the pane`() {
+        // ライブハウス (#1959): the dictionary's description led the pane, though the card said "live music club".
+        val livehouse = StoryGloss(listOf(listOf("shop, bar, etc. where live jazz, pop, rock, etc. is performed", "live music club")), note = SenseNotes.byWord[1138290L])
+        assertEquals(listOf(null to listOf("live music club")), livehouse.paneLines())
+        assertEquals("live music club", livehouse.brief())
+    }
 }
