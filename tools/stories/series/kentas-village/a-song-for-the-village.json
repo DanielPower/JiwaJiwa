@@ -1,0 +1,13 @@
+{
+  "title": "A song for the village",
+  "plot": "The music stops, and the man running the dance asks the guest from Tokyo to sing; Kenta's mother told him. Yuki sings her own song, and the village claps. Up on the hill, Kenta's father's window is lit.",
+  "split_from": "the-dance",
+  "senses": {"方": 2},
+  "paragraphs": [
+    [["少しして、音楽が止まった。", "After a while, the music stopped."], ["村の男の人が、マイクの前に立った。", "A man from the village stepped up to the microphone.", {"senses": {"前": 1}}], ["男の人|「それでは、少し休みましょう。」", "\"All right, let's take a little break.\""]],
+    [["男の人|「今日は、東京から、お客さんが来ています。」", "\"Today we have guests from Tokyo.\""], ["男の人|「この方は、歌が、とても上手だと聞きました。」", "\"I hear this young lady sings very well.\""], ["みんなが、ユキを見た。", "Everyone looked at Yuki."], ["ユキ|「…私ですか？」", "\"…Me?\""]],
+    [["後ろで、ケンタの母が、笑っている。", "Behind them, Kenta's mother was smiling.", {"senses": {"笑う": 2}}], ["ケンタ|「…母だ。」", "\"…That was Mom.\""]],
+    [["ユキは、マイクの前に立った。", "Yuki stepped up to the microphone.", {"senses": {"前": 1}}], ["ユキ|「では、一つだけ。私の歌です。」", "\"Then just one song. One of mine.\""], ["ユキは、『来年』を歌った。", "Yuki sang \"Next Year.\""]],
+    [["村の人は、静かに聞いた。", "The village listened in silence."], ["歌が終わると、みんなが拍手した。", "When the song ended, everyone clapped."], ["ケンタの叔父さん|「いい歌だ！」", "\"What a song!\""], ["ケンタの母|「ユキさん、すごい！」", "\"Yuki, that was wonderful!\""], ["ケンタは、山の上の家を見た。", "Kenta looked up at the house on the hill."], ["父の部屋の窓が、明るい。", "His father's window was lit."]]
+  ]
+}

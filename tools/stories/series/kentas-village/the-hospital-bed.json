@@ -1,0 +1,12 @@
+{
+  "title": "The hospital bed",
+  "plot": "Neither knows what to say. His father shows off the hospital bed Tetsu borrowed, calls how he hurt his leg a stupid story, and has given up cigarettes, so his hands don't know what to do.",
+  "split_from": "dad",
+  "paragraphs": [
+    [["それから、二人は、テレビを見た。", "Then the two of them watched TV."], ["何も言わない。", "Neither said a word."]],
+    [["ケンタ|「…そのベッド、新しいね。」", "\"…That bed's new.\""], ["ケンタの父|「病院のベッドだ。テツが、借りてきた。」", "\"It's a hospital bed. Tetsu borrowed it.\""], ["父は、ボタンを押した。", "His father pressed a button."], ["ベッドが、ゆっくり上に動いた。", "The bed slowly rose."], ["ケンタの父|「このボタンを押すと、ベッドが動く。」", "\"Press this button, and the bed moves.\""], ["ケンタ|「…すごいね。」", "\"…That's cool.\""], ["ケンタの父|「すごくない。」", "\"It isn't.\""]],
+    [["ケンタ|「足、どうしたの？」", "\"What happened to your leg?\"", {"senses": {"足": 2}}], ["ケンタの父|「…つまらない話だ。」", "\"…It's a stupid story.\""], ["ケンタの父|「運転は、ずっと大丈夫だった。車を降りて、歩いて、これだ。」", "\"All those years driving, and I was fine. I got out of the car, took a step, and this.\""]],
+    [["ケンタは、父の机の上を見た。", "Kenta looked at his father's desk."], ["前は、そこに、いつも、たばこがあった。", "There used to be cigarettes on it, always."], ["ケンタ|「たばこ、もう吸わないの？」", "\"Don't you smoke anymore?\""], ["ケンタの父|「去年から、吸ってない。病気じゃないのに、医者がうるさいから。」", "\"Not since last year. I'm not even sick, but the doctor kept on at me.\"", {"senses": {"うるさい": 2}}], ["ケンタの父|「でも、手が、寂しい。」", "\"But my hands don't know what to do with themselves.\""]],
+    [["父は、また、ボタンを押した。", "His father pressed the button again."], ["ベッドが、上に、下に、動いた。", "The bed went up, then down."], ["ケンタ|「歩いても、いいの？」", "\"Are you allowed to walk?\""], ["ケンタの父|「毎日、少し歩くようにしてる。家の中だけだ。」", "\"I make sure I walk a bit every day. Just inside the house.\""], ["ケンタの父|「でも、一日中、ここにいる。ほかに、何もできない。」", "\"But I'm in here all day. There's nothing else I can do.\"", {"senses": {"一日": 2}}], ["ケンタの父|「テツは、ケンタが帰ってくるって、うれしそうだった。」", "\"Tetsu looked happy when he heard you were coming home, you know.\""]]
+  ]
+}

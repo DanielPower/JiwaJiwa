@@ -1,0 +1,12 @@
+{
+  "title": "Paper walls",
+  "plot": "The rooms are divided by nothing but paper, so everyone hears Yuki singing in the bath. They take turns, and Kenta tells Yuki he talked with his father a little, about the bed's buttons and the animals. His father would like to meet her.",
+  "split_from": "the-bath",
+  "paragraphs": [
+    [["少しして、お風呂から、ユキの歌が聞こえてきた。", "Soon, Yuki's singing drifted out of the bathroom.", {"senses": {"少し": 2}}], ["この家では、部屋と部屋の間は、薄い紙だけだ。", "In this house, there was nothing but thin paper between one room and the next."], ["だから、どこにいても、みんなに聞こえる。", "So wherever you were, everyone could hear."], ["テツ|「…上手だな。」", "\"…She's good.\""], ["ソラ|「ユキさんの歌、ここまで、聞こえるんですね。」", "\"You can hear her singing all the way out here.\""], ["ケンタ|「この家では、小さい音も、全部聞こえるよ。」", "\"You hear everything in this house.\""]],
+    [["次は、テツが入った。", "Tetsu went next."], ["テツは、すぐに出てきた。", "He was out again in no time."], ["テツ|「風呂、空いたよ。次、誰？」", "\"Bath's free. Who's next?\""], ["テツ|「ソラ、今日の川は、どうだった？」", "\"Sora, how was the river today?\""], ["ソラ|「冷たかったです。でも、楽しかったです。魚も、見ました。」", "\"Cold. But fun. I saw fish, too.\""], ["ソラ|「僕が入ってもいいですか？川で遊んで、足が汚いので。」", "\"Can I go? I was playing in the river, and my feet are dirty.\""]],
+    [["ソラは、お風呂の前で、服を脱いだ。", "Sora undressed outside the bath.", {"senses": {"前": 1}}], ["初めに、水を浴びた。", "First, he poured water over himself."], ["ソラ|「冷たい！」", "\"Cold!\""], ["テツの笑う声が、廊下の向こうから聞こえた。", "Tetsu's laugh came from down the hall."]],
+    {"note": "In a Japanese home, everyone shares the same bathwater, kept hot for the whole family. So you wash and rinse off before you get in, and the tub is only for soaking."},
+    [["ユキは、ケンタの横に座った。", "Yuki sat down beside Kenta."], ["ユキ|「お父さんと、話した？」", "\"Did you talk to your dad?\""], ["ケンタ|「…少し。ベッドのボタンの話と、動物の話。」", "\"…A bit. About the bed's buttons, and about animals.\"", {"senses": {"話": 1}}], ["ユキ|「いいじゃん。お父さん、どうだった？」", "\"That's something. How was he?\""], ["ケンタ|「前と、同じ。…でも、少し小さくなった。」", "\"Same as ever. …But a bit smaller.\""], ["ケンタ|「父が、ユキに会ってみたいって。」", "\"Dad says he'd like to meet you.\""], ["ユキ|「本当？明日、行ってみる。」", "\"Really? I'll go see him tomorrow.\""]]
+  ]
+}

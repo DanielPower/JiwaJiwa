@@ -1,0 +1,12 @@
+{
+  "title": "Good driving",
+  "plot": "Kenta's father rides beside Yuki and watches her drive, and from the back seat Kenta sees how white his hair has gone. At the hospital he calls it good driving, and asks Kenta to see a movie with him next time.",
+  "split_from": "the-back-seat",
+  "senses": {"年": 2},
+  "paragraphs": [
+    [["父は、ユキの横に座った。", "His father sat beside Yuki."], ["ユキは、村の入口の橋を、ゆっくり渡った。", "Yuki drove slowly over the bridge at the edge of the village."], ["父は、何も言わない。", "His father didn't say anything."], ["前の道と、ユキの手を見ている。", "He watched the road, and Yuki's hands.", {"senses": {"前": 1}}], ["ユキ|「…緊張します。」", "\"…I'm nervous.\""], ["ケンタの父|「この橋を渡ると、道が広くなる。ゆっくりでいい。」", "\"Past this bridge, the road gets wider. Slow is fine.\""]],
+    [["後ろの席から、ケンタは、父の頭を見た。", "From the back seat, Kenta looked at the back of his father's head."], ["父の髪は、前より、ずっと白い。", "His hair was much whiter than before.", {"senses": {"ずっと": 2}}], ["ケンタは、初めて、父の年を考えた。", "For the first time, Kenta thought about how old his father was."]],
+    [["町の病院の前で、ユキは、車を止めた。", "Yuki stopped in front of the hospital in town.", {"senses": {"前": 1}}], ["父は、ゆっくり降りた。", "His father got out slowly."], ["ケンタの父|「ユキさん。危ない運転は、ゼロだった。良い運転だ。」", "\"Yuki. Not one dangerous moment. That was good driving.\""], ["ユキ|「ありがとうございます！」", "\"Thank you!\""], ["ケンタ|「病院の後は、テツの車で帰るって。」", "\"Tetsu's driving him home after.\""]],
+    [["ケンタの父|「ケンタ。」", "\"Kenta.\""], ["ケンタ|「…なに？」", "\"…What?\""], ["ケンタの父|「…次は、また、二人で映画を見に行こう。」", "\"…Next time, let's go see a movie, the two of us.\""], ["ケンタ|「…うん。お父さんの好きな映画で、いいよ。」", "\"…Yeah. Whatever movie you like.\""]]
+  ]
+}

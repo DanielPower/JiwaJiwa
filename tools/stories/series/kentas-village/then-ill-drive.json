@@ -1,0 +1,16 @@
+{
+  "title": "Then I'll drive",
+  "plot": "Yuki looks out at the white car next door and offers to drive Kenta home in it, and Sora wants to come too. Kenta sends his mother one message: he's coming home.",
+  "split_from": "the-five-oclock-news",
+  "paragraphs": [
+    [["ユキは、立って、窓の外を見た。", "Yuki got up and looked out the window."], ["隣の家の横に、小さい白い車がある。", "The little white car was parked beside the house next door."]],
+    [["ユキ|「じゃあ、私が運転する。」", "\"Then I'll drive.\""], ["ケンタ|「…ユキが？」", "\"…You?\""], ["ユキ|「木村さんの車で、行こう。車があれば、電車を待たなくていいでしょ。」", "\"Let's go in Kimura-san's car. With a car, we won't have to wait for trains.\""]],
+    [["ソラ|「僕も、行きたいです！ケンタさんの町、見たいです。」", "\"I want to come too! I want to see your town.\""], ["ケンタ|「…町、ね。」", "\"…Town. Right.\""]],
+    [["ケンタ|「でも、すごく遠いよ。ユキ、大丈夫？」", "\"But it's really far. Will you be okay, Yuki?\""], ["ユキ|「大丈夫。若葉マークも、あるし。」", "\"I'll be fine. I've got my beginner's mark.\""], ["ユキ|「明日、木村さんに、聞いてみる。」", "\"I'll ask Kimura-san tomorrow.\"", {"senses": {"聞く": 3}}], ["ユキ|「先生も、白い車も、行きたいって言うと思う。」", "\"I think Sensei will say the white car wants to go too.\""]],
+    [["テレビの中で、女の人が言った。", "On the TV, the woman said:"], ["女の人|「では、次のニュースです。」", "\"And now, the next story.\""], ["でも、もう、誰もテレビを見ていなかった。", "But nobody was watching anymore."]],
+    [["ケンタは、また、スマホを手に取った。", "Kenta picked up his phone again."], ["ケンタ|「…母に、何て言えばいい？」", "\"…What do I tell my mom?\""], ["ソラ|「『帰る』って言えば、いいと思います。」", "\"I think you just say 'I'm coming home.'\""], ["ケンタは、母に、メッセージを一つだけ書いて、送った。", "Kenta wrote his mom one short message and sent it."]],
+    [["「帰る。」", "\"Coming home.\""]],
+    [["すぐ、母から、メッセージが来た。", "His mom wrote back right away."], ["「本当？うれしい。待ってるね。」", "\"Really? I'm so glad. We'll be waiting.\""]],
+    [["ケンタは、少しだけ笑った。", "Kenta smiled, just a little.", {"senses": {"笑う": 2}}]]
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Halfway there",
+  "plot": "At a noon stop, only halfway, Kenta runs for the restroom while Sora buys two ice creams.",
+  "split_from": "the-long-road",
+  "paragraphs": [
+    [["昼に、店がたくさんある所で、車を止めた。", "At noon, they stopped at a place with lots of shops."], ["ユキは、スマホで、村までの行き方を見た。", "Yuki checked the way to the village on her phone."], ["ユキ|「まだ、半分だね。」", "\"Only halfway.\""], ["ケンタ|「トイレ、行ってくる！」", "\"I'm going to the restroom!\""], ["ケンタは、すぐに、店の中に走った。", "Kenta ran straight into the shop."], ["ソラ|「ユキさんは、トイレ、いいんですか？」", "\"Don't you need the restroom, Yuki?\""], ["ユキ|「私は、大丈夫。」", "\"I'm fine.\""]],
+    [["ソラは、店の前で、アイスを見ている。", "Sora was looking at the ice cream in front of a shop.", {"senses": {"前": 1}}], ["ソラ|「暑いですね。アイス、食べませんか？」", "\"It's hot, isn't it? Want some ice cream?\""], ["ユキ|「いいね。」", "\"Sounds good.\""]],
+    [["ソラ|「すみません。アイス、二つください。」", "\"Excuse me. Two ice creams, please.\""], ["店の人|「はい、二つですね。」", "\"Two, coming up.\""]]
+  ]
+}

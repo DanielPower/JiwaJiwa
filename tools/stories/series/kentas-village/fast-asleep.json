@@ -1,0 +1,16 @@
+{
+  "title": "Fast asleep",
+  "plot": "The ice cream makes Sora's teeth hurt, and Kenta buys the biggest one for himself. Back on the road he falls asleep in the back seat, as he did as a kid, and Sora stays up so Yuki isn't driving alone.",
+  "split_from": "the-long-road",
+  "paragraphs": [
+    [["ソラは、アイスを、大きく食べた。", "Sora took a big bite."], ["ソラ|「冷たい！歯が、痛いです！」", "\"It's cold! My teeth hurt!\""], ["ユキは、笑った。", "Yuki laughed."], ["ユキ|「ゆっくり食べて。歯が、弱いの？」", "\"Eat it slowly. Sensitive teeth?\""]],
+    [["ケンタが、トイレから、戻ってきた。", "Kenta came back from the restroom."], ["ケンタ|「俺のアイスは？」", "\"Where's my ice cream?\""], ["ソラ|「…二つだけです。」", "\"…I only got two.\""]],
+    [["ケンタは、店の人の前に立った。", "Kenta went up to the counter.", {"senses": {"前": 1}}], ["ケンタ|「すみません、一つください。一番大きいの。」", "\"Excuse me, one please. The biggest one.\""]],
+    [["冷たい水も、三つ買って、また、車に乗った。", "They bought three cold waters too and got back in the car."], ["ユキ|「村まで、まだ遠い？」", "\"Is the village still far?\""], ["ケンタ|「まだ遠い。夕方に、着くと思う。」", "\"Still far. We'll get there in the evening, I think.\""]],
+    [["少しして、後ろが、静かになった。", "After a while, the back seat went quiet."], ["ソラは、後ろを見た。", "Sora looked around."], ["ケンタは、口を開けて、寝ていた。", "Kenta was asleep with his mouth open."]],
+    [["ソラ|「寝ちゃいました。」", "\"He's out.\""], ["ユキ|「子供のときも、お父さんの車で、いつも寝てたんだって。」", "\"He says he always fell asleep in his dad's car when he was a kid.\""]],
+    [["ユキ|「私の運転も、静かになったかな。」", "\"I wonder if my driving's gotten smooth too.\""], ["ソラ|「なりましたよ。ケンタさんが、寝てますから。」", "\"It has. Kenta's asleep.\""], ["ユキは、少し笑った。", "Yuki smiled a little.", {"senses": {"笑う": 2}}]],
+    [["ユキ|「ソラも、寝ていいよ。」", "\"You can sleep too, Sora.\""], ["ソラ|「いいえ。僕は、起きています。運転、一人は寂しいですから。」", "\"No. I'll stay up. Driving alone is lonely.\""], ["ユキ|「ありがとう。」", "\"Thanks.\""]],
+    [["窓の外の山が、だんだん高くなっていく。", "Outside the window, the mountains grew higher and higher."], ["ソラは、カメラを出して、山の写真を撮った。", "Sora took out his camera and took a picture of them."], ["ソラ|「木村さんにも、送りましょうか。」", "\"Shall I send one to Kimura-san too?\""], ["ユキ|「うん。マルにもね。」", "\"Yes. And to Maru.\""]]
+  ]
+}

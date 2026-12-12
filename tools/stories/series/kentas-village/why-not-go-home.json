@@ -1,0 +1,11 @@
+{
+  "title": "Why not go home?",
+  "plot": "Kenta's brother still lives in the village, and his sister is in Osaka. Yuki asks why he never went home, and Kenta says he never knows what to talk about with his father.",
+  "split_from": "what-to-bring",
+  "paragraphs": [
+    [["ユキ|「家族は、みんな、村にいるの？」", "\"Is your whole family in the village?\""], ["ケンタ|「兄は、まだ村にいる。下の町で、働いてるんだ。」", "\"My brother's still there. He works in the town down the hill.\""], ["ケンタ|「姉は、大阪。」", "\"My sister's in Osaka.\""], ["ユキ|「ケンタのお姉さん？会いたかったな。」", "\"Your sister? I'd have liked to meet her.\""]],
+    [["ケンタ|「今年は、来られないって。仕事が、忙しいから。」", "\"She can't come this year. Work's busy.\""], ["ケンタ|「姉にも、電話しておく。」", "\"I'll call my sister, too.\""]],
+    [["ユキ|「ケンタ、どうして、ずっと帰らなかったの？」", "\"Kenta, why didn't you go home all this time?\""], ["ケンタ|「…忙しかったから。」", "\"…I was busy.\""]],
+    [["ユキは、何も言わないで、ケンタの顔を見た。", "Yuki didn't say anything, just looked at his face."], ["ケンタ|「…父と、何を話せばいいか、わからないんだ。」", "\"…I never know what to talk about with my dad.\""]]
+  ]
+}

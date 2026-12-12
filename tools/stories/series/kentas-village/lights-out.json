@@ -1,0 +1,13 @@
+{
+  "title": "Lights out",
+  "plot": "Yuki sleeps in Kenta's sister's room, among her manga. When the lights go out, everyone can hear everyone, Tetsu teasing Kenta about the dark hallway, until his father tells them they're all too loud.",
+  "split_from": "the-bath",
+  "paragraphs": [
+    [["その夜、ユキは、ケンタの姉の部屋で寝た。", "That night, Yuki slept in Kenta's sister's room."], ["ユキ|「お姉さんの部屋、マンガがたくさんある！」", "\"Your sister's room is full of manga!\""], ["ユキ|「お姉さんも、来られたら、いいのに。」", "\"I wish your sister could have come.\""], ["ソラとケンタは、ケンタの部屋だ。", "Sora and Kenta were in Kenta's room."], ["ソラ|「ケンタさんの部屋、ゲームが多いですね。」", "\"There sure are a lot of games in your room.\""], ["ケンタ|「昔から、同じ。」", "\"Always has been.\""]],
+    [["最後に、ケンタが、お風呂に行った。", "Kenta was the last to have his bath."], ["長い廊下を、一人で歩いた。", "He walked down the long hallway on his own."], ["子供の頃と、同じ音がする。", "The boards made the same sounds as when he was a boy.", {"senses": {"する": 7}}], ["お風呂は熱くて、気持ちがいい。", "The bath was hot and felt wonderful."], ["窓の外の山から、動物の声が聞こえた。", "He could hear animals out on the hill."]],
+    [["ケンタの母|「みんな、電気、消してね。おやすみ！」", "\"Lights out, everyone. Good night!\""], ["電気を消すと、家の中は、本当に暗くなった。", "When the lights went off, the house went truly dark."], ["窓の外の空が、すごくきれいだ。", "The sky outside the window was beautiful."]],
+    [["隣の部屋から、テツの声が聞こえた。", "Tetsu's voice came from the next room."], ["テツ|「ケンタ、トイレ、行っておいたほうがいいよ。夜の廊下、怖いから。」", "\"Kenta, you'd better go to the bathroom now. The hallway's scary at night.\""], ["ケンタ|「…子供じゃない。」", "\"…I'm not a kid.\""]],
+    [["ソラは、笑ってしまった。", "Sora couldn't help laughing."], ["姉の部屋から、ユキの笑う声も、聞こえた。", "From the sister's room, they heard Yuki laughing too."], ["それから、父の部屋から、低い声がした。", "Then a low voice came from his father's room.", {"senses": {"する": 7}}], ["ケンタの父|「…みんな、うるさい。」", "\"…You're all too loud.\""]],
+    [["家の中が、静かになった。", "The house went quiet."], ["ソラ|「…ケンタさん、おやすみ。」", "\"…Good night, Kenta.\""], ["ケンタは、暗い部屋で、少し笑った。", "In the dark, Kenta smiled a little.", {"senses": {"笑う": 2}}], ["こんな夜は、久しぶりだ。", "It had been a long time since a night like this."]]
+  ]
+}

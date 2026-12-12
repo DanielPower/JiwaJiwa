@@ -1,21 +1,12 @@
 {
   "title": "The dance",
-  "plot": "Kenta's uncle drives them down to the village's Obon dance in his black car. The man running it asks the guest from Tokyo to sing, and Yuki sings her own song. Then everyone dances round and round, Sora gets it wrong again and again, and his nose is red from the sun.",
-  "senses": {"方": 2},
+  "plot": "Kenta's uncle drives them down to the village's Obon dance in his black car, while Kenta's father watches from his window. Sora tries to dance by watching the person in front, and gets it all wrong.",
   "paragraphs": [
     [["夕方、みんなは、叔父さんの車に乗った。", "In the evening, they all piled into the uncle's car."], ["叔父さんの車は、黒だ。", "His car was black."], ["ユキ|「白い車と、黒い車ですね。」", "\"A white car and a black car.\""], ["ケンタの叔父さん|「黒は、かっこいいだろう。」", "\"Black's cool, right?\""]],
     [["ケンタの父は、家にいる。", "Kenta's father stayed home."], ["ケンタの父|「俺は、ここから見る。窓から、全部見えるから。」", "\"I'll watch from here. I can see it all from the window.\""], ["ケンタの父|「山の動物も、見に来るかな。」", "\"Maybe the animals will come down to watch too.\""]],
     [["村の入口の近くに、人がたくさんいた。", "There was a crowd near the edge of the village."], ["道の横の木に、小さい電気が、たくさんある。", "Little lights hung in the trees along the road."], ["古い音楽が、大きい音で始まった。", "Old music started up, loud."], ["叔父さんは、すぐ、店に行った。", "The uncle headed straight for a stall."], ["ケンタの叔父さん|「ビール、二つください！」", "\"Two beers, please!\""], ["ケンタの叔父さん|「ケンタとテツに。俺は、運転だから。」", "\"For Kenta and Tetsu. I'm driving.\""]],
     {"note": "This is 盆踊り, bon odori, the Obon dance. On a summer evening the whole village, young and old, dances slowly round in a big circle to old songs and drums."},
     [["大人も子供も、みんな、同じように踊っている。", "Grown-ups and children, everyone was dancing the same way."], ["ソラ|「僕、踊ったことがないです。」", "\"I've never done a dance like this.\""], ["テツ|「踊り方は、簡単。前の人を見て。」", "\"It's easy. Just watch the person in front of you.\"", {"senses": {"前": 1}}]],
-    [["ソラは、前の人を見て、踊った。", "Sora watched the person in front of him and danced.", {"senses": {"前": 1}}], ["でも、前の人と、全然違う。", "But he was nothing like them.", {"senses": {"前": 1}}], ["ソラ|「難しいです！足と手が、一緒に動きません！」", "\"It's hard! My hands and feet won't move together!\""], ["ケンタの叔父さん|「上手じゃなくても、いいんだよ。楽しく踊ろう。」", "\"It doesn't have to be good. Just enjoy it.\""]],
-    [["少しして、音楽が止まった。", "After a while, the music stopped."], ["村の男の人が、マイクの前に立った。", "A man from the village stepped up to the microphone.", {"senses": {"前": 1}}], ["男の人|「それでは、少し休みましょう。」", "\"All right, let's take a little break.\""]],
-    [["男の人|「今日は、東京から、お客さんが来ています。」", "\"Today we have guests from Tokyo.\""], ["男の人|「この方は、歌が、とても上手だと聞きました。」", "\"I hear this young lady sings very well.\""], ["みんなが、ユキを見た。", "Everyone looked at Yuki."], ["ユキ|「…私ですか？」", "\"…Me?\""]],
-    [["後ろで、ケンタの母が、笑っている。", "Behind them, Kenta's mother was smiling.", {"senses": {"笑う": 2}}], ["ケンタ|「…母だ。」", "\"…That was Mom.\""]],
-    [["ユキは、マイクの前に立った。", "Yuki stepped up to the microphone.", {"senses": {"前": 1}}], ["ユキ|「では、一つだけ。私の歌です。」", "\"Then just one song. One of mine.\""], ["ユキは、『来年』を歌った。", "Yuki sang \"Next Year.\""]],
-    [["村の人は、静かに聞いた。", "The village listened in silence."], ["歌が終わると、みんなが拍手した。", "When the song ended, everyone clapped."], ["ケンタの叔父さん|「いい歌だ！」", "\"What a song!\""], ["ケンタの母|「ユキさん、すごい！」", "\"Yuki, that was wonderful!\""], ["ケンタは、山の上の家を見た。", "Kenta looked up at the house on the hill."], ["父の部屋の窓が、明るい。", "His father's window was lit."]],
-    [["それから、また、音楽が始まった。", "Then the music started up again."], ["村の人が、何人も、ソラの横に来て、踊り方を教えてくれた。", "One villager after another came over to show Sora how to dance."], ["でも、ソラの手は、いつも、みんなと違う。", "But Sora's hands always went the wrong way."], ["背の高いテツは、どこにいても、すぐわかる。", "Tall Tetsu was easy to spot wherever he was."]],
-    [["ユキ|「ソラ、鼻が赤いよ。」", "\"Sora, your nose is red.\""], ["ソラ|「昨日、ずっと川にいたので。」", "\"I was at the river all day yesterday.\""], ["ソラ|「お兄さんは、赤くないですね。」", "\"Your nose isn't red, Tetsu.\""], ["テツ|「村の人は、強いんだよ。」", "\"Village folks are tough.\""], ["ユキ|「家に帰ったら、お風呂で、冷たい水を浴びたほうがいいよ。」", "\"When we get home, you'd better splash some cold water on it in the bath.\""]],
-    [["夜の空の下で、小さい電気が、きれいだ。", "Under the night sky, the little lights were beautiful."], ["ソラは、カメラで、村の夜の写真をたくさん撮った。", "Sora took lots of pictures of the village at night."], ["ケンタは、もう一回、山の上の窓を見た。", "Kenta looked up at the window on the hill once more."], ["ケンタ|「…見てるかな。」", "\"…Do you think he's watching?\""], ["テツ|「見てるよ。」", "\"He is.\""]]
+    [["ソラは、前の人を見て、踊った。", "Sora watched the person in front of him and danced.", {"senses": {"前": 1}}], ["でも、前の人と、全然違う。", "But he was nothing like them.", {"senses": {"前": 1}}], ["ソラ|「難しいです！足と手が、一緒に動きません！」", "\"It's hard! My hands and feet won't move together!\""], ["ケンタの叔父さん|「上手じゃなくても、いいんだよ。楽しく踊ろう。」", "\"It doesn't have to be good. Just enjoy it.\""]]
   ]
 }
