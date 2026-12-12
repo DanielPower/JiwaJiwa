@@ -473,6 +473,43 @@ class SessionTest {
         assertFalse(session.stepsAhead(now), "never twice")
     }
 
+    private fun steppedAt(id: Long, dueAt: Long) =
+        Card(id = id, wordId = id, direction = Direction.RECOGNITION, state = CardState.LEARNING, step = 1, dueAt = dueAt)
+
+    @Test
+    fun `a sitting with new words in their steps says only that they come back, never what's coming due`() {
+        val now = at("2026-12-09T10:00")
+        val end = at("2026-12-10T04:00")
+        // The words just read, a minute off: the coming-due line would have its say too, but the steps line covers it.
+        val session = StudySession(listOf(review(1)), emptyList(), listOf(learningAt(2, now + 60_000), learningAt(3, now + 60_000)))
+        assertEquals(StudySession.STEPS_LINE, session.startLine(now))
+        assertEquals(StudySession.STEPS_LINE, session.startLine(now), "said again while the same card shows")
+        val first = session.next(now)!!
+        session.answered(first.copy(state = CardState.LEARNING, step = 1, dueAt = now + 10 * 60_000), end)
+        assertNull(session.startLine(now), "nothing on the next card")
+    }
+
+    @Test
+    fun `a sitting with no new words in their steps says what's coming due on its first card only`() {
+        val now = at("2026-12-09T10:00")
+        val session = StudySession(listOf(review(1), review(2)), emptyList(), listOf(steppedAt(3, now + 5 * 60_000)))
+        assertEquals("2 due now, plus 1 coming due in the next few minutes.", session.startLine(now))
+        session.answered(session.next(now)!!, at("2026-12-10T04:00"))
+        assertNull(session.startLine(now))
+    }
+
+    @Test
+    fun `after the first card ever, the coming-due line on the next card counts the sitting as it started`() {
+        val now = at("2026-12-09T10:00")
+        val end = at("2026-12-10T04:00")
+        val session = StudySession(listOf(review(1), review(2)), emptyList(), listOf(steppedAt(3, now + 5 * 60_000)))
+        assertNull(session.startLine(now, after = 1), "the first card ever has its own line")
+        val first = session.next(now)!!
+        // Answered Wrong, the card goes back to its steps, due in a minute: it isn't counted as coming due.
+        session.answered(first.copy(state = CardState.RELEARNING, step = 0, dueAt = now + 60_000), end)
+        assertEquals("2 due now, plus 1 coming due in the next few minutes.", session.startLine(now, after = 1))
+    }
+
     @Test
     fun `a sitting of reviews alone says nothing of new words coming back`() {
         val now = at("2026-12-09T10:00")

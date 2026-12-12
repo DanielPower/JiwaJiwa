@@ -682,6 +682,32 @@ class StudySession(
     /** Cards answered this sitting, so [comingDue] and [stepsAhead] have had their say. */
     private var answers = 0
 
+    /** The coming-due line as the sitting started ([startLine]), worked out before its first answer. */
+    private var startComing: String? = null
+    private var startTaken = false
+
+    /** Whether the sitting's header has said [STEPS_LINE], so it says nothing more ([startLine]). */
+    private var stepsSaid = false
+
+    /**
+     * The one line under the sitting's header at its start, [after] answers in (1 when the first card ever has its own
+     * line there, #1863), else null. [STEPS_LINE] when new words in their steps come back; else, as on the first card
+     * (#1397), why there are more cards than Home said ([comingDueLine]), counted as the sitting started, before an
+     * answer put the card just answered back in its steps. Never both: the steps line says why more cards come.
+     */
+    fun startLine(now: Long, after: Int = 0): String? {
+        if (!startTaken && answers == 0) {
+            startTaken = true
+            startComing = comingDueLine(newRemaining + learningRemaining + reviewRemaining, comingDue(now))
+        }
+        if (answers != after) return null
+        if (stepsSaid || stepsAhead(now, after)) {
+            stepsSaid = true
+            return STEPS_LINE
+        }
+        return startComing
+    }
+
     /**
      * Learning cards this sitting counts that aren't due yet at [now], before its first answer, else 0 (#1397).
      * Home and the badge count a learning card once it's due (#1297), but the sitting takes the ones coming due

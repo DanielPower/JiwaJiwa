@@ -12,7 +12,9 @@ import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.data.RepositoryFixture
 import java.time.Duration
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -89,6 +91,46 @@ class FirstTimeNotesTest {
         vm.startReview()
         waitFor { it !is Screen.Home }
         assertFalse("nor in a later sitting", (vm.screen.value as? Screen.Review)?.reviewIntro == true)
+    }
+
+    @Test
+    fun `a sitting with new words in their steps says so, and never what's coming due on top`() {
+        launch()
+        finish("alpha/one")
+        vm.startReview()
+        waitFor { it is Screen.Review }
+        // The first card ever has its own line; the sitting's line is on the card after it.
+        vm.reveal()
+        waitFor { it is Screen.Review && it.revealed }
+        answerRight()
+        val lines = mutableListOf<Pair<Boolean, String?>>()
+        while (true) {
+            val s = vm.screen.value as? Screen.Review ?: break
+            lines += s.stepsAhead to s.comingDue
+            vm.reveal()
+            waitFor { it is Screen.Review && it.revealed }
+            answerRight()
+        }
+        assertTrue("the second card says new words come back", lines.first().first)
+        assertTrue("no card says what's coming due: $lines", lines.all { it.second == null })
+    }
+
+    @Test
+    fun `under Review, words tapped I know this aren't counted as the words just read`() {
+        launch()
+        finish("alpha/one")
+        // The next day, alpha/one's words are due when alpha/two starts three more.
+        val start = System.currentTimeMillis()
+        vm.clock = { start + 26 * 3_600_000L }
+        val impact = finish("alpha/two")
+        val page = { vm.screen.value as Screen.StoryReader }
+        assertEquals("old reviews are mixed in", REVIEW_INCLUDING, endFreshLine(page()))
+        val new = impact.seen.map { it.id }
+        for (id in new) {
+            vm.toggleKnewNew(id)
+            waitFor { (it as? Screen.StoryReader)?.knewNew?.contains(id) == true }
+        }
+        assertNull("with every new word known there's none to review fresh: ${page().pace}", endFreshLine(page()))
     }
 
     /** Answers the card showing Right, past the tap guard's gap after the answer shows ([gradeTapCounts]). */
