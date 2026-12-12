@@ -1,0 +1,14 @@
+{
+  "title": "Behind the big door",
+  "plot": "Kimura-san opens the big door on a small white car, old but well kept: his late wife's, which took her to the sea and the mountains with Maru in the back. He doesn't drive anymore.",
+  "split_from": "the-white-car",
+  "readings": {"開く": "あく"},
+  "paragraphs": [
+    [["木村さんが、ドアを、下から上げた。", "Kimura-san heaved the door up from the bottom."], ["ドアが、ゆっくり開いた。", "It slowly opened."]],
+    [["中に、小さい車があった。", "Inside was a small car."], ["古いけど、きれいな車だ。", "It was old, but clean and well kept.", {"senses": {"きれい": 2}}], ["ソラ|「車だ…！」", "\"A car…!\""], ["ケンタ|「先生、車、持ってたんですか！」", "\"Sensei, you had a car?\"", {"senses": {"持つ": 2}}]],
+    [["ミホ|「白！小さくて、かわいい！」", "\"White! Small and so cute!\""], ["木村さん|「奥さんの車だよ。」", "\"It was my wife's car.\""]],
+    [["木村さん|「奥さんは、この車で、海にも山にも行った。」", "\"She took this car to the sea, to the mountains, everywhere.\""], ["木村さん|「マルも、いつも、後ろに座っていたね。」", "\"Maru always sat in the back, too.\""]],
+    [["ユキ|「先生は、もう、運転しないんですか？」", "\"Don't you drive anymore, Sensei?\""]],
+    [["木村さん|「目が、悪くなってね。」", "\"My eyes got bad.\""], ["木村さん|「一人で運転するのも、寂しいから。」", "\"And driving alone is lonely.\""]]
+  ]
+}

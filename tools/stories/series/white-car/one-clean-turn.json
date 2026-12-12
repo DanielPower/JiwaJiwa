@@ -1,0 +1,18 @@
+{
+  "title": "One clean turn",
+  "plot": "Kobayashi-san failed her own first test when she was young. On the last corner Yuki takes it slowly and cleanly, and at home she says mistakes are fine.",
+  "split_from": "the-corner",
+  "readings": {"角": "かど"},
+  "senses": {"曲がる": 2},
+  "paragraphs": [
+    [["小林さん|「若いとき、最初の試験で、失敗しました。」", "\"When I was young, I failed my first test.\""], ["ユキ|「本当ですか！」", "\"Really?\""], ["小林さん|「本当です。でも、次の試験は、大丈夫でした。」", "\"Really. But the next one went fine.\""]],
+    [["最後の角。", "The last corner."], ["ユキは、角の前で、ゆっくり止まった。", "Yuki stopped slowly before the corner.", {"senses": {"前": 1}}], ["右を見て、左を見て、ゆっくり進んだ。", "She looked right, looked left, and moved slowly ahead."]],
+    [["車は、角を、きれいに曲がった。", "The car took the corner cleanly.", {"senses": {"きれい": 2}}], ["小林さん|「そうですね。いいですよ。」", "\"That's it. Good.\""]],
+    [["ユキ|「曲がれた…！」", "\"I did it…!\""], ["ユキは、自分の手を見た。", "Yuki looked at her hands."], ["今度は、手が、白くない。", "This time they weren't white."], ["小林さん|「次も、急がないで、いつも、そうしてください。」", "\"Next time too, don't rush, and always do it like that.\""]],
+    [["その夜、ユキは、疲れて帰った。", "That night, Yuki came home tired."], ["みんな、テーブルで、ご飯を食べていた。", "Everyone was at the table, eating dinner."], ["ケンタ|「角、曲がれた？」", "\"Could you take the corners?\""], ["ユキ|「最後に、一回だけ。」", "\"Just once, at the end.\""]],
+    [["ケンタ|「俺も、ゲームの車で、角は、いつも負ける。」", "\"I always lose on the corners in racing games too.\""], ["ユキ|「ゲームと、同じじゃない。」", "\"That's not the same as a game.\""]],
+    [["ミホ|「すごい！明日は、もっと曲がれるよ。」", "\"That's great! Tomorrow you'll get more of them.\""], ["ユキ|「うん。明日も、練習しなきゃ。」", "\"Yeah. I have to practice tomorrow too.\""]],
+    [["ソラ|「じゃあ、今夜も、信号の問題、やりますか？」", "\"Then shall we do traffic light questions again tonight?\""], ["ユキ|「うん、お願い。」", "\"Yeah, please.\""]],
+    [["ユキは、部屋で、手を見た。", "In her room, Yuki looked at her hands."], ["ユキ|「失敗しても、大丈夫…。明日も、頑張ろう。」", "\"Even if I make mistakes, it's all right… I'll keep at it tomorrow.\""]]
+  ]
+}

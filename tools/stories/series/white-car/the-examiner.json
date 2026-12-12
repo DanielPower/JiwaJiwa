@@ -1,0 +1,18 @@
+{
+  "title": "The examiner",
+  "plot": "Kobayashi-san is Yuki's examiner, her voice lower and quieter than usual. Yuki stops a little hard at one corner, tells herself mistakes are fine, and takes the rest slowly.",
+  "split_from": "the-course-test",
+  "readings": {"角": "かど"},
+  "paragraphs": [
+    [["小林さん|「こんにちは、ユキさん。今日の試験は、私です。」", "\"Good afternoon, Yuki. I'm your examiner today.\""], ["ユキ|「小林さん！」", "\"Kobayashi-san!\""]],
+    [["小林さん|「どの車か、わかりますか？」", "\"Do you know which car?\""], ["ユキ|「えーと…全部、白い車ですね。」", "\"Um… they're all white.\""], ["小林さん|「そちらの、前の車です。」", "\"The one at the front there.\"", {"senses": {"前": 3}}]],
+    [["小林さんの声は、いつもより、低くて、静かだ。", "Kobayashi-san's voice was lower and quieter than usual."], ["ユキの手が、少し、白くなった。", "Yuki's hands went a little white."]],
+    [["小林さん|「緊張していますか？」", "\"Are you nervous?\""], ["ユキ|「…はい。すごく。」", "\"…Yes. Very.\""], ["小林さん|「緊張しても、大丈夫です。安全に、ゆっくり。」", "\"It's all right to be nervous. Safely, and slowly.\""], ["小林さん|「始めてください。」", "\"You may begin.\""]],
+    [["初めは、信号。", "First, a traffic light."], ["赤で、止まった。", "Red, and she stopped."], ["青で、ゆっくり進んだ。", "Green, and she moved slowly ahead."]],
+    [["次は、角。", "Then a corner."], ["ユキは、角の前で、少し急に止めてしまった。", "Yuki stopped a little hard before it.", {"senses": {"前": 1}}], ["ユキ|「…あ。」", "\"…Oh.\""]],
+    [["ユキは、思った。", "Yuki told herself:"], ["『失敗しても、大丈夫。次。』", "\"It's fine to make mistakes. Next.\""]],
+    [["右を見て、左を見て、ゆっくり曲がった。", "She looked right, looked left, and turned slowly."], ["次の角も、その次の角も。", "The next corner too, and the one after that."]],
+    [["角の向こうに、人がいた。", "There was someone just around a corner."], ["ユキは、すぐ止まった。", "Yuki stopped at once."], ["小林さんは、何も言わない。", "Kobayashi-san said nothing."]],
+    [["最後は、白の線の前で、ゆっくり止まった。", "Last, she stopped slowly at the white line.", {"senses": {"前": 1}}], ["小林さん|「終わりです。」", "\"That's all.\""]]
+  ]
+}

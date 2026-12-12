@@ -61,7 +61,7 @@ class PathWaitsTest {
         val wait = pathWaitsOnWords(path, offMain, reading = null)!!
         assertEquals(1, wait.words)
         // Offered nothing, the line names the story that teaches the most of them (#1428).
-        assertEquals("The White Car waits for 1 more word: read The Interview, or learn it now", waitsLine(wait))
+        assertEquals("The White Car waits for 1 more word: read The Inn in the Mountains, or learn it now", waitsLine(wait))
     }
 
     @Test

@@ -1,0 +1,18 @@
+{
+  "title": "The cat and the bridge",
+  "plot": "A cat in the road won't move, and Yuki waits for it. At a little bridge she gets out to look first, then crosses. At the park by the river, where Kimura-san often came with his wife, they walk a little.",
+  "split_from": "on-the-road",
+  "senses": {"猫": "cat"},
+  "paragraphs": [
+    [["そのとき、道に、猫がいた。", "Just then, there was a cat in the road."], ["ユキは、ゆっくり止まった。", "Yuki came to a slow stop."], ["猫は、ユキを見て、動かない。", "The cat looked at Yuki and didn't move."]],
+    [["木村さん|「いいね。よく、注意して見ていたね。」", "\"Good. You were watching carefully.\""]],
+    [["木村さん|「猫も、ユキちゃんの運転を、見たいって。」", "\"The cat wants to watch you drive too.\""], ["ユキ|「猫さん、お願い…。」", "\"Please, kitty…\""], ["木村さん|「猫がいても、怖くないよ。ゆっくり待てばいい。」", "\"A cat's nothing to be scared of. Just wait for it.\""]],
+    [["猫は、やっと、道の外に出た。", "At last the cat moved out of the road."], ["マルは、後ろの席で、ずっと猫を見ていた。", "Maru watched the cat from the back seat the whole time."]],
+    [["川の上に、小さい橋がある。", "There was a small bridge over the river."], ["橋の向こうの道は、もっと細い。", "The street past it was even narrower."], ["ユキ|「この道、車で、行けますか？」", "\"Can a car get down this street?\""]],
+    [["木村さん|「わからない。見てみよう。」", "\"I don't know. Let's have a look.\""], ["木村さん|「わからないときは、降りて見ればいい。」", "\"When you're not sure, just get out and look.\""], ["ユキは、車を止めて、降りた。", "Yuki stopped the car and got out."], ["道を、よく見た。", "She took a good look at the street."]],
+    [["ユキ|「…大丈夫。行けます。」", "\"…It's fine. We can make it.\""], ["ユキは、車に戻って、ゆっくり橋を渡った。", "Yuki got back in and slowly crossed the bridge."]],
+    [["それから、川の近くの公園に着いた。", "Then they reached the park by the river."], ["木村さん|「着いたね。」", "\"Here we are.\""]],
+    [["二人は、車を降りて、少し歩いた。", "The two of them got out and walked a little."], ["マルも、うれしそうに走った。", "Maru ran around happily too."], ["夕方の川が、きれいだ。", "The river was lovely in the evening light."]],
+    [["木村さん|「奥さんと、よく、ここに来たよ。」", "\"My wife and I used to come here a lot.\"", {"senses": {"よく": 2}}], ["ユキ|「奥さんは、この川が好きだったんですね。」", "\"She must have loved this river.\""], ["木村さん|「うん。」", "\"Yes.\""], ["木村さんは、川を見て、笑った。", "Kimura-san looked at the river and smiled.", {"senses": {"笑う": 2}}]]
+  ]
+}
