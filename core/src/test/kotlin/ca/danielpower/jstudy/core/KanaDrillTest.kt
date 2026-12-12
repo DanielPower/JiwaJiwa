@@ -248,7 +248,9 @@ class KanaDrillTest {
         // Every kana once: hiragana in the chart's order, katakana's rows in the stories' (#1374).
         assertEquals(KanaCourse.units.map { it.text }.sorted(), sets.flatMap { it.kana }.sorted())
         val hiragana = KanaCourse.units.filter { it.script == Script.HIRAGANA }.map { it.text }
-        assertEquals(hiragana, sets.flatMap { it.kana }.take(hiragana.size))
+        // The combinations are the exception: じゃ comes up beside ちゃ (#1959).
+        val plain = hiragana.indexOf("きゃ")
+        assertEquals(hiragana.take(plain), sets.flatMap { it.kana }.take(plain))
         assertEquals(48, sets.size)
         assertEquals(listOf("あ", "い", "う", "え", "お"), sets[0].kana)
         assertEquals(listOf("か", "き", "く", "け", "こ"), sets[1].kana)

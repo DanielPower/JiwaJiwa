@@ -62,12 +62,12 @@ class KanaCourseTest {
             "あ VOWELS", "か", "さ", "た", "な", "は", "ま", "や", "ら", "わ",
             "っ SMALL_TSU",
             "が DAKUTEN", "ざ", "だ", "ば", "ぱ HANDAKUTEN",
-            "きゃ SMALL_YA", "ちゃ", "ひゃ", "りゃ", "じゃ", "ぴゃ",
+            "きゃ SMALL_YA", "ちゃ", "にゃ", "みゃ", "ぎゃ", "ぴゃ",
         )
         val katakana = listOf(
             "ア KATAKANA", "カ", "ヤ", "ラ", "ワ", "サ", "ッ", "タ", "マ", "ー LONG_VOWEL", "ハ", "ナ",
             "ガ", "バ", "ダ", "ザ", "パ",
-            "キャ", "チャ", "ヒャ", "リャ", "ジャ", "ピャ",
+            "キャ", "チャ", "ニャ", "ミャ", "ギャ", "ピャ",
             "ファ BORROWED", "ティ", "シェ",
         )
         assertEquals(hiragana + katakana, KanaCourse.sets.map { set -> listOfNotNull(set.kana.first(), set.lesson?.name).joinToString(" ") })
