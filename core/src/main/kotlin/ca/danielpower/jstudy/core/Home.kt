@@ -603,10 +603,11 @@ object Library {
 
     /**
      * The seconds a single easy read may take ([quickRead]): what's left of the day's time ([Pace.dayMinutes] less
-     * [Pace.minutesToday]), at least [QUICK_READ_SECONDS]; null with the guide off, when any length will do.
+     * [Pace.minutesToday]), at least [QUICK_READ_SECONDS]; with the guide off, [QUICK_READ_SECONDS], as a single easy
+     * read is still meant to be short (the order alone named a 25-minute chapter there).
      */
-    fun quickReadBudget(pace: Pace): Double? =
-        if (pace.dayMinutes > 0) maxOf(QUICK_READ_SECONDS, (pace.dayMinutes - pace.minutesToday) * 60) else null
+    fun quickReadBudget(pace: Pace): Double =
+        if (pace.dayMinutes > 0) maxOf(QUICK_READ_SECONDS, (pace.dayMinutes - pace.minutesToday) * 60) else QUICK_READ_SECONDS
 
     /**
      * The one easy read Home's "Time left?" and the finish page name, from the [ranked] chapters with nothing new
@@ -614,10 +615,8 @@ object Library {
      * fewest [running] words. The order alone named chapters of 20 minutes and more, mostly after the day's time was
      * used, where the line promises a small extra (#1828). Read's Easy reads keep the whole order.
      */
-    fun <T> quickRead(ranked: List<T>, budget: Double?, seconds: (T) -> Double, running: (T) -> Int): T? {
-        if (budget == null) return ranked.firstOrNull()
-        return ranked.firstOrNull { seconds(it) <= budget } ?: ranked.minByOrNull(running)
-    }
+    fun <T> quickRead(ranked: List<T>, budget: Double, seconds: (T) -> Double, running: (T) -> Int): T? =
+        ranked.firstOrNull { seconds(it) <= budget } ?: ranked.minByOrNull(running)
 
     /** The genres liked, as saved: comma-separated ids. */
     fun parseLiked(value: String?): Set<String> = value?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet().orEmpty()

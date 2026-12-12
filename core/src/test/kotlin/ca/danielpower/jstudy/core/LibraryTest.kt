@@ -159,8 +159,6 @@ class LibraryTest {
         assertEquals("medium", Library.quickRead(ranked, 600.0, seconds, running)?.first)
         // None fits: the shortest, as the old order gave.
         assertEquals("short", Library.quickRead(ranked, 60.0, seconds, running)?.first)
-        // The guide off: the order alone.
-        assertEquals("long", Library.quickRead(ranked, null, seconds, running)?.first)
         assertEquals(null, Library.quickRead(emptyList<Pair<String, Double>>(), 600.0, seconds, running))
     }
 
@@ -172,7 +170,11 @@ class LibraryTest {
         // Nearly used, or used: still a short read.
         assertEquals(5 * 60.0, Library.quickReadBudget(pace.copy(minutesToday = 17.0)))
         assertEquals(5 * 60.0, Library.quickReadBudget(pace.copy(minutesToday = 31.0)))
-        assertEquals(null, Library.quickReadBudget(pace.copy(dayMinutes = 0)))
+        // The guide off: still a short read, never the order alone (a 25-minute chapter had led).
+        assertEquals(5 * 60.0, Library.quickReadBudget(pace.copy(dayMinutes = 0)))
+        assertEquals(5 * 60.0, Library.quickReadBudget(pace.copy(dayMinutes = 0, minutesToday = 40.0)))
+        val ranked = listOf("long" to 1500.0, "short" to 200.0)
+        assertEquals("short", Library.quickRead(ranked, Library.quickReadBudget(pace.copy(dayMinutes = 0)), { it.second }, { it.second.toInt() })?.first)
     }
 
     @Test

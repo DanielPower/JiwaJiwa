@@ -1234,7 +1234,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   learn" and a chapter's end page go by it. Read's Easy reads list it all;
   the one easy read Home and the end page name is the first in that order
   that fits what's left of the day's time at your reading pace, never less
-  than 5 minutes, else the shortest (core `Library.quickRead`; the order
+  than 5 minutes (5 with the day's guide off), else the shortest (core `Library.quickRead`; the order
   alone named 20-minute chapters after the day's time was used).
 - The library (#711, per #684): Read has "Next on your path" (Home's
   pick, library or not, or at the day's stop the end page's Next, #1662,
