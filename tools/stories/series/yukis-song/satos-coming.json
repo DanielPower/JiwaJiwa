@@ -1,0 +1,23 @@
+{
+  "title": "Sato's coming",
+  "plot": "Sato wants to come to the show; Daichi and Rin love the poster, and Yuki puts it by her window.",
+  "split_from": "the-poster",
+  "paragraphs": [
+    [["ミホ|「あと、実は…」", "\"Oh, and actually…\"", {"senses": {"あと": 5}}]],
+    [["ミホ|「佐藤さんも、ライブに来たいって。」", "\"Sato wants to come to the show too.\""]],
+    [["ユキ|「編集者の人が？」", "\"Your editor?\""], ["ミホ|「うん。マンガの主人公を、見たいって。」", "\"Yeah. She wants to see the manga's heroine.\""]],
+    [["ユキ|「…私は、主人公じゃない。」", "\"…I'm not the heroine.\""]],
+    [["みんなが、笑った。", "Everyone laughed."]],
+    [["ダイチとリンに、ポスターの写真を送った。", "I sent Daichi and Rin a photo of the poster."]],
+    [["ダイチ|「俺、かっこいい！ミホさん、最高！」", "\"I look so cool! Miho, you're the best!\""]],
+    [["リン|「…いい絵。ミホに、ありがとうって。」", "\"…Good picture. Tell Miho thanks.\""]],
+    [["私は、ポスターを持った。", "I held the poster."], ["絵の私は、笑っている。", "The me in the picture is smiling.", {"senses": {"笑う": 2}}]],
+    [["ユキ|「ミホ、ソラ、ありがとう。」", "\"Miho, Sora, thank you.\""], ["ユキ|「大好き。」", "\"Love you.\""]],
+    [["ミホ|「私も、ユキの歌、大好き！」", "\"And I love your songs!\""], ["ソラ|「僕も！」", "\"Me too!\""]],
+    [["ケンタ|「…俺も。」", "\"…Me too.\""]],
+    [["ソラ|「僕は、明日、下北沢で、チラシを渡す！」", "\"Tomorrow, I'm handing out flyers in Shimokitazawa!\""]],
+    [["ミホ|「ユキ、冬のライブ、頑張ってね！」", "\"Yuki, good luck with the winter show!\""], ["ユキ|「うん。頑張る。」", "\"Yeah. I'll do my best.\""]],
+    [["夜、ポスターを、部屋の窓の前に置いた。", "That night, I put the poster up by my window.", {"senses": {"前": 1}}]],
+    [["絵の三人が、夜の空で、笑っている。", "The three of us in the picture are smiling in the night sky.", {"senses": {"笑う": 2}}]]
+  ]
+}
