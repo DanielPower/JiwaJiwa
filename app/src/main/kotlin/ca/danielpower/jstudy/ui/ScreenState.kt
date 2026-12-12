@@ -224,7 +224,8 @@ sealed interface Screen {
         /**
          * The counter over each page: "Step 2 of 5". The welcome page is a greeting, so it has
          * none and the kana page is step 1. Which pages follow depends on the kana answer and the
-         * level, so the kana page says "Step 1" with no total: it would change as you pick (#1403).
+         * level, so the kana page says "Step 1" with no total until an answer fixes it ("Step 1 of 2" for
+         * Hiragana only and Neither), as the later pages do (#1403, #1860).
          * The level can still change the total (the genre page), live, on the page you pick it.
          */
         val stepLabel: String? get() {
@@ -232,7 +233,8 @@ sealed interface Screen {
             val counted = pages.filter { it != SetupPage.WELCOME }
             val step = counted.indexOf(page) + 1
             if (step == 0) return null
-            if (page == SetupPage.KANA) return "Step 1"
+            // Only an answer that brings the level page (Both) can change the total, so say it unless that's still open (#1860).
+            if (page == SetupPage.KANA && (kana == null || kana == KanaKnown.BOTH)) return "Step 1"
             return "Step $step of ${counted.size}"
         }
 

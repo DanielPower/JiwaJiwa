@@ -639,7 +639,11 @@ internal fun fitGlyph(room: Dp, most: Dp, line: Dp, drawn: Dp = line, least: Dp 
     return Glyph(most * scale, line * scale)
 }
 
-/** The four answers, two by two. Once answered, the right one goes pine with ○ Right and a wrong pick crimson with × Wrong. */
+/**
+ * The four answers, two by two. Once answered, the right one has a heavy ink outline and ○ Right, and a wrong pick a
+ * light one and × Wrong. Not filled pine and crimson: those are the word cards' Right and Wrong grade buttons, and a
+ * tap here only goes on (#1855).
+ */
 @Composable
 private fun Options(q: KanaQuestion, step: KanaStep.Ask, onAnswer: (String) -> Unit, onGoOn: () -> Unit, glyphs: FontFamily, modifier: Modifier) {
     val answered = step.result != null
@@ -652,9 +656,14 @@ private fun Options(q: KanaQuestion, step: KanaStep.Ask, onAnswer: (String) -> U
                     val right = option == q.answer
                     val colors = MaterialTheme.colorScheme
                     val (container, content) = when {
-                        answered && right -> MaterialTheme.washi.pine to colors.surface
-                        answered && option == step.picked -> colors.error to colors.onError
+                        answered && (right || option == step.picked) -> colors.surface to colors.onSurface
                         else -> colors.surfaceContainerLow to colors.onSurface.copy(alpha = if (answered) 0.4f else 1f)
+                    }
+                    val (edge, edgeColor) = when {
+                        answered && right -> 3.dp to colors.onSurface
+                        answered && option == step.picked -> 1.5.dp to colors.onSurface.copy(alpha = 0.6f)
+                        answered -> 1.dp to colors.outline.copy(alpha = 0.4f)
+                        else -> 1.dp to colors.outline
                     }
                     // Marked as well as coloured, so colour isn't the only cue, and said for TalkBack.
                     val (mark, state) = when {
@@ -668,7 +677,7 @@ private fun Options(q: KanaQuestion, step: KanaStep.Ask, onAnswer: (String) -> U
                             .height(height)
                             .clip(WashiShape)
                             .background(container)
-                            .border(1.dp, if (answered) container else colors.outline, WashiShape)
+                            .border(edge, edgeColor, WashiShape)
                             // After a right answer the card says "Right" itself, and the state of the button
                             // just tapped would say it again (#1574). After a miss both buttons say which they are.
                             .semantics { if (state != null && step.result?.correct != true) stateDescription = state }
