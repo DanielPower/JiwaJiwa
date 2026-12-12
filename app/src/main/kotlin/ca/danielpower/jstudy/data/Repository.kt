@@ -1102,12 +1102,19 @@ class Repository internal constructor(
      * tomorrow, though a first review still waits on the budget. Any other filled word stays as it was:
      * still the fill's, or known and out of reviews. Any other word unlocks its English-to-Japanese
      * card when it's due one ([Reviewer.meet]).
+     *
+     * A review card due within three days whose word you read untapped is answered Right instead, once a day at most:
+     * with its furigana shown somewhere in the chapter, as a Right with the reading shown, which holds a reading it takes
+     * across known; it never frees a hold ([Reviewer.readCredits], [Reviewer.readCredit], #1820, #1881).
      */
     fun readWords(story: SavedStory, lookedUp: Set<Long>, now: Long) {
         val clock = clock()
         val reviewer = Reviewer(Fsrs(), clock)
         val today = clock.dayOf(now)
-        val ids = StoryPath.words(paragraphs(story)).mapNotNull { it.wordId }
+        val paragraphs = paragraphs(story)
+        val ids = StoryPath.words(paragraphs).mapNotNull { it.wordId }
+        // As the reader drew them, before this chapter moves any card or meets its readings.
+        val aided = reader.aidedWords(paragraphs)
         // One commit for the chapter, not one a word: after a big fill a chapter can release hundreds.
         store.transaction { db ->
             for (id in ids.distinct()) {
@@ -1133,7 +1140,9 @@ class Repository internal constructor(
                     }
                 }
                 if (id in lookedUp) continue
-                if (reviewer.readCounts(card, now)) {
+                if (reviewer.readCredits(card, now, tapped = false, filled = filled)) {
+                    save(card, before, reviewer.readCredit(card, before, now, aided = id in aided, fuzz = random), reviewer, now)
+                } else if (reviewer.readCounts(card, now)) {
                     save(card, before, reviewer.read(card, before, now, random, filled), reviewer, now)
                 } else if (!filled) {
                     val met = reviewer.meet(card, before) ?: continue

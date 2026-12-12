@@ -34,8 +34,12 @@ object MasteryRules {
     /** Furigana is unavailable from this mastery; marking a word "Mastered" sets it. */
     const val OFF_AT = 70
 
-    /** The production (English to Japanese) card unlocks at this mastery. */
-    const val PRODUCTION_AT = 40
+    /**
+     * The production (English to Japanese) card unlocks at this mastery, everywhere it's decided: 70, a Japanese →
+     * English stability of about 30 days, not known's 40 (#1820, pa70). Recognition comes first in a reading app, and
+     * producing a word once it's solid asked fewer misses of both cards than starting it a week in.
+     */
+    const val PRODUCTION_AT = 70
 
     fun furigana(mastery: Int): FuriganaMode = when {
         mastery >= OFF_AT -> FuriganaMode.OFF

@@ -100,12 +100,12 @@ class StudyTest {
     }
 
     @Test
-    fun `production unlocks when recognition mastery reaches 40`() {
-        val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = 5.0, difficulty = 5.0, lastReviewAt = at("2026-10-01T09:00"))
-        val answer = reviewer.answer(card, WordProgress(7, mastery = 30), correct = true, now = at("2026-10-10T09:00"))
+    fun `production unlocks when recognition mastery reaches 70`() {
+        val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = 20.0, difficulty = 5.0, lastReviewAt = at("2026-09-21T09:00"))
+        val answer = reviewer.answer(card, WordProgress(7, mastery = 60), correct = true, now = at("2026-10-10T09:00"))
         assertTrue(answer.unlockedProduction)
         assertTrue(answer.progress.productionUnlocked)
-        val again = reviewer.answer(card.copy(id = 2), answer.progress.copy(mastery = 30), true, at("2026-10-11T09:00"))
+        val again = reviewer.answer(card.copy(id = 2), answer.progress.copy(mastery = 60), true, at("2026-10-11T09:00"))
         assertFalse(again.unlockedProduction, "unlocks only once")
     }
 
@@ -113,8 +113,8 @@ class StudyTest {
     fun `a production card unlocked in a sitting waits for the next rollover`() {
         val now = at("2026-10-10T20:00")
         val today = clock.dayOf(now)
-        val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = 5.0, difficulty = 5.0, lastReviewAt = at("2026-10-01T09:00"))
-        assertTrue(reviewer.answer(card, WordProgress(7, mastery = 30), correct = true, now = now).unlockedProduction)
+        val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = 20.0, difficulty = 5.0, lastReviewAt = at("2026-09-21T09:00"))
+        assertTrue(reviewer.answer(card, WordProgress(7, mastery = 60), correct = true, now = now).unlockedProduction)
         val due = reviewer.productionDue(now)
         assertEquals(at("2026-10-11T04:00"), due)
 
