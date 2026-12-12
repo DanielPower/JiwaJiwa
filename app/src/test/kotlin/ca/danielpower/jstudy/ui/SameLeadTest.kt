@@ -42,8 +42,8 @@ import org.robolectric.Shadows.shadowOf
  * A chapter's finish page and Home, one tap later, lead with the same thing (#1528, #1529, #1541): reviews, the same
  * chapter, or Good for today with the same chapter for tomorrow. It finishes a chapter through the real view model,
  * reads the finish page's main button, goes Home and reads the card there, tapping it to see where it leads. It
- * holds no rule of its own about which lead is right, so either screen changing its mind alone fails here. The one
- * difference that's meant, at the day's stop with reviews due (#1542), is pinned as it is.
+ * holds no rule of its own about which lead is right, so either screen changing its mind alone fails here. At the
+ * day's stop with reviews due they lead both too (#1852): the stop ends new chapters, not the day.
  */
 @RunWith(RobolectricTestRunner::class)
 class SameLeadTest {
@@ -101,17 +101,26 @@ class SameLeadTest {
     }
 
     @Test
-    fun `at the day's stop with reviews due, the finish page says Good for today and Home leads with them`() {
+    fun `at the day's stop with reviews due and time left, both lead with the reviews`() {
         start(newPerDay = 5)
         read("alpha/one", System.currentTimeMillis() - day)
-        // The one difference, and it's meant (#1542): the stop is only about new words, so Home asks for the one thing left today.
-        val (finishPage, home) = leads(finishing = "alpha/two") {
-            assertTrue("not the stop with a few reviews due: $it", it.newToday + 3 > it.limit && it.reviewsDue > 0 && !it.backlog)
-            // The finish page still offers them, under its main button.
-            compose.onNodeWithText("Review · ${it.reviewsLabel}").assertExists()
+        // The new-word stop ends new chapters, not the day (#1852): the finish page says so and leads with the reviews,
+        // sized in minutes, as Home's card does.
+        assertSameLead("at the stop with a few reviews due", finishing = "alpha/two") {
+            assertTrue("not the stop with a few reviews due: $it", it.newToday + 3 > it.limit && it.reviewsDue > 0 && !it.backlog && !it.sittingEnds)
+            compose.onNodeWithText("Your reviews are next.", substring = true).assertExists()
+            assertTrue("the reviews aren't sized in minutes: ${texts(END_MAIN)}", texts(END_MAIN).first().matches(Regex("Review · .+ · About \\d+ minutes?")))
+            compose.onNodeWithText(GOOD_FOR_TODAY).assertDoesNotExist()
         }
-        assertEquals("$GOOD_FOR_TODAY, Beta 1 tomorrow", finishPage)
-        assertEquals(REVIEWS, home)
+    }
+
+    @Test
+    fun `at the day's stop with nothing due, both say Good for today`() {
+        start(newPerDay = 5)
+        read("alpha/one")
+        assertSameLead("at the stop, nothing due", finishing = "alpha/two") {
+            assertTrue("not the stop with nothing due: $it", it.newToday + 3 > it.limit && it.reviewsDue == 0)
+        }
     }
 
     @Test

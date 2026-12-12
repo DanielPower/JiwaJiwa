@@ -237,15 +237,15 @@ data class Pace(
             !over(words) && reviewsTookDay -> StopReason.REVIEWS
             else -> StopReason.NEW_WORDS
         }
-        // The finish page: reviews due are offered at the stop, as Home then leads with them (#1528), and lead it only
-        // with a backlog or with no Next. Good for today is otherwise the end of the day, so what's under it stays quiet (#1531).
-        // Short of the stop, once a chapter is read today, any due lead, as on Home, Next under them (#1714); never for the
-        // new-word limit alone (#282).
+        // The finish page leads with what Home's card will (#1852): the words' stop ends new chapters, not the day, so with
+        // reviews due and the day's time left they lead it, as they lead Home ([DayStop.homeLead]), and Good for today
+        // only once nothing is due or the day's time is used. Short of the stop, once a chapter is read today, any due
+        // lead, as on Home, Next under them (#1714); never for the new-word limit alone (#282).
         // The warm-ups' stop holds over them as the words' stop does, only a backlog leading it.
         val offerReviews = (nudge || stop || !warmUps && reviewsLead(due)) && due > 0
         // Once the day's time is used a sitting would end at once ([sittingEnds]), so reviews never lead then: they're
         // offered as Keep reviewing ([DayStop.keepReviewing]).
-        val reviewsFirst = offerReviews && !sittingEnds && (!hasNext || backlog || !stopped && reviewsLead(due))
+        val reviewsFirst = offerReviews && !sittingEnds && (!hasNext || backlog || stop && !warmUps || !stopped && reviewsLead(due))
         val lead = when {
             reviewsFirst -> StopLead.REVIEWS
             !hasNext -> StopLead.NONE
@@ -274,8 +274,8 @@ data class Pace(
                 else -> ReviewsAs.OUTLINED
             },
             // Home's card at the stop is the reviews when any are due, not Good for today: the stop is only about new
-            // words, so the two screens differ there on purpose (#1542). Not once the day's time is used, where the sitting
-            // would end at once ([sittingEnds]): the reviews keep for tomorrow.
+            // words (#1542), and the finish page leads with them too (#1852). Not once the day's time is used, where the
+            // sitting would end at once ([sittingEnds]): the reviews keep for tomorrow.
             homeLead = when {
                 !stop -> StopLead.NEXT
                 due > 0 && !sittingEnds -> StopLead.REVIEWS
@@ -400,6 +400,9 @@ const val FULL_DAY_STUDY = "A full day's study"
 /** The way into reviews past the day's time ([Pace.keepReviewingLabel]), and the sitting's end's own button. */
 const val KEEP_REVIEWING = "Keep reviewing"
 
+/** The finish page's line when the reviews lead at the words' stop ([DayStop.endPageLine], #1852). */
+const val REVIEWS_NEXT = "Your reviews are next."
+
 /** What leads: the finish page's main button ([DayStop.lead]) or Home's card ([DayStop.homeLead]). */
 enum class StopLead { NONE, NEXT, GOOD_FOR_TODAY, REVIEWS }
 
@@ -440,7 +443,10 @@ data class DayStop(
     val next: NextAs,
     /** How the finish page offers the reviews due. */
     val reviews: ReviewsAs,
-    /** Home's card: the reviews when any are due at the stop, else Good for today with tomorrow's chapter (#1528, #1542). */
+    /**
+     * Home's card: the reviews when any are due at the stop, else Good for today with tomorrow's chapter (#1528, #1542).
+     * At the words' stop it's the finish page's [lead] (#1852).
+     */
     val homeLead: StopLead,
     /** At the words' or reviews' stop, an easy read, where there is one, takes the finish page's button under Good for today (#1634). */
     val easyRead: Boolean,
@@ -459,6 +465,15 @@ data class DayStop(
      * ([Pace.meterLine]). Not at the warm-ups' stop, which is about kana.
      */
     val dayDone: Boolean get() = stopped && reason != StopReason.WARM_UPS
+
+    /**
+     * The finish page's line over its buttons (#1852): [line], unless the reviews lead at the words' stop, where it gives
+     * the stop's reason and says the day goes on with them, "17 new words is enough for one day. Your reviews are
+     * next.", as Good for today is only for a day with nothing left in it. Next is still offered under them: the stop is soft.
+     */
+    val endPageLine: String? get() =
+        if (lead == StopLead.REVIEWS && reason == StopReason.NEW_WORDS) line?.let { "${it.substringBefore(". ").removeSuffix(".")}. $REVIEWS_NEXT" }
+        else line
 
     /**
      * The over-limit sheet's main button, given whether an easy read is open (#1626): the calm way to stop, never a

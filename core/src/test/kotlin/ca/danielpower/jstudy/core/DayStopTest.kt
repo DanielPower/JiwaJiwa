@@ -85,15 +85,18 @@ class DayStopTest {
         // On a day the words' stop already holds (#1620), the warm-ups' stop is still the reason, and neither keeps it
         // again nor offers the words' easy read (#1666).
         Case("warm-ups done, the words' stop held", pace(19, shown = true), adding = 0, stopped = true, reason = StopReason.WARM_UPS, warmUps = true, homeLead = StopLead.GOOD_FOR_TODAY),
-        // Reviews due at the stop: a quiet link under Good for today on the finish page (#1531), Home's card itself (#1542).
-        Case("at the stop with reviews due", pace(20, due = 10), adding = 4, stopped = true, reason = StopReason.NEW_WORDS, passes = true, reviews = ReviewsAs.LINK, homeLead = StopLead.REVIEWS),
+        // Reviews due at the stop lead both screens (#1852): the words' stop ends new chapters, not the day. Next is
+        // outlined under them, and the easy read is a quiet link, as on Home's reviews card.
+        Case("at the stop with reviews due", pace(20, due = 10), adding = 4, stopped = true, reason = StopReason.NEW_WORDS, passes = true, lead = StopLead.REVIEWS, reviews = ReviewsAs.MAIN, homeLead = StopLead.REVIEWS),
+        // Once the day's time is used, a sitting would end at once: Good for today on both, the reviews Keep reviewing.
+        Case("at the stop with reviews due, the day's time used", pace(20, due = 10, minutes = 21.0), adding = 4, stopped = true, reason = StopReason.NEW_WORDS, passes = true, reviews = ReviewsAs.LINK),
         // With a backlog they lead both, Next outlined under them: 50 due take about 10 minutes at Home's first rates,
         // half the day's default 20 (#1655).
         Case("at the stop with a backlog", pace(20, due = 50), adding = 4, stopped = true, reason = StopReason.NEW_WORDS, passes = true, lead = StopLead.REVIEWS, reviews = ReviewsAs.MAIN, homeLead = StopLead.REVIEWS),
         Case("a backlog within the limit", pace(5, due = 50), adding = 3, stopped = false, lead = StopLead.REVIEWS, reviews = ReviewsAs.MAIN),
-        // Reviews lead the finish page only with a backlog, not for the new-word limit alone (#282), nor with the guide off.
-        Case("past the limit, one short of a backlog", pace(25, due = 49), adding = 3, stopped = true, reason = StopReason.NEW_WORDS, passes = true, reviews = ReviewsAs.LINK, homeLead = StopLead.REVIEWS),
-        Case("past the limit, the guide off", pace(25, due = 500, day = 0), adding = 3, stopped = true, reason = StopReason.NEW_WORDS, passes = true, reviews = ReviewsAs.LINK, homeLead = StopLead.REVIEWS),
+        // Past the limit any reviews due lead both (#1852), a backlog or not, the guide's time off too.
+        Case("past the limit, one short of a backlog", pace(25, due = 49), adding = 3, stopped = true, reason = StopReason.NEW_WORDS, passes = true, lead = StopLead.REVIEWS, reviews = ReviewsAs.MAIN, homeLead = StopLead.REVIEWS),
+        Case("past the limit, the guide off", pace(25, due = 500, day = 0), adding = 3, stopped = true, reason = StopReason.NEW_WORDS, passes = true, lead = StopLead.REVIEWS, reviews = ReviewsAs.MAIN, homeLead = StopLead.REVIEWS),
         // Short of the stop, once a chapter is read today, reviews due lead, however few, Next outlined under them (#1714).
         Case("at the limit, an easy read Next and reviews due", pace(20, due = 10), adding = 0, stopped = false, lead = StopLead.REVIEWS, next = NextAs.OUTLINED, reviews = ReviewsAs.MAIN),
         Case("reviews due within the limit", pace(17, due = 10), adding = 3, stopped = false, lead = StopLead.REVIEWS, next = NextAs.OUTLINED, reviews = ReviewsAs.MAIN),
@@ -106,7 +109,7 @@ class DayStopTest {
         Case("nothing read, a chapter bigger than the whole guide", pace(0, read = false), adding = 25, stopped = false, passes = true),
         Case("nothing read, words started by hand past the guide", pace(20, read = false), adding = 4, stopped = false, passes = true),
         // Once it's read, the stop works as before.
-        Case("that chapter read, the next past the guide", pace(7, due = 12, limit = 5), adding = 3, stopped = true, reason = StopReason.NEW_WORDS, passes = true, reviews = ReviewsAs.LINK, homeLead = StopLead.REVIEWS),
+        Case("that chapter read, the next past the guide", pace(7, due = 12, limit = 5), adding = 3, stopped = true, reason = StopReason.NEW_WORDS, passes = true, lead = StopLead.REVIEWS, reviews = ReviewsAs.MAIN, homeLead = StopLead.REVIEWS),
         // With the guide off, no review-first nudge, as before.
         Case("reviews due within the limit, the guide off", pace(17, due = 10, day = 0), adding = 3, stopped = false),
         // No Next: reviews lead when any are due, else nothing does.
@@ -283,7 +286,7 @@ class DayStopTest {
     @Test
     fun `Home's card and the finish page agree with reviews due and after a break`() {
         // #1666: the loop above runs with nothing due. With reviews due, a backlog or days away, Home's card is the
-        // finish page's state as #1542 and #1649 say: a return leads with reviews whatever the stop says, and after a
+        // finish page's state as #1649 and #1852 say: a return leads with reviews whatever the stop says, and after a
         // chapter today any due short of the stop (#1714); at the stop its reviews are the stop's card, backlog or not, so it holds (#1655); else Read
         // within the day, reviews at the stop when any are due (naming the finish page's reason), else Good for today
         // with the easy read under it.
@@ -324,9 +327,8 @@ class DayStopTest {
                     stop.homeLead == StopLead.REVIEWS -> {
                         val r = assertIs<NextUp.Review<String>>(home, label)
                         assertEquals(listOf(false, stop.reason, stop.passes, easy), listOf(r.backlog, r.reason, r.nextWouldPass, r.orRead), label)
-                        // The finish page has Good for today over a quiet reviews link there (#1531); only a backlog leads it with them.
-                        assertEquals(if (pace.backlog) StopLead.REVIEWS else StopLead.GOOD_FOR_TODAY, stop.lead, label)
-                        assertEquals(if (pace.backlog) ReviewsAs.MAIN else ReviewsAs.LINK, stop.reviews, label)
+                        // The finish page leads with the same reviews, backlog or not (#1852).
+                        assertEquals(listOf(StopLead.REVIEWS, ReviewsAs.MAIN), listOf(stop.lead, stop.reviews), label)
                     }
                     else -> {
                         assertEquals(StopLead.GOOD_FOR_TODAY, stop.homeLead, label)
@@ -334,6 +336,22 @@ class DayStopTest {
                     }
                 }
             }
+    }
+
+    @Test
+    fun `with reviews leading at the words' stop, the finish page says the reviews are next, not that the day is done (#1852)`() {
+        assertEquals("17 new words is enough for one day. Your reviews are next.", pace(17, due = 8).today(4).endPageLine)
+        assertEquals("20 new words is enough for one day. Your reviews are next.", pace(20, due = 8).today(4).endPageLine)
+        assertEquals("The next chapter would take you past today's new words. Your reviews are next.", pace(0, due = 8).today(25).endPageLine)
+        // Nothing due, or the day's time used: Good for today leads and the line is the stop's own.
+        assertEquals(pace(17).today(4).line, pace(17).today(4).endPageLine)
+        assertEquals(pace(17, due = 8, minutes = 21.0).today(4).line, pace(17, due = 8, minutes = 21.0).today(4).endPageLine)
+        // Kept reviewing past the day's time, the reviews lead again, but the reason is the full day's, which says so already.
+        val kept = pace(0, due = 8, minutes = 21.0).copy(keepReviewing = true).today(4)
+        assertEquals(StopLead.REVIEWS, kept.lead)
+        assertEquals("You've done a full day's study. The next chapter will keep for tomorrow.", kept.endPageLine)
+        // Short of the stop nothing changes.
+        assertNull(pace(5, due = 8).today(3).endPageLine)
     }
 
     @Test

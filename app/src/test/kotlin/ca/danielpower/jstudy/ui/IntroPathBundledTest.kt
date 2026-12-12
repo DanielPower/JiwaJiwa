@@ -423,15 +423,22 @@ class IntroPathBundledTest {
     /**
      * A few of [ends] as they'd be with today's new words in: of those whose Next adds words, the ones listing the
      * least and the most, so the stop is drawn on a page it pushes down and on one already long. One review waits, as
-     * it would, too few to lead.
+     * it would: each is drawn with it leading, as it does with the day's time left (#1852), and again with the day's
+     * time used, under Good for today.
      */
     private fun softStops(ends: List<Pair<String, Screen.StoryReader>>): List<EndPage> {
         val could = ends.filter { (_, end) -> end.pace != null && end.next?.let { it.newWords > 0 && it.warmUpsDone == null } == true }
             .sortedBy { (_, end) -> end.impact!!.run { seen.size + known.size + mastered.size + lookedUp.size } }
-        return (could.take(STOP_PAGES) + could.takeLast(STOP_PAGES)).distinct().map { (name, end) ->
+        return (could.take(STOP_PAGES) + could.takeLast(STOP_PAGES)).distinct().flatMap { (name, end) ->
             val pace = end.pace!!
             // Their time too: the page's own was for the reviews then due, which since #1412 can be many.
-            EndPage(name, end.copy(pace = pace.copy(newToday = pace.limit, reviewsDue = 1, dueMinutes = null)), stop = true)
+            val due = pace.copy(newToday = pace.limit, reviewsDue = 1, dueMinutes = null, readToday = true)
+            listOf(
+                // With a review due and the day's time left, it leads, and Next is outlined under it (#1852).
+                EndPage("$name, a review due", end.copy(pace = due, reviewMinutes = 1)),
+                // The day's time used too: Good for today, with Next and Keep reviewing under it.
+                EndPage(name, end.copy(pace = due.copy(minutesToday = maxOf(pace.dayMinutes, 1).toDouble(), dayMinutes = maxOf(pace.dayMinutes, 1))), stop = true),
+            )
         }
     }
 

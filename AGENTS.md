@@ -1385,11 +1385,14 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   over the stop's line ("17 new words is enough for one day. The next
   chapter would take you past about 20 new words today. They'll stick better
   after a night's sleep.", naming the guide, #1598; or at the limit just "20 new words is enough…"), with Next
-  an outlined button under it and any reviews due under that, as a quiet
-  link like the easy read, so Good for today stays the clear end (#1531;
-  a warm-up's stop too). With reviews due,
-  Home's card is them, not Good for today: the stop is only about new words, so
-  the two screens differ there on purpose (#1542). Wherever there's an easy
+  an outlined button under it, so Good for today stays the clear end (#1531;
+  a warm-up's stop too), but only once nothing is due or the day's time is
+  used (#1852, Orchestrator: the two screens lead with the same thing, and the
+  new-word stop ends new chapters, not the day). With reviews due and time
+  left, both lead with them: Home's card is them, and the end page's line says
+  "17 new words is enough for one day. Your reviews are next." over "Review · 7 cards · About 4 minutes", Home's time,
+  Next outlined under it (`DayStop.endPageLine`). Past the day's time they're
+  Keep reviewing, a quiet link under Good for today, as before. Wherever there's an easy
   read, both screens say why it's fine (#1634, words by Lesson Planner): under
   Home's Good for today, "Time left? The Wait has no new words."; on the end
   page, "Reading what you know helps it stick." over an outlined "Read The Wait
