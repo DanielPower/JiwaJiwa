@@ -168,15 +168,17 @@ object Suggest {
         waiting: T? = null,
         alongside: Candidate<T>? = null,
     ): NextUp<T> {
+        // With only an easy read open, the day's time stops before it as before any chapter (#1905), so it's tomorrow's.
+        val here = current ?: nothingNew?.takeIf { pace.today(0, due = due).reason == StopReason.REVIEWS }
         // The day's stop, as the end page reads it ([Pace.today], #1529).
-        val stop = current?.let { pace.today(it.newWords, due = due) }
-        val fits = current?.takeIf { stop?.homeLead == StopLead.NEXT }
+        val stop = here?.let { pace.today(it.newWords, due = due) }
+        val fits = here?.takeIf { stop?.homeLead == StopLead.NEXT }
         val back = daysAway >= AWAY_DAYS
         // Past the day's time a kana sitting goes on to no cards: they'd end at once (#1412).
         val afterTime = if (pace.sittingEnds) 0 else due
         // At the day's stop the reviews are the stop's card even with a backlog, so the stop holds on Home as it does on
         // the finish page (#1620): timed, half the day's 20 minutes is about the 20 words a day just started (#1655).
-        val atStop = current != null && fits == null
+        val atStop = here != null && fits == null
         // Short of it, once a chapter is read today, any reviews due lead, sized in minutes, the next chapter the "or" line
         // (#1714): waiting for a pile left whole days with no word reviewed. Before the first, reading comes first (#1412).
         // A return is never past the day's first chapter: today has nothing done yet ([daysAway]), so it doesn't come here.
@@ -191,7 +193,7 @@ object Suggest {
         if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due, aside, afterKana, welcomeBack = back)
         // At the stop: reviews if any are due, else Good for today with tomorrow's chapter. A chapter with nothing new
         // is the "or" line, not the card (#1528); with none, tomorrow's chapter is, to read now, as it's never locked (#1639).
-        if (current != null && stop != null) {
+        if (here != null && stop != null) {
             return if (stop.homeLead == StopLead.REVIEWS) {
                 NextUp.Review(
                     due,
@@ -199,10 +201,10 @@ object Suggest {
                     orRead = nothingNew,
                     nextWouldPass = stop.passes,
                     reason = stop.reason,
-                    readOn = current.takeIf { nothingNew == null },
+                    readOn = here.takeIf { nothingNew == null },
                 )
             } else {
-                NextUp.Done(current, easyRead(current, nothingNew) ?: current, timeLeft = stop.easyRead)
+                NextUp.Done(here, easyRead(here, nothingNew) ?: here, timeLeft = stop.easyRead)
             }
         }
         if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due, afterKana = afterKana, welcomeBack = back)

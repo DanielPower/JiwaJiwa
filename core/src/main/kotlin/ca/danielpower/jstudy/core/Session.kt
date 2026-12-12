@@ -310,8 +310,9 @@ data class Pace(
      * The day's soft stop (#1487), one rule for the end page and Home (#1529): Next, [adding] new words, would take
      * today's past the limit ([over]), so the stop comes before the day overshoots it, not after; the limit is a
      * guide, and a day may end at 17 of about 20. "Good for today" leads, as kana learners' warm-ups do (#1228), and
-     * Next is the quieter way on, never locked; on Home it's tomorrow's chapter (#1528). Today's reviews taking the day
-     * ([reviewsTookDay]) stop it too before a chapter with new words (#1611).
+     * Next is the quieter way on, never locked; on Home it's tomorrow's chapter (#1528). The day's time used
+     * ([reviewsTookDay]) stops it too (#1611), before any Next, an easy read too (#1905): reading counts toward the day's
+     * time since #1655, so an easy read spends it as any chapter does, and Home had led with one after 21 minutes.
      *
      * Once it has come ([stopShown]) it holds for the rest of the study day, whatever Next adds (#1620): an easy read
      * taken from the stop's "or" line could make a one-word chapter Next, and the stop lifted for a chapter, then came
@@ -323,7 +324,7 @@ data class Pace(
      * guide, one chapter over it is within "about", and a stop before any reading put the reviews and the kana card's
      * cards ahead of it. After that chapter the stop works as before.
      */
-    private fun stopsBefore(adding: Int) = !readFirst && (over(adding) || adding > 0 && reviewsTookDay || holds)
+    private fun stopsBefore(adding: Int) = !readFirst && (over(adding) || reviewsTookDay || holds)
 
     /** The stop came earlier today and holds ([stopsBefore]). */
     private val holds get() = stopShown && (newToday > 0 || reviewsTookDay)
