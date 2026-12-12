@@ -211,6 +211,14 @@ class ReadRowsTest {
     }
 
     @Test
+    fun `with only warm-ups read, the meter says words start with the first story, until a chapter is read (#1863)`() {
+        fun meter(vararg path: SeriesEntry) =
+            readRows(Screen.Stories(path.toList(), pace = Pace(0, 20, 0, 20)), false, false).filterIsInstance<ReadRow.PaceMeter>().single()
+        assertTrue(meter(series("warm-ups", read = 1, prologue = true), share).noWords)
+        assertFalse(meter(series("warm-ups", read = 1, prologue = true), series("arrival", read = 1), share).noWords)
+    }
+
+    @Test
     fun `there's no branching or side stories heading, they're all the library, after the path's open stories`() {
         val sora = series("sora", library = true)
         val done = series("done", read = 2)

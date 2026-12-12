@@ -227,8 +227,9 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             if (!reviewFirst) Continues()
             if (hasMain) Main()
             // Reviews lead after a chapter that started words: say why now, not later (#1863).
-            if (reviewFirst && !state.impact?.seen.isNullOrEmpty()) {
-                Text(REVIEW_FRESH, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            val fresh = if (reviewFirst) review?.let { reviewFreshLine(state.impact?.seen?.size ?: 0, it) } else null
+            if (fresh != null) {
+                Text(fresh, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
             if (reviewFirst) Continues()
             if (go != null && open != null) {
@@ -413,6 +414,19 @@ internal const val EASY_READ_WHY = "Reading what you know helps it stick."
 
 /** Under the end page's Review when it leads after a chapter that started words (#1863). */
 internal const val REVIEW_FRESH = "The words you just read, while they're fresh."
+
+/** The same, when the sitting takes other cards too: older reviews, or words from an earlier chapter still in their steps. */
+internal const val REVIEW_INCLUDING = "Including the words you just read."
+
+/**
+ * The line under Review after a chapter that started [seen] words: [REVIEW_FRESH] only when the sitting's cards
+ * ([Pace.sittingCards]) are no more than those words, so every card in it is one just read; else [REVIEW_INCLUDING].
+ */
+internal fun reviewFreshLine(seen: Int, pace: Pace): String? = when {
+    seen == 0 -> null
+    pace.sittingCards <= seen -> REVIEW_FRESH
+    else -> REVIEW_INCLUDING
+}
 
 /**
  * The easy read's button at the day's stop (#1634): "Read Rush Hour · a short story, no new words" for a story of one

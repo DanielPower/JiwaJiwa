@@ -155,6 +155,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** The sitting whose first card was the first ever, so its once-only header lines wait a card (#1863). */
     private var introSession: StudySession? = null
+
+    /** The sitting whose header has said its new words come back, so its coming-due line waits a card (#1863). */
+    private var stepsSession: StudySession? = null
     // One progress cue for a sitting, its kana and the word cards after them.
     private val sitting = SittingProgress()
     private var undo: Undo? = null
@@ -484,6 +487,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         if (reviewIntro) introSession = s
         // The first card ever has its own line under the header; the sitting's lines come on the card after.
         val after = if (introSession === s) 1 else 0
+        // One line at a time (#1863): the steps line first, then the coming-due line on the card after it.
+        val steps = s.stepsAhead(now(), after)
+        if (steps) stepsSession = s
+        val comingAfter = if (stepsSession === s) after + 1 else after
         _screen.value = Screen.Review(
             current = current,
             revealed = false,
@@ -491,11 +498,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             counts = counts,
             canUndo = undo != null,
             comesBackHint = s.comesBackHint,
-            comingDue = StudySession.comingDueLine(counts.new + counts.learning + counts.review, s.comingDue(now(), after)),
+            comingDue = StudySession.comingDueLine(counts.new + counts.learning + counts.review, s.comingDue(now(), comingAfter)),
             progress = sitting.at(s.asksLeft(now())),
             productionIntro = card.direction == Direction.PRODUCTION && repo.productionIntroPending(),
             reviewIntro = reviewIntro,
-            stepsAhead = s.stepsAhead(now(), after),
+            stepsAhead = steps,
         )
     }
 

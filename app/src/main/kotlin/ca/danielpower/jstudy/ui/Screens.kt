@@ -717,10 +717,11 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
         }
         SittingBar(state.progress, Modifier.padding(horizontal = 20.dp))
         // At the start, why there are more answers than cards, as well as at the first card back (#1863). The first
-        // card ever says how to answer it here instead, one line at a time, as two pushed the card sideways at 2.0.
+        // card ever says how to answer it here instead. One line at a time, as two pushed the card sideways at 2.0: the
+        // steps line first, the coming-due line on the card after it ([AppViewModel]).
         val hint = if (state.comesBackHint) "New words come back once more before they're done for today."
         else if (state.reviewIntro) if (revealed) REVIEW_INTRO_BACK else REVIEW_INTRO_FRONT
-        else listOfNotNull(state.comingDue, StudySession.STEPS_LINE.takeIf { state.stepsAhead }).joinToString(" ").ifEmpty { null }
+        else StudySession.STEPS_LINE.takeIf { state.stepsAhead } ?: state.comingDue
         if (hint != null) {
             Text(
                 hint,

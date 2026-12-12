@@ -1305,11 +1305,11 @@ private fun WordsSection(words: List<WordDay>, waiting: String?, afterWarmUps: S
 
 /**
  * Home's legend under the words totals (#1854), from mastery's thresholds ([ca.danielpower.jstudy.core.MasteryRules]): a word is seen once
- * started, known at 40 (a stability of 7 days, where its furigana starts to hide) and mastered at 70 (30 days, where
+ * started (by a story, or for a level or import's word, its first answer), known at 40 (a stability of 7 days, where its furigana starts to hide) and mastered at 70 (30 days, where
  * it's gone). At 90% target retention the stability is how long you'd likely remember it.
  */
 internal val WORD_STAGES = listOf(
-    "Seen" to "met in a story.",
+    "Seen" to "met in a story or a review.",
     "Known" to "you'd remember it for a week; its furigana starts to fade.",
     "Mastered" to "for a month; its furigana is gone.",
 )
