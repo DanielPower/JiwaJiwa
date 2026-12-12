@@ -67,7 +67,10 @@ data class Pace(
      * cards has them, but the lines that say what waits name them apart ([overLimit], #1826).
      */
     val reviewsOverLimit: Int = 0,
-    /** About how many minutes the [reviewsOverLimit] take at your pace ([SittingPace.minutes]), for [pastLimitLabel]. */
+    /**
+     * About how many minutes the sitting that takes the [reviewsOverLimit] takes at your pace ([SittingPace.minutes]): the
+     * learning cards it asks too ([pastLimitCards]), for [pastLimitLabel].
+     */
     val overLimitMinutes: Int = 1,
 ) {
     /** The cards a review sitting takes now, as the finish page's Review button names them ([reviewCards], #1681). */
@@ -169,8 +172,18 @@ data class Pace(
      * asked those first ([StudyAhead.pastLimitDay] lifts the limit for the day instead). Null with any due inside the
      * limit, or none past it.
      */
-    val pastLimitLabel: String? get() =
-        if (reviewsDue == 0 && reviewsOverLimit > 0) "$KEEP_REVIEWING · $reviewsOverLimit past today's limit · ${aboutMinutes(overLimitMinutes)}" else null
+    val pastLimitLabel: String? get() = when {
+        reviewsDue > 0 || reviewsOverLimit == 0 -> null
+        reviewsLeft == 0 -> "$KEEP_REVIEWING · $reviewsOverLimit past today's limit · ${aboutMinutes(overLimitMinutes)}"
+        else -> "$KEEP_REVIEWING · ${cardCount(pastLimitCards)}, $reviewsOverLimit past today's limit · ${aboutMinutes(overLimitMinutes)}"
+    }
+
+    /**
+     * The cards the sitting that takes the reviews past today's limit asks ([pastLimitLabel], #1942): those, and today's
+     * learning cards still to come back ([reviewsLeft]), which any sitting takes. Home had offered "15 past today's limit"
+     * and the Review tab "6 cards", and the link opened 21.
+     */
+    val pastLimitCards get() = reviewsLeft + reviewsOverLimit
 
     /**
      * The optional way on once today's share is done, chosen here for every screen (#1926): the reviews past today's limit

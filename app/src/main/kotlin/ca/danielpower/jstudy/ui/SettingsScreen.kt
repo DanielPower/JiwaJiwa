@@ -157,7 +157,7 @@ fun SettingsScreen(
                 update { s.copy(reviewCap = (s.reviewCap + d * 50).coerceIn(50, 2000)) }
             }
             Text(
-                "Reviews past this wait for the next day, oldest first.",
+                "Reviews past this wait for the next day, oldest first, unless you choose to keep reviewing.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
