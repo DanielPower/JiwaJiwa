@@ -143,6 +143,9 @@ sealed interface NextUp<out T> {
  */
 data class KanaFirst<out T>(val welcomeBack: Boolean, val then: NextUp<T>?, val reviews: Int = 0)
 
+/** The chapter the day's stop is checked before ([Suggest.stopBefore]), and the stop. */
+data class StopBefore<out T>(val chapter: Candidate<T>, val stop: DayStop)
+
 object Suggest {
     /**
      * Reviews first once a chapter is read today ([Pace.reviewsLead]), then the chapter you're
@@ -168,10 +171,10 @@ object Suggest {
         waiting: T? = null,
         alongside: Candidate<T>? = null,
     ): NextUp<T> {
-        // With only an easy read open, the day's time stops before it as before any chapter (#1905), so it's tomorrow's.
-        val here = current ?: nothingNew?.takeIf { pace.today(0, due = due).reason == StopReason.REVIEWS }
-        // The day's stop, as the end page reads it ([Pace.today], #1529).
-        val stop = here?.let { pace.today(it.newWords, due = due) }
+        // The day's stop, as the end page reads it ([Pace.today], #1529), before the chapter [stopBefore] picks.
+        val subject = stopBefore(pace, due, current, nothingNew)
+        val here = subject?.chapter
+        val stop = subject?.stop
         val fits = here?.takeIf { stop?.homeLead == StopLead.NEXT }
         val back = daysAway >= AWAY_DAYS
         // Past the day's time a kana sitting goes on to no cards: they'd end at once (#1412).
@@ -211,6 +214,17 @@ object Suggest {
         // Back with nothing to read, the reviews are all there is: they lead, welcomed back, as before (#1721).
         if (due > 0) return NextUp.Review(due, backlog = back, orRead = null, welcomeBack = back, afterKana = afterTime)
         return if (waiting != null) NextUp.Waiting(waiting) else NextUp.AllRead
+    }
+
+    /**
+     * The chapter the day's stop is checked before, and that stop ([Pace.today]): the chapter you're on ([current]), else,
+     * with only an easy read open ([nothingNew]), that read once the day's time is used, as the time stops before any
+     * chapter (#1905), so it's tomorrow's. Home ([next]), the finish page's Next and the stop's record all read it, so
+     * none of them checks only [current] and misses a stop Home shows (#1928). Null with neither.
+     */
+    fun <T> stopBefore(pace: Pace, due: Int, current: Candidate<T>?, nothingNew: Candidate<T>?): StopBefore<T>? {
+        val here = current ?: nothingNew?.takeIf { pace.today(0, due = due).reason == StopReason.REVIEWS } ?: return null
+        return StopBefore(here, pace.today(here.newWords, due = due))
     }
 
     /**

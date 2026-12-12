@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -419,6 +420,25 @@ class DayStopTest {
         assertEquals(NextUp.Read(faces, ReadKind.NOTHING_NEW, 0, afterKana = 0), Suggest.next(short, 0, null, faces, anyRead = true))
         assertIs<NextUp.Read<String>>(Suggest.next(short, 0, faces, null, anyRead = true))
         assertIs<NextUp.Read<String>>(Suggest.next(day45.copy(readToday = false), 0, faces, null, anyRead = true))
+    }
+
+    @Test
+    fun `the day's stop is checked before the easy read when it's all that's open, for every surface (#1928)`() {
+        val day45 = Pace(0, 20, 0, 20, minutesToday = 21.3, readToday = true)
+        val faces = Candidate("Miho's Manga 16", newWords = 0, teachesGrammar = false)
+        val next = Candidate("Miho's Manga 17", newWords = 3, teachesGrammar = false)
+        // The finish page's Next and the stop's record read this, as Home does: with only an easy read open, it's the subject.
+        val only = assertNotNull(Suggest.stopBefore(day45, 0, null, faces))
+        assertEquals(faces, only.chapter)
+        assertTrue(only.stop.stopped && only.stop.keep)
+        assertEquals(only.chapter, assertIs<NextUp.Done<String>>(Suggest.next(day45, 0, null, faces, anyRead = true)).tomorrow)
+        // The chapter you're on comes first, an easy read beside it or not.
+        assertEquals(next, Suggest.stopBefore(day45, 0, next, faces)?.chapter)
+        assertEquals(day45.today(3), Suggest.stopBefore(day45, 0, next, faces)?.stop)
+        // Short of the day's time an easy read alone is never stopped before: the words' limit doesn't hold it back.
+        val short = day45.copy(minutesToday = 19.9, newToday = 25)
+        assertNull(Suggest.stopBefore(short, 0, null, faces))
+        assertNull(Suggest.stopBefore<String>(day45, 0, null, null))
     }
 
     @Test
