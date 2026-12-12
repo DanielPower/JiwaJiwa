@@ -478,7 +478,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         ?: nextContent(d.next, d, vm).naming(d.branch, d.branchGenre) { vm.openStory(it) }
     val kana = kanaLeading(d)
     val base = if (kana == null) story else {
-        val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone, Suggest.welcomeBackLine(d.pace, d.reviewsLater))
+        val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone, Suggest.welcomeBackLine(d.pace))
         NextContent(
             card.tag,
             // Ochre, the colour of what you're still learning, like the learning count.
@@ -839,7 +839,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 )
             }
             // Back after a break, the chapter still comes first, and the reviews that waited after it (#1721).
-            if (next.welcomeBack) content.welcomedBack(Suggest.welcomeBackLine(d.pace, d.reviewsLater)) else content
+            if (next.welcomeBack) content.welcomedBack(Suggest.welcomeBackLine(d.pace)) else content
         }
         is NextUp.Review -> if (next.backlog) {
             NextContent(

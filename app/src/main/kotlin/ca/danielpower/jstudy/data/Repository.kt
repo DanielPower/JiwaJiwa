@@ -404,7 +404,8 @@ class Repository internal constructor(
         val settings = settings()
         val clock = clock(settings)
         val today = clock.dayOf(now)
-        val due = queue(settings, clock, now).total
+        val queue = queue(settings, clock, now)
+        val due = queue.total
         val sitting = sittingPace(now)
         val steps = cardSteps(now)
         // The pile ([Pace.pile]) is timed as it was before the sitting's count took in learning cards due later today
@@ -447,6 +448,8 @@ class Repository internal constructor(
             reviewedSinceRead = lastRead != null && answers.any { it.at > lastRead },
             // Learning cards due past the next few minutes: Good for today says they come back later today (#1717).
             aheadLater = comingDue(now).later,
+            // Reviews past today's limit, named apart where a line says what waits (#1826).
+            reviewsOverLimit = queue.later,
         )
     }
 
@@ -1527,7 +1530,7 @@ class Repository internal constructor(
             recent = recent,
             kanaSoFar = earlyKana?.met?.size ?: 0,
             recentKana = earlyKana?.let { k -> k.metSince(Recent.from(k.met.mapNotNull { k.progress[it]?.introducedDay }, today, RECENT_DAYS)) }.orEmpty(),
-            reviewsLater = queue(settings, clock(settings), now).later,
+            reviewsLater = pace.reviewsOverLimit,
             readAgain = if (next is NextUp.AllRead) readAgain(now) else null,
             kana = kanaCounts(now),
             sittingPace = sittingPace(now),

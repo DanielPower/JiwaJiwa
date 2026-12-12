@@ -597,8 +597,8 @@ class HomeTest {
         val long = fits.copy(reviewsDue = 207, dueMinutes = 50.0)
         assertEquals("About 207 reviews come after, spread over the next few days.", Suggest.welcomeBackLine(long))
         assertEquals("About 60 reviews come after, spread over the next few days.", Suggest.welcomeBackLine(fits.copy(minutesToday = 6.0)))
-        // So are they with more waiting past today's review limit.
-        assertEquals("About 60 reviews come after, spread over the next few days.", Suggest.welcomeBackLine(fits, later = 12))
+        // More waiting past today's review limit are named apart (#1826, OverLimitTest).
+        assertEquals("About 60 reviews come after, and 12 more in the next few days.", Suggest.welcomeBackLine(fits.copy(reviewsOverLimit = 12)))
         // With the day's guide off nothing keeps for another day.
         assertEquals("About 207 reviews come after, later today.", Suggest.welcomeBackLine(long.copy(dayMinutes = 0)))
     }

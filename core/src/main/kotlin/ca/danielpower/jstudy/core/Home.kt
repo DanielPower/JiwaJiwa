@@ -330,15 +330,21 @@ object Suggest {
     /**
      * The line under the welcome-back chapter (#1721), or under the kana leading it: the reviews that waited come after
      * it, counted as every screen counts a sitting ([Pace.sittingCards]); "about", as reading the chapter first counts
-     * some of them as reviewed and starts new ones. They're "spread over the next few days" only when they really are
-     * (#1763): [later] more wait past today's review limit, or they'd take longer than the day's time left
-     * ([Pace.reviewsOutlastDay]). No number of days, which turns on how many you answer and miss. Null with none due.
+     * some of them as reviewed and starts new ones. They're "spread over the next few days" only when they'd take longer
+     * than the day's time left ([Pace.reviewsOutlastDay], #1763). No number of days, which turns on how many you answer
+     * and miss. Reviews past today's review limit ([Pace.reviewsOverLimit]), which no sitting today takes, are named
+     * apart, "and 45 more in the next few days" (#1826): the count alone left them out. Null with none due.
      */
-    fun welcomeBackLine(pace: Pace, later: Int = 0): String? {
+    fun welcomeBackLine(pace: Pace): String? {
         val cards = pace.sittingCards
         if (cards <= 0) return null
         val reviews = if (cards == 1) "1 review comes" else "About $cards reviews come"
-        val whenDone = if (later > 0 || pace.reviewsOutlastDay) "spread over the next few days" else "later today"
+        val over = pace.reviewsOverLimit
+        val whenDone = when {
+            over > 0 -> "and $over more in the next few days"
+            pace.reviewsOutlastDay -> "spread over the next few days"
+            else -> "later today"
+        }
         return "$reviews after, $whenDone."
     }
 

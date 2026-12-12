@@ -62,6 +62,11 @@ data class Pace(
     val reviewedSinceRead: Boolean = false,
     /** Of the [reviewsAhead], those due past the next few minutes, later today ([StudySession.ComingDue.later], #1717). */
     val aheadLater: Int = 0,
+    /**
+     * Reviews due past today's review limit ([StudySettings.reviewCap]). No sitting today takes them, so no count of
+     * cards has them, but the lines that say what waits name them apart ([overLimit], #1826).
+     */
+    val reviewsOverLimit: Int = 0,
 ) {
     /** The cards a review sitting takes now, as the finish page's Review button names them ([reviewCards], #1681). */
     val reviewsLabel get() = reviewCards(reviewsDue, reviewsAhead)
@@ -160,12 +165,24 @@ data class Pace(
         val why = if (reason == StopReason.NEW_WORDS) endLine(reason, adding)!!.substringBefore(". ").removeSuffix(".") + "." else "You've done a full day's study."
         val left = reviewsLeft
         return when {
+            left == 0 && reviewsOverLimit > 0 -> "$why ${overLimitKept()}."
             left == 0 -> why
-            !answered -> "$why ${cards(left)} ${if (left == 1) "keeps" else "keep"} for tomorrow."
-            left == 1 -> "$why The last card keeps for tomorrow."
-            else -> "$why The other $left cards keep for tomorrow."
+            !answered -> "$why ${cards(left)} ${if (left == 1) "keeps" else "keep"} for tomorrow${overLimit()}."
+            left == 1 -> "$why The last card keeps for tomorrow${overLimit()}."
+            else -> "$why The other $left cards keep for tomorrow${overLimit()}."
         }
     }
+
+    /**
+     * ", and 24 more past today's limit": the reviews past today's review limit, after a count of cards that leaves them
+     * out (#1826). Keep reviewing still says 85, as a sitting takes no more, so the line says why there are more; the
+     * old reviews card's "45 more after that" was the only place a returning learner heard of them. Empty with none.
+     */
+    private fun overLimit(): String = if (reviewsOverLimit > 0) ", and $reviewsOverLimit more past today's limit" else ""
+
+    /** With nothing left of today's share, the reviews past its limit alone: "24 reviews past today's limit keep for tomorrow". */
+    private fun overLimitKept() =
+        "${if (reviewsOverLimit == 1) "1 review" else "$reviewsOverLimit reviews"} past today's limit ${if (reviewsOverLimit == 1) "keeps" else "keep"} for tomorrow"
 
     /**
      * What Good for today says of the [reviewsLeft] (#1717), null with none: past the day's time they keep for tomorrow,
@@ -175,9 +192,10 @@ data class Pace(
     val leftLine: String? get() {
         val left = reviewsLeft
         return when {
+            left == 0 && reviewsOverLimit > 0 -> overLimitKept()
             left == 0 -> null
-            sittingEnds -> "${cards(left)} ${if (left == 1) "keeps" else "keep"} for tomorrow"
-            else -> "${cards(left)} ${if (left == 1) "comes" else "come"} back ${StudySession.ComingDue(left - aheadLater, aheadLater).whenBack}"
+            sittingEnds -> "${cards(left)} ${if (left == 1) "keeps" else "keep"} for tomorrow${overLimit()}"
+            else -> "${cards(left)} ${if (left == 1) "comes" else "come"} back ${StudySession.ComingDue(left - aheadLater, aheadLater).whenBack}${overLimit()}"
         }
     }
 
