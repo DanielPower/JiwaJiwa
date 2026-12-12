@@ -406,6 +406,19 @@ class ReadingTest {
     }
 
     @Test
+    fun `a file's pages are found without parsing the rest and read back as a whole parse reads them`() {
+        val tricky = listOf(ReadingWord("\"[{", "\"[{", "\"[{", WordKind.PUNCTUATION, null, emptyList(), listOf(Ruby("\"[{", null))))
+        val narration = listOf(ReadingWord("春", "春", "はる", WordKind.WORD, 1, emptyList(), listOf(Ruby("春", "はる"))))
+        val pages = mapOf("a/one" to listOf(narration, tricky), "a/\"two\"" to listOf(tricky), "a/three" to listOf(narration))
+        val json = StoryText.write(pages).values.single()
+        val lazy = StoryText.Pages(json)
+        assertEquals(pages.keys, lazy.ids)
+        val whole = StoryText.parse(json)
+        for (id in pages.keys) assertEquals(whole.getValue(id), lazy[id])
+        assertNull(lazy["a/four"])
+    }
+
+    @Test
     fun `a word's own sense and gloss read back as written`() {
         val words = listOf(ReadingWord("もう", "もう", "もう", WordKind.WORD, 1012480, emptyList(), listOf(Ruby("もう", null)), sense = 2, gloss = "more"))
         assertEquals(listOf(words), StoryText.parse(StoryText.write(mapOf("a/b" to listOf(words))).values.single()).getValue("a/b"))

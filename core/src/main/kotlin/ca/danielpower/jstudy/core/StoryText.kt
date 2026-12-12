@@ -70,9 +70,82 @@ object StoryText {
 
     /** The pages in one file [write] wrote, by id. */
     fun parse(json: String): Map<String, List<List<ReadingWord>>> =
-        Json.parseToJsonElement(json).jsonObject.mapValues { (_, paragraphs) ->
-            paragraphs.jsonArray.map { p -> p.jsonArray.map { word(it.jsonObject) } }
+        Json.parseToJsonElement(json).jsonObject.mapValues { (_, paragraphs) -> paragraphs(paragraphs) }
+
+    private fun paragraphs(page: JsonElement): List<List<ReadingWord>> = page.jsonArray.map { p -> p.jsonArray.map { word(it.jsonObject) } }
+
+    /**
+     * The pages in one file [write] wrote, each parsed only when it's first asked for. A screen often wants a few
+     * pages of a big file: the Read tab's previews are about 90 of [firstLines]' 1,300, and a chapter is one of its
+     * story's. Parsing all of `_first.json` was half the Read tab's work, and grew with every chapter added (#1913).
+     */
+    class Pages(private val json: String) {
+        private val spans = index(json)
+        private val parsed = HashMap<String, List<List<ReadingWord>>>()
+
+        /** Page [id]'s paragraphs, or null when the file hasn't it. */
+        operator fun get(id: String): List<List<ReadingWord>>? {
+            val span = spans[id] ?: return null
+            synchronized(parsed) { parsed[id]?.let { return it } }
+            val pages = paragraphs(Json.parseToJsonElement(json.substring(span.first, span.last + 1)))
+            return synchronized(parsed) { parsed.getOrPut(id) { pages } }
         }
+
+        /** The ids the file has, in its order. */
+        val ids: Set<String> get() = spans.keys
+    }
+
+    /**
+     * Where each page of a file [write] wrote starts and ends in [json], by id, found without parsing the pages: the
+     * file's top-level object is scanned for its keys, each value skipped by its brackets, outside strings.
+     */
+    fun index(json: String): Map<String, IntRange> {
+        val spans = LinkedHashMap<String, IntRange>()
+        var i = space(json, json.indexOf('{') + 1)
+        while (i < json.length && json[i] != '}') {
+            val keyEnd = stringEnd(json, i)
+            val key = Json.parseToJsonElement(json.substring(i, keyEnd)).jsonPrimitive.content
+            i = space(json, keyEnd)
+            require(json[i] == ':') { "expected : at $i" }
+            val start = space(json, i + 1)
+            val end = valueEnd(json, start)
+            spans[key] = start until end
+            i = space(json, end)
+            if (i < json.length && json[i] == ',') i = space(json, i + 1)
+        }
+        return spans
+    }
+
+    private fun space(s: String, from: Int): Int {
+        var i = from
+        while (i < s.length && s[i].isWhitespace()) i++
+        return i
+    }
+
+    // Just past the string starting at [from] (its opening quote), skipping escaped quotes.
+    private fun stringEnd(s: String, from: Int): Int {
+        require(s[from] == '"') { "expected a string at $from" }
+        var i = from + 1
+        while (true) {
+            val c = s[i]
+            if (c == '\\') i += 2 else if (c == '"') return i + 1 else i++
+        }
+    }
+
+    // Just past the array or object starting at [from].
+    private fun valueEnd(s: String, from: Int): Int {
+        require(s[from] == '[' || s[from] == '{') { "expected a page at $from" }
+        var depth = 0
+        var i = from
+        while (true) {
+            when (s[i]) {
+                '"' -> { i = stringEnd(s, i); continue }
+                '[', '{' -> depth++
+                ']', '}' -> if (--depth == 0) return i + 1
+            }
+            i++
+        }
+    }
 
     private val compact = Json { prettyPrint = false }
 
