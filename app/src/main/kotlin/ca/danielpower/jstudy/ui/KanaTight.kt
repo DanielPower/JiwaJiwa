@@ -38,7 +38,7 @@ private fun isKanaLetter(c: Char?): Boolean = c != null && (c in 'ぁ'..'ゖ' ||
 internal fun aloneSpacing(text: String, i: Int): androidx.compose.ui.unit.TextUnit? {
     val c = text[i]
     if (c in SMALL && !isKanaLetter(text.getOrNull(i - 1)) && !isKanaLetter(text.getOrNull(i + 1))) return ALONE_PULL
-    if ((c == ' ' || c == ' ') && text.getOrNull(i + 1)?.let { it in SMALL } == true && !isKanaLetter(text.getOrNull(i + 2))) return ALONE_SPACE_PULL
+    if ((c == ' ' || c == '\u00a0') && text.getOrNull(i + 1)?.let { it in SMALL } == true && !isKanaLetter(text.getOrNull(i + 2))) return ALONE_SPACE_PULL
     return null
 }
 
@@ -50,6 +50,6 @@ internal fun keepSmallKana(text: String): String {
     if (text.none { it in SMALL }) return text
     val small = "[$SMALL]"
     return text
-        .replace(Regex("(?<=[A-Za-z]) (?=$small)"), " ")
-        .replace(Regex("(?<=$small) (?=$small)"), " ")
+        .replace(Regex("(?<=[A-Za-z]) (?=$small)"), "\u00a0")
+        .replace(Regex("(?<=$small) (?=$small)"), "\u00a0")
 }
