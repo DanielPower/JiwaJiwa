@@ -19,7 +19,6 @@ import ca.danielpower.jstudy.ui.AppViewModel
 import ca.danielpower.jstudy.ui.JStudyTheme
 import ca.danielpower.jstudy.ui.LocalShowLevels
 import ca.danielpower.jstudy.ui.Screen
-import ca.danielpower.jstudy.ui.SetupPage
 import ca.danielpower.jstudy.ui.isDark
 
 class MainActivity : ComponentActivity() {
@@ -41,7 +40,7 @@ class MainActivity : ComponentActivity() {
             }
             JStudyTheme(theme) {
                 val screen by vm.screen.collectAsStateWithLifecycle()
-                val firstPage = (screen as? Screen.Setup)?.page == SetupPage.WELCOME
+                val firstPage = (screen as? Screen.Setup)?.let { it.page == it.pages.first() } == true
                 BackHandler(enabled = screen !is Screen.Home && screen !is Screen.Loading && !firstPage) { vm.back() }
                 val showLevels by vm.showLevels.collectAsStateWithLifecycle()
                 CompositionLocalProvider(LocalShowLevels provides showLevels) { App(vm, screen) }

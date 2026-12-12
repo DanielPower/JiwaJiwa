@@ -19,23 +19,28 @@ class SetupStepTest {
 
     @Test
     fun `every numbered step says the total for the pages this learner will see`() {
-        assertEquals(listOf(null, "Step 1 of 2", "Step 2 of 2"), labels(KanaKnown.HIRAGANA))
-        assertEquals(listOf(null, "Step 1 of 2", "Step 2 of 2"), labels(KanaKnown.NONE))
-        assertEquals(listOf(null, "Step 1", "Step 2 of 4", "Step 3 of 4", "Step 4 of 4"), labels(KanaKnown.BOTH, 5))
-        assertEquals(
-            listOf(null, "Step 1", "Step 2 of 5", "Step 3 of 5", "Step 4 of 5", "Step 5 of 5"),
-            labels(KanaKnown.BOTH, 3, setOf(3, 2, 1)),
-        )
+        // Hiragana only and Neither: the welcome and kana page is the whole of setup, so it has no number (#1862).
+        assertEquals(listOf<String?>(null), labels(KanaKnown.HIRAGANA))
+        assertEquals(listOf<String?>(null), labels(KanaKnown.NONE))
+        assertEquals(listOf(null, "Step 2 of 3", "Step 3 of 3"), labels(KanaKnown.BOTH, 5))
+        assertEquals(listOf(null, "Step 2 of 4", "Step 3 of 4", "Step 4 of 4"), labels(KanaKnown.BOTH, 3, setOf(3, 2, 1)))
     }
 
     @Test
-    fun `the kana page names no total until an answer fixes it`() {
+    fun `the first page has no number, as its answer decides the pages after it`() {
         val setup = Screen.Setup(levelCounts = emptyMap(), reminderMinute = null, page = SetupPage.KANA)
-        assertEquals("Step 1", setup.stepLabel)
-        assertEquals("Step 1", setup.copy(kana = KanaKnown.BOTH).stepLabel)
-        // Neither and Hiragana only always have two pages, so the total is known (#1860); Both's changes with the level.
-        assertEquals("Step 1 of 2", setup.copy(kana = KanaKnown.NONE).stepLabel)
-        assertEquals("Step 1 of 2", setup.copy(kana = KanaKnown.HIRAGANA).stepLabel)
+        assertEquals(null, setup.stepLabel)
+        assertEquals(null, setup.copy(kana = KanaKnown.BOTH).stepLabel)
+        assertEquals(null, setup.copy(kana = KanaKnown.NONE).stepLabel)
+    }
+
+    @Test
+    fun `a beginner's setup is one page, with no welcome or reminder page of its own`() {
+        val setup = Screen.Setup(levelCounts = emptyMap(), reminderMinute = null)
+        assertEquals(SetupPage.KANA, setup.page)
+        assertEquals(listOf(SetupPage.KANA), setup.copy(kana = KanaKnown.NONE).pages)
+        assertEquals(listOf(SetupPage.KANA), setup.copy(kana = KanaKnown.HIRAGANA).pages)
+        assertEquals(listOf(SetupPage.KANA, SetupPage.LEVEL, SetupPage.DIRECTION), setup.copy(kana = KanaKnown.BOTH).pages)
     }
 
     @Test
@@ -44,18 +49,18 @@ class SetupStepTest {
             levelCounts = emptyMap(), kana = KanaKnown.BOTH, readLevel = 5, reminderMinute = null,
             genres = listOf(Genre("food", "Food")), libraryLevels = setOf(3, 2, 1), page = SetupPage.LEVEL,
         )
-        assertEquals("Step 2 of 4", setup.stepLabel)
-        assertEquals("Step 2 of 5", setup.copy(readLevel = 3).stepLabel)
+        assertEquals("Step 2 of 3", setup.stepLabel)
+        assertEquals("Step 2 of 4", setup.copy(readLevel = 3).stepLabel)
     }
 
     @Test
-    fun `a level that opens the library adds what you like to read before the reminder`() {
+    fun `a level that opens the library adds what you like to read as the last page`() {
         val setup = Screen.Setup(
             levelCounts = emptyMap(), kana = KanaKnown.BOTH, readLevel = 3, reminderMinute = null,
             genres = listOf(Genre("food", "Food")), libraryLevels = setOf(3, 2, 1),
         )
-        assertEquals(listOf(SetupPage.WELCOME, SetupPage.KANA, SetupPage.LEVEL, SetupPage.DIRECTION, SetupPage.GENRES, SetupPage.REMINDER), setup.pages)
-        assertEquals("Step 4 of 5", setup.copy(page = SetupPage.GENRES).stepLabel)
+        assertEquals(listOf(SetupPage.KANA, SetupPage.LEVEL, SetupPage.DIRECTION, SetupPage.GENRES), setup.pages)
+        assertEquals("Step 4 of 4", setup.copy(page = SetupPage.GENRES).stepLabel)
         // Nothing ticked never holds Next: the page is optional.
         assertTrue(setup.copy(page = SetupPage.GENRES).canGoOn)
         // A beginner's level, none, or kana still to learn: the library's door asks later.
@@ -72,6 +77,6 @@ class SetupStepTest {
         assertEquals(null, setup.kana)
         assertFalse(setup.canGoOn)
         assertTrue(setup.copy(kana = KanaKnown.NONE).canGoOn)
-        assertTrue(setup.copy(page = SetupPage.WELCOME).canGoOn)
+        assertTrue(setup.copy(page = SetupPage.LEVEL).canGoOn)
     }
 }

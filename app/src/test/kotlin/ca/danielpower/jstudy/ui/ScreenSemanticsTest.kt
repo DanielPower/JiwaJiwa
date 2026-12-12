@@ -234,9 +234,8 @@ class ScreenSemanticsTest {
             await<Screen.Setup> { it.page == page }
             assertNoUnlabelledTaps("Setup, $page")
             // The step and its total are one text, so TalkBack says them once (#841).
-            val counted = pages.filter { it != SetupPage.WELCOME }
             val said = nodes().map { it.said() }.filter { it.startsWith("Step ") }
-            val want = if (page == SetupPage.WELCOME) emptyList() else listOf(if (page == SetupPage.KANA && ((vm.screen.value as Screen.Setup).kana.let { it == null || it == KanaKnown.BOTH })) "Step 1" else "Step ${counted.indexOf(page) + 1} of ${counted.size}")
+            val want = if (page == SetupPage.KANA) emptyList() else listOf("Step ${pages.indexOf(page) + 1} of ${pages.size}")
             assertEquals("Setup, $page: step", want, said)
             val choices = nodes().filter { SemanticsProperties.Selected in it.config }
             if (page in listOf(SetupPage.KANA, SetupPage.LEVEL, SetupPage.DIRECTION)) {
@@ -248,8 +247,8 @@ class ScreenSemanticsTest {
                 val boxes = nodes().filter { it.config.getOrNull(SemanticsProperties.Role) == Role.Checkbox }
                 assertEquals("Setup, genres", listOf("Food", "Mystery"), boxes.map { it.said().substringBefore(" ") })
                 assertEquals("Setup, genres: ticked", listOf(ToggleableState.Off, ToggleableState.Off), boxes.map { it.config.getOrNull(SemanticsProperties.ToggleableState) })
-                // Optional: the button says Skip, and isn't held.
-                compose.onNodeWithText("Skip").assertIsEnabled()
+                // Optional, and the last page since the reminder moved to its foot (#1862): Start isn't held.
+                compose.onNodeWithText("Start").assertIsEnabled()
             }
         }
         assertEquals(SetupPage.entries, pages)
@@ -259,10 +258,8 @@ class ScreenSemanticsTest {
     fun `each setup page's title takes focus, so Next doesn't keep it on to Start`() {
         launch()
         vm.editSetup { it.copy(kana = KanaKnown.BOTH) }
-        val titles = mapOf(
-            SetupPage.KANA to "Kana", SetupPage.LEVEL to "Your level",
-            SetupPage.DIRECTION to "Reading direction", SetupPage.REMINDER to "Daily reminder",
-        )
+        compose.onNodeWithText("Welcome").assertIsFocused()
+        val titles = mapOf(SetupPage.LEVEL to "Your level", SetupPage.DIRECTION to "Reading direction")
         for ((page, title) in titles) {
             vm.setupNext()
             await<Screen.Setup> { it.page == page }
@@ -333,6 +330,29 @@ class ScreenSemanticsTest {
         compose.onNodeWithText(KanaKnown.NONE.plan!!.line, substring = true).assertIsDisplayed()
     }
 
+    @Test
+    fun `Start takes a learner new to kana straight into Warm-up 1, and closing it is Home`() {
+        launch(extras = true)
+        vm.editSetup { it.copy(kana = KanaKnown.NONE) }
+        compose.onNodeWithText("Start").assertIsEnabled()
+        // The reminder is on the one page, not a page of its own (#1862).
+        compose.onNodeWithText("Daily reminder").assertExists()
+        vm.finishSetup()
+        // The vowels' lesson, as Home's Start here card would have opened.
+        val kana = await<Screen.Kana>()
+        assertTrue("opened on ${kana.step}", kana.step is KanaStep.Lesson)
+        vm.closeKana()
+        await<Screen.Home>()
+    }
+
+    @Test
+    fun `a learner who reads both kana lands on Home after setup`() {
+        launch(extras = true)
+        vm.editSetup { it.copy(kana = KanaKnown.BOTH) }
+        vm.finishSetup()
+        await<Screen.Home>()
+    }
+
     /** Setup with both kana and N5 picked, once it has worked out that N5 opens the shelf's library stories. */
     private fun launchToGenres() {
         launch(shelf = true)
@@ -348,7 +368,9 @@ class ScreenSemanticsTest {
         await<Screen.Setup> { it.page == SetupPage.GENRES }
         compose.onNodeWithText("Mystery").performClick()
         await<Screen.Setup> { it.liked == listOf("mystery") }
-        compose.onNodeWithText("Next").assertIsEnabled()
+        // The last page, so it starts; the reminder is at its foot.
+        compose.onNodeWithText("Start").assertIsEnabled()
+        compose.onNodeWithText("Daily reminder").assertExists()
         vm.finishSetup()
         await<Screen.Home>()
         assertEquals(setOf("mystery"), fixture.repo.likedGenres())

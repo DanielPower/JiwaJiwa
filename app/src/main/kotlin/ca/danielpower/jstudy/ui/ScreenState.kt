@@ -211,7 +211,7 @@ sealed interface Screen {
         val vertical: Boolean = false,
         /** The daily reminder's time, if you chose one. */
         val reminderMinute: Int?,
-        val page: SetupPage = SetupPage.WELCOME,
+        val page: SetupPage = SetupPage.KANA,
         /** The library's genres, for "What do you like to read?"; none until they're read in the background. */
         val genres: List<Genre> = emptyList(),
         /** The reading levels that open the library's door ([Repository.libraryLevels]); none until worked out. */
@@ -224,7 +224,8 @@ sealed interface Screen {
          * only for someone who reads both kana: anyone still learning kana
          * starts from the first story, and vertical text waits until they're done.
          * What you like to read only when your level opens the library already;
-         * anyone else is asked at its door (#684).
+         * anyone else is asked at its door (#684). The welcome is on the first page and the daily
+         * reminder on the last, so neither is a tap of its own (#1862).
          */
         val pages: List<SetupPage> get() = SetupPage.entries.filter {
             when (it) {
@@ -238,20 +239,14 @@ sealed interface Screen {
         val asksGenres: Boolean get() = startLevel in libraryLevels && genres.isNotEmpty()
 
         /**
-         * The counter over each page: "Step 2 of 5". The welcome page is a greeting, so it has
-         * none and the kana page is step 1. Which pages follow depends on the kana answer and the
-         * level, so the kana page says "Step 1" with no total until an answer fixes it ("Step 1 of 2" for
-         * Hiragana only and Neither), as the later pages do (#1403, #1860).
-         * The level can still change the total (the genre page), live, on the page you pick it.
+         * The counter over each page after the first: "Step 2 of 4". The first page is the welcome and the kana
+         * question, so it has none: which pages follow depends on its answer, and Hiragana only and Neither have
+         * no others (#1862). The level can still change the total (the genre page), live, on the page you pick it.
          */
         val stepLabel: String? get() {
-            if (page == SetupPage.WELCOME) return null
-            val counted = pages.filter { it != SetupPage.WELCOME }
-            val step = counted.indexOf(page) + 1
-            if (step == 0) return null
-            // Only an answer that brings the level page (Both) can change the total, so say it unless that's still open (#1860).
-            if (page == SetupPage.KANA && (kana == null || kana == KanaKnown.BOTH)) return "Step 1"
-            return "Step $step of ${counted.size}"
+            val step = pages.indexOf(page) + 1
+            if (step <= 1) return null
+            return "Step $step of ${pages.size}"
         }
 
         /** Whether Next can leave this page: not the kana page until one is picked. */
@@ -546,7 +541,7 @@ data class Reopen(val id: Long, val then: Long? = null)
 
 
 
-enum class SetupPage { WELCOME, KANA, LEVEL, DIRECTION, GENRES, REMINDER }
+enum class SetupPage { KANA, LEVEL, DIRECTION, GENRES }
 
 sealed interface ImportStep {
     data class EnterKey(val error: String? = null) : ImportStep
