@@ -278,7 +278,8 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 EndLink(link.label, Modifier.align(Alignment.CenterHorizontally)) { vm.openStory(link.storyId) }
             }
             TextButton(onClick = vm::readAgain, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Text("Read it again", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                // Quiet, as the links over it are: in ink it outweighed "One more warm-up" and the easy read.
+                Text("Read it again", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (pinned && hasMain) {
