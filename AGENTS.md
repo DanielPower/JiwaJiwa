@@ -197,7 +197,10 @@ Study and scheduling:
   learning steps (nothing new or due remains), so it has one job: "Next card
   in about 5 minutes" (hours past an hour, never 0), a line saying how many
   cards from this sitting come back then and that everything else is done, and
-  one main button, "Done for now" (Home), with the card's Undo at the top
+  one main button, "Done for now" (Home), with "If you leave, it'll be
+  waiting in Review." under it (`waitLeaveLine`), the title counting down
+  over a thin line that fills to the card, so staying is plainly the way to
+  it (#1950), and the card's Undo at the top
   right while the last answer can be taken back (#1295). Under the line it
   has the done screen's tally, as you may leave from there: any kana check
   still to come today and "6 answers today, 83% right" (#1452). It scrolls at
@@ -252,6 +255,11 @@ Study and scheduling:
   has a chapter for today, it says "Done for now", not "Done for today", and its
   main button reads on to that chapter, Study ahead and a quiet Home under it
   (app `chapterOnOffer`, one source for both).
+- The Review tab's "31 cards" is split into New, Learning and Due under it
+  only when more than one kind is there (`CardCount.breakdown`): "31 Due"
+  under "31 cards" said it twice (#1945). Its kana line, "17 learning · 35
+  clear", is in the bar's colours, ochre and pine as the chart's tiles, so
+  it's the bar's legend.
 - Interjections of one kana (あ, え, お, む; core `NotReviewed`, a list
   of JMdict ids, #1116, Lesson Planner), and laughter (ははは, #1211),
   never become cards: they stay
@@ -1491,7 +1499,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   the guide, even after a full day; the day's time when it stopped it and Next fits, even at the
   limit ("A full day's study, every review done."; each sentence on Home's stop cards ends with a full stop, #1764), its reviews card then headed "To end the day"
   (#1663), not "Nearly done", as after reading it's mostly the words just met (#1681). With a kana check still to come, Home's Good for today keeps that reason over its time, "A full day's study." then "A quick kana check at 12:05 PM" (#1698). Read's nudge over a pile of reviews says to catch up only when some were due before today, as Home's card does; else "42 reviews due today · Review them now, or keep reading and come back to them later today." (#1697). An Easy reads card for a one-chapter story is headed by the story's title (#1702). Under Good for today Home offers the next chapter as a quiet link after any easy read,
-  as the end page does (#1661). Nothing is ever
+  as the end page does (#1661). Where it has two or more "or" lines, the one the finish
+  page gives a button leads, a size up (the easy read, else the next chapter, never Keep
+  reviewing), and the others' links aren't bold (`doneOrLead`, #1946). Nothing is ever
   locked by it. The meter reads "5 of about 20 words today" within the guide and "40 new words today" past it, never "40 of 20" (`Pace.todayLine`); once the day's stop has come, by new words or the day's time, it says only what the day gave, "2 new words today" ("No new words today"), with no bar, on the Read tab and the finish page alike, as "2 of about 20" after a full day read as falling short (#1753, `Pace.meterLine`, `DayStop.dayDone`); the Read tab's heading for chapters with nothing new is "Easy reads" and Home's card "Next · Easy read", so neither contradicts "That's 21 new today" above it. An open chapter with nothing new is called "Easy read" everywhere it's labelled: Home, the Read cards, the story page, the end page's links and the reader's empty pane (#1131, JWJ Orchestrator); only a line under a grammar lesson says "no new words".
   Unlocked production cards in reviews fill what's left of the limit. Before the
   day's first chapter, the words the chapter Home leads with will start come first

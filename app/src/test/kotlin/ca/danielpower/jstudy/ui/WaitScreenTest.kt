@@ -20,12 +20,18 @@ class WaitScreenTest {
     @Test
     fun `the wait line counts the cards waiting`() {
         assertEquals(
-            "41 cards from this sitting come back for another look then. If you leave, they'll be waiting in Review. Everything else is done for now.",
+            "41 cards from this sitting come back for another look then. Everything else is done for now.",
             waitLine(41),
         )
         assertEquals(
-            "1 card from this sitting comes back for another look then. If you leave, it'll be waiting in Review. Everything else is done for now.",
+            "1 card from this sitting comes back for another look then. Everything else is done for now.",
             waitLine(1),
         )
+    }
+
+    @Test
+    fun `what leaving does goes under the button that leaves (#1950)`() {
+        assertEquals("If you leave, they'll be waiting in Review.", waitLeaveLine(41))
+        assertEquals("If you leave, it'll be waiting in Review.", waitLeaveLine(1))
     }
 }
