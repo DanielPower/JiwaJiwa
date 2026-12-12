@@ -14,7 +14,7 @@ object ChapterTime {
     /** The emulator's 411 dp wide less PAGE_PADDING_H on each side and the 2 dp spare, as StoryPages takes it. */
     const val WIDTH = 411f - 2 * 24f - 2f
 
-    /** A taller phone's page, which StoryLayoutTest sets pages on beside [PAGE_HEIGHT], and its vertical pages' (#1818). */
+    /** A taller phone's page, which StoryLayoutTest sets pages on beside [PAGE_HEIGHT] and [LARGE_PAGE_HEIGHT]. */
     const val HEIGHT = 640f
 
     /**
