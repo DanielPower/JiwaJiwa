@@ -56,6 +56,10 @@ class ReadCreditFinishTest {
         assertEquals(listOf(LogKind.READ_CREDIT), kinds(101))
         assertTrue(card(101).dueAt > dueBefore)
         assertEquals(listOf(LogKind.READ_CREDIT), kinds(102))
+        // 犬 crossed known with its furigana over it: held for a bare test (#1142); 猫 was read bare.
+        assertTrue(store.progress(102).mastery >= MasteryRules.HIDE_AT)
+        assertTrue(card(102).readingHeld)
+        assertFalse(card(101).readingHeld)
         assertFalse(LogKind.READ_CREDIT in kinds(103))
         assertFalse("no answer given", store.anyAnswer())
         assertEquals(emptyMap<Long, Int>(), store.answersPerDay(0))

@@ -30,6 +30,9 @@ class ReadCreditTest {
 
     private fun credits(card: Card, tapped: Boolean = false, at: Long = now) = reviewer.readCredits(card, at, tapped = tapped)
 
+    private val neko = ReadingWord("猫", "猫", "ねこ", WordKind.WORD, 7, emptyList(), listOf(Ruby("猫", "ねこ")))
+    private val sugoi = ReadingWord("すごい", "すごい", "すごい", WordKind.WORD, 8, emptyList(), listOf(Ruby("すごい", null)))
+
     @Test
     fun `the English to Japanese card unlocks at mastery 70, not 69`() {
         assertEquals(70, MasteryRules.PRODUCTION_AT)
@@ -70,7 +73,7 @@ class ReadCreditTest {
     fun `the credit is a Right with FSRS, logged apart`() {
         val before = card(inDays = 2)
         val progress = WordProgress(7, mastery = 50)
-        val credit = reviewer.readCredit(before, progress, now)
+        val credit = reviewer.readCredit(before, progress, now, aided = false)
         val right = reviewer.answer(before, progress, correct = true, now = now, bare = true)
         assertEquals(right.card, credit.card)
         assertEquals(right.progress, credit.progress)
@@ -87,27 +90,49 @@ class ReadCreditTest {
     @Test
     fun `a read credit alone never lets a held reading go`() {
         val held = card(inDays = 1).copy(readingHeld = true, heldAt = at("2026-10-08T09:00"))
-        val credit = reviewer.readCredit(held, WordProgress(7, mastery = 50), now)
-        assertTrue(credit.card.readingHeld, "the story may have shown its reading")
-        assertEquals(held.heldAt, credit.card.heldAt)
-        assertTrue(credit.card.dueAt > held.dueAt, "it still moves the card on")
+        for (aided in listOf(true, false)) {
+            val credit = reviewer.readCredit(held, WordProgress(7, mastery = 50), now, aided = aided)
+            assertTrue(credit.card.readingHeld, "read with the reading shown: $aided")
+            assertEquals(held.heldAt, credit.card.heldAt)
+            assertTrue(credit.card.dueAt > held.dueAt, "it still moves the card on")
+        }
+        val credit = reviewer.readCredit(held, WordProgress(7, mastery = 50), now, aided = false)
         // A bare answer still frees it.
         assertFalse(reviewer.answer(credit.card, credit.progress, correct = true, now = now + 86_400_000L, bare = true).card.readingHeld)
     }
 
     @Test
-    fun `a read credit that takes a word across known doesn't hold its reading`() {
+    fun `a read credit across known without the reading shown holds nothing`() {
         val before = card(inDays = 0, mastery = 30)
-        val credit = reviewer.readCredit(before, WordProgress(7, mastery = 30), now)
+        val credit = reviewer.readCredit(before, WordProgress(7, mastery = 30), now, aided = false)
         assertTrue(credit.progress.mastery >= MasteryRules.HIDE_AT, "${credit.progress.mastery}")
-        assertFalse(credit.card.readingHeld, "reading alone never sets a hold")
+        assertFalse(credit.card.readingHeld, "read bare, as a bare Right")
         assertNull(credit.card.heldAt)
+    }
+
+    @Test
+    fun `a read credit across known with the reading shown holds it for a bare test`() {
+        val before = card(inDays = 0, mastery = 30)
+        val credit = reviewer.readCredit(before, WordProgress(7, mastery = 30), now, aided = true)
+        assertTrue(credit.progress.mastery >= MasteryRules.HIDE_AT, "${credit.progress.mastery}")
+        assertTrue(credit.card.readingHeld, "a Right with the reading shown waits for a bare test (#1142)")
+        assertEquals(now, credit.card.heldAt)
+        assertTrue(credit.card.dueAt <= clock.startOf(today + Reviewer.HOLD_TEST_DAYS), "its bare test comes soon")
+        assertEquals(LogKind.READ_CREDIT, credit.log.kind)
+        // Below known, a story shows the reading: that read is aided.
+        val readings = ReadingsMet(emptySet(), mapOf(7L to listOf(Ruby("猫", "ねこ"))))
+        assertEquals(setOf(7L), Furigana.aided(listOf(neko)) { Furigana.shows(it, 30, false, readings) })
+        // Once its furigana has faded it isn't, and one use with furigana is enough to be.
+        assertEquals(emptySet(), Furigana.aided(listOf(neko)) { Furigana.shows(it, 50, false, readings) })
+        assertEquals(setOf(7L), Furigana.aided(listOf(neko, neko.copy(surface = "猫"))) { w -> w !== neko || Furigana.shows(w, 50, false, readings) })
+        // A word written in kana has nothing over kanji.
+        assertEquals(emptySet(), Furigana.aided(listOf(sugoi)) { Furigana.shows(it, 10, false, ReadingsMet()) })
     }
 
     @Test
     fun `at most once a card a day`() {
         val before = card(inDays = 1)
-        val credit = reviewer.readCredit(before, WordProgress(7, mastery = 50), now)
+        val credit = reviewer.readCredit(before, WordProgress(7, mastery = 50), now, aided = false)
         assertFalse(credits(credit.card.copy(dueAt = before.dueAt), at = now + 60_000), "read again the same day")
         assertFalse(credits(before.copy(lastReviewAt = at("2026-10-10T09:00"))), "answered earlier today")
         assertTrue(credits(before.copy(lastReviewAt = at("2026-10-10T03:59"))), "answered before the rollover")
@@ -124,7 +149,7 @@ class ReadCreditTest {
 
     @Test
     fun `the credit's log kind is kept apart from answers`() {
-        val credit = reviewer.readCredit(card(inDays = 1), WordProgress(7, mastery = 50), now)
+        val credit = reviewer.readCredit(card(inDays = 1), WordProgress(7, mastery = 50), now, aided = false)
         assertNotEquals(LogKind.ANSWER, credit.log.kind)
         assertFalse(credit.log.kind.isAnswer)
         assertEquals(listOf(LogKind.ANSWER), LogKind.entries.filter { it.isAnswer })

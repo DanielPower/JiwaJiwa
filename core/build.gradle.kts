@@ -124,4 +124,5 @@ tasks.register<JavaExec>("replaySim") {
     classpath = sourceSets["test"].runtimeClasspath
     mainClass.set("ca.danielpower.jstudy.core.ReplaySimKt")
     args(file("src/test/resources/replay1820"), layout.buildDirectory.dir("replay1820").get().asFile, findProperty("runs")?.toString() ?: "new")
+    findProperty("storyRead")?.let { systemProperty("storyRead", it.toString()) }
 }

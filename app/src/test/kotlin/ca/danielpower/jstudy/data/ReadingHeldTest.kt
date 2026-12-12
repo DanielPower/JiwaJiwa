@@ -65,7 +65,7 @@ class ReadingHeldTest {
     }
 
     @Test
-    fun `a learner who only reads loses the reading at known`() {
+    fun `a learner who only reads loses the reading at known, after the backstop`() {
         var at = now
         repo.finishChapter(fixture.saved("alpha/one"), at, emptySet(), emptySet())
         var reads = 0
@@ -75,6 +75,11 @@ class ReadingHeldTest {
             repo.finishChapter(fixture.saved("alpha/one"), at, emptySet(), emptySet())
             assertTrue("still under known after $reads reads", ++reads < 30)
         }
+        // Read on its due day with its furigana over it, the word crossed known by a read credited as a review, which
+        // holds its reading for a bare test as any Right with the reading shown does (#1142, #1881). Never reviewed,
+        // the backstop lets it go.
+        assertTrue(held())
+        repo.dashboard(at + Reviewer.HOLD_MILLIS)
         assertFalse(held())
         assertFalse(storyShowsCat())
         assertTrue(catInStory().let { (reading, word) -> reading.readingHidden(word) })

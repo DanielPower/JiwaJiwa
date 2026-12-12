@@ -10,7 +10,6 @@ import ca.danielpower.jstudy.core.CastMember
 import ca.danielpower.jstudy.core.Answer
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.LogKind
-import ca.danielpower.jstudy.core.LoadModel
 import ca.danielpower.jstudy.core.PartOfSpeech
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.CardsDue
@@ -586,7 +585,7 @@ class Repository internal constructor(
             changed?.let { store.updateCard(db, it) }
             val recognitionBefore = recognition?.takeIf { changed != null }
             val production = if (answer.unlockedProduction) {
-                newProduction(db, card.wordId, now, reviewer)
+                store.insertNewCard(db, card.wordId, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
                     .takeIf { it > 0 }
             } else {
                 null
@@ -594,20 +593,6 @@ class Repository internal constructor(
             (produced?.let { answer.copy(progress = it.progress) } ?: answer) to
                 Undo(card, before, logId, production, first, fillBefore, recognitionBefore, producedLogId)
         }
-
-    /** MODEL BRANCH: a new English → Japanese card, seeded from the recognition card with [LoadModel.productionSeed]. */
-    private fun newProduction(db: android.database.sqlite.SQLiteDatabase, wordId: Long, now: Long, reviewer: Reviewer): Long {
-        val id = store.insertNewCard(db, wordId, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
-        val share = LoadModel.productionSeed
-        if (share <= 0 || id <= 0) return id
-        val rec = store.cards("word_id = ? AND direction = ?", arrayOf("$wordId", "${Direction.RECOGNITION.value}"), "id").firstOrNull() ?: return id
-        val s = rec.stability ?: return id
-        val st = s * share
-        val clk = clock()
-        val card = store.card(id) ?: return id
-        store.updateCard(db, card.copy(state = CardState.REVIEW, step = null, stability = st, difficulty = rec.difficulty, dueAt = clk.startOf(clk.dayOf(now) + Fsrs().nextInterval(st)), lastReviewAt = now))
-        return id
-    }
 
     /** First sight of a word you don't know yet: start learning it, ungraded. */
     private fun introduce(card: Card, now: Long) {
@@ -627,7 +612,7 @@ class Repository internal constructor(
                 store.saveProgress(db, known.progress)
                 store.insertLog(db, known.log)
                 if (known.unlockedProduction) {
-                    newProduction(db, card.wordId, now, reviewer)
+                    store.insertNewCard(db, card.wordId, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
                 }
             }
         }
@@ -1118,14 +1103,18 @@ class Repository internal constructor(
      * still the fill's, or known and out of reviews. Any other word unlocks its English-to-Japanese
      * card when it's due one ([Reviewer.meet]).
      *
-     * A review card due within three days whose word you read untapped is answered Right instead, once a day at most,
-     * leaving a held reading held ([Reviewer.readCredits], [Reviewer.readCredit], #1820).
+     * A review card due within three days whose word you read untapped is answered Right instead, once a day at most:
+     * with its furigana shown somewhere in the chapter, as a Right with the reading shown, which holds a reading it takes
+     * across known; it never frees a hold ([Reviewer.readCredits], [Reviewer.readCredit], #1820, #1881).
      */
     fun readWords(story: SavedStory, lookedUp: Set<Long>, now: Long) {
         val clock = clock()
         val reviewer = Reviewer(Fsrs(), clock)
         val today = clock.dayOf(now)
-        val ids = StoryPath.words(paragraphs(story)).mapNotNull { it.wordId }
+        val paragraphs = paragraphs(story)
+        val ids = StoryPath.words(paragraphs).mapNotNull { it.wordId }
+        // As the reader drew them, before this chapter moves any card or meets its readings.
+        val aided = reader.aidedWords(paragraphs)
         // One commit for the chapter, not one a word: after a big fill a chapter can release hundreds.
         store.transaction { db ->
             for (id in ids.distinct()) {
@@ -1146,19 +1135,19 @@ class Repository internal constructor(
                     }
                     reviewer.meet(card, before)?.let { met ->
                         store.saveProgress(db, met)
-                        newProduction(db, id, now, reviewer)
+                        store.insertNewCard(db, id, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
                         before = met
                     }
                 }
                 if (id in lookedUp) continue
                 if (reviewer.readCredits(card, now, tapped = false, filled = filled)) {
-                    save(card, before, reviewer.readCredit(card, before, now, random), reviewer, now)
+                    save(card, before, reviewer.readCredit(card, before, now, aided = id in aided, fuzz = random), reviewer, now)
                 } else if (reviewer.readCounts(card, now)) {
                     save(card, before, reviewer.read(card, before, now, random, filled), reviewer, now)
                 } else if (!filled) {
                     val met = reviewer.meet(card, before) ?: continue
                     store.saveProgress(db, met)
-                    newProduction(db, id, now, reviewer)
+                    store.insertNewCard(db, id, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
                 }
             }
         }

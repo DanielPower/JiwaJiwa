@@ -127,9 +127,11 @@ Study and scheduling:
   `Reviewer.freesReading`, `Reviewer.HOLD_MILLIS`, the card's `held_at`,
   progress DB version 20).
   Reading that takes a word across 40 (but for a read credited as a
-  review, below, which leaves a hold to the bare test or the backstop),
-  or saying you know it (marked known, imported, level fill), clears the
-  hold, and reading alone never sets it, so a reader who doesn't review
+  review, below, which never frees a hold, and holds a reading it takes
+  across 40 while shown), or saying you know it (marked known, imported, level fill), clears the
+  hold, and reading alone never sets it (a credited read with the reading
+  shown does, below, so a reader who doesn't review then loses it at the
+  backstop), so a reader who doesn't review
   loses furigana at 40 (`Card.readingHeld`, the card's `reading_held`,
   progress DB version 18, which held only words #1117's `bare_passed` held
   whose last crossing was an answer; `bare_passed` is left unused).
@@ -1720,8 +1722,12 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   after a break, takes the 6% as before), is answered Right by the read, with
   FSRS, in place of the 6%, at most once a card a day, furigana or not
   (Lesson Planner on #1881: barring furigana left about 11 credits a day).
-  A credit never lets a held reading go, as the story may have shown it, nor
-  sets a hold (`Reviewer.readCredits`, `readCredit`, settled in
+  A credit is a Right with the reading shown when the chapter drew furigana
+  (or romaji) over the word's kanji anywhere (`Furigana.aided`, app
+  `ChapterReader.aidedWords`): taking the word across 40, it holds the
+  reading for a bare test, as #1142 has any such Right do (JWJ Orchestrator
+  and Lesson Planner on #1881), else it holds nothing. A credit never lets a
+  held reading go (`Reviewer.readCredits`, `readCredit`, settled in
   `Repository.readWords`). A word still
   the level fill's isn't credited. It's logged as `LogKind.READ_CREDIT`, out of
   answer counts, recall and the miss rates. No migration.

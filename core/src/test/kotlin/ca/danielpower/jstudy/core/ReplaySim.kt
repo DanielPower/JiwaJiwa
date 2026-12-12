@@ -527,6 +527,26 @@ class ReplaySim(val cfg: SimConfig, val dir: File) {
         }
     }
 
+    private val texts = HashMap<String, Map<String, List<List<ReadingWord>>>>()
+
+    /**
+     * Words of [ch] the reader would draw with furigana over their kanji ([Furigana.aided]), as ChapterReader.aidedWords:
+     * a credit for one is a Right with the reading shown. Reads the stories as `:core:storyAssets` writes them
+     * (`stories/read/`), from -PstoryRead, by default `../storyread/read` beside core.
+     */
+    private fun aidedIn(ch: SimChapter): Set<Long> {
+        val file = StoryText.file(ch.id)
+        val pages = texts.getOrPut(file) { StoryText.parse(File(System.getProperty("storyRead") ?: "../storyread/read", file).readText()) }
+        val words = pages[ch.id] ?: error("no text for ${ch.id}")
+        return Furigana.aided(words.flatten()) { w ->
+            val id = w.wordId!!
+            val c = rec(id)
+            val held = c?.readingHeld == true && (c.heldAt ?: 0) > t - Reviewer.HOLD_MILLIS
+            // No dictionary here, so every reading counts as met (ReadingsMet with no dictionary forms).
+            Furigana.shows(w, prog(id).mastery, c == null || c.state == CardState.NEW, ReadingsMet(), held)
+        }
+    }
+
     private fun readChapter(ch: SimChapter) {
         pos++
         row.chapters++
@@ -547,12 +567,13 @@ class ReplaySim(val cfg: SimConfig, val dir: File) {
         row.readSec += sec
         row.taps += seen.values.count { it }
         // Repository.readWords: each word read untapped counts as a read when due, else may unlock its E→J card.
+        val aided = if (cfg.built) aidedIn(ch) else emptySet()
         for ((w, tapped) in seen) {
             val card = rec(w) ?: continue
             if (tapped) continue
             val before = prog(w)
             if (cfg.built && reviewer.readCredits(card, t, tapped = false)) {
-                val a = reviewer.readCredit(card, before, t, random)
+                val a = reviewer.readCredit(card, before, t, aided = w in aided, fuzz = random)
                 put(a.card)
                 progress[w] = a.progress
                 row.readRights++

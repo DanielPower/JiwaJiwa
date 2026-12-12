@@ -391,9 +391,7 @@ class Reviewer(
      * the day after the fill: meeting it is evidence you know it (#347).
      */
     fun readCounts(card: Card, now: Long): Boolean = when (card.state) {
-        CardState.REVIEW -> card.dueAt <= now || awaitsFirstReview(card) && lastSeenDay(card)!! < clock.dayOf(now) ||
-            LoadModel.readWithinDays > 0 && card.startSource != StartSource.LEVEL && lastSeenDay(card)!! < clock.dayOf(now) &&
-            card.dueAt <= clock.startOf(clock.dayOf(now) + LoadModel.readWithinDays)
+        CardState.REVIEW -> card.dueAt <= now || awaitsFirstReview(card) && lastSeenDay(card)!! < clock.dayOf(now)
         CardState.LEARNING -> lastSeenDay(card)?.let { it < clock.dayOf(now) } ?: false
         else -> false
     }
@@ -401,10 +399,11 @@ class Reviewer(
     /**
      * Whether reading [card]'s word in a chapter answers its Japanese → English card Right ([readCredit], #1820's rrw3):
      * a card past its steps, due within [READ_CREDIT_DAYS] (by the end of the third study day from today) or overdue by
-     * at most as many (a card longer overdue, after a break, takes the [read] share as before), not answered, read or credited yet today, so once a day at most. Only a word read untapped ([tapped]), with its
-     * furigana shown or not (Lesson Planner on #1881: barring furigana left about 11 credits a day, and the hold keeps a
-     * shown reading from fading on a read, [readCredit]). A word the reading level filled in that's still the fill's
-     * isn't: its first review settles it, and waits on the budget (#793).
+     * at most as many (a card longer overdue, after a break, takes the [read] share as before; JWJ Orchestrator on
+     * #1881), not answered, read or credited yet today, so once a day at most. Only a word read untapped ([tapped]),
+     * with its furigana shown or not (Lesson Planner on #1881: barring furigana left about 11 credits a day;
+     * [readCredit] holds a shown reading it takes across known). A word the reading level filled in that's still the
+     * fill's isn't: its first review settles it, and waits on the budget (#793).
      */
     fun readCredits(card: Card, now: Long, tapped: Boolean, filled: Boolean = false): Boolean {
         if (tapped || filled || card.direction != Direction.RECOGNITION || card.state != CardState.REVIEW) return false
@@ -415,13 +414,15 @@ class Reviewer(
 
     /**
      * A word read as [readCredits] allows: a Right on its Japanese → English [card], with FSRS, as #1820's ReplaySim
-     * models it, logged as [LogKind.READ_CREDIT]; its English → Japanese card unlocks as a Right's would. It leaves the
-     * hold as it was ([Card.readingHeld]): the read may have had the reading over it, so only a bare answer or the
-     * backstop lets a held reading go, and, as reading alone never sets a hold, a word it takes across known isn't held.
+     * models it, logged as [LogKind.READ_CREDIT]; its English → Japanese card unlocks as a Right's would. Read with
+     * its reading shown ([aided], [Furigana.aided]), it's a Right with the reading shown: one that takes the word across
+     * known holds its reading for a bare test (#1142, #1881, Daniel's rule; JWJ Orchestrator and Lesson Planner), and
+     * brings that test soon ([bareTestSoon]). Read without it, it holds nothing. Either way a credit never lets a held
+     * reading go: only a bare answer or the backstop does.
      */
-    fun readCredit(card: Card, progress: WordProgress, now: Long, fuzz: Random? = null): Answer {
-        val answer = answer(card, progress, correct = true, now = now, fuzz = fuzz, filled = false, bare = true)
-        val kept = answer.card.copy(readingHeld = card.readingHeld, heldAt = card.heldAt)
+    fun readCredit(card: Card, progress: WordProgress, now: Long, aided: Boolean, fuzz: Random? = null): Answer {
+        val answer = answer(card, progress, correct = true, now = now, fuzz = fuzz, filled = false, bare = !aided)
+        val kept = if (card.readingHeld) answer.card.copy(readingHeld = true, heldAt = card.heldAt) else answer.card
         return answer.copy(card = kept, log = answer.log.copy(kind = LogKind.READ_CREDIT))
     }
 
@@ -477,18 +478,7 @@ class Reviewer(
         }
         val since = if (read) lastSeenDay(card) else card.lastReviewAt?.let { clock.dayOf(it) }
         val elapsed = since?.let { (today - it).toInt().coerceAtLeast(0) }
-        val ungraded = !read && LoadModel.ungradedIntro && rating == Rating.AGAIN && card.direction == Direction.RECOGNITION &&
-            card.state == CardState.LEARNING && card.stability == null && card.startSource == StartSource.STORY
-        val result = when {
-            ungraded -> FsrsResult(FsrsMemory(FsrsState.LEARNING, 0, null, null), FsrsInterval.Minutes(fsrs.learningStepsMinutes.first()))
-            read -> fsrs.read(memory, elapsed, LoadModel.readShare, fuzz)
-            else -> fsrs.review(memory, rating, elapsed, fuzz).let { r ->
-                val i = r.interval
-                if (LoadModel.firstIntervalFloor > 0 && card.direction == Direction.RECOGNITION && card.state == CardState.LEARNING &&
-                    r.memory.state == FsrsState.REVIEW && i is FsrsInterval.Days && i.days < LoadModel.firstIntervalFloor
-                ) r.copy(interval = FsrsInterval.Days(LoadModel.firstIntervalFloor)) else r
-            }
-        }
+        val result = if (read) fsrs.read(memory, elapsed, READ_SHARE, fuzz) else fsrs.review(memory, rating, elapsed, fuzz)
 
         val dueAt = when (val interval = result.interval) {
             is FsrsInterval.Minutes -> now + (interval.minutes * 60_000).toLong()
@@ -509,8 +499,7 @@ class Reviewer(
         }
         val unlock = unlocks && card.direction == Direction.RECOGNITION &&
             !progress.productionUnlocked &&
-            newMastery >= MasteryRules.PRODUCTION_AT &&
-            (LoadModel.productionRights == 0 || LoadModel.rightDays(card.id, today, correct && !read) >= LoadModel.productionRights)
+            newMastery >= MasteryRules.PRODUCTION_AT
 
         val updated = card.copy(
             state = state,
@@ -540,8 +529,8 @@ class Reviewer(
                 stateBefore = card.state,
                 stateAfter = state,
                 elapsedDays = elapsed,
-                stabilityAfter = result.memory.stability ?: 0.0,
-                difficultyAfter = result.memory.difficulty ?: 0.0,
+                stabilityAfter = result.memory.stability!!,
+                difficultyAfter = result.memory.difficulty!!,
                 dueAt = dueAt,
                 masteryBefore = progress.mastery,
                 masteryAfter = newMastery,
@@ -645,8 +634,7 @@ class Reviewer(
     fun meet(card: Card, progress: WordProgress): WordProgress? =
         progress.copy(productionUnlocked = true).takeIf {
             card.direction == Direction.RECOGNITION && card.state == CardState.REVIEW &&
-                !progress.productionUnlocked && progress.mastery >= MasteryRules.PRODUCTION_AT &&
-                (LoadModel.productionRights == 0 || LoadModel.rightDays(card.id, Long.MAX_VALUE, false) >= LoadModel.productionRights)
+                !progress.productionUnlocked && progress.mastery >= MasteryRules.PRODUCTION_AT
         }
 
     private fun known(card: Card, progress: WordProgress, newMastery: Int, stability: Double, firstDue: Int, now: Long, source: StartSource, unlocks: Boolean = true): Known {
