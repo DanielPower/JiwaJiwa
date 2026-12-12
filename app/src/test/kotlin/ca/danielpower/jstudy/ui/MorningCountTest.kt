@@ -78,4 +78,26 @@ class MorningCountTest {
         assertEquals(1, sitting.newRemaining)
         assertEquals(3, sitting.learningRemaining)
     }
+
+    @Test
+    fun `reviews past the day's limit are counted apart, and the welcome back names them (#1826)`() {
+        val fixture = RepositoryFixture()
+        val repo = fixture.repo
+        val store = fixture.store
+        // A limit of 3 reviews a day, and 5 due: 3 in today's share, 2 past it.
+        repo.saveSettings(repo.settings().copy(reviewCap = 3))
+        val clock = repo.clock()
+        store.transaction { db ->
+            for (w in 107L..111L) {
+                val id = store.insertNewCard(db, w, Direction.RECOGNITION, 0)
+                val card = store.cards("id = ?", arrayOf(id.toString()), "id").single()
+                store.updateCard(db, card.copy(state = CardState.REVIEW, step = null, stability = 3.0, difficulty = 5.0, dueAt = clock.startOf(clock.dayOf(morning)), lastReviewAt = yesterday - 3 * day))
+            }
+        }
+        val home = repo.dashboard(morning)
+        assertEquals(3, home.pace.sittingCards)
+        assertEquals(2, home.pace.reviewsOverLimit)
+        assertEquals(2, home.reviewsLater)
+        assertEquals("About 3 reviews come after, and 2 more in the next few days.", Suggest.welcomeBackLine(home.pace))
+    }
 }
