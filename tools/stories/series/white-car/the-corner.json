@@ -1,6 +1,6 @@
 {
   "title": "The corner",
-  "plot": "The next class, on the little roads inside the school: Yuki knows the lights and lines by heart, but a book can't teach a corner. She takes the first one much too fast.",
+  "plot": "The next class, on the little roads inside the school: Yuki knows the lights and lines by heart, but a book can't teach a corner. She takes the first one much too fast, and the next onto the white line.",
   "readings": {"角": "かど"},
   "senses": {"曲がる": 2},
   "paragraphs": [
@@ -8,6 +8,8 @@
     [["ユキは、昨日も、夜まで本を読んだ。", "Yuki had read her book until late again last night."], ["信号も、線も、全部覚えた。", "She had the lights and the lines all memorized."], ["でも、角の曲がり方は、本ではわからない。", "But a book can't teach you how to take a corner."]],
     [["小林さん|「こんにちは。今日は、そちらの車です。」", "\"Good afternoon. That car there today.\""], ["小林さん|「今日は、角を曲がります。」", "\"Today we'll turn corners.\""]],
     [["教習所の中にも、信号がある。", "There were traffic lights inside the school too."], ["赤になって、ユキは止まった。", "It turned red, and Yuki stopped."], ["青になって、ゆっくり進んだ。", "It turned green, and she moved slowly ahead."]],
-    [["最初の角。", "The first corner."], ["ユキは、急いで、右に曲がった。", "Yuki rushed into a right turn."], ["小林さん|「急ぎすぎです。もっと、ゆっくり。」", "\"Too fast. Slower, please.\""]]
+    [["最初の角。", "The first corner."], ["ユキは、急いで、右に曲がった。", "Yuki rushed into a right turn."], ["小林さん|「急ぎすぎです。もっと、ゆっくり。」", "\"Too fast. Slower, please.\""]],
+    [["次の角。", "The next corner."], ["今度は、ゆっくり曲がった。", "This time she turned slowly."], ["でも、車は、白の線の上だ。", "But the car ended up on the white line."], ["小林さん|「もっと、左です。」", "\"Farther left.\""]],
+    [["ユキの手が、また白くなった。", "Yuki's hands were going white again."], ["ユキ|「…本では、簡単だったのに。」", "\"…It looked so easy in the book.\""]]
   ]
 }

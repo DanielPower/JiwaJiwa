@@ -1,9 +1,11 @@
 {
   "title": "Words for the song",
-  "plot": "Rin wants Yuki's words for her song; the band plays it quietly for the first time, and Yuki decides she wants to write them.",
+  "plot": "Rin's song has no words yet, and she asks Yuki to write them; the band plays it quietly for the first time, and Yuki decides she wants to.",
   "split_from": "rins-song",
   "senses": {"言葉": 4},
   "paragraphs": [
+    [["リン|「でも、言葉がない。」", "\"But it doesn't have words.\""]],
+    [["リン|「…ユキ、言葉、書ける？」", "\"…Yuki, could you write the words?\""]],
     [["ユキ|「…私が？」", "\"…Me?\""]],
     [["リン|「ユキの言葉が、いい。」", "\"I want your words.\""]],
     [["ダイチ|「ユキの言葉！いいね！楽しみ！」", "\"Your words! Nice! I can't wait!\""]],

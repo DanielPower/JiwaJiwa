@@ -1,12 +1,8 @@
 {
   "title": "Alex is home",
-  "plot": "The song ends to a small room's big applause, and Yuki welcomes Alex home.",
+  "plot": "Then big applause, but no encore, as the band is out of songs. The song got where it was going: Alex calls out from the room, and Yuki welcomes him home.",
   "split_from": "next-year",
   "paragraphs": [
-    [["最後に、もう一回。", "And at the end, once more."]],
-    [["『ここで、待ってる』", "'I'll be waiting here.'"]],
-    [["曲が、終わった。", "The song ended."]],
-    [["店が、静かだ。", "The room was quiet."]],
     [["そして、拍手。", "Then, applause."], ["小さい店の、大きい拍手。", "Huge applause, in that little room."]],
     [["女の人|「もう一回！」", "\"Encore!\""]],
     [["ダイチ|「…もう一回は、ない！曲が、もうないから！」", "\"…No encores! We're out of songs!\""], ["みんなが、笑った。", "Everyone laughed."]],
