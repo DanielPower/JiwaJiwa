@@ -319,21 +319,25 @@ private fun kanaTimeLine(kana: KanaCounts, pace: SittingPace, cards: Int = 0, du
 private fun heldMinutes(minutes: Int) = heldCounts(aboutMinutes(minutes))
 
 /**
- * Under the review card's title: why it leads, then about how long the [next] reviews take (#1547), the
- * sitting's answers at your own pace, as the kana card counts them ([SittingPace.minutes]). The reviews past today's
- * limit ([Pace.reviewsOverLimit]) are named apart, and the time leaves them out.
+ * Under the review card's title: about how long the [next] reviews take (#1547), the sitting's answers at your own
+ * pace, as the kana card counts them ([SittingPace.minutes]), beside the count they time. Why the card leads, or the
+ * reviews past today's limit ([Pace.reviewsOverLimit]), which the time leaves out, go on a line of their own under it:
+ * after them on one line, "That's today's new words · About 3 minutes" read as the new words' time, and "22 more past
+ * today's limit · About 7 minutes" as the 22's (newcomer pass 2).
  */
 internal fun reviewCardLine(next: NextUp.Review<*>, pace: Pace, sittingPace: SittingPace, due: CardsDue): String {
     val later = pace.reviewsOverLimit
+    val time = reviewTime(next.due, sittingPace, due)
     val why = when {
         // Past the day's time the title counts the cards ([Pace.keepReviewingLabel]): the line gives the reason alone (#1412).
         pace.keepReviewingLabel != null -> FULL_DAY_STUDY
         !next.backlog -> reviewsLine(pace, next.nextWouldPass, next.reason)
-        // The cards the sitting takes, the words just read coming due too, as the "or review" line counts them (#1681, #1706).
-        later > 0 -> "${pace.reviewsLabel.removeSuffix(" due")} today · ${overLimitCount(later)}"
-        else -> "${pace.reviewsLabel} today"
+        else -> null
     }
-    return "$why · ${reviewTime(next.due, sittingPace, due)}"
+    if (why != null) return "$time\n$why"
+    // The cards the sitting takes, the words just read coming due too, as the "or review" line counts them (#1681, #1706).
+    if (later > 0) return "${pace.reviewsLabel.removeSuffix(" due")} today · $time\n${overLimitCount(later)}"
+    return "${pace.reviewsLabel} today · $time"
 }
 
 /** About how long [due] reviews take at your own pace, every answer counted, held whole ([heldMinutes]). */
