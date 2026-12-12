@@ -120,7 +120,7 @@ private fun Vowels(step: KanaStep.Lesson, vm: AppViewModel) {
         "い" to "as in “ski”",
         "う" to "as in “food”, lips relaxed",
         "え" to "as in “get”",
-        "お" to "as in “go”, but short",
+        "お" to "as in “go”, but short (おお is two of them: a long o)",
     )) {
         val example = step.intro.examples[kana]?.let { exampleLine(kana, it) }
         KanaRow(kana, KanaCourse.unit(kana)!!.romaji, listOfNotNull(like, example), onSay = { vm.sayKana(kana) })
@@ -171,7 +171,7 @@ private fun SmallTsu(vm: AppViewModel) {
     Title(KanaLesson.SMALL_TSU.title)
     Para("A small っ doubles the consonant after it: you pause for a beat, then say it. It has no sound of its own.")
     Para("Hear the difference:", top = 8.dp)
-    Words(listOf(Word("きて", "kite", "come"), Word("きって", "kitte", "stamp")), vm)
+    Words(listOf(Word("おと", "oto", "sound"), Word("おっと", "otto", "husband")), vm)
 }
 
 @Composable
