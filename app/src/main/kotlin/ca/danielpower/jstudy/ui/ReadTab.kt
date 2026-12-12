@@ -292,7 +292,12 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
         val easy = state.nothingNew.filter { it.series.id != newPath?.series?.id }
         if (easy.isNotEmpty()) {
             add(ReadRow.Label("Easy reads", gap = nudges))
-            easy.forEach { add(ReadRow.NothingNew(it)) }
+            // Past the day's time the short ones lead, as Home and the finish page offer only those; the longer ones
+            // follow in full, for whoever browses by choice (#1929).
+            val (short, longer) = if (nudges && pace!!.reviewsTookDay && state.shortReads.isNotEmpty()) easy.partition { it.chapter.story.id in state.shortReads } else easy to emptyList()
+            short.forEach { add(ReadRow.NothingNew(it)) }
+            if (short.isNotEmpty() && longer.isNotEmpty()) add(ReadRow.Label("Longer easy reads", gap = true))
+            longer.forEach { add(ReadRow.NothingNew(it)) }
         } else {
             add(ReadRow.NoneWithNothingNew)
         }

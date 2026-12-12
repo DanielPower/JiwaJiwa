@@ -316,6 +316,8 @@ sealed interface Screen {
         val overdue: Boolean = false,
         /** Open chapters you haven't read that have nothing new to learn. */
         val nothingNew: List<ChapterEntry> = emptyList(),
+        /** Past the day's time, the chapters of [nothingNew] that are short ([Repository.isShortRead]): they lead the list (#1929). */
+        val shortReads: Set<String> = emptySet(),
         /** Where you left a chapter part way, for its story's bar. */
         val place: ReaderPlace? = null,
         /** Why a story under Locked for now is locked, once you tap it. */

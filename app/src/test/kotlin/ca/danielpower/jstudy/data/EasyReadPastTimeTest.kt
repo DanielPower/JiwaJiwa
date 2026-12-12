@@ -61,4 +61,18 @@ class EasyReadPastTimeTest {
         assertEquals("easy/2", home.shortRead?.item?.chapter?.story?.id)
         assertEquals("easy/2", repo.endNext(now + minute).nothingNew?.chapter?.story?.id)
     }
+
+    /** Home, the finish page and the Read tab call an easy read short by one rule (#1929, #1928). */
+    @Test
+    fun `Home, the finish page and the Read tab agree on which easy reads are short`() {
+        for (slow in listOf(true, false)) {
+            val repo = fullDay(slow)
+            val home = repo.dashboard(now + minute).next as NextUp.Done
+            val easy = home.orRead
+            val readTab = repo.shortReadIds(listOf(easy.item)).isNotEmpty()
+            assertEquals("slow=$slow: Home's short vs the Read tab's", easy.short, readTab)
+            assertEquals("slow=$slow: Home's offer vs the Read tab's", home.shortRead != null, readTab)
+            assertEquals("slow=$slow: the finish page's link vs the Read tab's", repo.endNext(now + minute).nothingNew != null, readTab)
+        }
+    }
 }

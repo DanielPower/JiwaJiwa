@@ -876,6 +876,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             warmUpStop = repo.warmUpStop(at),
             overdue = pace.backlog && repo.overdue(at),
             nothingNew = nothingNew,
+            shortReads = if (pace.reviewsTookDay) repo.shortReadIds(nothingNew) else emptySet(),
             place = repo.readerPlace(),
             lines = repo.firstLines(lines),
             next = next,
