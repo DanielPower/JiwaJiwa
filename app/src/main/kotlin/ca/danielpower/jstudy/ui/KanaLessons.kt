@@ -76,6 +76,8 @@ fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel, onBack: (() -> Unit)
                 KanaLesson.LONG_VOWEL -> LongVowel(vm)
                 KanaLesson.BORROWED -> Borrowed(step, vm)
             }
+            // Each page that ends in "I know these" says what it does; from text size 1.6 the footer can't, so it's here.
+            if (onBack == null && step.goesToPractice) KnowTheseNote()
         }
         MoreBelow(scroll)
         if (onBack != null) {

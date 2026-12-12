@@ -35,7 +35,7 @@ class FirstKnownLineTest {
         assertNull(repo.takeFirstKnownLine(now))
         learnAlphaOne()
         val line = repo.takeFirstKnownLine(now)!!
-        assertTrue(line, line.startsWith("Your first 3 words are known: "))
+        assertTrue(line, line.startsWith("3 words are known now: "))
         for (word in listOf("猫", "犬", "見る")) assertTrue(line, word in line)
         assertNull(repo.takeFirstKnownLine(now))
     }

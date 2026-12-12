@@ -19,7 +19,7 @@ Day 1
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next Arrival 4 · Out the window (3 new words)
   19:00
-    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read Arrival: Out the window first
+    Home: Today's practice · Kana, then 1 word card · 5 kana to check · About 1 minute · or read Arrival: Out the window first
     Kana: 5 asked, 0 missed; done page: 0 learned, 5 checked
     Reviews (after kana): 1 right, 0 wrong; done
     Home: next Arrival 4 · Out the window (3 new words)
@@ -42,7 +42,7 @@ Day 2
     Reviews: 6 right, 1 wrong; done, 1 learning left for later
     Home: lesson Arrival 7 · Lost (3 new words, lesson ～ない)
   19:00
-    Home: Today's practice · Kana, then 1 word · 8 kana to check · About 1 minute · or read Arrival: Lost first
+    Home: Today's practice · Kana, then 1 word card · 8 kana to check · About 1 minute · or read Arrival: Lost first
     Kana: 8 asked, 0 missed; done page: 0 learned, 8 checked
     Reviews (after kana): 1 right, 0 wrong; done
     Home: lesson Arrival 7 · Lost (3 new words, lesson ～ない)
@@ -67,7 +67,7 @@ Day 3
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next Arrival 10 · Yuki (1 new word)
   19:00
-    Home: Today's practice · Kana, then 1 word · 8 kana to check · About 1 minute · or read Arrival: Yuki first
+    Home: Today's practice · Kana, then 1 word card · 8 kana to check · About 1 minute · or read Arrival: Yuki first
     Kana: 8 asked, 0 missed; done page: 0 learned, 8 checked
     Reviews (after kana): 1 right, 0 wrong; done
     Home: next Arrival 10 · Yuki (1 new word)
@@ -136,7 +136,7 @@ Day 6
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next Ramen Night 4 · Slurp (3 new words)
   19:00
-    Home: Today's practice · Kana, then 1 word · 6 kana to check · About 1 minute · or read Ramen Night: Slurp first
+    Home: Today's practice · Kana, then 1 word card · 6 kana to check · About 1 minute · or read Ramen Night: Slurp first
     Kana: 6 asked, 0 missed; done page: 0 learned, 6 checked
     Reviews (after kana): 1 right, 0 wrong; done
     Home: next Ramen Night 4 · Slurp (3 new words)

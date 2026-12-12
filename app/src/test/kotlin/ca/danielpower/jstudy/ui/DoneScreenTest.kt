@@ -18,7 +18,7 @@ import org.robolectric.RobolectricTestRunner
 class DoneScreenTest {
     @get:Rule val compose = composeRuleWithActivity()
 
-    private val line = "Your first 15 words are known: あっち, 山, わかる and 12 more."
+    private val line = "15 words are known now: あっち, 山, わかる and 12 more."
 
     private val summary = Summary(
         newCards = 0, learning = 0, reviews = 0, streak = 4, activeToday = true, daysAhead = 0,
@@ -44,10 +44,10 @@ class DoneScreenTest {
 
     @Test
     fun `a named word never breaks inside, kanji or kana`() {
-        val held = wholeNames("Your first 3 words are known: わかる, 見る and 運転(する).")
+        val held = wholeNames("3 words are known now: わかる, 見る and 運転(する).")
         // The only places left to break are the spaces.
         assertEquals(
-            listOf("Your", "first", "3", "words", "are", "known:", "わ⁠か⁠る⁠,", "見⁠る", "and", "運⁠転⁠(⁠す⁠る⁠)⁠."),
+            listOf("3", "words", "are", "known", "now:", "わ⁠か⁠る⁠,", "見⁠る", "and", "運⁠転⁠(⁠す⁠る⁠)⁠."),
             held.split(' '),
         )
     }

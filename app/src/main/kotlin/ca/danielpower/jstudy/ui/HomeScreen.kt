@@ -390,7 +390,7 @@ internal class KanaCard(val tag: String, val title: String, val sub: String, val
 
 /**
  * Home's card while [kana] lead (#842): one sitting with one time, the kana and then the reviews the tap
- * runs ("Kana, then 34 words" over "40 kana to check · About 11 minutes", at your own [pace], #927), the kana counted ([kanaCardCount], #1198). The
+ * runs ("Kana, then 34 word cards" over "40 kana to check · About 11 minutes", at your own [pace], #927), the kana counted ([kanaCardCount], #1198). The
  * time counts every answer the words take ([due]: a word started yesterday comes back at each learning step, #1114). The
  * "or" line names the chapter to read first instead, with its story ("or read Arrival 9 first"). Once the day's
  * warm-ups are [done], the next one isn't something to read first (#1225): the line is the stop card's "or one
@@ -427,7 +427,7 @@ internal fun kanaCard(
             else -> "Kana practice"
         },
         when {
-            cards > 0 -> "Kana, then $cards " + (if (cards == 1) "word" else "words")
+            cards > 0 -> "Kana, then $cards " + (if (cards == 1) "word card" else "word cards")
             // One new set and no checks: name it, so a hiragana reader isn't left asking which kana (#1327).
             kana.check == 0 && kana.held == 0 -> kana.setName ?: "Kana"
             // Checks alone, named as the time line names them: "A quick kana check at 12:00 PM" (#1863).
@@ -453,7 +453,7 @@ internal const val QUICK_KANA_CHECK = "Quick kana check"
 /**
  * The kana a sitting asks, beside its time on Home's card (#1198) and on the Review tab: "217 kana to check",
  * "5 new kana", "40 kana to check, then 5 new", so a big day of checks after a big day of new kana isn't a surprise.
- * The first count says "kana", as under "Kana, then 17 words" a bare number reads as words (#1219). Null with
+ * The first count says "kana", as under "Kana, then 17 word cards" a bare number reads as words (#1219). Null with
  * none, as for a quick check later. A no-break space keeps a later count with its "new" where large text wraps.
  */
 internal fun kanaCardCount(kana: KanaCounts): String? = listOfNotNull(

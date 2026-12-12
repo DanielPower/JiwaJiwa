@@ -56,8 +56,8 @@ class WhatsLeftScreensTest {
     @Test
     fun `with a kana check to come, Good for today still names what's left, the reviews past the limit too (#1888)`() {
         val over = full.copy(reviewsOverLimit = 24)
-        assertEquals("A full day's study. 24 more past today's limit.", doneSub(done(over), over, null))
-        assertEquals("A full day's study. 24 more past today's limit.\n$check.", doneSub(done(over), over, check))
+        assertEquals("A full day's study. 24 reviews are past today's limit.", doneSub(done(over), over, null))
+        assertEquals("A full day's study. 24 reviews are past today's limit.\n$check.", doneSub(done(over), over, check))
         val both = full.copy(reviewsDue = 85, reviewsOverLimit = 24)
         assertEquals("A full day's study. 85 cards keep for tomorrow, with 24 more past today's limit.\n$check.", doneSub(done(both), both, check))
         // Under the limit, as before: the cards that keep, or the reason alone with nothing left.

@@ -49,7 +49,7 @@ Day 3
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: lesson Arrival 5 · Tokyo (3 new words, lesson は)
   19:00
-    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read Arrival: Tokyo first
+    Home: Today's practice · Kana, then 1 word card · 5 kana to check · About 1 minute · or read Arrival: Tokyo first
     Kana: 5 asked, 0 missed; done page: 0 learned, 5 checked
     Reviews (after kana): 1 right, 0 wrong; done
     Home: lesson Arrival 5 · Tokyo (3 new words, lesson は)
@@ -72,7 +72,7 @@ Day 4
     Reviews: 6 right, 2 wrong; done, 1 learning left for later
     Home: next Arrival 8 · The konbini (3 new words)
   19:00
-    Home: Today's practice · Kana, then 1 word · 8 kana to check · About 1 minute · or read Arrival: The konbini first
+    Home: Today's practice · Kana, then 1 word card · 8 kana to check · About 1 minute · or read Arrival: The konbini first
     Kana: 8 asked, 0 missed; done page: 0 learned, 8 checked
     Reviews (after kana): 1 right, 0 wrong; done
     Home: next Arrival 8 · The konbini (3 new words)
@@ -97,7 +97,7 @@ Day 5
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next Arrival 11 · The room (3 new words)
   19:00
-    Home: Today's practice · Kana, then 1 word · 8 kana to check · About 1 minute · or read Arrival: The room first
+    Home: Today's practice · Kana, then 1 word card · 8 kana to check · About 1 minute · or read Arrival: The room first
     Kana: 8 asked, 0 missed; done page: 0 learned, 8 checked
     Reviews (after kana): 1 right, 0 wrong; done
     Home: next Arrival 11 · The room (3 new words)
@@ -120,7 +120,7 @@ Day 6
     Reviews: 8 right, 1 wrong; done, 1 learning left for later
     Home: lesson Arrival 14 · Ramen? (3 new words, lesson ～たい)
   19:00
-    Home: Today's practice · Kana, then 1 word · 1 kana to check · About 1 minute · or read Arrival: Ramen? first
+    Home: Today's practice · Kana, then 1 word card · 1 kana to check · About 1 minute · or read Arrival: Ramen? first
     Kana: 1 asked, 0 missed; done page: 0 learned, 1 checked
     Reviews (after kana): 0 right, 1 wrong; waits 1 min for 1 learning
     Home: lesson Arrival 14 · Ramen? (3 new words, lesson ～たい) · or review 1 due
@@ -145,7 +145,7 @@ Day 7
     Reviews: 6 right, 2 wrong; done, 1 learning left for later
     Home: next Ramen Night 2 · Hand it over (2 new words)
   19:00
-    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read Ramen Night: Hand it over first
+    Home: Today's practice · Kana, then 1 word card · 5 kana to check · About 1 minute · or read Ramen Night: Hand it over first
     Kana: 5 asked, 0 missed; done page: 0 learned, 5 checked
     Reviews (after kana): 1 right, 0 wrong; done
     Home: next Ramen Night 2 · Hand it over (2 new words)
@@ -170,7 +170,7 @@ Day 8
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: lesson Ramen Night 5 · The manager (3 new words, lesson です / ます / か)
   19:00
-    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read Ramen Night: The manager first
+    Home: Today's practice · Kana, then 1 word card · 5 kana to check · About 1 minute · or read Ramen Night: The manager first
     Kana: 5 asked, 0 missed; done page: 0 learned, 5 checked
     Reviews (after kana): 1 right, 0 wrong; done
     Home: lesson Ramen Night 5 · The manager (3 new words, lesson です / ます / か)

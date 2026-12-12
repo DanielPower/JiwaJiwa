@@ -126,7 +126,7 @@ private val LAST_NUMBER = Regex(" (?=\\d+(?: first)?$)")
  */
 internal fun heldCounts(text: String): String = text.replace(COUNT) { it.value.replace(' ', '\u00a0') }
 
-private val COUNT = Regex("(?:\\b[Aa]bout )?\\b\\d+ (?:new\\b(?: (?:words?|kana|chapters?)\\b)?|minutes?\\b|words?\\b|cards?\\b|kana\\b|chapters?\\b)")
+private val COUNT = Regex("(?:\\b[Aa]bout )?\\b\\d+ (?:new\\b(?: (?:words?|kana|chapters?)\\b)?|minutes?\\b|words?\\b(?: cards?\\b)?|cards?\\b|kana\\b|chapters?\\b)")
 
 /**
  * [content] draws [line] with its dots held ([heldDots]), and held together by [hold] at large text, while TalkBack

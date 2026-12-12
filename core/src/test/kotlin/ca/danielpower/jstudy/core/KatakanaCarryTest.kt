@@ -13,7 +13,7 @@ class KatakanaCarryTest {
     @Test
     fun `a learner who hasn't met the marks is told they come later`() {
         assertEquals(
-            "Small ッ works just as っ does. ゛, ゜ and small ャ ュ ョ come later, and work the same way in both.",
+            "Small ッ works just as っ does. ゛, ゜ and small ャ ュ ョ come later.",
             met(KanaLesson.SMALL_TSU).katakanaCarryLine(),
         )
     }
@@ -21,7 +21,7 @@ class KatakanaCarryTest {
     @Test
     fun `a learner part way through names what carries over and what comes later`() {
         assertEquals(
-            "Small ッ and ゛ work just as they do in hiragana. ゜ and small ャ ュ ョ come later, and work the same way in both.",
+            "Small ッ and ゛ work just as they do in hiragana. ゜ and small ャ ュ ョ come later.",
             met(KanaLesson.SMALL_TSU, KanaLesson.DAKUTEN).katakanaCarryLine(),
         )
     }
