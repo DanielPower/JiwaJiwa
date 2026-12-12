@@ -250,11 +250,30 @@ internal fun PageNumber(current: Int, count: Int, announce: Boolean) {
  * Large text gets a taller pane, though not as much taller, so the story keeps most of the screen. A grammar
  * page keeps the usual one: it scrolls as one long page, and needs the room more (#577). It used to start as
  * a slim strip on a lesson and grow when a word opened, which pushed the lesson down and back (#895, #1016).
+ * A lesson's empty pane is a strip again ([lessonStripHeight], #1832), but this full one is drawn over the lesson.
  * On a short phone it takes at most [PANE_SHARE] of the reader's height, its card scrolling inside, so large
  * text still leaves the story a few lines a page rather than one (#1576).
  */
 internal fun paneHeight(lesson: Boolean, fontScale: Float, readerHeight: Dp = Dp.Infinity): Dp =
     minOf(if (lesson) PANE_HEIGHT else PANE_HEIGHT * fontScale.coerceIn(1f, 1.4f), readerHeight * PANE_SHARE)
+
+/**
+ * A lesson's pane while nothing is open in it: a strip with one line, "Tap a word to look it up", and a little
+ * room around it. At the full [paneHeight] it took a quarter of a 360 × 640 dp phone to say that (#1832).
+ */
+internal fun lessonStripHeight(fontScale: Float): Dp = STRIP_LINE * fontScale.coerceAtLeast(1f) + STRIP_ROOM
+
+/**
+ * What a lesson does when the open pane would cover the word that opened it, [tapTop] down the lesson's view with
+ * [covered] of its top under the pane: how far to scroll back, at most [scrolled], and how far to push the lesson
+ * down for the rest, which only a word in a lesson's first lines needs. (0, 0) when it's in sight.
+ */
+internal fun reveal(tapTop: Float, covered: Float, scrolled: Float): Pair<Float, Float> {
+    val need = covered - tapTop
+    if (need <= 0f) return 0f to 0f
+    val back = minOf(need, scrolled)
+    return back to need - back
+}
 
 internal fun paneShown(open: Boolean, finished: Boolean, onStamp: Boolean): Boolean =
     open || !(finished || onStamp)
@@ -427,6 +446,8 @@ internal fun pageLabelHeight(): Dp {
 internal val PARAGRAPH_GAP = 16.dp
 /** Tall enough for a word's first meaning or two and its buttons; the rest scrolls. */
 private val PANE_HEIGHT = 160.dp
+private val STRIP_LINE = 20.dp
+private val STRIP_ROOM = 20.dp
 
 /** The most of the reader's height the pane takes (#1576). */
 internal const val PANE_SHARE = 0.3f
@@ -696,7 +717,8 @@ internal fun ReaderMenu(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, dir
     val scroll = if (largeText()) Modifier.scrollWithFade(rememberScrollState()) else Modifier
     Column(
         Modifier.fillMaxSize().then(scroll).padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = if (largeText()) Arrangement.spacedBy(8.dp) else Arrangement.SpaceBetween,
+        // Two rows (Size and Font) spread over the pane left a hole between them at normal text (#1836): they sit together, in its middle.
+        verticalArrangement = if (largeText()) Arrangement.spacedBy(8.dp) else Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
     ) {
         MenuRow("Size") {
             ReaderStyle.SIZES.forEachIndexed { i, size ->

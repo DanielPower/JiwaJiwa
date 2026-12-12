@@ -1,7 +1,7 @@
 {
   "title": "The string",
-  "plot": "A week before the festival, a string on Rin's guitar snaps; while Daichi runs out for a new one, Rin admits stages scare her too.",
-  "senses": {"弦": 2, "三本": "three (long cylindrical things)"},
+  "plot": "A week before the festival, a string on Rin's guitar snaps, the spare is at home, and Daichi runs out into the heat to buy one.",
+  "senses": {"弦": 2},
   "paragraphs": [
     [["夏の祭りが、もう来る。", "The summer festival is nearly here.", {"senses": {"もう": 2}}]],
     [["今日も、スタジオは暑い。", "The studio is hot again today."], ["エアコンは、もう休みじゃない。", "The air conditioner isn't taking the day off anymore."], ["でも、暑い。", "But it's hot."]],
@@ -15,19 +15,6 @@
     [["リン|「…ない。忘れちゃった。」", "\"…Not here. I forgot it.\""]],
     [["ダイチ|「俺、買いに行く！ギターの店、知ってるから！」", "\"I'll go buy one! I know a guitar shop!\""]],
     [["ダイチが、スタジオから出た。", "Daichi dashed out of the studio."], ["外は、すごく暑い。", "It's blazing hot outside."]],
-    [["スタジオは、静かになった。", "The studio went quiet."], ["スタジオに、リンと私。", "Just Rin and me in the studio."]],
-    [["リン|「…ユキ。」", "\"…Yuki.\""], ["ユキ|「うん？」", "\"Hm?\""]],
-    [["リン|「…私、ステージ、怖い。」", "\"…Stages scare me.\""]],
-    [["私は、リンを見た。", "I looked at Rin."], ["リンが、そう言った。", "That's what Rin said."], ["いつも静かなリンが。", "Rin, who never says anything."]],
-    [["リン|「人が多かったら、手が…緊張しちゃう。」", "\"When there are lots of people, my hands… I get nervous.\""]],
-    [["ユキ|「私も。」", "\"Me too.\""], ["ユキ|「オープンマイクのとき、声が出なかった。」", "\"At the open mic, my voice wouldn't come.\""]],
-    [["リン|「…知ってる。動画、見た。」", "\"…I know. I saw the video.\""]],
-    [["リン|「でも、ユキは、もう一回歌った。」", "\"But you sang again.\""], ["リン|「ユキの歌、好き。」", "\"I like your songs.\""]],
-    [["私は、何も言えなかった。", "I couldn't say anything."], ["ちょっと、うれしかった。", "I was a little happy."]],
-    [["ダイチ|「弦、買った！」", "\"Got the strings!\""], ["ダイチが来た。", "Daichi was back."], ["汗がすごい。", "Dripping with sweat.", {"senses": {"すごい": 1}}]],
-    [["ダイチの手に、弦が三本。", "In his hand, three strings."]],
-    [["リン|「…三本も？」", "\"…Three?\""], ["ダイチ|「また切れたら、どうする！」", "\"What if another one snaps!\""]],
-    [["リンが、笑った。", "Rin laughed."], ["大きい声で、笑った。", "A big laugh."]],
-    [["ダイチ|「リンが笑った！」", "\"Rin laughed!\""], ["リン|「…うるさい。」", "\"…You're loud.\""]]
+    [["スタジオは、静かになった。", "The studio went quiet."], ["スタジオに、リンと私。", "Just Rin and me in the studio."]]
   ]
 }

@@ -87,6 +87,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.StoryGloss
+import ca.danielpower.jstudy.core.NoteFlow
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.GrammarPoint
 import ca.danielpower.jstudy.core.Headword
@@ -214,42 +215,32 @@ private fun NoteLine(
     val englishStyle = english.merge(fontSize = size, lineHeight = lineHeight)
     // The Japanese run piece [k] is, read, if any.
     fun runOf(k: Int) = (pieces.getOrNull(k) as? LessonPiece.Japanese)?.let { runs.getOrNull(it.run) }.orEmpty()
-    // An opening bracket right before the Japanese goes with it, never left at a line's end ("(日本のビル").
-    fun opening(english: String) = OPENING_BRACKETS.find(english)?.value.orEmpty()
     // One stop a paragraph, not one a word or punctuation mark.
     val said = remember(pieces, runs) { spokenNote(pieces, runs) }
-    FlowRow(Modifier.fillMaxWidth().readAsOne(said, emptyList(), {})) {
-        // How much of this piece went with the Japanese before it.
-        var drop = 0
-        for ((k, piece) in pieces.withIndex()) {
-            val words = runOf(k)
-            val text = ((piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text).drop(drop)
-            drop = 0
-            if (words.isEmpty()) {
-                val own = if (runOf(k + 1).isNotEmpty()) text.dropLast(opening(text).length) else text
-                // A word at a time, so the line breaks between words as text would.
-                for (w in Regex("\\S+\\s*|\\s+").findAll(own)) {
-                    Text(w.value, style = englishStyle, modifier = Modifier.align(Alignment.Bottom))
-                }
+    val children = remember(pieces, runs) { NoteFlow.note(pieces) { runOf(it).isNotEmpty() } }
+    // Broken as the reader breaks a line, so no line starts with 。 or a small kana: the word before goes down with it (#1838).
+    KinsokuFlow(Modifier.fillMaxWidth().readAsOne(said, emptyList(), {})) {
+        for ((n, child) in children.withIndex()) {
+            val k = child.japanese
+            if (k == null) {
+                if (NoteFlow.namedMark(child.text)) NamedMark(child.text, englishStyle, family, Modifier.flowText(child.shown))
+                else Text(child.text, style = englishStyle, modifier = Modifier.flowText(child.shown))
                 continue
             }
-            // Punctuation right after the Japanese stays on its line ("おお, but").
-            val tail = (pieces.getOrNull(k + 1) as? LessonPiece.English)?.text?.let { Regex("^\\S*\\s?").find(it)?.value }.orEmpty()
-            val lead = (pieces.getOrNull(k - 1) as? LessonPiece.English)?.text?.let(::opening).orEmpty()
-            Row(Modifier.align(Alignment.Bottom), verticalAlignment = Alignment.Bottom) {
-                if (lead.isNotEmpty()) Text(lead, style = englishStyle)
+            val words = runOf(k)
+            Row(Modifier.flowText(child.shown), verticalAlignment = Alignment.Bottom) {
+                if (child.lead.isNotEmpty()) Text(child.lead, style = englishStyle)
                 NoteJapanese(
                     words.mapIndexed { i, word -> reading.pieces(words, i).map { it to reading.showsRuby(word) } },
                     size, rubySize, family,
                     // English on either side: a wide reading may overhang it, as it would a kana (#1170).
-                    before = k > 0, after = tail.isNotEmpty(),
+                    before = n > 0, after = child.tail.isNotEmpty(),
                     lineHeight = lineHeight,
                     keepsRoom = keepsRoom,
                     romajiPad = romajiPad,
                 )
-                if (tail.isNotEmpty()) Text(tail, style = englishStyle)
+                if (child.tail.isNotEmpty()) Text(child.tail, style = englishStyle)
             }
-            drop = tail.length
         }
     }
 }
@@ -702,21 +693,31 @@ private fun PaneRow(wraps: Boolean, spacing: Dp = 0.dp, content: @Composable Row
  * reads as more to scroll to rather than as all there is (#302). [slack] is how much can be
  * left to scroll without any of it being text.
  */
-internal fun Modifier.scrollWithFade(state: ScrollState, fade: Dp = 28.dp, slack: Dp = 0.dp): Modifier = this
+internal fun Modifier.scrollWithFade(state: ScrollState, fade: Dp = 28.dp, slack: Dp = 0.dp, keepClear: () -> Float? = { null }): Modifier = this
     .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
     .drawWithContent {
         drawContent()
         if (state.maxValue - state.value > slack.roundToPx()) {
-            val fade = fade.toPx().coerceAtMost(size.height / 2)
+            val top = fadeTop(size.height, fade.toPx().coerceAtMost(size.height / 2), keepClear())
             drawRect(
-                Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - fade, endY = size.height),
-                topLeft = Offset(0f, size.height - fade),
-                size = Size(size.width, fade),
+                Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = top, endY = size.height),
+                topLeft = Offset(0f, top),
+                size = Size(size.width, size.height - top),
                 blendMode = BlendMode.DstIn,
             )
         }
     }
     .verticalScroll(state)
+
+/**
+ * Where the fade at a scroll's foot starts in a view [height] tall: [fade] above the foot, or lower, under
+ * [clearBottom], the foot of something it mustn't wash out (a lesson's Read button, #1832) that ends inside it.
+ * Something that ends past the foot is cut off anyway, so it fades as the rest does.
+ */
+internal fun fadeTop(height: Float, fade: Float, clearBottom: Float?): Float {
+    val top = height - fade
+    return if (clearBottom != null && clearBottom > top && clearBottom < height) clearBottom else top
+}
 
 /**
  * A word card's text button, as tall as its speaker rather than the 48dp
@@ -923,5 +924,3 @@ private val POINT_RUBY = 10.sp
  */
 private const val POINT_ROMAJI_PAD = 0.3f
 
-/** Opening brackets at the end of a note's English, which go on the line of the Japanese after them. */
-private val OPENING_BRACKETS = Regex("[(（「『\\[]+$")

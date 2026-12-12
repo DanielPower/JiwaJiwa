@@ -3,6 +3,16 @@ package ca.danielpower.jstudy.ui
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,13 +27,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -31,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.onClick
@@ -52,6 +69,7 @@ import ca.danielpower.jstudy.core.Furigana
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.LessonBlock
 import ca.danielpower.jstudy.core.LessonPiece
+import ca.danielpower.jstudy.core.NoteFlow
 import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.RubySides
@@ -84,6 +102,8 @@ internal fun LessonPage(
     onPlayLine: (Int) -> Unit,
     modifier: Modifier = Modifier,
     onTildeShown: () -> Unit = {},
+    covered: Dp = 0.dp,
+    focus: Pair<Int, Int>? = null,
 ) {
     val reading = state.reading
     val blocks = remember(topic) { Lessons.blocks(topic) }
@@ -178,7 +198,7 @@ internal fun LessonPage(
         val starts = remember(pieces, reading.extra) {
             pieces.runningFold(0) { at, piece ->
                 val run = (piece as? LessonPiece.Japanese)?.let { reading.extra.getOrNull(it.run) }
-                at + (run?.takeIf { it.isNotEmpty() }?.size ?: Regex("\\S+\\s*|\\s+").findAll((piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text).count())
+                at + NoteFlow.lesson(piece, run?.map { it.surface }).size
             }
         }
         // The pieces drawn as Japanese words, whose readings share the English between them.
@@ -200,17 +220,14 @@ internal fun LessonPage(
                     )
                 } else {
                     val text = (piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text
-                    // A word at a time, so the line breaks between words as text would.
-                    for (w in Regex("\\S+\\s*|\\s+").findAll(text)) {
-                        // A lone kana or ending (る, ～た) gets romaji over it as a word would.
-                        val parts = Lessons.split(w.value)
-                        if (parts.none { it.first }) {
-                            Text(w.value, style = style, color = color, modifier = Modifier.flowText(w.value))
-                        } else Row(Modifier.flowText(w.value), verticalAlignment = Alignment.Bottom) {
-                            for ((japanese, part) in parts) {
-                                if (japanese) WrittenJapanese(part, reading.unreadKana, ((style.fontSize.value + 2) * cap).sp, family, color = color, rubySize = rubySize)
-                                else Text(part, style = style, color = color)
-                            }
+                    // A word at a time, so the line breaks between words as text would, and never before 。 or a small kana (#1838).
+                    for (w in NoteFlow.englishWords(text)) {
+                        when {
+                            // A mark the English is about ("。 ends a sentence") is shown as a character, not as punctuation.
+                            NoteFlow.namedMark(w) -> NamedMark(w, style, family, Modifier.flowText(w), color)
+                            // A lone kana or ending (る, ～た) gets romaji over it as a word would.
+                            Lessons.split(w).none { it.first } -> Text(w, style = style, color = color, modifier = Modifier.flowText(w))
+                            else -> EnglishWithKana(w, style, color, ((style.fontSize.value + 2) * cap).sp, family, rubySize, reading.unreadKana, Modifier.flowText(w))
                         }
                     }
                 }
@@ -223,19 +240,54 @@ internal fun LessonPage(
     // so opening that never puts it further off (#577). It used to stay pinned at the foot, which let a
     // learner leave before reading the notes below the fold (#895). The scroll ends above the
     // read-aloud bar, so it never shows half under it (#302).
+    // The Read button's place, so the fade at the foot never washes it out (#1832).
+    var button by remember { mutableStateOf<LayoutCoordinates?>(null) }
     @Composable
     fun ReadButton(label: String, modifier: Modifier) {
-        PrimaryButton(onClick = onRead, modifier = modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+        PrimaryButton(onClick = onRead, modifier = modifier.fillMaxWidth().heightIn(min = 52.dp).onGloballyPositioned { button = it }) {
             Text(label, textAlign = TextAlign.Center)
         }
     }
     val scroll = rememberScrollState()
     // At large text the page drops its Grammar tag and sits closer, for room above the fold (#1100).
     val large = largeText()
-    Column(modifier) {
+    // An open pane is drawn over the lesson's top (#1832). Where it would cover the word just tapped or held, the
+    // lesson scrolls back to show it, and only in its first lines, with no room to scroll, moves down for it.
+    var tapY by remember { mutableFloatStateOf(Float.MAX_VALUE) }
+    var pushed by remember(topic.id) { mutableFloatStateOf(0f) }
+    val coveredPx = with(density) { covered.toPx() }
+    // From the finger to the top of the word it's on, furigana included, and a little room over that.
+    val wordRoom = with(density) { (jaSize * 2).sp.toPx() }
+    LaunchedEffect(focus, coveredPx) {
+        if (focus == null || coveredPx <= 0f) {
+            pushed = 0f
+            return@LaunchedEffect
+        }
+        val (back, down) = reveal(tapY + pushed - wordRoom, coveredPx, scroll.value.toFloat())
+        // Used once: a word opened with no tap of its own (a keyboard, switch access) moves nothing.
+        tapY = Float.MAX_VALUE
+        pushed += down
+        if (back > 0f) scroll.animateScrollBy(-back)
+    }
+    var view by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val pushedDp = with(density) { pushed.toDp() }
+    Column(modifier.padding(top = pushedDp)) {
         // Faded at the foot while there's more below, so a note under the fold reads as more to come (#995).
         Column(
-            Modifier.weight(1f).fillMaxWidth().scrollWithFade(scroll, fade = 48.dp).padding(horizontal = 24.dp, vertical = if (large) 12.dp else 20.dp),
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .onGloballyPositioned { view = it }
+                // Where a tap lands, before the word takes it, for the pane to stay clear of it.
+                .pointerInput(Unit) {
+                    awaitEachGesture { tapY = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).position.y }
+                }
+                .scrollWithFade(scroll, fade = 48.dp, keepClear = {
+                    val b = button?.takeIf { it.isAttached }
+                    val v = view?.takeIf { it.isAttached }
+                    if (b == null || v == null) null else v.localPositionOf(b, Offset(0f, b.size.height.toFloat())).y
+                })
+                .padding(horizontal = 24.dp, vertical = if (large) 12.dp else 20.dp),
             verticalArrangement = Arrangement.spacedBy(if (large) 10.dp else 14.dp),
         ) {
             if (!large) Tag("Grammar", MaterialTheme.colorScheme.secondary)
@@ -344,6 +396,57 @@ internal fun LessonPage(
             }
             if (blocks.none { it.more }) then?.let { ReadButton(it.label, Modifier) }
         }
+    }
+}
+
+/**
+ * A word of a lesson's English with a lone kana or ending in it (る, ～た, "た on the end"), the Japanese drawn
+ * [japaneseSize] with romaji over its unread kana. It sits on the English's baseline: at large text the Japanese is
+ * smaller than the English ([japaneseCap]) but kept the English's tall line, and set by its foot it floated above the
+ * words beside it. So it takes its own font's line, on the baseline of a zero-width line of the English (empty text
+ * wouldn't take its line height), which keeps the word's foot where theirs is.
+ */
+@Composable
+internal fun EnglishWithKana(
+    word: String, style: TextStyle, color: Color, japaneseSize: TextUnit, family: FontFamily, rubySize: TextUnit,
+    unread: Set<String>, modifier: Modifier = Modifier,
+) {
+    Row(modifier) {
+        Text("\u200b", style = style, maxLines = 1, modifier = Modifier.alignBy(LastBaseline))
+        for ((japanese, part) in Lessons.split(word)) {
+            // On its own font's line, not the English's taller one, whose room under the baseline set it above the English.
+            // (Provided whole: ProvideTextStyle merges, which keeps a line height.)
+            if (japanese) CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(lineHeight = TextUnit.Unspecified)) {
+                WrittenJapanese(part, unread, japaneseSize, family, Modifier.alignBy(LastBaseline), color = color, rubySize = rubySize)
+            }
+            else Text(part, style = style, color = color, modifier = Modifier.alignBy(LastBaseline))
+        }
+    }
+}
+
+/**
+ * A Japanese mark a note's English is about ("。 ends a sentence, like a period, and 、 is a comma"), drawn as a
+ * character shown: in its own square, as it sits in a line of Japanese, on a faint tile, then the space after it.
+ * Bare, a 。 starting a note read as a stray dot (#1838). It sits on the English's baseline, as [EnglishWithKana] does.
+ */
+@Composable
+internal fun NamedMark(word: String, style: TextStyle, family: FontFamily, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
+    val mark = word.trimEnd()
+    val tile = MaterialTheme.colorScheme.surfaceContainerHighest
+    var baseline by remember { mutableFloatStateOf(0f) }
+    Row(modifier) {
+        Text("\u200b", style = style, maxLines = 1, modifier = Modifier.alignBy(LastBaseline))
+        Text(
+            mark, style = style.copy(fontFamily = family), color = color, maxLines = 1, softWrap = false,
+            onTextLayout = { baseline = it.firstBaseline },
+            // A square a character wide and tall, as on manuscript paper: a character's square sits an eighth of it
+            // under the baseline, not the English's tall line.
+            modifier = Modifier.alignBy(LastBaseline).drawBehind {
+                val side = size.width / mark.length.coerceAtLeast(1)
+                drawRoundRect(tile, Offset(0f, baseline + side * 0.12f - side), Size(size.width, side), CornerRadius(3.dp.toPx()))
+            },
+        )
+        if (word.length > mark.length) Text(word.drop(mark.length), style = style, color = color, modifier = Modifier.alignBy(LastBaseline))
     }
 }
 

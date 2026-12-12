@@ -725,14 +725,20 @@ object HorizontalText {
      * under it; or when wrapped lines beside it would hold under [MIN_QUOTE]
      * characters (large text, a narrow phone, a long name [Speech.columns]
      * gives its own width, #1184) and the quote under the name, with the
-     * name's line, takes fewer lines (#1469). Under
+     * name's line, takes fewer lines (#1469). With [drawnChars] (a lesson's
+     * card) a character there is as wide as the quote's own are drawn, at
+     * least [em], so readings wider than what they're over count (#1853); the
+     * reader counts ems. The name's line counts as [nameLine] of a quote's:
+     * a whole one in the reader, whose pages count lines, but less in a
+     * lesson's card, where it's only as tall as the name, so there a quote no
+     * longer under its name goes there rather than squeeze beside it. Under
      * its name the quote is still set as speech, its 「 a character in and its
      * wrapped lines two, or level with the 「 where two would break badly
      * ([SpokenLines.level]). Breaking badly both ways, a sliver under [SLIVER]
      * characters beside the name is the worse of the two.
      * Narration (a [column] of 0) is simply [scriptLines]. [margin] is [lines]'.
      */
-    fun spoken(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float, margin: Float = 0f): SpokenLines {
+    fun spoken(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float, margin: Float = 0f, nameLine: Float = 1f, drawnChars: Boolean = false): SpokenLines {
         if (column <= 0f || words.isEmpty()) return SpokenLines(scriptLines(words, maxWidth, 0f, em, margin), above = false)
         val hang = em
         val under = lines(words, maxWidth, indent = em, wrapIndent = 2 * em, hang = hang, margin = margin)
@@ -746,13 +752,25 @@ object HorizontalText {
         val beside = scriptLines(words, maxWidth, column, em, margin)
         val besideOk = !breaksBadly(words, beside, maxWidth, column, column + em, hang)
         val room = maxWidth - column - em
+        val char = if (drawnChars) charWidth(words, em) else em
         return when {
             // Narrow beside the name: above it, only where the name's own line still leaves the quote shorter (#1469).
-            besideOk -> if (room < MIN_QUOTE * em && underOk && under.size + 1 < beside.size) above else SpokenLines(beside, above = false)
+            besideOk -> if (room < MIN_QUOTE * char && underOk && under.size + nameLine < beside.size) above else SpokenLines(beside, above = false)
             // Breaking badly either way, a sliver beside the name is the worse of the two.
-            underOk || above.level || room < SLIVER * em -> above
+            underOk || above.level || room < SLIVER * char -> above
             else -> SpokenLines(beside, above = false)
         }
+    }
+
+    /**
+     * How wide a character of [words] is drawn on average, at least [em]: wider where readings (romaji over kana,
+     * furigana over a short base) make room for themselves (#1853). A note's marker isn't counted.
+     */
+    fun charWidth(words: List<FlowWord>, em: Float): Float {
+        val counted = words.filter { !it.glued && it.text.isNotEmpty() }
+        val chars = counted.sumOf { it.text.codePointCount(0, it.text.length) }
+        if (chars == 0) return em
+        return maxOf(em, counted.sumOf { it.width.toDouble() }.toFloat() / chars)
     }
 
     /**
@@ -945,15 +963,16 @@ object HorizontalText {
             }
         }
         if (page.isNotEmpty()) pages += page
-        return widowless(pages, words, lineHeight, gap, least, pageHeight)
+        return widowless(pages, words, lineHeight, gap, least, pageHeight, perPage)
     }
 
     /**
      * [pages] with a last page that isn't a short tail on its own (#1758): 5 to 7% of chapters ended so at any one
      * page height. [Widows.breakAt] decides, in lines: the tail folds back onto the page before where it fits there
-     * with that page's gaps closed up to half ([pageGap] draws them), else that page gives it paragraphs or lines.
+     * with that page's gaps closed up to half ([pageGap] draws them), else that page gives it paragraphs or lines,
+     * keeping [Widows.kept] of its [perPage], a speaker's name over its quote among them (#1812).
      */
-    private fun widowless(pages: List<List<TextLine>>, words: List<List<FlowWord>>, lineHeight: Float, gap: Float, least: Float, pageHeight: Float): List<List<TextLine>> {
+    private fun widowless(pages: List<List<TextLine>>, words: List<List<FlowWord>>, lineHeight: Float, gap: Float, least: Float, pageHeight: Float, perPage: Int): List<List<TextLine>> {
         if (pages.size < 2) return pages
         val longest = pages.flatten().maxOf { width(it, words) }
         val before = pages[pages.size - 2]
@@ -967,6 +986,8 @@ object HorizontalText {
             tail = { tail(it, words, longest) },
             folds = { fits(it, minOf(least, gap / 2)) },
             fits = { fits(it, least) },
+            kept = Widows.kept(perPage),
+            namesKept = true,
         ) ?: return pages
         val start = pages.dropLast(2)
         if (take == 0) return start + listOf(before + last)

@@ -31,7 +31,8 @@ import kotlin.math.floor
  * the quote after it, in text that size, wraps a character in from where it
  * started rather than under the name. Where the quote would break badly
  * beside the name, or be too narrow there, the name goes above it and the
- * quote is still set as speech, a character in, as in the reader (#1184, #1752, #1787).
+ * quote is still set as speech, a character in, as in the reader (#1184, #1752, #1787). Its line counts only as tall
+ * as the name is, so a narrow quote no longer under the name goes there (#1853).
  */
 @Composable
 internal fun KinsokuFlow(modifier: Modifier = Modifier, quoteSize: TextUnit = TextUnit.Unspecified, content: @Composable () -> Unit) {
@@ -96,6 +97,7 @@ internal class FlowLines(val lines: List<IntRange>, val widths: List<Int>, val c
 
 private class Flow(
     val lines: List<IntRange>, val spoken: Boolean, val above: Boolean, val column: Int, val em: Int, val level: Boolean = false, val scales: List<Float> = emptyList(),
+    val blank: Set<Int> = emptySet(),
 )
 
 /** Where the flow's children break into lines, from their [placeables]' widths and the text [measurables] say they show. */
@@ -121,15 +123,26 @@ private fun MeasureScope.flow(
     // on a line) has the name go above it, as in a story (#1787); narration is broken as the reader breaks it where its
     // marks hang, else simply into lines.
     val set = when {
-        spoken -> HorizontalText.spoken(words, maxWidth, column.toFloat(), em.toFloat(), margin)
+        // The name's own line is only as tall as the name, less than a line of the quote, so a quote no longer under
+        // it goes there rather than squeeze into a narrow column beside it, its characters counted as drawn (#1853).
+        spoken -> HorizontalText.spoken(words, maxWidth, column.toFloat(), em.toFloat(), margin, nameLine(placeables), drawnChars = true)
         hang > 0f -> SpokenLines(HorizontalText.scriptLines(words, maxWidth, 0f, hang, margin), above = false)
         else -> SpokenLines(HorizontalText.lines(words, maxWidth), above = false)
     }
     val lines = if (set.above) set.lines.drop(1) else set.lines
-    if (hang <= 0f || !constraints.hasBoundedWidth) return Flow(lines, spoken, set.above, column, em, set.level, scales)
+    // A space a lesson's English starts with after its Japanese (" but said" after は) is a child of its own; where it
+    // starts a wrapped line it isn't drawn, so the line starts at the margin as text's would.
+    val blank = lines.drop(1).filterNot { it.isEmpty() }.map { it.first }.filter { whole[it].text.isNotEmpty() && whole[it].text.isBlank() }.toSet()
+    if (hang <= 0f || !constraints.hasBoundedWidth) return Flow(lines, spoken, set.above, column, em, set.level, scales, blank)
     val starts = lines.indices.map { n -> if (!spoken) 0f else if (n == 0) set.firstStart(column.toFloat(), em.toFloat()) else set.wrapStart(column.toFloat(), em.toFloat()) }
     val kept = HorizontalText.keepHung(words, lines, starts, maxWidth, margin, scales)
-    return Flow(lines, spoken, set.above, column, em, set.level, scales.mapIndexed { i, k -> k * kept[i] })
+    return Flow(lines, spoken, set.above, column, em, set.level, scales.mapIndexed { i, k -> k * kept[i] }, blank)
+}
+
+/** How tall a spoken flow's name (the first of [placeables]) is, as a share of its quote's tallest word, at most 1. */
+private fun nameLine(placeables: List<Placeable>): Float {
+    val line = placeables.drop(1).maxOfOrNull { it.height } ?: return 1f
+    return if (line <= 0) 1f else (placeables.first().height.toFloat() / line).coerceAtMost(1f)
 }
 
 /** The [placeables] laid out on [flow]'s lines, the first the speaker's name when it's spoken. */
@@ -143,7 +156,8 @@ private fun MeasureScope.place(flow: Flow, placeables: List<Placeable>, constrai
     val top = if (above) name!!.height else 0
     fun indent(n: Int) = if (!flow.spoken) 0 else (if (above) flow.em else column) + if (n == 0 || flow.level) 0 else flow.em
     // A hung 」 is drawn past the edge, without widening the layout.
-    val widest = maxOf(lines.mapIndexed { n, line -> indent(n) + line.sumOf { quote[it].width } }.maxOrNull() ?: column, if (above) column else 0)
+    fun width(i: Int) = if (i in flow.blank) 0 else quote[i].width
+    val widest = maxOf(lines.mapIndexed { n, line -> indent(n) + line.sumOf { width(it) } }.maxOrNull() ?: column, if (above) column else 0)
     val width = widest.coerceIn(constraints.minWidth, constraints.maxWidth)
     val heights = lines.mapIndexed { n, line -> maxOf(line.maxOf { quote[it].height }, if (n == 0 && !above) name?.height ?: 0 else 0) }
     val height = maxOf(constraints.minHeight, if (lines.isEmpty()) name?.height ?: 0 else top + heights.sum())
@@ -153,6 +167,7 @@ private fun MeasureScope.place(flow: Flow, placeables: List<Placeable>, constrai
         lines.forEachIndexed { n, line ->
             var x = indent(n)
             for (i in line) {
+                if (i in flow.blank) continue
                 quote[i].placeRelative(x, y + heights[n] - quote[i].height)
                 x += quote[i].width
             }

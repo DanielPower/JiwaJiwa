@@ -27,6 +27,30 @@ object Kinsoku {
     /** How much of a hanging mark's width its ink can fill, from the left: all of it for … and any mark not in [BLANK_RIGHT]. */
     fun inkShare(text: String): Float = if (text.last() in BLANK_RIGHT) 0.75f else 1f
 
+    /**
+     * Marks whose vertical forms keep their ink in the top half of the cell: brackets turned (」 as ﹂) and 、 and
+     * 。 in its top right, so one hung a cell below a vertical column's foot stays in the page's bottom padding. In
+     * the reader's fonts it reaches 0.38 to 0.46 of the cell; ！, ？ and … stand upright and fill it.
+     */
+    private const val INK_AT_TOP = "、。，．」』）】〕"
+
+    /** Whether all of [text] draws in the top of its cell set vertically ([INK_AT_TOP]). */
+    fun inkAtTop(text: String): Boolean = text.isNotEmpty() && text.all { it in INK_AT_TOP }
+
+    /**
+     * How far down its cell the ink of [mark]'s vertical form reaches, as a share of the cell: the deepest of the
+     * reader's three fonts, a glyph of the text's size centred in a cell 1.15 times it, as `VerticalStory` sets it.
+     * With the system's text at 2.0 the text grows more than its cell, so the ink sits a little higher. 1 for a mark
+     * not in [INK_AT_TOP].
+     */
+    fun inkDepth(mark: Char): Float = INK_DEPTH[mark] ?: 1f
+
+    /** [inkDepth]'s shares, measured from the fonts' outlines and rounded up (#1847). 』 in Zen Old Mincho is the deepest. */
+    private val INK_DEPTH = mapOf(
+        '、' to 0.38f, '。' to 0.43f, '，' to 0.43f, '．' to 0.43f,
+        '」' to 0.45f, '』' to 0.46f, '）' to 0.41f, '】' to 0.40f, '〕' to 0.42f,
+    )
+
     /** Never end a line. */
     internal val OPENING = setOf("「", "『", "（", "【", "〔", "(")
 

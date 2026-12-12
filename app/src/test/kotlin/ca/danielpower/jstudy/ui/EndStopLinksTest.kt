@@ -14,6 +14,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.FoundationDone
 import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.KEEP_REVIEWING
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.StoryTotals
 import ca.danielpower.jstudy.data.Repository
@@ -42,7 +43,7 @@ class EndStopLinksTest {
         Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, null)
     }
 
-    /** The end page of the fixture's first chapter, at today's new words with 19 reviews due and a Library story just opened. */
+    /** The end page of the fixture's first chapter, at today's new words with nothing due and a Library story just opened. */
     private fun stopPage(): Screen.StoryReader {
         fixture = RepositoryFixture()
         Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, fixture.repo)
@@ -63,7 +64,7 @@ class EndStopLinksTest {
         compose.setContent { WithDefaultFonts { JStudyTheme(ThemeMode.LIGHT) { page?.let { StoryEnd(it, vm) } } } }
         val next = end.next!!
         val library = NextStep(next.storyId, "Rush hour", libraryStory = "rush-hour", libraryIntro = true)
-        return end.copy(pace = Pace(20, 20, 19, 20, readToday = true), next = next.copy(newWords = 3, branch = library, nothingNew = null, easyRead = null))
+        return end.copy(pace = Pace(20, 20, 0, 20, readToday = true), next = next.copy(newWords = 3, branch = library, nothingNew = null, easyRead = null))
     }
 
     private fun show(state: Screen.StoryReader) {
@@ -73,19 +74,35 @@ class EndStopLinksTest {
 
     private fun width(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().size.width
 
+    private fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
+
     @Test
-    fun `at the stop reviews are a quiet link, not a second button beside Next`() {
-        val stop = stopPage()
+    fun `at the stop with reviews due and time left they lead, sized in minutes, and Next is the button under them (#1852)`() {
+        val stop = stopPage().let { it.copy(pace = Pace(20, 20, 19, 20, readToday = true), reviewMinutes = 4) }
+        val next = stop.next!!
+        show(stop)
+        // The new-word stop ends new chapters, not the day: no Good for today while reviews wait.
+        compose.onNodeWithText(GOOD_FOR_TODAY).assertDoesNotExist()
+        compose.onNodeWithText("20 new words is enough for one day. Your reviews are next.").assertExists()
+        assertTrue(width(REVIEW_LEADS) == width(next.label))
+        assertTrue(top(REVIEW_LEADS) < top(next.label))
+
+        // With nothing new to stop before, they lead as before (#1714).
+        show(stop.copy(next = next.copy(newWords = 0)))
+        compose.onNodeWithText(GOOD_FOR_TODAY).assertDoesNotExist()
+        assertTrue(top(REVIEW_LEADS) < top(next.label))
+    }
+
+    @Test
+    fun `at the stop past the day's time Good for today leads and the reviews are a quiet Keep reviewing link`() {
+        val stop = stopPage().let { it.copy(pace = Pace(20, 20, 19, 20, minutesToday = 21.0, readToday = true), reviewMinutes = 4) }
         val next = stop.next!!
         show(stop)
         compose.onNodeWithText(GOOD_FOR_TODAY).assertExists()
-        // Next is a button across the page; the review link is only as wide as its words.
-        assertTrue(width(REVIEW) < width(next.label))
-
-        // With nothing new to stop before, Next leads and Review is the button under it, as before.
-        show(stop.copy(next = next.copy(newWords = 0)))
-        compose.onNodeWithText(GOOD_FOR_TODAY).assertDoesNotExist()
-        assertTrue(width(REVIEW) == width(next.label))
+        compose.onNodeWithText(REVIEW_LEADS).assertDoesNotExist()
+        // Next is a button across the page; the reviews' link is only as wide as its words.
+        val keep = compose.onNodeWithText(KEEP_REVIEWING, substring = true).fetchSemanticsNode().size.width
+        assertTrue(keep < width(next.label))
     }
 
     @Test
@@ -149,7 +166,6 @@ class EndStopLinksTest {
         val kanaLine = "15 new kana is enough for one day. They'll stick better after a night's sleep."
         // An end page left open until its reviews piled up: Next still has the warm-ups' stop.
         fun page(done: WarmUpsDone) = stop.copy(pace = Pace(0, 20, 60, 20, readToday = true), next = stop.next!!.copy(newWords = 0, branch = null, warmUpsDone = done))
-        fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
 
         // Past the last warm-up, Next is a button under Review.
         val next = page(WarmUpsDone(chapter, newKana = 15))
@@ -168,7 +184,7 @@ class EndStopLinksTest {
     private companion object {
         const val WHERE = "End stop"
         const val EASY_BUTTON = "Read The Wait · no new words"
-        const val REVIEW = "Review · 19 due"
+        const val REVIEW_LEADS = "Review · 19 due · About 4 minutes"
         const val BACKLOG = "Review · 60 due"
         const val LIBRARY_LINK = "Now open in your Library: Rush hour"
     }

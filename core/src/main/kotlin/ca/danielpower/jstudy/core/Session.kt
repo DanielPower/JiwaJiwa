@@ -62,6 +62,11 @@ data class Pace(
     val reviewedSinceRead: Boolean = false,
     /** Of the [reviewsAhead], those due past the next few minutes, later today ([StudySession.ComingDue.later], #1717). */
     val aheadLater: Int = 0,
+    /**
+     * Reviews due past today's review limit ([StudySettings.reviewCap]). No sitting today takes them, so no count of
+     * cards has them, but the lines that say what waits name them apart ([overLimit], #1826).
+     */
+    val reviewsOverLimit: Int = 0,
 ) {
     /** The cards a review sitting takes now, as the finish page's Review button names them ([reviewCards], #1681). */
     val reviewsLabel get() = reviewCards(reviewsDue, reviewsAhead)
@@ -160,12 +165,24 @@ data class Pace(
         val why = if (reason == StopReason.NEW_WORDS) endLine(reason, adding)!!.substringBefore(". ").removeSuffix(".") + "." else "You've done a full day's study."
         val left = reviewsLeft
         return when {
+            left == 0 && reviewsOverLimit > 0 -> "$why ${overLimitKept()}."
             left == 0 -> why
-            !answered -> "$why ${cards(left)} ${if (left == 1) "keeps" else "keep"} for tomorrow."
-            left == 1 -> "$why The last card keeps for tomorrow."
-            else -> "$why The other $left cards keep for tomorrow."
+            !answered -> "$why ${cards(left)} ${if (left == 1) "keeps" else "keep"} for tomorrow${overLimit()}."
+            left == 1 -> "$why The last card keeps for tomorrow${overLimit()}."
+            else -> "$why The other $left cards keep for tomorrow${overLimit()}."
         }
     }
+
+    /**
+     * ", and 24 more past today's limit": the reviews past today's review limit, after a count of cards that leaves them
+     * out (#1826). Keep reviewing still says 85, as a sitting takes no more, so the line says why there are more; the
+     * old reviews card's "45 more after that" was the only place a returning learner heard of them. Empty with none.
+     */
+    private fun overLimit(): String = if (reviewsOverLimit > 0) ", and $reviewsOverLimit more past today's limit" else ""
+
+    /** With nothing left of today's share, the reviews past its limit alone: "24 reviews past today's limit keep for tomorrow". */
+    private fun overLimitKept() =
+        "${if (reviewsOverLimit == 1) "1 review" else "$reviewsOverLimit reviews"} past today's limit ${if (reviewsOverLimit == 1) "keeps" else "keep"} for tomorrow"
 
     /**
      * What Good for today says of the [reviewsLeft] (#1717), null with none: past the day's time they keep for tomorrow,
@@ -175,9 +192,10 @@ data class Pace(
     val leftLine: String? get() {
         val left = reviewsLeft
         return when {
+            left == 0 && reviewsOverLimit > 0 -> overLimitKept()
             left == 0 -> null
-            sittingEnds -> "${cards(left)} ${if (left == 1) "keeps" else "keep"} for tomorrow"
-            else -> "${cards(left)} ${if (left == 1) "comes" else "come"} back ${StudySession.ComingDue(left - aheadLater, aheadLater).whenBack}"
+            sittingEnds -> "${cards(left)} ${if (left == 1) "keeps" else "keep"} for tomorrow${overLimit()}"
+            else -> "${cards(left)} ${if (left == 1) "comes" else "come"} back ${StudySession.ComingDue(left - aheadLater, aheadLater).whenBack}${overLimit()}"
         }
     }
 
@@ -219,15 +237,15 @@ data class Pace(
             !over(words) && reviewsTookDay -> StopReason.REVIEWS
             else -> StopReason.NEW_WORDS
         }
-        // The finish page: reviews due are offered at the stop, as Home then leads with them (#1528), and lead it only
-        // with a backlog or with no Next. Good for today is otherwise the end of the day, so what's under it stays quiet (#1531).
-        // Short of the stop, once a chapter is read today, any due lead, as on Home, Next under them (#1714); never for the
-        // new-word limit alone (#282).
+        // The finish page leads with what Home's card will (#1852): the words' stop ends new chapters, not the day, so with
+        // reviews due and the day's time left they lead it, as they lead Home ([DayStop.homeLead]), and Good for today
+        // only once nothing is due or the day's time is used. Short of the stop, once a chapter is read today, any due
+        // lead, as on Home, Next under them (#1714); never for the new-word limit alone (#282).
         // The warm-ups' stop holds over them as the words' stop does, only a backlog leading it.
         val offerReviews = (nudge || stop || !warmUps && reviewsLead(due)) && due > 0
         // Once the day's time is used a sitting would end at once ([sittingEnds]), so reviews never lead then: they're
         // offered as Keep reviewing ([DayStop.keepReviewing]).
-        val reviewsFirst = offerReviews && !sittingEnds && (!hasNext || backlog || !stopped && reviewsLead(due))
+        val reviewsFirst = offerReviews && !sittingEnds && (!hasNext || backlog || stop && !warmUps || !stopped && reviewsLead(due))
         val lead = when {
             reviewsFirst -> StopLead.REVIEWS
             !hasNext -> StopLead.NONE
@@ -256,8 +274,8 @@ data class Pace(
                 else -> ReviewsAs.OUTLINED
             },
             // Home's card at the stop is the reviews when any are due, not Good for today: the stop is only about new
-            // words, so the two screens differ there on purpose (#1542). Not once the day's time is used, where the sitting
-            // would end at once ([sittingEnds]): the reviews keep for tomorrow.
+            // words (#1542), and the finish page leads with them too (#1852). Not once the day's time is used, where the
+            // sitting would end at once ([sittingEnds]): the reviews keep for tomorrow.
             homeLead = when {
                 !stop -> StopLead.NEXT
                 due > 0 && !sittingEnds -> StopLead.REVIEWS
@@ -382,6 +400,9 @@ const val FULL_DAY_STUDY = "A full day's study"
 /** The way into reviews past the day's time ([Pace.keepReviewingLabel]), and the sitting's end's own button. */
 const val KEEP_REVIEWING = "Keep reviewing"
 
+/** The finish page's line when the reviews lead at the words' stop ([DayStop.endPageLine], #1852). */
+const val REVIEWS_NEXT = "Your reviews are next."
+
 /** What leads: the finish page's main button ([DayStop.lead]) or Home's card ([DayStop.homeLead]). */
 enum class StopLead { NONE, NEXT, GOOD_FOR_TODAY, REVIEWS }
 
@@ -422,7 +443,10 @@ data class DayStop(
     val next: NextAs,
     /** How the finish page offers the reviews due. */
     val reviews: ReviewsAs,
-    /** Home's card: the reviews when any are due at the stop, else Good for today with tomorrow's chapter (#1528, #1542). */
+    /**
+     * Home's card: the reviews when any are due at the stop, else Good for today with tomorrow's chapter (#1528, #1542).
+     * At the words' stop it's the finish page's [lead] (#1852).
+     */
     val homeLead: StopLead,
     /** At the words' or reviews' stop, an easy read, where there is one, takes the finish page's button under Good for today (#1634). */
     val easyRead: Boolean,
@@ -441,6 +465,15 @@ data class DayStop(
      * ([Pace.meterLine]). Not at the warm-ups' stop, which is about kana.
      */
     val dayDone: Boolean get() = stopped && reason != StopReason.WARM_UPS
+
+    /**
+     * The finish page's line over its buttons (#1852): [line], unless the reviews lead at the words' stop, where it gives
+     * the stop's reason and says the day goes on with them, "17 new words is enough for one day. Your reviews are
+     * next.", as Good for today is only for a day with nothing left in it. Next is still offered under them: the stop is soft.
+     */
+    val endPageLine: String? get() =
+        if (lead == StopLead.REVIEWS && reason == StopReason.NEW_WORDS) line?.let { "${it.substringBefore(". ").removeSuffix(".")}. $REVIEWS_NEXT" }
+        else line
 
     /**
      * The over-limit sheet's main button, given whether an easy read is open (#1626): the calm way to stop, never a
@@ -626,7 +659,8 @@ class StudySession(
         main.sumOf { asks(it) } + learning.filter { it.dueAt <= now + learnAheadMillis }.sumOf { asks(it) }
 
     private fun asks(card: Card): Int = when (card.state) {
-        CardState.NEW -> learningSteps
+        // A new English → Japanese card's first Right takes it to review (Reviewer.seeded, #1820).
+        CardState.NEW -> if (card.direction == Direction.PRODUCTION) 1 else learningSteps
         CardState.LEARNING -> (learningSteps - (card.step ?: 0)).coerceAtLeast(1)
         CardState.RELEARNING -> (relearningSteps - (card.step ?: 0)).coerceAtLeast(1)
         CardState.REVIEW -> 1

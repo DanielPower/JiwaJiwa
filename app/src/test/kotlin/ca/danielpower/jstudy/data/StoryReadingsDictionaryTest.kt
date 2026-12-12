@@ -17,7 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Cards and the end page read a word as the stories do (#652): 描く, met as かく in The Band 12, not the entry's えがく. */
+/** Cards and the end page read a word as the stories do (#652): 描く, met as かく in The Band 15, not the entry's えがく. */
 @RunWith(RobolectricTestRunner::class)
 class StoryReadingsDictionaryTest {
     private val context: Context = ApplicationProvider.getApplicationContext()

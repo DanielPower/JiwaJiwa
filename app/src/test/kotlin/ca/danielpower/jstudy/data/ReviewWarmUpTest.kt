@@ -4,9 +4,14 @@ import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaProgress
 import ca.danielpower.jstudy.core.KanaStage
 import ca.danielpower.jstudy.core.NextUp
+import ca.danielpower.jstudy.ui.beforeFirstHeading
+import ca.danielpower.jstudy.ui.reviewTabStop
+import ca.danielpower.jstudy.ui.reviewsStartLine
 import ca.danielpower.jstudy.ui.warmUpButton
 import ca.danielpower.jstudy.ui.warmUpLead
+import ca.danielpower.jstudy.ui.warmUpTomorrow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -56,6 +61,22 @@ class ReviewWarmUpTest {
         assertEquals("warm/two", home?.next?.story?.pathId)
         assertEquals(home, repo.warmUpStop(now)?.done)
         assertNull(repo.summary(now).warmUpLead)
+    }
+
+    @Test
+    fun atTheStopTheDaysStateHeadsTheReviewTabWithWhenWordReviewsStartUnderIt() {
+        // Day 1 before anything: the Kana section is the day's state, so nothing else heads the tab.
+        assertNull(beforeFirstHeading(repo.summary(now)))
+        val today = repo.clock().dayOf(now)
+        for (k in "あ い う え お さ し す せ そ た ち つ て と".split(' ')) {
+            repo.store.saveKana(KanaProgress(k, KanaStage.LEARNING, introducedDay = today, lastDay = today), now - 120_000, today, true, 900)
+        }
+        read("warm/one")
+        val summary = repo.summary(now)
+        val stop = summary.reviewTabStop!!
+        // "Good for today · Warm-up 2 tomorrow" heads it, as "Done for now" does on later days (#1857).
+        assertEquals(warmUpTomorrow(stop), beforeFirstHeading(summary))
+        assertNotEquals(reviewsStartLine(summary), beforeFirstHeading(summary))
     }
 
     @Test

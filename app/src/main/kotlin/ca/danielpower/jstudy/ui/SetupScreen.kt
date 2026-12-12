@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -124,8 +125,8 @@ private fun Body(text: String) {
 }
 
 @Composable
-private fun Help(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun Help(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
 }
 
 /** A script or level with an example: the Japanese large on the left, what it is on the right. */
@@ -165,19 +166,26 @@ private fun ColumnScope.WelcomePage() {
 @Composable
 private fun ColumnScope.KanaPage(state: Screen.Setup, vm: AppViewModel) {
     Title("Kana")
-    // At large text the explanation fills the screen and Next waits on the answer, so the
-    // question comes first there: a beginner sees what Next is waiting for.
-    val large = largeText()
-    if (large) KanaQuestion(state, vm)
+    // At large text, or on a short phone (360 × 640 dp), the explanation fills the screen and Next
+    // waits on the answer, so the question comes first there: a beginner sees what Next is waiting
+    // for, and the plan their pick brings right under it.
+    val questionFirst = largeText() || LocalConfiguration.current.screenHeightDp < SHORT_SCREEN_DP
+    if (questionFirst) KanaQuestion(state, vm)
     Help(
         "Japanese is written with two sets of sound letters, hiragana and katakana, plus kanji: characters " +
             "borrowed from Chinese, each with a meaning and often more than one reading. Stories use all three " +
             "from the start, with each kanji's reading written above it until you know the word.",
+        // Under the question on a short phone it meets the fold, which would cut it mid-line. At large text
+        // it's taller than the room left, and held whole it left a blank screen over "More below", so it's cut.
+        if (largeText()) Modifier else Modifier.wholeAtFold(),
     )
     Example("あい", "Hiragana", "Endings, small words, most of a sentence.")
     Example("アイ", "Katakana", "Names and words from other languages.")
-    if (!large) KanaQuestion(state, vm)
+    if (!questionFirst) KanaQuestion(state, vm)
 }
+
+/** Under this height, the Kana page's question and its answer's plan don't fit under the explanation. */
+private const val SHORT_SCREEN_DP = 700
 
 @Composable
 private fun ColumnScope.KanaQuestion(state: Screen.Setup, vm: AppViewModel) {
@@ -527,7 +535,7 @@ private fun ColumnScope.ReminderPage(state: Screen.Setup, vm: AppViewModel) {
             "A little every day works better than a lot now and then. Get a notification when kana or cards are " +
                 "waiting, at a time you choose."
         } else {
-            "Every day at ${reminderTime(reminder)}, if kana or cards are waiting."
+            "Every day at ${reminderTime(reminder, phoneIs24Hour())}, if kana or cards are waiting."
         },
     )
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

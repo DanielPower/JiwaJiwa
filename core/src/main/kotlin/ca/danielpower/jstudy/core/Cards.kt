@@ -142,6 +142,12 @@ enum class LogKind(val value: Int) {
 
     /** A word marked known, imported or filled in by reading level. */
     KNOWN(2),
+
+    /**
+     * A Japanese → English card answered Right by its word's English → Japanese Right ([Reviewer.produced], #1820). It
+     * moves mastery as an answer does, but isn't one you gave, so it stays out of answer counts and recall.
+     */
+    PRODUCED(3),
     ;
 
     companion object {
@@ -192,7 +198,8 @@ class Reviewer(
      * from the fill's status; the default goes by how the card began. [bare] says the front showed the
      * word with no reading over its kanji: Right, a story may hide it ([Card.readingHeld] clears); Wrong,
      * a story waits for the next bare Right. A Right with the reading shown that takes the word across
-     * [MasteryRules.HIDE_AT] holds it too: a story mustn't be the first to test it.
+     * [MasteryRules.HIDE_AT] holds it too: a story mustn't be the first to test it. [recognition] is the word's
+     * Japanese → English card, for a new English → Japanese card's first answer ([seeded]).
      */
     fun answer(
         card: Card,
@@ -202,7 +209,11 @@ class Reviewer(
         fuzz: Random? = null,
         filled: Boolean = card.startSource == StartSource.LEVEL && card.direction == Direction.RECOGNITION,
         bare: Boolean = false,
+        recognition: Card? = null,
     ): Answer {
+        if (correct && card.direction == Direction.PRODUCTION && card.state == CardState.NEW && recognition != null && seeds(recognition)) {
+            return seeded(card, progress, recognition, now, fuzz)
+        }
         val graded = grade(card, progress, if (correct) Rating.GOOD else Rating.AGAIN, now, fuzz, unlocks = !filled)
         val answer = if (correct && provesKnown(card, filled)) known(graded, now, fuzz) else graded
         if (card.direction != Direction.RECOGNITION) return answer
@@ -240,6 +251,74 @@ class Reviewer(
         val tomorrow = clock.startOf(clock.dayOf(now) + 1 + extraDays)
         if (recognition.state != CardState.REVIEW || recognition.dueAt <= tomorrow) return null
         return recognition.copy(dueAt = tomorrow)
+    }
+
+    /**
+     * The word's Japanese → English [recognition] card answered Right, as an English → Japanese Right to [card] answers
+     * it too (#1820): recalling えき for "station" and checking it against 駅 with its reading tests the word both ways.
+     * Null when it isn't a Right or [recognition] isn't past its steps. Its mastery moves as an answer's would, but it's
+     * logged as [LogKind.PRODUCED], not an answer you gave. It frees the reading for stories ([freesReading]). Never
+     * brings the card sooner: a Right only grows stability, and its interval runs from today. A Wrong is [retest]'s.
+     */
+    fun produced(card: Card, correct: Boolean, recognition: Card, progress: WordProgress, now: Long, fuzz: Random? = null): Answer? {
+        if (!correct || card.direction != Direction.PRODUCTION || recognition.state != CardState.REVIEW) return null
+        require(recognition.wordId == card.wordId && recognition.direction == Direction.RECOGNITION)
+        val graded = grade(recognition, progress, Rating.GOOD, now, fuzz, unlocks = false)
+        return graded.copy(
+            card = graded.card.copy(readingHeld = false, heldAt = null),
+            log = graded.log.copy(kind = LogKind.PRODUCED),
+        )
+    }
+
+    /**
+     * A new English → Japanese [card]'s first answer, Right: it goes straight to review from [PRODUCTION_SEED] of its
+     * word's Japanese → English [recognition] card's stability and that card's difficulty (#1820), never less than a
+     * new card's first Right gives. The word is known by then (mastery 40, a week's stability), so its learning steps
+     * and first short intervals asked again what the other card had shown. A Wrong takes the steps, as any new card,
+     * and so does one whose word didn't start from a story ([seeds]).
+     */
+    /**
+     * Whether [recognition]'s stability is the learner's own, for [seeded]: a word a story started, past its steps. A
+     * word your level, an import or "I know this" started has a stability that's only a guess until answered, and its
+     * English → Japanese card takes the steps, never jumping to a month (#793).
+     */
+    private fun seeds(recognition: Card) = recognition.state == CardState.REVIEW && recognition.startSource == StartSource.STORY
+
+    private fun seeded(card: Card, progress: WordProgress, recognition: Card, now: Long, fuzz: Random?): Answer {
+        val today = clock.dayOf(now)
+        val first = fsrs.review(FsrsMemory.NEW, Rating.GOOD, null).memory
+        val stability = maxOf((recognition.stability ?: 0.0) * PRODUCTION_SEED, first.stability!!)
+        val difficulty = recognition.difficulty ?: first.difficulty!!
+        val days = fsrs.nextInterval(stability).let { if (fuzz != null) fsrs.fuzzed(it, fuzz) else it }
+        val dueAt = clock.startOf(today + days)
+        return Answer(
+            card = card.copy(
+                state = CardState.REVIEW,
+                step = null,
+                stability = stability,
+                difficulty = difficulty,
+                dueAt = dueAt,
+                lastReviewAt = now,
+                reps = card.reps + 1,
+                introducedDay = card.introducedDay ?: today,
+            ),
+            progress = progress,
+            unlockedProduction = false,
+            log = ReviewLog(
+                cardId = card.id,
+                reviewedAt = now,
+                day = today,
+                correct = true,
+                stateBefore = CardState.NEW,
+                stateAfter = CardState.REVIEW,
+                elapsedDays = null,
+                stabilityAfter = stability,
+                difficultyAfter = difficulty,
+                dueAt = dueAt,
+                masteryBefore = progress.mastery,
+                masteryAfter = progress.mastery,
+            ),
+        )
     }
 
     /** Whether [answer] takes the word from under [MasteryRules.HIDE_AT] to it or past. */
@@ -431,6 +510,12 @@ class Reviewer(
          * the reading a tap away doesn't prove the kanji. The next Right answer takes it past.
          */
         val KNOWN_STABILITY = MasteryRules.stabilityFor(MasteryRules.OFF_AT - 1)
+
+        /**
+         * Share of its word's Japanese → English stability a new English → Japanese card starts review from at its first
+         * Right ([seeded], #1820): half, as producing a word is harder than reading it (Orchestrator's 3c).
+         */
+        const val PRODUCTION_SEED = 0.5
 
         /** How many of its intervals out, at most, a word shown known comes back ([known]). */
         const val KNOWN_SPREAD = 2

@@ -126,7 +126,8 @@ sealed interface Screen {
      * [pace] counts the cards ([ca.danielpower.jstudy.core.Pace.sittingCards], #1762) and says whether the day's time is
      * used: then they keep for tomorrow and Keep reviewing is the quieter way on ([ca.danielpower.jstudy.core.Pace.keepReviewingLabel], #1412, #1761).
      */
-    data class ReviewTab(val summary: Summary, val pace: Pace) : Screen
+    /** [readOn]: with nothing left to review, the chapter still on offer today, short of the day's stop (#1851). */
+    data class ReviewTab(val summary: Summary, val pace: Pace, val readOn: ChapterEntry? = null) : Screen
     data class Review(
         val current: ReviewCard,
         val revealed: Boolean,
@@ -223,7 +224,8 @@ sealed interface Screen {
         /**
          * The counter over each page: "Step 2 of 5". The welcome page is a greeting, so it has
          * none and the kana page is step 1. Which pages follow depends on the kana answer and the
-         * level, so the kana page says "Step 1" with no total: it would change as you pick (#1403).
+         * level, so the kana page says "Step 1" with no total until an answer fixes it ("Step 1 of 2" for
+         * Hiragana only and Neither), as the later pages do (#1403, #1860).
          * The level can still change the total (the genre page), live, on the page you pick it.
          */
         val stepLabel: String? get() {
@@ -231,7 +233,8 @@ sealed interface Screen {
             val counted = pages.filter { it != SetupPage.WELCOME }
             val step = counted.indexOf(page) + 1
             if (step == 0) return null
-            if (page == SetupPage.KANA) return "Step 1"
+            // Only an answer that brings the level page (Both) can change the total, so say it unless that's still open (#1860).
+            if (page == SetupPage.KANA && (kana == null || kana == KanaKnown.BOTH)) return "Step 1"
             return "Step $step of ${counted.size}"
         }
 
@@ -359,6 +362,8 @@ sealed interface Screen {
         val impact: ReadImpact? = null,
         /** For a path story, once read: today's pace, and something with nothing new to read when there's no [next]. */
         val pace: Pace? = null,
+        /** With [pace]: about how long its reviews due take, in minutes, as Home's card gives them (#1852). */
+        val reviewMinutes: Int? = null,
         val rest: NextStep? = null,
         /** For a chapter, once read: why its story's next chapter isn't open, when it's locked ([nextHeld], #1425). */
         val held: NextHeld? = null,

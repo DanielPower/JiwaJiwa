@@ -1,5 +1,7 @@
 package ca.danielpower.jstudy.core
 
+import kotlin.math.roundToInt
+
 /**
  * A chapter's pages as the horizontal reader sets them, and how long a from-zero beginner takes to read them: the
  * long-chapter warning and the split planner both go by it, so they agree (#1747). It counts what the learner
@@ -12,7 +14,7 @@ object ChapterTime {
     /** The emulator's 411 dp wide less PAGE_PADDING_H on each side and the 2 dp spare, as StoryPages takes it. */
     const val WIDTH = 411f - 2 * 24f - 2f
 
-    /** About the height of its page, for StoryLayoutTest's checks. */
+    /** A taller phone's page, which StoryLayoutTest sets pages on beside [PAGE_HEIGHT] and [LARGE_PAGE_HEIGHT]. */
     const val HEIGHT = 640f
 
     /**
@@ -21,6 +23,12 @@ object ChapterTime {
      * (#1747: Daichi is 10 pages there, as here, where [HEIGHT] made it 7).
      */
     const val PAGE_HEIGHT = 508f
+
+    /**
+     * That page with the system's text at 2.0 (#1812): the title is 16 dp taller, the pane 1.4 times as tall (224 dp)
+     * and the page number's line 38 dp, though the margins above and below are halved. Measured on the same emulator.
+     */
+    const val LARGE_PAGE_HEIGHT = 434f
 
     /** RUBY_RATIO. */
     const val RUBY_RATIO = 10f / 22f
@@ -57,23 +65,53 @@ object ChapterTime {
 
     fun textWidth(text: String, em: Float) = text.codePoints().toArray().sumOf { charWidth(it, em).toDouble() }.toFloat()
 
-    /** A word's pieces as boxes: its base, and its furigana when [ruby]. */
-    fun boxes(word: ReadingWord, em: Float, ruby: Boolean) = word.ruby.map { part ->
+    /**
+     * A word's pieces as boxes: its base, and its furigana when [ruby]. [rubyEm] is the furigana's size: [RUBY_RATIO]
+     * of the text's, but with the system's text large, Android grows small text more than large, so it's more (#1812).
+     */
+    fun boxes(word: ReadingWord, em: Float, ruby: Boolean, rubyEm: Float = em * RUBY_RATIO) = word.ruby.map { part ->
         val reading = part.ruby?.takeIf { ruby }
-        RubyBox(textWidth(part.base, em), reading?.let { it.codePointCount(0, it.length) * em * RUBY_RATIO } ?: 0f, bare = part.ruby == null)
+        RubyBox(textWidth(part.base, em), reading?.let { it.codePointCount(0, it.length) * rubyEm } ?: 0f, bare = part.ruby == null)
     }
 
-    /** Each paragraph's words as the reader flows them. */
-    fun flows(paragraphs: List<List<ReadingWord>>, em: Float, ruby: Boolean): List<List<FlowWord>> = paragraphs.map { words ->
+    /**
+     * Each paragraph's words as the reader flows them, the furigana [rubyEm] as in [boxes]. With [unread] kana, as for a
+     * learner who hasn't practised them, romaji goes over them as the reader puts it ([romajiPieces], #1812), each
+     * letter half a character of its [rubyEm], and the words are flowed as the reader flows them ([RubyFit.flow]),
+     * keeping two words' romaji apart.
+     */
+    fun flows(
+        paragraphs: List<List<ReadingWord>>,
+        em: Float,
+        ruby: Boolean,
+        rubyEm: Float = em * RUBY_RATIO,
+        unread: Set<String> = emptySet(),
+    ): List<List<FlowWord>> = paragraphs.map { words ->
+        if (unread.isNotEmpty()) {
+            val boxes = words.mapIndexed { i, word ->
+                val next = words.getOrNull(i + 1)?.ruby?.firstOrNull()
+                val before = words.getOrNull(i - 1)?.ruby?.lastOrNull()?.takeIf { it.ruby == null }?.base
+                val pieces = romajiPieces(word, unread, next?.let { it.ruby ?: it.base }, before, next?.ruby != null)
+                    ?: word.ruby.map { RubyPiece(it.base, it.ruby) }
+                pieces.map { piece ->
+                    val reading = piece.ruby.orEmpty()
+                    val wide = textWidth(reading, rubyEm)
+                    // TIGHT_SPACING closes each letter up by a quarter of the reading's size.
+                    val tight = wide + reading.codePointCount(0, reading.length) * RubyFit.TIGHT_SPACING * rubyEm
+                    piece.box(textWidth(piece.base, em).roundToInt(), wide.roundToInt(), ruby, tight.roundToInt())
+                }
+            }
+            return@map RubyFit.flow(boxes, em).mapIndexed { i, fit -> FlowWord(words[i].surface, fit.width.toFloat(), overhang = fit.overhang) }
+        }
         words.mapIndexed { i, word ->
-            val boxes = boxes(word, em, ruby)
-            val after = RubyFit.after(words.getOrNull(i + 1)?.let { boxes(it, em, ruby).firstOrNull() })
+            val boxes = boxes(word, em, ruby, rubyEm)
+            val after = RubyFit.after(words.getOrNull(i + 1)?.let { boxes(it, em, ruby, rubyEm).firstOrNull() })
             FlowWord(word.surface, RubyFit.places(boxes, em, after).sumOf { it.width.toDouble() }.toFloat(), overhang = RubyFit.overhang(boxes, em, after))
         }
     }
 
-    /** The height of a line of text with its furigana: RUBY_LINE and TEXT_LINE. */
-    fun lineHeight(em: Float) = em * RUBY_RATIO * 1.2f + em * 1.5f
+    /** The height of a line of text with its furigana: RUBY_LINE and TEXT_LINE, the furigana [rubyEm] as in [boxes]. */
+    fun lineHeight(em: Float, rubyEm: Float = em * RUBY_RATIO) = rubyEm * 1.2f + em * 1.5f
 
     /**
      * How many characters each page of [paragraphs] shows, set horizontally at [em] with furigana, [speakers] each

@@ -236,7 +236,7 @@ class ScreenSemanticsTest {
             // The step and its total are one text, so TalkBack says them once (#841).
             val counted = pages.filter { it != SetupPage.WELCOME }
             val said = nodes().map { it.said() }.filter { it.startsWith("Step ") }
-            val want = if (page == SetupPage.WELCOME) emptyList() else listOf(if (page == SetupPage.KANA) "Step 1" else "Step ${counted.indexOf(page) + 1} of ${counted.size}")
+            val want = if (page == SetupPage.WELCOME) emptyList() else listOf(if (page == SetupPage.KANA && ((vm.screen.value as Screen.Setup).kana.let { it == null || it == KanaKnown.BOTH })) "Step 1" else "Step ${counted.indexOf(page) + 1} of ${counted.size}")
             assertEquals("Setup, $page: step", want, said)
             val choices = nodes().filter { SemanticsProperties.Selected in it.config }
             if (page in listOf(SetupPage.KANA, SetupPage.LEVEL, SetupPage.DIRECTION)) {
@@ -317,6 +317,20 @@ class ScreenSemanticsTest {
         assertTrue(top("Neither") < plan)
         // Above the page's explanation, which fills a screen at this size (#1575).
         assertTrue(plan < top("Japanese is written with two sets"))
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun `on a short phone the kana question and its plan come before the explanation`() {
+        launch()
+        vm.editSetup { it.copy(kana = KanaKnown.NONE, page = SetupPage.KANA) }
+        await<Screen.Setup> { it.page == SetupPage.KANA }
+        fun top(text: String) = compose.onNodeWithText(text, substring = true).fetchSemanticsNode().positionInRoot.y
+        val plan = top(KanaKnown.NONE.plan!!.line)
+        assertTrue(top("Neither") < plan)
+        // Under the explanation, the answers and the plan they bring were below the fold.
+        assertTrue(plan < top("Japanese is written with two sets"))
+        compose.onNodeWithText(KanaKnown.NONE.plan!!.line, substring = true).assertIsDisplayed()
     }
 
     /** Setup with both kana and N5 picked, once it has worked out that N5 opens the shelf's library stories. */

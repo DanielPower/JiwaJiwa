@@ -308,7 +308,8 @@ private fun kanaTimeLine(kana: KanaCounts, pace: SittingPace, cards: Int = 0, du
     return listOfNotNull(kanaCardCount(kana), aboutMinutes(Suggest.sittingMinutes(kana, cards, pace, due))).joinToString(" · ")
 }
 
-private fun aboutMinutes(minutes: Int) = "About $minutes minute" + if (minutes == 1) "" else "s"
+/** About how long a sitting takes, held whole as every count with its unit is ([heldCounts]): never "About" with "1 minute" under it (#1813). */
+private fun aboutMinutes(minutes: Int) = heldCounts("About $minutes minute" + if (minutes == 1) "" else "s")
 
 /**
  * Under the review card's title: why it leads, then about how long the [next] reviews take (#1547), the
@@ -327,9 +328,8 @@ internal fun reviewCardLine(next: NextUp.Review<*>, later: Int, pace: Pace, sitt
     return "$why · ${reviewTime(next.due, sittingPace, due)}"
 }
 
-/** About how long [due] reviews take at your own pace, every answer counted, held whole: never "About 13" with "minutes" under it. */
-private fun reviewTime(due: Int, sittingPace: SittingPace, cards: CardsDue) =
-    aboutMinutes(sittingPace.minutes(null, due, cards)).replace(' ', '\u00A0')
+/** About how long [due] reviews take at your own pace, every answer counted, held whole ([aboutMinutes]). */
+private fun reviewTime(due: Int, sittingPace: SittingPace, cards: CardsDue) = aboutMinutes(sittingPace.minutes(null, due, cards))
 
 /**
  * The "or" line's reviews under a chapter that leads: "review 25 due · About 6 minutes", the time as the review card
@@ -478,7 +478,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         ?: nextContent(d.next, d, vm).naming(d.branch, d.branchGenre) { vm.openStory(it) }
     val kana = kanaLeading(d)
     val base = if (kana == null) story else {
-        val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone, Suggest.welcomeBackLine(d.pace, d.reviewsLater))
+        val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone, Suggest.welcomeBackLine(d.pace))
         NextContent(
             card.tag,
             // Ochre, the colour of what you're still learning, like the learning count.
@@ -839,7 +839,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 )
             }
             // Back after a break, the chapter still comes first, and the reviews that waited after it (#1721).
-            if (next.welcomeBack) content.welcomedBack(Suggest.welcomeBackLine(d.pace, d.reviewsLater)) else content
+            if (next.welcomeBack) content.welcomedBack(Suggest.welcomeBackLine(d.pace)) else content
         }
         is NextUp.Review -> if (next.backlog) {
             NextContent(
@@ -1208,11 +1208,12 @@ private fun WordsSection(words: List<WordDay>, waiting: String?, afterWarmUps: S
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val last = words.lastOrNull()
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionLabel("Words", Modifier.weight(1f))
-            RangeToggle(all) { all = it }
+            // Only once there's a graph to range over: over "15 kana so far" it was a switch that changed nothing.
+            if (last != null && last.seen > 0) RangeToggle(all) { all = it }
         }
-        val last = words.lastOrNull()
         if ((last == null || last.seen == 0) && kana > 0) {
             // In ink, as the totals are once words come: a kana has no colour of its own (#1447).
             Column(

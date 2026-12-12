@@ -113,14 +113,20 @@ private val SPACE_BEFORE_DOT = Regex(" (?= *·)")
 
 /**
  * A short line ("or read The Umbrella Thief 3", "Arrival · 4 new words") for large text: [heldDots], and a number
- * at the end, or before "first", stays with the word before it (#1132). A count of cards at the end stays whole, so
- * "Keep reviewing · 29 cards" never ends a line on "29".
+ * at the end, or before "first", stays with the word before it (#1132). Every count stays whole with its unit
+ * ([heldCounts]), so "Keep reviewing · 29 cards" never ends a line on "29".
  */
-internal fun heldLine(text: String): String = heldDots(text).replace(LAST_NUMBER, "\u00a0").replace(LAST_CARDS, "\u00a0")
+internal fun heldLine(text: String): String = heldCounts(heldDots(text)).replace(LAST_NUMBER, "\u00a0")
 
 private val LAST_NUMBER = Regex(" (?=\\d+(?: first)?$)")
 
-private val LAST_CARDS = Regex("(?<=\\d) (?=cards?$)")
+/**
+ * [text] with each count held to its unit, "About 1 minute", "3 new words", "15 kana", "29 cards": never "About"
+ * or "3 new" ending a line with the rest under it (#1813, #1814). Home's times hold themselves ([aboutMinutes]).
+ */
+internal fun heldCounts(text: String): String = text.replace(COUNT) { it.value.replace(' ', '\u00a0') }
+
+private val COUNT = Regex("(?:\\b[Aa]bout )?\\b\\d+ (?:new\\b(?: (?:words?|kana|chapters?)\\b)?|minutes?\\b|words?\\b|cards?\\b|kana\\b|chapters?\\b)")
 
 /**
  * [content] draws [line] with its dots held ([heldDots]), and held together by [hold] at large text, while TalkBack

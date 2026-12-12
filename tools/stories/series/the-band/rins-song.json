@@ -1,6 +1,6 @@
 {
   "title": "Rin's song",
-  "plot": "On a rainy day Rin looks angry and won't talk, until she plays the band a new song she's written; it has no words yet, and she wants Yuki's.",
+  "plot": "On a rainy day Rin looks angry and won't talk, until she plays the band a new song she's written; it has no words yet, and she asks Yuki to write them.",
   "senses": {"言葉": 4},
   "paragraphs": [
     [["今日のスタジオは、静かだ。", "The studio is quiet today."], ["リンが、全然話さない。", "Rin isn't talking at all."]],
@@ -19,15 +19,6 @@
     [["ダイチ|「それを作ってたから、怖い顔だったんだ！」", "\"So you were writing that, that's why your face was scary!\""], ["リン|「…怖くない。」", "\"…It isn't scary.\""]],
     [["ソラが笑った。", "Sora laughed."], ["顔は怖いけど、リンは優しい。", "Her face is scary, but Rin is kind."]],
     [["リン|「でも、言葉がない。」", "\"But it doesn't have words.\""]],
-    [["リン|「…ユキ、言葉、書ける？」", "\"…Yuki, could you write the words?\""], ["ユキ|「…私が？」", "\"…Me?\""]],
-    [["リン|「ユキの言葉が、いい。」", "\"I want your words.\""]],
-    [["ダイチ|「ユキの言葉！いいね！楽しみ！」", "\"Your words! Nice! I can't wait!\""]],
-    [["三人で、リンの曲をやった。", "The three of us played Rin's tune."]],
-    [["ダイチ|「この曲は、静かにやらなくちゃ！」", "\"I've got to play this one quietly!\""], ["リン|「…うん。」", "\"…Yeah.\""]],
-    [["言葉は、まだない。", "There are no words yet."], ["でも、いい曲になりそう。", "But it looks like it'll be a good song."]],
-    [["私は、ちょっと考えた。", "I thought for a moment."]],
-    [["私の曲の言葉は、いつも私の部屋の言葉だ。", "The words of my songs are always words from my room."], ["でも、この曲は、三人の曲だ。", "But this song belongs to the three of us."]],
-    [["ユキ|「…書きたい。」", "\"…I want to write them.\""]],
-    [["外は、まだ雨だ。", "It's still raining outside."], ["リンの顔が、ちょっと優しくなった。", "Rin's face softened a little."]]
+    [["リン|「…ユキ、言葉、書ける？」", "\"…Yuki, could you write the words?\""]]
   ]
 }

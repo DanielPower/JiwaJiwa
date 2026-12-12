@@ -1,6 +1,7 @@
 package ca.danielpower.jstudy.core
 
 import kotlin.math.floor
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -64,8 +65,109 @@ class LessonLayoutTest {
 
     @Test
     fun `no line of a lesson's dialogue starts with closing punctuation or runs past its box`() {
-        val tools = BundledStories.tools()
         // Spoken lines only, as narration is broken as the reader breaks it already; each once, by speaker and text.
+        val (leads, story) = spokenLines()
+
+        // Each phone, system text size and furigana setting in parallel: about 360,000 lines set in all.
+        val settings = phones.flatMap { phone -> scales.flatMap { scale -> listOf(true, false).map { ruby -> Triple(phone, scale, ruby) } } }
+        val problems = settings.parallelStream().map { (phone, scale, ruby) ->
+            val found = mutableListOf<String>()
+            for (size in sizes) {
+                val em = dp(capped(size.toFloat(), scale), scale)
+                for (line in leads.values) check(line, phone - 48f - 32f, em, ruby, hangRoom)?.let { found += "${line.where} at $size × $scale on $phone: $it" }
+            }
+            val em = dp(capped(storyLineSize, scale), scale)
+            for (line in story.values) check(line, phone - 48f - 36f, em, ruby, 0f)?.let { found += "${line.where} from your stories at $scale on $phone: $it" }
+            found
+        }.toList().flatten()
+        assertTrue(problems.isEmpty(), "${problems.size} breaks:\n" + problems.take(40).joinToString("\n"))
+    }
+
+    @Test
+    fun `the よ lesson's アレックス line goes under his name rather than squeeze beside it`() {
+        // Arrival's 「うん、アレックスだよ！」 beside アレックス, romaji over both, in the lesson's 331 dp box on a 411 dp
+        // phone at 26 (#1853): the name and its romaji took 108 dp there, leaving wrapped lines under 8 characters, and
+        // it broke as 「うん、 / アレックスだ / よ！」, as under the name it took as many rows with the name's. The name's
+        // row is shorter than a line of the quote, so it goes there. (The estimated widths make the name a little
+        // narrower, so this takes the column as drawn.)
+        val tools = BundledStories.tools()
+        val words = tools.text.getValue("arrival/the-house").first { p -> p.joinToString("") { it.surface }.contains("アレックスだよ") }
+        val em = 26f
+        val flow = ChapterTime.flows(listOf(words), em, ruby = true, unread = allKana).single()
+        val column = 108f
+        fun shown(set: SpokenLines) = set.lines.filterNot { it.isEmpty() }.map { r -> r.joinToString("") { flow[it].text } }
+        val reader = HorizontalText.spoken(flow, 331f, column, em, hangRoom)
+        assertEquals(listOf("「うん、", "アレックスだ", "よ！」"), shown(reader))
+        val lesson = HorizontalText.spoken(flow, 331f, column, em, hangRoom, nameLine(em, ruby = true), drawnChars = true)
+        assertTrue(lesson.above)
+        assertEquals(listOf("「うん、アレックスだ", "よ！」"), shown(lesson))
+    }
+
+    @Test
+    fun `no quote in a lesson with romaji is squeezed beside its name`() {
+        val (leads, story) = spokenLines()
+        // A learner who has practised no kana, and one who has read the warm-ups' rows.
+        val readers = listOf(allKana, allKana - KanaCourse.sets.take(5).flatMap { it.kana }.toSet())
+        val settings = phones.flatMap { phone -> scales.flatMap { scale -> readers.map { unread -> Triple(phone, scale, unread) } } }
+        val problems = settings.parallelStream().map { (phone, scale, unread) ->
+            val found = mutableListOf<String>()
+            fun each(line: Line, width: Float, em: Float, margin: Float, where: String) {
+                check(line, width, em, true, margin, unread)?.let { found += "$where: $it" }
+                squeezed(line, width, em, margin, unread)?.let { found += "$where: squeezed beside its name: $it" }
+            }
+            for (size in sizes) {
+                val em = dp(capped(size.toFloat(), scale), scale)
+                for (line in leads.values) each(line, phone - 48f - 32f, em, hangRoom, "${line.where} at $size × $scale on $phone")
+            }
+            val em = dp(capped(storyLineSize, scale), scale)
+            for (line in story.values) each(line, phone - 48f - 36f, em, 0f, "${line.where} from your stories at $scale on $phone")
+            found
+        }.toList().flatten()
+        assertTrue(problems.isEmpty(), "${problems.size} lines:\n" + problems.take(40).joinToString("\n"))
+    }
+
+    private val allKana = KanaCourse.sets.flatMap { it.kana }.toSet()
+
+    /**
+     * How wide a speaker's [name] is set before its quote, the space after it too: its romaji over the kana in
+     * [unread], each letter half a character of the furigana's size, may widen it (RubyFit.label, as SpeakerLabel).
+     */
+    private fun nameColumn(name: String, em: Float, unread: Set<String>): Float {
+        val nameEm = em * ChapterTime.NAME_RATIO
+        val rubyEm = em * ChapterTime.RUBY_RATIO
+        val pieces = romajiPieces(name, unread) ?: return ChapterTime.textWidth(name, nameEm) + em * ChapterTime.NAME_GAP
+        val boxes = pieces.map { it.box(ChapterTime.textWidth(it.base, nameEm).roundToInt(), ChapterTime.textWidth(it.ruby.orEmpty(), rubyEm).roundToInt(), true) }
+        return RubyFit.label(boxes, nameEm).width + em * ChapterTime.NAME_GAP
+    }
+
+    /** How tall a name's row is beside a line of its quote, both with readings over them ([ChapterTime.lineHeight]). */
+    private fun nameLine(em: Float, ruby: Boolean): Float {
+        val rubyEm = em * ChapterTime.RUBY_RATIO
+        return ((if (ruby) rubyEm * 1.2f else 0f) + em * ChapterTime.NAME_RATIO * 1.5f) / ChapterTime.lineHeight(em, rubyEm)
+    }
+
+    /**
+     * Where [line] wraps beside its name in a column under [HorizontalText.MIN_QUOTE] characters (counted as wide as
+     * its own are drawn) though under the name, with the name's row, it would take no more room: how it's set.
+     */
+    private fun squeezed(line: Line, width: Float, em: Float, margin: Float, unread: Set<String>): String? {
+        val flow = ChapterTime.flows(listOf(line.words), em, true, unread = unread).single()
+        val column = nameColumn(line.speaker, em, unread)
+        val scales = HorizontalText.shrink(flow, HorizontalText.wordRoom(width, column, em), em, margin)
+        val words = flow.mapIndexed { i, w -> if (scales[i] < 1f) FlowWord(w.text, floor(w.width * scales[i]), w.glued, w.overhang * scales[i]) else w }
+        val set = HorizontalText.spoken(words, width, column, em, margin, nameLine(em, true), drawnChars = true)
+        if (set.above || set.lines.size < 2) return null
+        if (width - column - em >= HorizontalText.MIN_QUOTE * HorizontalText.charWidth(words, em)) return null
+        val under = HorizontalText.lines(words, width, indent = em, wrapIndent = 2 * em, hang = em, margin = margin)
+        if (under.size + nameLine(em, true) >= set.lines.size) return null
+        // Under the name it would break badly: a wrapped line starting with closing punctuation or a small kana.
+        if (under.drop(1).any { !Kinsoku.mayBreak("", words[it.first].text) }) return null
+        return "${line.speaker} " + set.lines.joinToString(" / ") { r -> r.joinToString("") { words[it].text } }
+    }
+
+    /** Each lead line a chapter gives a lesson and each lesson's own lines, then each "From your stories" line, spoken ones only. */
+    private fun spokenLines(): Pair<Map<String, Line>, Map<String, Line>> {
+        val tools = BundledStories.tools()
         val leads = LinkedHashMap<String, Line>()
         val story = LinkedHashMap<String, Line>()
         val speakersOf = HashMap<String, List<String?>>()
@@ -83,19 +185,60 @@ class LessonLayoutTest {
             tools.text[topic.page.id].orEmpty().forEachIndexed { p, words -> leads.add("${topic.page.id} ¶$p", words, speakers.getOrNull(p)) }
         }
         for (line in tools.lines.values.flatten()) story.add(line.chapter, line.p, line.words)
+        return leads to story
+    }
 
-        // Each phone, system text size and furigana setting in parallel: about 360,000 lines set in all.
-        val settings = phones.flatMap { phone -> scales.flatMap { scale -> listOf(true, false).map { ruby -> Triple(phone, scale, ruby) } } }
-        val problems = settings.parallelStream().map { (phone, scale, ruby) ->
-            val found = mutableListOf<String>()
-            for (size in sizes) {
-                val em = dp(capped(size.toFloat(), scale), scale)
-                for (line in leads.values) check(line, phone - 48f - 32f, em, ruby, hangRoom)?.let { found += "${line.where} at $size × $scale on $phone: $it" }
+    /** A paragraph of English with Japanese in it, as one of the app's notes flows it: its children, and how it's set. */
+    private class Note(val where: String, val width: (Float) -> Float, val children: (Float, Boolean) -> List<FlowWord>)
+
+    @Test
+    fun `no line of a note or a lesson's summary starts with closing punctuation or a small kana`() {
+        val tools = BundledStories.tools()
+        val notes = ArrayList<Note>()
+        // English (bodyLarge 16 sp, bodyMedium 14) a word at a time, as wide as the stories' estimate makes it.
+        fun english(text: String, em: Float) = FlowWord(text, ChapterTime.textWidth(text, em))
+        // A lesson's summary, notes and "What ～ means" (ui/LessonPage.kt Rich): its English a word at a time, its runs
+        // read as words a size up, at most 1.3 times (#1100), on a page with 24 dp sides.
+        for (topic in tools.catalog.grammar) {
+            val runs = tools.runs[Lessons.runsId(topic)].orEmpty()
+            val blocks = Lessons.blocks(topic).mapNotNull { (it as? LessonBlock.Summary)?.pieces ?: (it as? LessonBlock.Note)?.pieces }.map { it to 16f } +
+                listOfNotNull(Lessons.tildeNote(topic)?.let { it to 14f })
+            for ((n, block) in blocks.withIndex()) notes += Note("${topic.id} block $n", { phone -> phone - 48f }) { scale, ruby ->
+                val (pieces, size) = block
+                pieces.flatMap { piece ->
+                    val run = (piece as? LessonPiece.Japanese)?.let { runs.getOrNull(it.run) }.orEmpty()
+                    if (run.isNotEmpty()) ChapterTime.flows(listOf(run), dp(capped(size + 2f, scale), scale), ruby).single()
+                    else NoteFlow.lesson(piece, null).map { english(it, dp(size, scale)) }
+                }
             }
-            val em = dp(capped(storyLineSize, scale), scale)
-            for (line in story.values) check(line, phone - 48f - 36f, em, ruby, 0f)?.let { found += "${line.where} from your stories at $scale on $phone: $it" }
-            found
-        }.toList().flatten()
+        }
+        // A chapter's note in the reader's pane, 16 sp with 20 dp sides, and a grammar point's in the word pane, 14 sp
+        // (ui/ReaderPane.kt NoteLine): a run of Japanese is one child with the bracket before it and the marks after it.
+        fun pane(where: String, pieces: List<LessonPiece>, runs: List<List<ReadingWord>>, size: Float) =
+            Note(where, { phone -> phone - 40f }) { scale, ruby ->
+                val em = dp(size, scale)
+                fun run(k: Int) = (pieces[k] as? LessonPiece.Japanese)?.let { runs.getOrNull(it.run) }.orEmpty()
+                NoteFlow.note(pieces) { run(it).isNotEmpty() }.map { child ->
+                    val k = child.japanese ?: return@map english(child.text, em)
+                    val japanese = ChapterTime.flows(listOf(run(k)), em, ruby).single().sumOf { it.width.toDouble() }.toFloat()
+                    FlowWord(child.shown, ChapterTime.textWidth(child.lead + child.tail, em) + japanese)
+                }
+            }
+        for ((_, chapter) in tools.catalog.chapters) {
+            val runs = tools.runs[Lessons.notesId(chapter.story)].orEmpty()
+            for ((n, pieces) in Lessons.notes(chapter.story).withIndex()) notes += pane("${chapter.story.id} note $n", pieces, runs, 16f)
+        }
+        for (point in grammarPoints()) notes += pane("point ${point.id}", Lessons.pointNote(point), tools.pointRuns[Lessons.pointId(point)].orEmpty(), 14f)
+
+        val problems = phones.flatMap { phone -> scales.flatMap { scale -> listOf(true, false).flatMap { ruby ->
+            notes.mapNotNull { note ->
+                val words = note.children(scale, ruby)
+                val lines = HorizontalText.lines(words, note.width(phone))
+                val bad = lines.drop(1).firstOrNull { !it.isEmpty() && !Kinsoku.mayBreak("", words[it.first].text) } ?: return@mapNotNull null
+                "${note.where} at $scale on $phone: a line starts with ${words[bad.first].text.trim()}: " +
+                    lines.joinToString(" / ") { r -> r.joinToString("") { words[it].text } }
+            }
+        } } }
         assertTrue(problems.isEmpty(), "${problems.size} breaks:\n" + problems.take(40).joinToString("\n"))
     }
 
@@ -103,12 +246,12 @@ class LessonLayoutTest {
      * The first wrapped line of [line] that starts with closing punctuation, or runs past the box, set [width] wide at
      * [em] as the lesson sets it: a word too wide for a line shrunk to fit one, then broken as the reader breaks speech.
      */
-    private fun check(line: Line, width: Float, em: Float, ruby: Boolean, margin: Float): String? {
-        val whole = ChapterTime.flows(listOf(line.words), em, ruby).single()
-        val column = ChapterTime.textWidth(line.speaker, em * ChapterTime.NAME_RATIO) + em * ChapterTime.NAME_GAP
+    private fun check(line: Line, width: Float, em: Float, ruby: Boolean, margin: Float, unread: Set<String> = emptySet()): String? {
+        val whole = ChapterTime.flows(listOf(line.words), em, ruby, unread = unread).single()
+        val column = nameColumn(line.speaker, em, unread)
         val scales = HorizontalText.shrink(whole, HorizontalText.wordRoom(width, column, em), em, margin)
         val shrunk = whole.mapIndexed { i, w -> if (scales[i] < 1f) FlowWord(w.text, floor(w.width * scales[i]), w.glued, w.overhang * scales[i]) else w }
-        val set = HorizontalText.spoken(shrunk, width, column, em, margin)
+        val set = HorizontalText.spoken(shrunk, width, column, em, margin, nameLine(em, ruby || unread.isNotEmpty()), drawnChars = true)
         val lines = set.lines.filterNot { it.isEmpty() }
         val starts = lines.indices.map { n -> if (n == 0) set.firstStart(column, em) else set.wrapStart(column, em) }
         val kept = HorizontalText.keepHung(shrunk, lines, starts, width, margin, scales)

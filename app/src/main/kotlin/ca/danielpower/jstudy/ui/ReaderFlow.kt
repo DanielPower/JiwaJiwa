@@ -22,6 +22,7 @@ import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.Voices
 import ca.danielpower.jstudy.core.nextHeld
 import ca.danielpower.jstudy.core.progressStories
+import ca.danielpower.jstudy.core.topicLabel
 import ca.danielpower.jstudy.data.finished
 import ca.danielpower.jstudy.data.ReaderPlace
 import ca.danielpower.jstudy.data.ReaderStyle
@@ -190,11 +191,11 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
 
     /**
      * Where the button at the end of [lesson]'s page before [story] goes, and what it says: on to the next lesson
-     * the chapter takes first ("Next: the だ / です lesson"), else into the chapter.
+     * the chapter takes first ("Next: the だ / です (is) lesson"), else into the chapter.
      */
     private fun afterLesson(story: SavedStory, lesson: GrammarTopic?): NextStep {
         val next = repo.lessonsBefore(story).firstOrNull { it.id != lesson?.id }
-        return NextStep(story.id, next?.let { "Next: the ${it.title} lesson" } ?: readLabel(story))
+        return NextStep(story.id, next?.let { "Next: the ${topicLabel(it)} lesson" } ?: readLabel(story))
     }
 
     /** The button at the end of a grammar page before [story]. */
@@ -390,6 +391,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
                 .filter { it in lookedUp && it !in started }.mapNotNull { words[it] },
         )
         val pace = repo.pace(at)
+        val minutes = repo.reviewMinutes(pace, at)
         // One path for all three, worked out after finishing, so the gate's count has this chapter's words.
         var foundation: FoundationDone? = null
         // The chapter read again now it's finished, and Next from it, worked out while the stamp lands and set with
@@ -402,7 +404,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
             reread = repo.readStory(story.id, before = state.then?.storyId)?.let { it to repo.chapterEntry(it.story) }
             val next = (reread?.second ?: state.chapter)?.let(::nextStep)
             // With no next chapter, something with nothing new to read.
-            val rest = if (next != null) null else nothingNew(repo.storyPath()).firstOrNull { it.story.id != story.id }?.let {
+            val rest = if (next != null) null else repo.quickRead(nothingNew(repo.storyPath()).filter { it.story.id != story.id }, repo.pace(at))?.let {
                 val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
                 NextStep(it.story.id, "Next: $name · Easy read")
             }
@@ -431,7 +433,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
                 fun left(s: Screen) = s !is Screen.StoryReader || s.reading.story.id != story.id || s.impact != null
                 _screen.update { s ->
                     if (left(s)) return@update s
-                    val summed = (s as Screen.StoryReader).copy(impact = impact.copy(firstWords = firstWords && impact.seen.isNotEmpty() && impact.known.isEmpty() && impact.mastered.isEmpty()), pace = pace, rest = rest, held = held, finished = finished, totals = totals, foundation = foundation, metBefore = metBefore, faces = faces)
+                    val summed = (s as Screen.StoryReader).copy(impact = impact.copy(firstWords = firstWords && impact.seen.isNotEmpty() && impact.known.isEmpty() && impact.mastered.isEmpty()), pace = pace, reviewMinutes = minutes, rest = rest, held = held, finished = finished, totals = totals, foundation = foundation, metBefore = metBefore, faces = faces)
                     reread?.let { (reading, chapter) -> summed.copy(reading = reading, chapter = chapter, next = next) } ?: summed
                 }
                 prefetchClips((_screen.value as? Screen.StoryReader)?.next)
@@ -453,9 +455,10 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         val knew = wordId in state.knewNew
         if (knew) repo.unknowStartedWord(wordId, at) else repo.knowStartedWord(wordId, at)
         val pace = repo.pace(at)
+        val minutes = repo.reviewMinutes(pace, at)
         _screen.update {
             if (it !is Screen.StoryReader) it
-            else it.copy(knewNew = if (knew) it.knewNew - wordId else it.knewNew + wordId, pace = pace)
+            else it.copy(knewNew = if (knew) it.knewNew - wordId else it.knewNew + wordId, pace = pace, reviewMinutes = minutes)
         }
     }
 

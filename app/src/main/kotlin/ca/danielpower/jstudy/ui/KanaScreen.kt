@@ -76,6 +76,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -157,8 +158,9 @@ internal fun PracticeButtons(vm: AppViewModel) {
             Text("Practice", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
     }
-    // Side by side, large text leaves "Practice" too little room, so it takes a row of its own.
-    if (largeText()) Column(padding, horizontalAlignment = Alignment.CenterHorizontally) {
+    // Side by side, the largest text leaves "Practice" too little room, so it takes a row of its own. At 1.3 they still
+    // fit beside each other, and the row under the lesson saves the room of a second button for another kana row (#1835).
+    if (stackPracticeButtons()) Column(padding, horizontalAlignment = Alignment.CenterHorizontally) {
         practice(Modifier.fillMaxWidth())
         quiet()
     } else Row(padding, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -166,6 +168,10 @@ internal fun PracticeButtons(vm: AppViewModel) {
         practice(Modifier.weight(1f))
     }
 }
+
+/** Whether Practice and "I know these" take a row each: from text size 1.6, where side by side squeezes "Practice" (#1835). */
+@Composable
+internal fun stackPracticeButtons(): Boolean = LocalDensity.current.fontScale >= 1.6f
 
 /** The close button and "New kana · set 2", over a set's lesson and its intro. No total: 47 sets on day one reads as a mountain. */
 @Composable
@@ -195,8 +201,9 @@ internal fun exampleLine(text: String, e: KanaExample): String =
  */
 @Composable
 internal fun KanaRow(text: String, label: String, lines: List<String>, onSay: (() -> Unit)?) {
-    val row = Modifier.fillMaxWidth().clip(WashiShape).clickable(enabled = onSay != null, role = Role.Button.takeIf { onSay != null }) { onSay?.invoke() }.padding(vertical = 8.dp)
     val stacked = largeText()
+    // Stacked, a row is already tall, so it keeps less around it and a lesson shows another row a screen (#1835).
+    val row = Modifier.fillMaxWidth().clip(WashiShape).clickable(enabled = onSay != null, role = Role.Button.takeIf { onSay != null }) { onSay?.invoke() }.padding(vertical = if (stacked) 4.dp else 8.dp)
     val head: @Composable (Modifier) -> Unit = { modifier ->
         Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             // A combined kana (しゃ) is two glyphs wide, too wide for this column at 44sp.
@@ -272,14 +279,18 @@ internal fun LookAlike(notes: List<KanaLookNote>, onSay: (String) -> Unit) {
 @Composable
 internal fun MarkedText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
     // Its Japanese is marked, so TalkBack says the kana in a Japanese voice and the English around them in the phone's own.
-    if ('゛' !in text && '゜' !in text) return Text(WordSpeech.marked(text), style = style, color = color, modifier = modifier)
     val marked = buildAnnotatedString {
-        for (c in text) when (c) {
-            '゛' -> appendInlineContent(DAKUTEN, "゛")
-            '゜' -> appendInlineContent(HANDAKUTEN, "゜")
-            else -> append(c)
+        for ((i, c) in text.withIndex()) {
+            val gap = aloneSpacing(text, i)
+            when {
+                c == '゛' -> appendInlineContent(DAKUTEN, "゛")
+                c == '゜' -> appendInlineContent(HANDAKUTEN, "゜")
+                gap != null -> withStyle(SpanStyle(letterSpacing = gap)) { append(c) }
+                else -> append(c)
+            }
         }
     }
+    if ('゛' !in text && '゜' !in text) return Text(WordSpeech.marked(marked), style = style, color = color, modifier = modifier)
     val ink = MaterialTheme.colorScheme.onSurface
     val box = Placeholder(1.1.em, 1.1.em, PlaceholderVerticalAlign.TextCenter)
     val content = mapOf(
@@ -628,7 +639,11 @@ internal fun fitGlyph(room: Dp, most: Dp, line: Dp, drawn: Dp = line, least: Dp 
     return Glyph(most * scale, line * scale)
 }
 
-/** The four answers, two by two. Once answered, the right one goes pine with ○ Right and a wrong pick crimson with × Wrong. */
+/**
+ * The four answers, two by two. Once answered, the right one has a heavy ink outline and ○ Right, and a wrong pick a
+ * light one and × Wrong. Not filled pine and crimson: those are the word cards' Right and Wrong grade buttons, and a
+ * tap here only goes on (#1855).
+ */
 @Composable
 private fun Options(q: KanaQuestion, step: KanaStep.Ask, onAnswer: (String) -> Unit, onGoOn: () -> Unit, glyphs: FontFamily, modifier: Modifier) {
     val answered = step.result != null
@@ -641,9 +656,14 @@ private fun Options(q: KanaQuestion, step: KanaStep.Ask, onAnswer: (String) -> U
                     val right = option == q.answer
                     val colors = MaterialTheme.colorScheme
                     val (container, content) = when {
-                        answered && right -> MaterialTheme.washi.pine to colors.surface
-                        answered && option == step.picked -> colors.error to colors.onError
+                        answered && (right || option == step.picked) -> colors.surface to colors.onSurface
                         else -> colors.surfaceContainerLow to colors.onSurface.copy(alpha = if (answered) 0.4f else 1f)
+                    }
+                    val (edge, edgeColor) = when {
+                        answered && right -> 3.dp to colors.onSurface
+                        answered && option == step.picked -> 1.5.dp to colors.onSurface.copy(alpha = 0.6f)
+                        answered -> 1.dp to colors.outline.copy(alpha = 0.4f)
+                        else -> 1.dp to colors.outline
                     }
                     // Marked as well as coloured, so colour isn't the only cue, and said for TalkBack.
                     val (mark, state) = when {
@@ -657,7 +677,7 @@ private fun Options(q: KanaQuestion, step: KanaStep.Ask, onAnswer: (String) -> U
                             .height(height)
                             .clip(WashiShape)
                             .background(container)
-                            .border(1.dp, if (answered) container else colors.outline, WashiShape)
+                            .border(edge, edgeColor, WashiShape)
                             // After a right answer the card says "Right" itself, and the state of the button
                             // just tapped would say it again (#1574). After a miss both buttons say which they are.
                             .semantics { if (state != null && step.result?.correct != true) stateDescription = state }

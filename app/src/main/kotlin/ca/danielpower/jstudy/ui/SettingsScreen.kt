@@ -181,7 +181,7 @@ fun SettingsScreen(
             if (r.enabled && r.minuteOfDay != null) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("Remind me at", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                    SecondaryButton(onClick = { pickReminder(r.minuteOfDay) }) { Text(reminderTime(r.minuteOfDay)) }
+                    SecondaryButton(onClick = { pickReminder(r.minuteOfDay) }) { Text(reminderTime(r.minuteOfDay, phoneIs24Hour())) }
                 }
             }
             if (r.enabled && !notificationsOn) {
@@ -362,14 +362,14 @@ internal fun ReminderSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
-/** [less] and [more] name the − and + buttons for a screen reader, which hears the value with them. */
+/** [less] and [more] name the − and + buttons for a screen reader, which hears [said] with them, the value unless that's only part of it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun Stepper(label: String, value: String, less: String, more: String, onStep: (Int) -> Unit) {
+internal fun Stepper(label: String, value: String, less: String, more: String, said: String = value, onStep: (Int) -> Unit) {
     val tight = tightRows()
     val buttons: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            StepButton("−", less, value) { onStep(-1) }
+            StepButton("−", less, said) { onStep(-1) }
             Text(
                 value,
                 modifier = Modifier.widthIn(min = 64.dp).padding(horizontal = if (tight) 8.dp else 0.dp).clearAndSetSemantics {},
@@ -378,7 +378,7 @@ internal fun Stepper(label: String, value: String, less: String, more: String, o
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
             )
-            StepButton("+", more, value) { onStep(1) }
+            StepButton("+", more, said) { onStep(1) }
         }
     }
     // With little room beside it, a long label takes its own line and the buttons go under it.

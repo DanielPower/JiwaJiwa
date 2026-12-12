@@ -82,7 +82,7 @@ class FoldTest {
             }
         }
         compose.waitForIdle()
-        // The map starts at the top: a foot through its third row stops the page above it.
+        // The map starts at the top: a foot through its week's row stops the page above it.
         assertEquals(0, foldCut(lines.spans.values, (40 * px).toInt()))
     }
 

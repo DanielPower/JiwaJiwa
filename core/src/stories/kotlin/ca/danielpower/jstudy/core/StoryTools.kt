@@ -520,7 +520,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
 
     /** A word's meanings as its cards show them: the stories' sense and pins, and its [SenseNotes] note. */
     fun cardGloss(id: Long): StoryGloss =
-        StoryGloss(lexicon.senseGlosses(id), cards[id]?.sense, glosses[id], SenseNotes.byWord[id])
+        StoryGloss(lexicon.senseGlosses(id), cards[id]?.sense, glosses[id], SenseNotes.byWord[id], lexicon.entry(id)?.kana)
 
     /**
      * The sense a word's card asks a learner who first met it as [met], as the app's `Word.asMet` works it out:

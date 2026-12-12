@@ -222,6 +222,12 @@ data class KanaCounts(
 ) {
     val due get() = new + check
 
+    /**
+     * Whether a kana check is due now, what the Review tab's dot means (#1859): new kana aren't a review, as Home
+     * leads with them and none has been learned yet on day 1, and a check later today waits for its time.
+     */
+    val checkDue get() = check > 0
+
     /** About how many questions a sitting asks: a new kana is asked [KanaRules.FIRST_RIGHTS] times, a check once. */
     val asks get() = (new + held) * KanaRules.FIRST_RIGHTS + check
 

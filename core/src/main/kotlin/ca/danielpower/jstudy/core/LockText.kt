@@ -105,7 +105,7 @@ fun lockReason(entry: ChapterEntry, story: List<ChapterEntry> = emptyList()): St
     if (gap.grammarLocked) {
         // Both have to be met, so a row that needs words too says so, as its sheet does (#1130).
         val words = wordsLeft(gap, earlier)?.let { " and ${moreWords(it)}" }
-        return when (val w = gap.waits(entry.missingTopics.map { it.first.title })) {
+        return when (val w = gap.waits(entry.missingTopics.map { topicLabel(it.first) })) {
             Waits.Gate -> "Opens at ${StoryPath.GATE} common words · ${entry.common} so far"
             is Waits.One -> "Waits on the ${w.topic} lesson" + words.orEmpty()
             is Waits.Either -> "Needs the ${w.a} or ${w.b} lesson" + (words ?: " first")
@@ -313,7 +313,7 @@ fun lockGrammar(
         val most = if (of != null) "$of most common beginner words" else "most common beginner words"
         add(
             // Only those words move the count, so not every new word does (#633).
-            "It uses ${t.topic.title}, which opens once you've started ${StoryPath.GATE} of the $most. You're at $so. " +
+            "It uses ${topicLabel(t.topic)}, which opens once you've started ${StoryPath.GATE} of the $most. You're at $so. " +
                 "Only new words from that list count, along with words from your level or an import.",
         )
     }
@@ -424,10 +424,10 @@ fun lockTopicRows(topics: List<LockTopic>): Pair<List<LockTopic>, List<LockTopic
 /** A number in a sentence: "two", "three", up to ten, then digits. */
 private fun count(n: Int) = listOf("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten").getOrNull(n) ?: "$n"
 
-/** A lock sheet's row for a topic: "～たら · The Band 4 · If we win", or "～なきゃ · comes later in The Band". */
+/** A lock sheet's row for a topic: "～たら (if, when) · The Band 5 · If we win", or "～なきゃ (have to, don't have to) · comes later in The Band". */
 fun lockRow(t: LockTopic): String {
     val open = t.open
-    return t.topic.title + " · " + when {
+    return topicLabel(t.topic) + " · " + when {
         open != null -> if (open.series.single) open.series.title else "${chapterName(open)} · ${open.chapter.story.title}"
         t.later != null -> "comes later in ${t.later}"
         else -> "comes later"

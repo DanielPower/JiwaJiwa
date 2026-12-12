@@ -71,8 +71,82 @@ class VerticalTextTest {
 
     @Test
     fun `leaves a column whole when there is nothing to carry over`() {
-        // One hangs in the spare cell; past that, the rule gives way.
-        assertEquals(listOf("」」」」", "」"), columns("」」」」」", 3))
+        // One hangs in the spare cell and one in the cell below it (#1818); past that, the rule gives way.
+        assertEquals(listOf("」」」」」", "」"), columns("」」」」」」", 3))
+    }
+
+    /** Runs of one character each, the first starting a paragraph [indent] cells down and wrapping [wrapIndent] down. */
+    private fun paragraph(vararg pieces: String, indent: Int = 1, wrapIndent: Int = 0) = pieces.mapIndexed { i, piece ->
+        VerticalRun(piece.map { it.toString() }, paragraphStart = i == 0, indent = indent, wrapIndent = wrapIndent)
+    }
+
+    @Test
+    fun `hangs a closing bracket a cell below the spare one where nothing can go on with it`() {
+        // A run with its furigana fills the column, its ！ hangs in the spare cell, and 」 hangs below that, its ink in
+        // the top of the cell, within the page's bottom padding (#1818). It started the next column.
+        val runs = paragraph("東京都庁前駅", "！", "」")
+        assertEquals(listOf(VerticalSpot(0, 1), VerticalSpot(0, 7), VerticalSpot(0, 8)), VerticalText.place(runs, 7))
+    }
+
+    @Test
+    fun `hangs a closing bracket below the spare cell under a speaker's name`() {
+        // ソラ「大丈夫？」 at the largest text: the quote starts three cells down, its ？ fills the spare cell.
+        val runs = paragraph("「", "大丈夫", "？", "」", indent = 3, wrapIndent = 4)
+        assertEquals(listOf(VerticalSpot(0, 3), VerticalSpot(0, 4), VerticalSpot(0, 7), VerticalSpot(0, 8)), VerticalText.place(runs, 7))
+    }
+
+    @Test
+    fun `carries a question mark on with what's before it when it can't hang`() {
+        // ？ stands upright, filling its cell, so it doesn't hang below the spare one: 東京都庁前駅』 goes on with it,
+        // though only the 『 stays behind. It started the column after.
+        val runs = paragraph("あいうえおか", "『", "東京都庁前駅", "』", "？")
+        assertEquals(listOf("あいうえおか", "『", "東京都庁前駅』？"), columns("", 7, runs))
+    }
+
+    @Test
+    fun `carries a small tsu on with what's before it, under a speaker's name`() {
+        // 「『飛行機』って beside a name: the 』 fills the spare cell, and a small kana never hangs, so 飛行機』 goes on with
+        // the っ, leaving 「『 beside the name (Sora's Secret at 34 × 2.0). っ started the column after.
+        val runs = paragraph("「", "『", "飛行機", "』", "っ", "て", indent = 2, wrapIndent = 3)
+        assertEquals(listOf("「『", "飛行機』っ", "て"), columns("", 7, runs))
+    }
+
+    @Test
+    fun `hangs a closing bracket below the spare cell only where the page's bottom padding takes its ink`() {
+        // ソラ「大丈夫？」 at the largest text: a 」's ink reaches 0.45 of its cell in the deepest font. Where less of a cell
+        // is left below the spare one, at some page heights, it reached into the page number's row (#1847).
+        val runs = paragraph("「", "大丈夫", "？", "」", indent = 3, wrapIndent = 4)
+        assertEquals(listOf(VerticalSpot(0, 3), VerticalSpot(0, 4), VerticalSpot(0, 7), VerticalSpot(0, 8)), VerticalText.place(runs, 7, foot = 0.45f))
+        // There nothing can go on with it, so the name is set apart and the quote has a column to itself.
+        val (set, spots) = VerticalText.placeNamed(runs, 7, foot = 0.44f) { it == 0 }
+        assertEquals(true, set.first().apart)
+        assertEquals(listOf(VerticalSpot(1, 1), VerticalSpot(1, 2), VerticalSpot(1, 5), VerticalSpot(1, 6)), spots)
+        // A 、 reaches less far down, so it hangs where a 」 can't.
+        val comma = paragraph("「", "大丈夫", "？", "、", indent = 3, wrapIndent = 4)
+        assertEquals(VerticalSpot(0, 8), VerticalText.place(comma, 7, foot = 0.4f).last())
+    }
+
+    @Test
+    fun `sets a speaker's name apart when its quote's column beside it would keep only an opening bracket`() {
+        // 『飛行機』っ goes on with the small っ, which can't hang, and only 「 stays beside the name (#1848). Set apart, the
+        // name has a column of its own and the quote starts a cell down the next, with nothing moved on.
+        val runs = paragraph("「", "飛行機", "』", "っ", indent = 3, wrapIndent = 3)
+        assertEquals(listOf("「", "飛行機』っ"), columns("", 7, runs))
+        val (set, spots) = VerticalText.placeNamed(runs, 7, foot = 1f) { it == 0 }
+        assertEquals(true, set.first().apart)
+        assertEquals(listOf(VerticalSpot(1, 1), VerticalSpot(1, 2), VerticalSpot(1, 5), VerticalSpot(1, 6)), spots)
+    }
+
+    @Test
+    fun `sets a speaker's name apart when only 「『 would stay beside it`() {
+        // Sora's Secret at the largest text: 飛行機』 went on with っ, leaving 「『 beside ユキ.
+        val runs = paragraph("「", "『", "飛行機", "』", "っ", "て", indent = 2, wrapIndent = 3)
+        val (set, spots) = VerticalText.placeNamed(runs, 7, foot = 1f) { it == 0 }
+        assertEquals(true, set.first().apart)
+        val columns = spots.indices.groupBy { spots[it].col }.toSortedMap().mapValues { (_, ks) -> ks.joinToString("") { set[it].chars.joinToString("") } }
+        assertEquals(mapOf(1 to "「『飛行機』っ", 2 to "て"), columns)
+        // A paragraph with no name beside it is left as it is.
+        assertEquals(runs, VerticalText.placeNamed(runs, 7, foot = 1f) { false }.first)
     }
 
     @Test

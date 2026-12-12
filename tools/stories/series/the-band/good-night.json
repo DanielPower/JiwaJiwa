@@ -1,0 +1,17 @@
+{
+  "title": "Good night",
+  "plot": "Alex's song still isn't finished; then Rin calls, she can't sleep either, and the two of them say good night.",
+  "split_from": "the-night-before",
+  "senses": {"おやすみ": 3},
+  "paragraphs": [
+    [["ノートの、最後の曲。", "The last song in my notebook."], ["アレックスの曲は、まだできていない。", "Alex's song still isn't finished."], ["明日は、三人の曲を歌う。", "Tomorrow, I sing our songs, the three of us."]],
+    [["また、電話が来た。", "My phone rang again."], ["リンだ。", "It's Rin."]],
+    [["リン|「…寝られない。」", "\"…I can't sleep.\""], ["ユキ|「私も。」", "\"Me neither.\""]],
+    [["リン|「…ダイチは、もう寝てるみたい。」", "\"…Looks like Daichi's already asleep.\""], ["ユキ|「ダイチだから。」", "\"That's Daichi.\""]],
+    [["リン|「…明日、弦が切れたら…」", "\"…What if a string snaps tomorrow…\""], ["ユキ|「ダイチが、弦を三本買ったじゃん。」", "\"Daichi bought you three, remember?\""]],
+    [["リンが、笑った。", "Rin laughed."], ["電話の声で、わかる。", "I could hear it in her voice."]],
+    [["リン|「…ユキ、おやすみ。」", "\"…Good night, Yuki.\""], ["ユキ|「おやすみ、リン。」", "\"Good night, Rin.\""]],
+    [["外は、静かな夏の夜だ。", "Outside, it's a quiet summer night."]],
+    [["一人の夜じゃない。", "It's not a lonely night."]]
+  ]
+}

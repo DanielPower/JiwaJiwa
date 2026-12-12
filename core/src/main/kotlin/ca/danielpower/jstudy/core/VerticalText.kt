@@ -28,9 +28,17 @@ object VerticalText {
      * Where each run goes, given how many cells fit down a column. One more
      * cell below that is kept for a hanging 、 or 。, a closing mark carried
      * over with the characters before it, or any mark that can't start a
-     * column with nothing before it to carry over.
+     * column with nothing before it to carry over. No column starts with a
+     * mark that can't ([Kinsoku.mayBreak]) where that cell is taken (#1818):
+     * a mark that may hang ([Kinsoku.mayHang]) hangs a cell lower, in the
+     * page's bottom padding, as horizontal text hangs one past the line's end
+     * when nothing can move down; else the characters before it move on with
+     * it. It hangs only where [foot], the share of a cell the page has below
+     * the spare cell, its bottom padding included, takes the mark's ink
+     * ([Kinsoku.inkDepth]), so it never reaches the page number's row at any
+     * page height (#1847). Left out, the page has a whole cell there.
      */
-    fun place(runs: List<VerticalRun>, rows: Int): List<VerticalSpot> {
+    fun place(runs: List<VerticalRun>, rows: Int, foot: Float = 1f): List<VerticalSpot> {
         val spots = ArrayList<VerticalSpot>(runs.size)
         var col = 0
         var row = 0
@@ -72,6 +80,21 @@ object VerticalText {
                     row += n
                     return@forEachIndexed
                 }
+                if (start == k && closing(run)) {
+                    // That cell is taken, by the ！ of 大丈夫！？」 or the 』 of 『飛行機』って, in a column too short for
+                    // all it can't part, under a speaker's name. A 」 or 。 hangs a cell lower where the page's bottom
+                    // padding takes its ink, which is in the top of its cell: at 34 × 2.0 a 418 dp page has 19.5 dp
+                    // there, a dp short of a 」's in the deepest font, so it moves on there.
+                    val text = run.chars.joinToString("")
+                    if (row + n <= rows + 2 && Kinsoku.mayHang(text) && Kinsoku.inkAtTop(text) && Kinsoku.inkDepth(text.last()) <= foot) {
+                        spots.add(VerticalSpot(col, row))
+                        row += n
+                        return@forEachIndexed
+                    }
+                    // Else the characters before it go on with it, back to one that may start a column, even where
+                    // only an opening bracket stays behind, as long as they all fit the next column.
+                    start = moveOn(runs, spots, k, col, rows - wrapRow + 1) ?: k
+                }
                 col++
                 row = wrapRow
                 for (j in start until k) {
@@ -83,6 +106,49 @@ object VerticalText {
             row += n
         }
         return spots
+    }
+
+    /**
+     * [place], with a speaker's name set apart ([VerticalRun.apart], #1752) wherever its quote, set beside it, would
+     * keep only opening brackets in a column (「『 beside the name, or a 『 alone further on), which reads as a name
+     * or a column with a stray bracket (#1848); or would start a column with a mark that can't start one, as where a
+     * 」 can't hang because the page's bottom padding doesn't take its ink and nothing can go on with it (#1847). A
+     * column of its own gives the quote a whole column's room. [named] says which paragraphs, by their first run,
+     * have a name beside them. The runs as set, and their spots.
+     */
+    fun placeNamed(runs: List<VerticalRun>, rows: Int, foot: Float, named: (Int) -> Boolean): Pair<List<VerticalRun>, List<VerticalSpot>> {
+        val spots = place(runs, rows, foot)
+        val cramped = runs.indices.filter { k -> runs[k].paragraphStart && !runs[k].apart && named(k) && cramped(runs, spots, k) }.toSet()
+        if (cramped.isEmpty()) return runs to spots
+        // A paragraph's layout starts afresh in its own column, so setting these apart moves no other's breaks.
+        val apart = runs.mapIndexed { k, run ->
+            if (k in cramped) VerticalRun(run.chars, paragraphStart = true, indent = 1, wrapIndent = 2, glued = run.glued, apart = true) else run
+        }
+        return apart to place(apart, rows, foot)
+    }
+
+    /** Whether the paragraph starting at run [k] has a column of only opening brackets, or starts one after its first with a closing mark. */
+    private fun cramped(runs: List<VerticalRun>, spots: List<VerticalSpot>, k: Int): Boolean {
+        var end = k + 1
+        while (end < runs.size && !runs[end].paragraphStart) end++
+        val columns = (k until end).groupBy { spots[it].col }.values
+        if (columns.any { ks -> ks.all { j -> runs[j].chars.all { it in Kinsoku.OPENING } } }) return true
+        return (k + 1 until end).any { j -> spots[j].col != spots[j - 1].col && runs[j].chars.first() in Kinsoku.CLOSING }
+    }
+
+    /**
+     * The latest run of column [col] before run [k] that may start a column and leaves some of it behind, with
+     * runs from it to [k] that fit in [room] cells (the next column's, its spare cell too), or null.
+     */
+    private fun moveOn(runs: List<VerticalRun>, spots: List<VerticalSpot>, k: Int, col: Int, room: Int): Int? {
+        var cells = runs[k].chars.size
+        for (j in k - 1 downTo 1) {
+            if (spots[j].col != col) return null
+            cells += runs[j].chars.size
+            if (cells > room) return null
+            if (spots[j - 1].col == col && !runs[j].glued && !closing(runs[j])) return j
+        }
+        return null
     }
 
     /** A run that can't start a column: every character closing punctuation or a small kana (#369). */
@@ -123,12 +189,8 @@ object VerticalText {
         return widowless(runs, moved, perPage)
     }
 
-    /**
-     * The fewest columns of text the page before a chapter's last keeps when it gives the last some: [Widows.MIN_KEPT],
-     * but 2 at 3 or 4 columns a page, where 3 blocked almost every move (#1769, UX Enthusiast). Two half pages read
-     * as a scene ending, one column after a full page as a glitch. Never 1, which would only move the short page back.
-     */
-    internal fun kept(perPage: Int) = maxOf(2, minOf(Widows.MIN_KEPT, perPage - 2))
+    /** The fewest columns of text the page before a chapter's last keeps when it gives the last some: [Widows.kept]. */
+    internal fun kept(perPage: Int) = Widows.kept(perPage)
 
     /** A column of a page, by its [col]: its [paragraph] and [text], empty for a name set apart. */
     private class Column(val col: Int, val paragraph: Int, val text: StringBuilder = StringBuilder())

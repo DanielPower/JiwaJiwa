@@ -118,7 +118,10 @@ data class SittingPace(
      * every step said 3.4.
      */
     fun cardAnswers(cards: CardsDue): Double =
-        (cards.fresh - cards.knownFresh) * stepsLeft(0, newWordMisses, cardMisses) + cards.knownFresh * stepsLeft(0, cardMisses, cardMisses) +
+        (cards.fresh - cards.knownFresh) * stepsLeft(0, newWordMisses, cardMisses) +
+            (cards.knownFresh - cards.knownNew) * stepsLeft(0, cardMisses, cardMisses) +
+            // A new English → Japanese card is done in one Right (Reviewer.seeded, #1820); a miss sends it through the steps.
+            cards.knownNew * (1 + cardMisses * stepsLeft(0, cardMisses, cardMisses)) +
             (cards.stepped - cards.knownStepped) * stepsLeft(1, newWordMisses, cardMisses) + cards.knownStepped * stepsLeft(1, cardMisses, cardMisses) +
             cards.settled * settled(cardMisses)
 
@@ -258,7 +261,8 @@ data class SittingPace(
  * step: a word a chapter started yesterday), [stepped] (past the first step) and [settled] (past its steps,
  * or relearning: one Right and it's done). [ahead] are the learning cards not due yet that a sitting takes
  * as well, later today too (#1705): they're in its time but not in [words], the due count (#1297). Of [fresh] and
- * [stepped], [knownFresh] and [knownStepped] are English → Japanese cards, a known word's, missed as a review is (#1782).
+ * [stepped], [knownFresh] and [knownStepped] are English → Japanese cards, a known word's, missed as a review is (#1782),
+ * and of [knownFresh], [knownNew] are new ones, which one Right takes to review (#1820).
  */
 data class CardsDue(
     val fresh: Int = 0,
@@ -267,6 +271,7 @@ data class CardsDue(
     val ahead: CardsDue? = null,
     val knownFresh: Int = 0,
     val knownStepped: Int = 0,
+    val knownNew: Int = 0,
 ) {
     val words get() = fresh + stepped + settled
 }

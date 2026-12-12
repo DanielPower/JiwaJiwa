@@ -135,6 +135,19 @@ Study and scheduling:
   rollover, past any Study more that day (never the same day; not one in
   its steps or due by then), where
   a miss brings the reading back as any miss does (#1751, `Reviewer.retest`).
+  A Right there answers the Japanese → English card too (#1820,
+  Orchestrator's option 5): FSRS gives that card a Right, so mastery moves
+  and the reading is freed, logged as `LogKind.PRODUCED`, which answer
+  counts, recall and the review cap leave out (`Reviewer.produced`; Undo
+  takes it back). A new English → Japanese card's first Right takes it
+  straight to review from half its Japanese → English card's stability and
+  that card's difficulty (option 3c, `Reviewer.seeded`, `PRODUCTION_SEED`),
+  so it's one answer, not its steps; a miss takes the steps, and so does a
+  word your level, an import or "I know this" started, whose stability is
+  a guess (#793). It stays a new card until then, so the day's new-card
+  limits ration it as before. A word known both ways had climbed two
+  ladders: a fast learner's reviews filled three quarters of the day by
+  week 4 and carried a pile (#1820's model; `ReviewLoadTest` walks one word).
 - Target retention and the mastery thresholds (furigana and production)
   are fixed constants (`MasteryRules`), not settings, so users aren't
   overwhelmed with choices. Don't add them back unless Daniel asks.
@@ -199,6 +212,13 @@ Study and scheduling:
   tester 56 due a morning where 15 were. On "Done for
   today" Home is the main button and Study more the quieter one, and its line
   names English → Japanese cards only when it would bring some in (#606).
+  With today's cards done, the Review tab reads as done too (#1851): its main
+  button reads on to the chapter Home offers ("Read Arrival 2"), or finishes
+  one left part way, else at the day's stop goes Home; studying ahead is the
+  outlined button under it, sized and optional, "Study ahead · 22 of
+  tomorrow's cards" ("18 more cards" once a day ahead) over "Optional. Brings
+  tomorrow's reviews forward.", on the done screen too, and isn't offered
+  when it would bring nothing in. Its loading rule is unchanged.
 - Interjections of one kana (あ, え, お, む; core `NotReviewed`, a list
   of JMdict ids, #1116, Lesson Planner), and laughter (ははは, #1211),
   never become cards: they stay
@@ -762,7 +782,10 @@ Other features (all shipped):
   of the reader's height (`PANE_SHARE`), its card scrolling inside, and at
   large text a page's top and bottom margins are halved, so a 360 × 568 dp
   phone at text size 2.0 reads two lines a page, not one (#1576).
-- Daily reminder has **no default time**; the user picks one. Don't request
+- Daily reminder has **no default time**; the user picks one, in the app's
+  own sheet, not Android's clock face (#1837): six common times a tap each,
+  hour and 5-minute steppers and AM / PM, on the phone's 12- or 24-hour
+  clock (core `ReminderClock`). Don't request
   notification permission until they turn it on. With the reminder on and
   notifications off, Settings says so and links to the app's notification
   settings (2026-10-19).
@@ -774,12 +797,14 @@ Other features (all shipped):
   Settings opens from a gear on Home; it's rarely needed. The Review tab
   has today's counts (with none left, "Done for today" and its 済 only once
   something's been answered that day, else "Nothing due yet", #1188), the
-  review heatmap (a calendar, a row a week, through its first 4 weeks, #1778; its line counts word answers, not cards, and kana and
+  review heatmap (a calendar, a row a week, Monday first as Home's streak, the latest 6 weeks at most, filling the row, #1778, #1807; its line counts word answers, not cards, and kana and
   reading with no number: "13 answers and some reading today", "Some kana
   today", "Nothing studied today"; #1227, #1250), a link to the Stats page
   (recall, forecast, per-level progress) and Start studying, with the word
   cards due as a badge on the tab; kana are never added in, and while
-  only kana wait it's a dot (app `TabBadge`, #927). Its page never shows a
+  only kana wait it's a dot (app `TabBadge`, #927), lit only by a kana check
+  due now: new kana and a check later today aren't a review, so day 1 has
+  none (core `KanaCounts.checkDue`, #1859). Its page never shows a
   half line over its button: a line the fold would cut waits below it, under
   a quiet "More below ↓" (app `FoldColumn`, `wholeAtFold`, #1732). Its "Word reviews coming up" and the Stats
   forecast count every card a day would open with, new English → Japanese
@@ -799,13 +824,16 @@ Other features (all shipped):
   that, once any warm-up is read, it names and opens the next ("Read
   Warm-up 2", `Summary.nextWarmUp`, #1229). When Home says that one is for
   tomorrow (the day's soft stop), there's no main button: "Good for today ·
-  Warm-up 4 tomorrow", Home's reason and a quiet "One more warm-up" while
-  it's offered, under the lines. While Home's card leads with a warm-up
+  Warm-up 4 tomorrow" heads the tab under a 済, as the day's state does on
+  later days ("Done for now"; #1857, `beforeFirstHeading`), with "Word
+  reviews start after Arrival 1" and its line under it, then Home's reason
+  and a quiet "One more warm-up" while it's offered. While Home's card leads with a warm-up
   (day 1's Warm-up 1, or "Kana check, then Warm-up 4"), the tab's button
   opens it and says the same, "Read Warm-up 1", not Practice kana (#1779,
   `Summary.warmUpLead`). The next kana check is given one way everywhere,
   with its time, "A quick kana check at 12:02 PM": here, on Home and on the
-  done pages (#1776, `kanaCheckLine`). Anyone who
+  done pages (#1776, `kanaCheckLine`); the Review tab says it once, in its
+  Kana section, not again under Done for now (#1856). Anyone who
   learns kana here reads "Word reviews", whether or not any are waiting:
   "Reviews" alone would deny the kana ones (`Summary.learnsKana`, #1197).
 - Home (Daniel, 2026-10-17, layout "Journal"): one next-step card with a
@@ -1016,7 +1044,12 @@ shows the page with that word too, and never the stamp unless you were on it
   and horizontal or vertical (tategaki) text. They live only there, not in
   Settings, and fit the pane without scrolling.
   Both layouts follow Japanese line-break rules (`core/Kinsoku.kt`,
-  `VerticalText.kt`, `HorizontalText.kt`).
+  `VerticalText.kt`, `HorizontalText.kt`), and so do a chapter's notes, a
+  grammar point's note and a lesson's summary and notes: no wrapped line
+  starts with 。、！？」 or a small kana, the word before going down with it
+  (core `NoteFlow`, #1838). A mark a note is about ("。 ends a sentence") is
+  drawn in its own square on a faint tile, as on manuscript paper, not as
+  bare punctuation.
 - The app's own text is English. (Labels that turned Japanese as you
   mastered their words were removed on 2026-10-18.)
 - Visual design is "Washi" (paper, ink, vermilion seal) with light, dark and
@@ -1149,10 +1182,15 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   only words met on every story walk that brings the topic in. The notes grow with the reader. Japanese
   in the English is tappable (read at build time as the topic's "runs").
   The word pane is there from the start, as in the reader, so a lookup
-  never moves the page: always at its regular size, empty ("Tap a word to
-  look it up") or not, and never animating (Daniel, 2026-12-06: #895's slim
+  never moves the page, and never animates (Daniel, 2026-12-06: #895's slim
   strip that grew on a tap pushed the lesson down and back; `paneHeight`,
-  #1016). The
+  #1016). Empty, it's a one-line strip ("Tap a word to look it up",
+  `lessonStripHeight`), as its full size took a quarter of a 360 × 640 dp
+  phone; a word opened draws the full pane over the lesson's top, which
+  moves only when the pane would cover the word itself: it scrolls back to
+  it, and in the lesson's first lines moves down just that far until the
+  pane closes (`reveal`, #1832). The foot's fade never washes out the Read
+  button when it ends inside it (`fadeTop`). The
   "Read chapter" button is at the end of the lesson's main part, above "More
   on …", never pinned at the foot, so it can't be tapped before the notes
   (#895); a lesson opened from the Grammar list has none.
@@ -1200,8 +1238,16 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   (`SeriesEntry.nothingNewNext`), best first (core `Library.nothingNew`,
   #707): the story you're reading, then others you've started, then the
   main line's in path order (a later one would give the plot away), then
-  library stories by liked genre, then the shortest chapter. Home, Read's "Nothing new to
-  learn" and a chapter's end page go by it.
+  library stories written for where you are: the one whose `from` is the
+  latest chapter on the path you've reached (read, at your level or passed
+  over) first, then earlier ones, then those still ahead or with none
+  (#1828: past the foundation The Wait's ビールが来た had led); from one point,
+  a liked genre, then the shortest chapter. Home, Read's "Nothing new to
+  learn" and a chapter's end page go by it. Read's Easy reads list it all;
+  the one easy read Home and the end page name is the first in that order
+  that fits what's left of the day's time at your reading pace, never less
+  than 5 minutes (5 with the day's guide off), else the shortest (core `Library.quickRead`; the order
+  alone named 20-minute chapters after the day's time was used).
 - The library (#711, per #684): Read has "Next on your path" (Home's
   pick, library or not, or at the day's stop the end page's Next, #1662,
   then the path's open and waiting stories), then
@@ -1344,11 +1390,14 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   over the stop's line ("17 new words is enough for one day. The next
   chapter would take you past about 20 new words today. They'll stick better
   after a night's sleep.", naming the guide, #1598; or at the limit just "20 new words is enough…"), with Next
-  an outlined button under it and any reviews due under that, as a quiet
-  link like the easy read, so Good for today stays the clear end (#1531;
-  a warm-up's stop too). With reviews due,
-  Home's card is them, not Good for today: the stop is only about new words, so
-  the two screens differ there on purpose (#1542). Wherever there's an easy
+  an outlined button under it, so Good for today stays the clear end (#1531;
+  a warm-up's stop too), but only once nothing is due or the day's time is
+  used (#1852, Orchestrator: the two screens lead with the same thing, and the
+  new-word stop ends new chapters, not the day). With reviews due and time
+  left, both lead with them: Home's card is them, and the end page's line says
+  "17 new words is enough for one day. Your reviews are next." over "Review · 7 cards · About 4 minutes", Home's time,
+  Next outlined under it (`DayStop.endPageLine`). Past the day's time they're
+  Keep reviewing, a quiet link under Good for today, as before. Wherever there's an easy
   read, both screens say why it's fine (#1634, words by Lesson Planner): under
   Home's Good for today, "Time left? The Wait has no new words."; on the end
   page, "Reading what you know helps it stick." over an outlined "Read The Wait
@@ -1496,8 +1545,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   its gap says (`ChapterEntry.keptOpen`): one you left part way, or whose
   lesson you've read; its lesson is `StepGap.keptOpenLesson`. Locked by
   grammar, its row says what it waits on, never the topic it brings in
-  itself (`StepGap.locking`, `StepGap.waits`): "Waits on the ～た lesson",
-  "Needs the ～たら or ～なきゃ lesson first" (meeting either opens it),
+  itself (`StepGap.locking`, `StepGap.waits`): "Waits on the ～た (past)
+  lesson", "Needs the ～たら (if, when) or ～なきゃ (have to, don't have to)
+  lesson first" (meeting either opens it),
   "Needs 2 of 3 lessons first", and for a gated topic "Opens at 400 common
   words · 312 so far". It needs its lessons and few enough new words both,
   so one locked by both says both, in one place (#1130): the row "Needs 2
@@ -1505,7 +1555,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   of 3 lessons and 12 more of its words", the sheet "It opens once you've
   met two of them in other chapters and learned 12 more of its words. The
   last one's lesson comes with it.", its words line then only "Any of its
-  new words below will do." A topic's English in a label loses brackets of
+  new words below will do." Every one of these names a lesson as Home's
+  card does, its pattern with its English (`topicLabel`, #1829): "the から
+  (because, so) lesson", never "the から lesson", which reads as the earlier
+  から / まで. A topic's English in a label loses brackets of
   its own: "～までに (by a time)", "～っけ (…again? trying to remember)"
   (`unbracketed`). A gated chapter's sheet says only words from the 521 move
   the count, and lists up to three open chapters with the most of them not
@@ -1515,8 +1568,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   count, shows only the rows that open a chapter now (three at most, in path order) and
   folds the other lessons and the word list (#573). Tapping it shows the sheet: what it uses, then a
   row a topic to the nearest open chapter that brings it in on its own
-  ("～たら · The Band 4 · If we win ›", lesson first), or "～なきゃ · comes
-  later in The Band"; a gated topic first, with the count and no row;
+  ("～たら (if, when) · The Band 5 · If we win ›", lesson first), or
+  "～なきゃ (have to, don't have to) · comes later in The Band"; a gated topic first, with the count and no row;
   then the words and the open chapters with the most of them
   (only while the words are listed, #576). Each word's chip is a button
   that opens the word's page, with Back returning to the sheet; TalkBack

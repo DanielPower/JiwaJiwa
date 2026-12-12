@@ -34,6 +34,26 @@ class ReviewTabTest {
     }
 
     @Test
+    fun `the next kana check is given once, in the Kana section, not again under Done for now (#1856)`() {
+        // Day 3: kana checked, 3 learning cards coming back in minutes, and the quick check this afternoon.
+        val kana = KanaCounts(new = 0, check = 0, clear = 0, total = 105, later = 15, laterAt = 20_000 * 86_400_000L)
+        val tab = dayOne.copy(started = true, kana = kana, reviewedToday = 10, correctToday = 8, learningAhead = StudySession.ComingDue(3, 0))
+        val pace = Pace(newToday = 12, limit = 20, reviewsDue = 0, dayMinutes = 20, minutesToday = 5.0, readToday = true, reviewsAhead = 3)
+        assertEquals("Done for now", reviewDoneTitle(tab))
+        assertEquals(kanaCheckLine(kana), kanaTodayLine(kana))
+        assertEquals(listOf("3 cards you're learning come back in the next few minutes.", "10 answered so far"), reviewTabDoneLines(tab, pace, "10 answered so far", null))
+    }
+
+    @Test
+    fun `past the day's time, with checks due now and a later one, the later check's time is kept under Done for today`() {
+        val kana = KanaCounts(new = 0, check = 15, clear = 0, total = 105, later = 5, laterAt = 20_000 * 86_400_000L)
+        val tab = dayOne.copy(started = true, kana = kana, reviewedToday = 10, correctToday = 8)
+        val pace = Pace(newToday = 12, limit = 20, reviewsDue = 0, dayMinutes = 20, minutesToday = 25.0, readToday = true)
+        assertEquals("15 kana to check", kanaTodayLine(kana))
+        assertEquals(listOf("10 answered so far", kanaCheckLine(kana)), reviewTabDoneLines(tab, pace, "10 answered so far", null).filterNot { it.contains("keep for tomorrow") })
+    }
+
+    @Test
     fun `with only learning cards coming due today, the tab says they come back, not done for today (#1717)`() {
         // Left a sitting with 29 learning cards due in 4 to 9 minutes and none due now.
         val left = dayOne.copy(started = true, kana = null, reviewedToday = 40, correctToday = 30, learningAhead = StudySession.ComingDue(29, 0))
@@ -81,6 +101,14 @@ class ReviewTabTest {
         // With none due, past the day's time, the learning cards keep for tomorrow in #1720's words.
         assertEquals("3 cards you're learning keep for tomorrow.", reviewTabLeftLine(tab.copy(reviews = 0), pace.copy(reviewsDue = 0)))
         assertEquals("Nothing due yet", reviewDoneTitle(tab.copy(reviews = 0, learningAhead = StudySession.ComingDue(0, 0))))
+    }
+
+    @Test
+    fun `before the first word, with no kana waiting and no stop, when word reviews start heads the tab (#1857)`() {
+        val quiet = dayOne.copy(kana = null)
+        assertEquals("Reviews start after your first story", beforeFirstHeading(quiet))
+        // With kana waiting, the Kana section above is the day's state.
+        assertEquals(null, beforeFirstHeading(dayOne))
     }
 
     @Test

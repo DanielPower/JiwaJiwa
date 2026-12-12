@@ -330,15 +330,21 @@ object Suggest {
     /**
      * The line under the welcome-back chapter (#1721), or under the kana leading it: the reviews that waited come after
      * it, counted as every screen counts a sitting ([Pace.sittingCards]); "about", as reading the chapter first counts
-     * some of them as reviewed and starts new ones. They're "spread over the next few days" only when they really are
-     * (#1763): [later] more wait past today's review limit, or they'd take longer than the day's time left
-     * ([Pace.reviewsOutlastDay]). No number of days, which turns on how many you answer and miss. Null with none due.
+     * some of them as reviewed and starts new ones. They're "spread over the next few days" only when they'd take longer
+     * than the day's time left ([Pace.reviewsOutlastDay], #1763). No number of days, which turns on how many you answer
+     * and miss. Reviews past today's review limit ([Pace.reviewsOverLimit]), which no sitting today takes, are named
+     * apart, "and 45 more in the next few days" (#1826): the count alone left them out. Null with none due.
      */
-    fun welcomeBackLine(pace: Pace, later: Int = 0): String? {
+    fun welcomeBackLine(pace: Pace): String? {
         val cards = pace.sittingCards
         if (cards <= 0) return null
         val reviews = if (cards == 1) "1 review comes" else "About $cards reviews come"
-        val whenDone = if (later > 0 || pace.reviewsOutlastDay) "spread over the next few days" else "later today"
+        val over = pace.reviewsOverLimit
+        val whenDone = when {
+            over > 0 -> "and $over more in the next few days"
+            pace.reviewsOutlastDay -> "spread over the next few days"
+            else -> "later today"
+        }
         return "$reviews after, $whenDone."
     }
 
@@ -495,6 +501,11 @@ data class NothingNewOption(
     val running: Int,
     /** Its story's place in the listing. */
     val order: Int,
+    /**
+     * Where a library story's `from` is on the path, a later chapter higher, once you've reached it (read, at your
+     * level or passed over); null when it has none or it's still ahead. The nearest reached ranks first (#1828).
+     */
+    val from: Int? = null,
 )
 
 object Library {
@@ -573,8 +584,11 @@ object Library {
     /**
      * The chapters with nothing new to learn, best first, as Home picks one and Read lists them (#707): the
      * story you're reading, then others you've started, then the main line's in path order, so a later story
-     * never gives away what comes before it (#516), then the library's: a genre you [liked], then the shortest,
-     * then story order. Each is an open story's next unread chapter, never one part way into a story not started.
+     * never gives away what comes before it (#516), then the library's: the one written for where you are, its
+     * `from` the latest you've reached, first, then earlier ones, then those still ahead or with none (#1828: past
+     * the foundation, the first beginner stories had led); among those from one point, a genre you [liked], then
+     * the shortest, then story order. Each is an open story's next unread chapter, never one part way into a
+     * story not started.
      */
     fun nothingNew(options: List<NothingNewOption>, liked: Set<String>): List<NothingNewOption> =
         options.sortedWith(
@@ -582,11 +596,33 @@ object Library {
                 { if (it.reading) 0 else 1 },
                 { if (it.started) 0 else 1 },
                 { if (it.library) 1 else 0 },
+                // A reached `from` is a path index, 0 or more, so none or one still ahead (-1) goes after them all.
+                { if (it.library) -(it.from ?: -1) else 0 },
                 { if (it.library && it.genres.any(liked::contains)) 0 else 1 },
                 { if (it.library) it.running else 0 },
                 { it.order },
             ),
         )
+
+    /** The least time a single easy read is picked for ([quickRead]): past the day's time, or nearly, a short one still fits. */
+    const val QUICK_READ_SECONDS = 5 * 60.0
+
+    /**
+     * The seconds a single easy read may take ([quickRead]): what's left of the day's time ([Pace.dayMinutes] less
+     * [Pace.minutesToday]), at least [QUICK_READ_SECONDS]; with the guide off, [QUICK_READ_SECONDS], as a single easy
+     * read is still meant to be short (the order alone named a 25-minute chapter there).
+     */
+    fun quickReadBudget(pace: Pace): Double =
+        if (pace.dayMinutes > 0) maxOf(QUICK_READ_SECONDS, (pace.dayMinutes - pace.minutesToday) * 60) else QUICK_READ_SECONDS
+
+    /**
+     * The one easy read Home's "Time left?" and the finish page name, from the [ranked] chapters with nothing new
+     * ([nothingNew]'s order): the first whose [seconds] fit the [budget] ([quickReadBudget]), else the one with the
+     * fewest [running] words. The order alone named chapters of 20 minutes and more, mostly after the day's time was
+     * used, where the line promises a small extra (#1828). Read's Easy reads keep the whole order.
+     */
+    fun <T> quickRead(ranked: List<T>, budget: Double, seconds: (T) -> Double, running: (T) -> Int): T? =
+        ranked.firstOrNull { seconds(it) <= budget } ?: ranked.minByOrNull(running)
 
     /** The genres liked, as saved: comma-separated ids. */
     fun parseLiked(value: String?): Set<String> = value?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet().orEmpty()

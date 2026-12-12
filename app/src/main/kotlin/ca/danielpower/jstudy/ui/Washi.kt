@@ -259,15 +259,15 @@ enum class Tab(val label: String, val icon: ImageVector) {
 }
 
 /**
- * What waits behind a tab (#927): the word [cards] due as its number, and whether [kana] wait, a dot
- * while there are no cards. The two are never added: a kana check and a card aren't the same size.
+ * What waits behind a tab (#927): the word [cards] due as its number, and whether a kana check is due now ([kana],
+ * #1859), a dot while there are no cards. The two are never added: a kana check and a card aren't the same size.
  */
 data class TabBadge(val cards: Int, val kana: Boolean = false) {
     /** What a screen reader says after the tab's name, or null with nothing waiting. */
     val said: String?
         get() = listOfNotNull(
             cards.takeIf { it > 0 }?.let { if (it == 1) "1 card due" else "$it cards due" },
-            "kana to practice".takeIf { kana },
+            "kana to check".takeIf { kana },
         ).joinToString(", ").ifEmpty { null }
 }
 

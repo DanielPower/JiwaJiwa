@@ -405,7 +405,8 @@ class Repository internal constructor(
         val settings = settings()
         val clock = clock(settings)
         val today = clock.dayOf(now)
-        val due = queue(settings, clock, now).total
+        val queue = queue(settings, clock, now)
+        val due = queue.total
         val sitting = sittingPace(now)
         val steps = cardSteps(now)
         // The pile ([Pace.pile]) is timed as it was before the sitting's count took in learning cards due later today
@@ -448,6 +449,8 @@ class Repository internal constructor(
             reviewedSinceRead = lastRead != null && answers.any { it.at > lastRead },
             // Learning cards due past the next few minutes: Good for today says they come back later today (#1717).
             aheadLater = comingDue(now).later,
+            // Reviews past today's limit, named apart where a line says what waits (#1826).
+            reviewsOverLimit = queue.later,
         )
     }
 
@@ -546,7 +549,9 @@ class Repository internal constructor(
         val row = store.fillRow(card.wordId)
         val first = card.direction == Direction.RECOGNITION && card.startSource == StartSource.LEVEL && row?.answered == null
         val filled = first && row == null
-        save(card, before, reviewer.answer(card, before, correct, now, random, filled, bare), reviewer, now, first, row)
+        // A new English → Japanese card's first Right starts from its Japanese → English card (#1820).
+        val recognition = if (card.direction == Direction.PRODUCTION && card.state == CardState.NEW) recognitionCard(card.wordId) else null
+        save(card, before, reviewer.answer(card, before, correct, now, random, filled, bare, recognition), reviewer, now, first, row)
     }
 
     /** Saves [answer]; [first] says it was a filled word's first answer ([ProgressStore.answerFirst]), its row [fillBefore]. */
@@ -564,19 +569,15 @@ class Repository internal constructor(
             store.saveProgress(db, answer.progress)
             val logId = store.insertLog(db, answer.log)
             if (first) store.answerFirst(db, card.wordId, FillStatus.answered(answer.log.correct), answer.log.day)
-            // An English → Japanese answer can change the word's Japanese → English card: a Right frees its reading for
-            // stories (#1415), a Wrong brings it due at the next rollover (#1751). Undo puts it back.
-            val recognition = if (card.direction == Direction.PRODUCTION) {
-                store.cards("word_id = ? AND direction = ?", arrayOf(card.wordId.toString(), Direction.RECOGNITION.value.toString()), "id").firstOrNull()
-            } else {
-                null
-            }
-            val changed = recognition?.let {
-                if (LoadModel.productionReviews && answer.log.correct && it.state == CardState.REVIEW) {
-                    val r = reviewer.answer(it, store.progress(it.wordId), true, now, random)
-                    store.saveProgress(db, r.progress)
-                    r.card.copy(readingHeld = false, heldAt = null)
-                } else if (reviewer.freesReading(card, answer.log.correct)) {
+            // An English → Japanese answer can change the word's Japanese → English card: a Right answers it and frees its
+            // reading for stories (#1820, #1415), a Wrong brings it due at the next rollover (#1751). Undo puts it back.
+            val recognition = if (card.direction == Direction.PRODUCTION) recognitionCard(card.wordId) else null
+            // A Right answers the Japanese → English card too, moving the word's mastery (#1820), and is logged apart.
+            val produced = recognition?.let { reviewer.produced(card, answer.log.correct, it, answer.progress, now, random) }
+            produced?.let { store.saveProgress(db, it.progress) }
+            val producedLogId = produced?.let { store.insertLog(db, it.log) }
+            val changed = produced?.card ?: recognition?.let {
+                if (reviewer.freesReading(card, answer.log.correct)) {
                     it.copy(readingHeld = false, heldAt = null).takeIf { _ -> it.readingHeld }
                 } else {
                     reviewer.retest(card, answer.log.correct, it, now, ahead().extraOn(answer.log.day))
@@ -590,7 +591,8 @@ class Repository internal constructor(
             } else {
                 null
             }
-            answer to Undo(card, before, logId, production, first, fillBefore, recognitionBefore)
+            (produced?.let { answer.copy(progress = it.progress) } ?: answer) to
+                Undo(card, before, logId, production, first, fillBefore, recognitionBefore, producedLogId)
         }
 
     /** MODEL BRANCH: a new English → Japanese card, seeded from the recognition card with [LoadModel.productionSeed]. */
@@ -639,6 +641,7 @@ class Repository internal constructor(
             undo.productionCardId?.let { store.deleteCard(db, it) }
             if (undo.firstFill) store.unanswerFirst(db, undo.cardBefore.wordId, undo.fillBefore)
             undo.recognitionBefore?.let { store.updateCard(db, it) }
+            undo.producedLogId?.let { store.deleteLog(db, it) }
         }
     }
 
@@ -668,12 +671,11 @@ class Repository internal constructor(
     }
 
     /** Whether one more "Study more" would leave any English → Japanese cards to review. */
-    fun studyMoreAddsProduction(now: Long): Boolean {
-        val settings = settings()
-        val clock = clock(settings)
-        // Only unlocked production cards are new in reviews.
-        return queue(settings, clock, now, ahead().studyMore(clock.dayOf(now), now)).newCards > 0
-    }
+    fun studyMoreAddsProduction(now: Long): Boolean = studyAheadQueue(now).newCards > 0
+
+    /** The queue one more "Study more" would leave: only unlocked production cards are new in reviews. */
+    private fun studyAheadQueue(now: Long, settings: StudySettings = settings(), clock: StudyClock = clock(settings)): Queue =
+        queue(settings, clock, now, ahead().studyMore(clock.dayOf(now), now))
 
     // ------------------------------------------------------------ dictionary
 
@@ -1346,6 +1348,10 @@ class Repository internal constructor(
     fun kanaState(): KanaState = kanaStore.kanaState()
     fun sittingPace(now: Long): SittingPace = kanaStore.sittingPace(now)
 
+    /** About how long [pace]'s reviews due take, in minutes, as Home's reviews card times them (#1547, #1852); null with none due. */
+    fun reviewMinutes(pace: Pace, now: Long): Int? =
+        pace.reviewsDue.takeIf { it > 0 }?.let { sittingPace(now).minutes(null, it, cardSteps(now)) }
+
     /**
      * The cards due now, by learning step ([CardsDue]): yesterday's new words are answered at each step,
      * so they take more answers than a review (#1114). With them, apart, the learning cards not due yet
@@ -1384,6 +1390,7 @@ class Repository internal constructor(
             ),
             knownFresh = queue.newCards + learning(CardState.LEARNING, known, Long.MIN_VALUE, counted) - knownStepped,
             knownStepped = knownStepped,
+            knownNew = queue.newCards,
         )
     }
     fun kanaCounts(now: Long, state: KanaState = kanaState()): KanaCounts? = kanaStore.kanaCounts(now, state)
@@ -1542,7 +1549,7 @@ class Repository internal constructor(
             recent = recent,
             kanaSoFar = earlyKana?.met?.size ?: 0,
             recentKana = earlyKana?.let { k -> k.metSince(Recent.from(k.met.mapNotNull { k.progress[it]?.introducedDay }, today, RECENT_DAYS)) }.orEmpty(),
-            reviewsLater = queue(settings, clock(settings), now).later,
+            reviewsLater = pace.reviewsOverLimit,
             readAgain = if (next is NextUp.AllRead) readAgain(now) else null,
             kana = kanaCounts(now),
             sittingPace = sittingPace(now),
@@ -1802,7 +1809,8 @@ class Repository internal constructor(
         fun ready(c: ChapterEntry) = c.ready && bySeries[c.series.id]?.waitsOnScene != true
         fun library(c: ChapterEntry) = c.series.kind == StoryKind.LIBRARY
         // Any story's next chapter with nothing new for you, worked out from what you know (#705), best first (#707).
-        val nothingNew = nothingNew(path, liked, place).firstOrNull { it.story.id != current?.story?.id }
+        val pace = pace(now)
+        val nothingNew = quickRead(nothingNew(path, liked, place).filter { it.story.id != current?.story?.id }, pace)
         // The "or" line (#952): under a library story, the main line's next; under the main line, the library story
         // you looked into and left, else the one you read last while it has more to read.
         val lastLibrary = path.filter { it.library && it.readCount > 0 && !it.finished }
@@ -1823,7 +1831,6 @@ class Repository internal constructor(
                 passed = { it.passed },
             )
         }
-        val pace = pace(now)
         val currentCandidate = current?.let { candidate(it, place, path) }
         val easyCandidate = nothingNew?.let { candidate(it, place, path) }
         keepStop(now, pace, currentCandidate)
@@ -1860,6 +1867,23 @@ class Repository internal constructor(
     ): List<ChapterEntry> {
         return rankNothingNew(path, liked, reading) { needs.getValue(it.chapter.story.id).running }
     }
+
+    /**
+     * The one easy read Home's "Time left?" and the finish page name, of [ranked] ([nothingNew]'s order): the first
+     * that fits what's left of the day at your reading pace, else the shortest ([Library.quickRead], #1828).
+     */
+    fun quickRead(ranked: List<ChapterEntry>, pace: Pace): ChapterEntry? {
+        val perChar = readingPace().secondsPerChar
+        fun running(c: ChapterEntry) = needs[c.chapter.story.id]?.running ?: 0
+        return Library.quickRead(ranked, Library.quickReadBudget(pace), { c ->
+            perChar?.let { chapterChars(c.chapter.story.id) * it } ?: (running(c) * SittingPace.READ_SECONDS_PER_WORD)
+        }, ::running)
+    }
+
+    /** Each chapter's characters, read from its text once ([chapterLength]): Home asks of several at each build. */
+    private val charsOf = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    private fun chapterChars(pathId: String): Int = charsOf.getOrPut(pathId) { chapterLength(pathId, chars = true).chars }
 
     /** The story you're reading, by id: the one you left part way, else the one you read last. */
     fun reading(path: List<SeriesEntry>, place: ReaderPlace? = readerPlace()): String? {
@@ -2071,6 +2095,8 @@ class Repository internal constructor(
             warmUpsDone = home?.done,
             homeNext = home?.next,
             warmUpRow = home?.next?.let(::warmUpRow) ?: 0,
+            // Asked only with nothing left today, the one time the tab offers it (#1851).
+            studyAhead = if (queue.total == 0) studyAheadQueue(now, settings, clock).let { StudyAheadOffer(it.total, it.newCards > 0) } else null,
         )
     }
 

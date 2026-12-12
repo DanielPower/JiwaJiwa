@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
@@ -106,6 +105,12 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     fun recheck() {
         pinned = mainBottom > footBottom
     }
+    // Where the page's own reason line is, against the page's view: the pinned button repeats the reason only while this is out of it (#1834).
+    var pageTop by remember { mutableFloatStateOf(0f) }
+    var reasonTop by remember { mutableFloatStateOf(Float.MAX_VALUE) }
+    var reasonBottom by remember { mutableFloatStateOf(Float.MAX_VALUE) }
+    val reasonProbe = Modifier.onGloballyPositioned { reasonTop = it.positionInWindow().y; reasonBottom = reasonTop + it.size.height }
+    val reasonInView = reasonTop >= pageTop && reasonBottom <= footBottom
     val nextStep = state.next
     val pace = state.pace
     // Next is the next chapter in order, whatever the limit (#282): once read, its label counts the new words
@@ -116,27 +121,33 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     // card reads too: once Next would pass the limit "Good for today" leads and Next is one tap under it (#1487, #1529),
     // today's warm-ups done stop it the same way (#1147), and reviews due are offered under it (#1528).
     val day = pace?.today(nextStep?.newWords ?: 0, hasNext = go != null, warmUps = go?.warmUpsDone != null)
-    val limitLine = day?.line
+    // Reviews leading at the words' stop say the day goes on with them, not that it's done (#1852).
+    val limitLine = day?.endPageLine
     val review = pace?.takeIf { day?.reviews != ReviewsAs.NONE }
     val reviewFirst = day?.reviews == ReviewsAs.MAIN
     val open = go?.let { g -> { vm.openStory(g.storyId, anyway = pace != null) } }
     val hasMain = reviewFirst || go != null
+    // What the page says over its buttons about why the day stops: the limit's line, the warm-ups' (#1147).
+    // Pinned beside the button only its first sentence, the reason itself, so the page keeps room at large text.
+    val stopReasons = listOfNotNull(limitLine, go?.warmUpsDone?.let { warmUpStopLine(it.newKana, it.offer.kind) }).take(1).map(::firstSentence)
     // At the stop the easy read, if there is one, takes the button under Good for today and says why it's fine (#1634).
     val easy = nextStep?.easyRead?.takeIf { day?.easyRead == true }
     // The page's one main button: reviews when they lead, else Home once the day's warm-ups or new words are done, else Next.
     @Composable fun Primary() {
         when (day?.lead) {
-            StopLead.REVIEWS -> EndReview(review!!, vm, main = true)
+            StopLead.REVIEWS -> EndReview(review!!, vm, main = true, minutes = state.reviewMinutes)
             StopLead.GOOD_FOR_TODAY -> PrimaryButton(onClick = vm::goHome, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(GOOD_FOR_TODAY) }
             else -> if (go != null && open != null) PrimaryButton(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 ButtonLine(go.label)
             }
         }
     }
+    // The page fades at its foot while there's more below it: the links under the main button are down there (#1833).
+    val scroll = rememberScrollState()
     Column(Modifier.fillMaxSize()) {
         Column(
-            Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { footBottom = it.boundsInWindow().bottom; recheck() }
-                .testTag(END_PAGE).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
+            Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { footBottom = it.boundsInWindow().bottom; pageTop = it.boundsInWindow().top; recheck() }
+                .testTag(END_PAGE).scrollWithFade(scroll, fade = 40.dp).padding(horizontal = 24.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             val chapter = state.chapter
@@ -202,10 +213,10 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             // The story's next chapter is locked, so Next goes elsewhere: say why, with the way to its lock sheet (#633, #1425).
             state.held?.let { held -> NextHeldLine(held) { vm.showWaiting(held.chapter) } }
             // Past today's limit Next is still the path's next, so say why its label counts new words (#994).
-            limitLine?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            limitLine?.let { Text(it, reasonProbe, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             // The warm-ups' stop gives its reason over the buttons, as the limit's does (#1147).
             go?.warmUpsDone?.let { done ->
-                warmUpStopLine(done.newKana, done.offer.kind)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                warmUpStopLine(done.newKana, done.offer.kind)?.let { Text(it, if (limitLine == null) reasonProbe else Modifier, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             // The story goes on in the next one (#1356): a quiet line over Next, only when Next is that story.
             @Composable fun Continues() {
@@ -268,14 +279,26 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 EndLink(link.label, Modifier.align(Alignment.CenterHorizontally)) { vm.openStory(link.storyId) }
             }
             TextButton(onClick = vm::readAgain, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Text("Read it again", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                // Quiet, as the links over it are: in ink it outweighed "One more warm-up" and the easy read.
+                Text("Read it again", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (pinned && hasMain) {
             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 // Out of TalkBack's way: it reads the page in order and reaches the button in place.
-                Box(Modifier.clearAndSetSemantics { testTag = END_PINNED }.focusProperties { canFocus = false }.padding(horizontal = 24.dp, vertical = 12.dp)) { Primary() }
+                Column(
+                    Modifier.clearAndSetSemantics { testTag = END_PINNED }.focusProperties { canFocus = false }.padding(horizontal = 24.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // "Good for today" with the reason it gives scrolled out of sight reads as an order, so the reason goes with it,
+                    // unless the page's own is in view (#1834).
+                    // Not on the page that finishes the foundation: its mark must stay on the first screen (#1530), and the room is its.
+                    if (day?.lead == StopLead.GOOD_FOR_TODAY && state.foundation == null && !reasonInView) for (reason in stopReasons) {
+                        Text(reason, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Primary()
+                }
             }
         }
     }
@@ -362,6 +385,12 @@ internal fun NewFace(name: List<ReadingWord>, reading: StoryReading, about: Stri
     }
 }
 
+/** [text] up to its first full stop: "15 new kana is enough for one day. They'll stick better…" is "15 new kana is enough for one day." */
+internal fun firstSentence(text: String): String {
+    val end = text.indexOf(". ")
+    return if (end < 0) text else text.substring(0, end + 1)
+}
+
 /** The pinned copy of the end page's main button, for tests: TalkBack doesn't see it. */
 internal const val END_PINNED = "end-pinned"
 
@@ -384,6 +413,10 @@ internal fun easyReadButton(e: ChapterEntry) = "Read ${storyChapter(e)} · no ne
 /** "Review · 6 due", or "Review · 9 cards" with the words just read coming due too, as Home's card counts them (#1681). */
 private fun reviewLabel(review: Pace?) = "Review · ${review?.reviewsLabel}"
 
+/** The reviews button that leads: sized in minutes as Home's card is, "Review · 8 cards · About 3 minutes" (#1852). */
+internal fun leadReviewLabel(review: Pace?, minutes: Int?) =
+    reviewLabel(review) + (minutes?.let { " · About $it minute" + if (it == 1) "" else "s" } ?: "")
+
 /** The end page's reviews past the day's time ([DayStop.keepReviewing], #1412). */
 private fun keepLabel(review: Pace) = review.keepReviewingLabel ?: KEEP_REVIEWING
 
@@ -405,8 +438,8 @@ private fun EndLink(label: String, modifier: Modifier = Modifier, onClick: () ->
 
 /** The end page's reviews button, the main one when a backlog leads. */
 @Composable
-private fun EndReview(review: Pace?, vm: AppViewModel, main: Boolean) {
-    val label = reviewLabel(review)
+private fun EndReview(review: Pace?, vm: AppViewModel, main: Boolean, minutes: Int? = null) {
+    val label = if (main) leadReviewLabel(review, minutes) else reviewLabel(review)
     if (main) PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { ButtonLine(label) }
     else SecondaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth()) { ButtonLine(label) }
 }

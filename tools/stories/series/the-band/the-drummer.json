@@ -1,6 +1,6 @@
 {
   "title": "Yuki: The drummer",
-  "plot": "Early summer: after playing bass in a friend's band, Yuki meets Daichi, a loud drummer who saw her sing, and he wants to start a band with her.",
+  "plot": "Early summer: after playing bass in a friend's band, Yuki meets Daichi, a loud drummer who saw her sing, and he asks her to start a band with him.",
   "meets": [{"name": "ダイチ", "about": "drummer Yuki meets at the live house; loud and cheerful", "voice": "man", "pitch": 1.04}],
   "paragraphs": [
     [["夏の夜だ。", "A summer night."], ["今夜も、ライブハウスでベースを弾いた。", "I played bass at the live house again tonight."]],
@@ -14,14 +14,6 @@
     [["ダイチ|「ユキさん、俺とバンド、やらない？」", "\"Yuki, want to start a band with me?\""], ["ユキ|「…バンド？」", "\"…A band?\""]],
     [["ダイチ|「ドラムは俺！ベースと歌は、ユキさん！」", "\"Me on drums! You on bass and vocals!\""]],
     [["ユキ|「ギターは？」", "\"And guitar?\""], ["ダイチ|「ギターは…まだいない！」", "\"Guitar… we don't have one yet!\""]],
-    [["うるさい人だ。", "What a loud guy."], ["でも、私はちょっと笑った。", "But I laughed a little."]],
-    [["ダイチ|「これ、見て！」", "\"Look at this!\""], ["公園の祭りの写真だ。", "A photo of the festival in the park."], ["ユキ|「…そこ、知ってる。」", "\"…I know that place.\""]],
-    [["ダイチ|「夏の祭りに、バンドのステージがあるんだ！」", "\"There's a band stage at the summer festival!\""]],
-    [["ユキ|「でも、私、ステージで歌える？」", "\"But can I sing on a stage?\""], ["ダイチ|「歌えるよ！俺、見たから！」", "\"Sure you can! I saw you!\""]],
-    [["ユキ|「…考える。」", "\"…I'll think about it.\""], ["ダイチ|「明日、電話する！」", "\"I'll call you tomorrow!\""]],
-    [["帰って、部屋でまたベースを弾いた。", "I went home and played bass in my room again."]],
-    [["ソラ|「ユキさん、ライブ、どうだった？」", "\"Yuki, how was the show?\""], ["ユキ|「ドラムの人が、一緒にバンドをやりたいと言ってた。」", "\"The drummer said he wants to start a band with me.\""]],
-    [["ソラ|「ユキさんのバンド！やるの？」", "\"Your own band! Are you doing it?\""], ["ユキ|「…わからない。」", "\"…I don't know.\""]],
-    [["ボン、ボン。", "Boom, boom."], ["ベースの音は、いつもと同じだ。", "The bass sounds the same as always."]]
+    [["うるさい人だ。", "What a loud guy."], ["でも、私はちょっと笑った。", "But I laughed a little."]]
   ]
 }
