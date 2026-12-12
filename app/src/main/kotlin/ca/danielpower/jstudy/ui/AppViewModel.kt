@@ -428,6 +428,14 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         advance()
     }
 
+    /** Keep reviewing past today's limit (#1896): today's own reviews the limit held back, nothing of tomorrow's. */
+    fun reviewPastLimit() = launchIo {
+        // Past the day's time it's keeping on, as Study more is: its sitting doesn't end at once (#1412).
+        if (repo.pace(now()).sittingEnds) repo.keepReviewing(now())
+        repo.reviewPastLimit(now())
+        beginReview()
+    }
+
     fun studyMore() = launchIo {
         // Past the day's time, Study more is keeping on reviewing: its sitting doesn't end at once (#1412).
         if (repo.pace(now()).sittingEnds) repo.keepReviewing(now())
@@ -481,6 +489,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                     summary, repo.studyMoreAddsProduction(now()), s.leftForLater, repo.takeFirstKnownLine(now()), pace.sittingEnds,
                     readOn = chapterOnOffer(now(), summary, pace),
                     left = reviewTabLeftLine(pace),
+                    pastLimit = pace.pastLimitLabel,
                 )
             }
             return

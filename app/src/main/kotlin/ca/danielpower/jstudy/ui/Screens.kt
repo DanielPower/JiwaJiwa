@@ -177,6 +177,7 @@ fun App(vm: AppViewModel, screen: Screen) {
                     is Screen.Done -> DoneScreen(
                         screen.summary, screen.moreProduction, screen.firstKnown, vm::studyMore, vm::goHome, screen.carriedOver,
                         readOn = screen.readOn, onRead = { screen.readOn?.let { vm.openStory(it.story.id) } }, left = screen.left,
+                        pastLimit = screen.pastLimit, onPastLimit = vm::reviewPastLimit,
                     )
                     is Screen.DayEnd -> DayEndScreen(screen, vm::keepReviewing, vm::goHome, if (screen.canUndo) vm::undoLast else null)
                     is Screen.Settings -> SettingsScreen(
@@ -398,7 +399,9 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
                 ) {
                     Text(reviewTabDoneButton(waiting?.item?.let(::shortName), readOn?.let(::storyChapter)), fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 }
-                summary.studyAhead?.takeIf { it.cards > 0 }?.let { offer -> StudyAhead(offer, summary.daysAhead, vm::studyMore) }
+                val pastLimit = pace.pastLimitLabel
+                if (pastLimit != null) PastLimit(pastLimit, vm::reviewPastLimit)
+                else summary.studyAhead?.takeIf { it.cards > 0 }?.let { offer -> StudyAhead(offer, summary.daysAhead, vm::studyMore) }
             }
         }
     }
@@ -425,6 +428,33 @@ internal fun reviewTabDoneButton(unfinished: String?, readOn: String?): String =
     readOn != null -> "Read $readOn"
     else -> "Home"
 }
+
+/** The line under Keep reviewing past today's limit ([PastLimit], #1896). */
+internal const val PAST_LIMIT_LINE = "Optional. They're due today, held back by your review limit."
+
+/**
+ * Keep reviewing past today's limit, the quieter choice once today's share is done and some wait past the limit, in
+ * place of Study ahead, on the Review tab and the done screen (#1896): an outlined button with their count and time,
+ * "Keep reviewing · 24 past today's limit · About 3 minutes" ([Pace.pastLimitLabel]), over a line saying it's optional.
+ */
+@Composable
+private fun PastLimit(label: String, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SecondaryButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(PAST_LIMIT)) {
+            HeldLine(label) { shown, _ -> Text(shown, fontSize = 16.sp, textAlign = TextAlign.Center) }
+        }
+        Text(
+            PAST_LIMIT_LINE,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().saidPlainly(PAST_LIMIT_LINE),
+        )
+    }
+}
+
+/** The Review tab's and done screen's Keep reviewing past today's limit, for tests (#1896). */
+internal const val PAST_LIMIT = "past-limit"
 
 /**
  * Studying ahead, the quieter choice once today's cards are done, on the Review tab and the done screen (#1851): an
@@ -1322,6 +1352,9 @@ internal fun DoneScreen(
     onRead: () -> Unit = {},
     /** What's left ([Pace.leftLine]), closed with a full stop. */
     left: String? = null,
+    /** Keep reviewing past today's limit ([Pace.pastLimitLabel], #1896), in place of Study ahead. */
+    pastLimit: String? = null,
+    onPastLimit: () -> Unit = {},
 ) {
     Column(
         // Scrolls where large text doesn't fit.
@@ -1372,7 +1405,9 @@ internal fun DoneScreen(
             PrimaryButton(onClick = onHome, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag(DONE_MAIN)) { Text("Home", fontSize = 18.sp) }
         }
         // Sized and optional, as on the Review tab (#1851); with nothing to pull in, not offered.
-        summary.studyAhead?.takeIf { it.cards > 0 }?.let { StudyAhead(it.copy(production = moreProduction), summary.daysAhead, onStudyMore) }
+        // The reviews past today's limit come before any of tomorrow's (#1896).
+        if (pastLimit != null) PastLimit(pastLimit, onPastLimit)
+        else summary.studyAhead?.takeIf { it.cards > 0 }?.let { StudyAhead(it.copy(production = moreProduction), summary.daysAhead, onStudyMore) }
         if (readOn != null) {
             TextButton(onClick = onHome) { Text("Home", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }

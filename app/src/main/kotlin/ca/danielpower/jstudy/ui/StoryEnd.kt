@@ -268,6 +268,8 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 else if (day?.reviews == ReviewsAs.LINK) EndLink(reviewLabel(review), Modifier.align(Alignment.CenterHorizontally), vm::startReview)
                 else EndReview(review, vm, main = false)
             }
+            // With today's share done, the reviews past today's limit, a quiet link as reviews at the stop are (#1896).
+            pace?.pastLimitLabel?.takeIf { review == null }?.let { EndLink(it, Modifier.align(Alignment.CenterHorizontally), vm::reviewPastLimit) }
             // Home's pick past the limit, something with nothing new, and any new story this one opened. With the
             // easy read on its button, that's the one offer of it.
             for (link in listOfNotNull(nextStep?.nothingNew.takeIf { easy == null }, nextStep?.branch?.takeIf { it.storyId != easy?.storyId })) {

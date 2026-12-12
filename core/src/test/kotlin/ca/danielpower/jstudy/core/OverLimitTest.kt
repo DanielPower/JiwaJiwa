@@ -22,10 +22,10 @@ class OverLimitTest {
 
     @Test
     fun `the sitting's end and Good for today name the reviews past today's limit`() {
-        assertEquals("You've done a full day's study. The other 85 cards keep for tomorrow, and 24 more past today's limit.", evening.sittingEndLine())
-        assertEquals("You've done a full day's study. 85 cards keep for tomorrow, and 24 more past today's limit.", evening.sittingEndLine(answered = false))
-        assertEquals("You've done a full day's study. The last card keeps for tomorrow, and 1 more past today's limit.", evening.copy(reviewsDue = 1, reviewsAhead = 0, reviewsOverLimit = 1).sittingEndLine())
-        assertEquals("85 cards keep for tomorrow, and 24 more past today's limit", evening.leftLine)
+        assertEquals("You've done a full day's study. The other 85 cards keep for tomorrow, with 24 more past today's limit.", evening.sittingEndLine())
+        assertEquals("You've done a full day's study. 85 cards keep for tomorrow, with 24 more past today's limit.", evening.sittingEndLine(answered = false))
+        assertEquals("You've done a full day's study. The last card keeps for tomorrow, with 1 more past today's limit.", evening.copy(reviewsDue = 1, reviewsAhead = 0, reviewsOverLimit = 1).sittingEndLine())
+        assertEquals("85 cards keep for tomorrow, with 24 more past today's limit", evening.leftLine)
         // Keep reviewing takes today's share only, so it still counts 85.
         assertEquals("Keep reviewing · 85 cards", evening.keepReviewingLabel)
     }

@@ -203,6 +203,7 @@ class Repository internal constructor(
         day = store.getValue(SavedKeys.AHEAD_DAY)?.toLongOrNull() ?: 0,
         extraDaysToday = store.getValue(SavedKeys.AHEAD_EXTRA)?.toIntOrNull() ?: 0,
         at = store.getValue(SavedKeys.AHEAD_AT)?.toLongOrNull() ?: Long.MAX_VALUE,
+        pastLimitDay = store.getValue(SavedKeys.PAST_LIMIT_DAY)?.toLongOrNull(),
     )
 
     private fun saveAhead(a: StudyAhead) {
@@ -211,6 +212,7 @@ class Repository internal constructor(
                 SavedKeys.AHEAD_DAY to a.day.toString(),
                 SavedKeys.AHEAD_EXTRA to a.extraDaysToday.toString(),
                 SavedKeys.AHEAD_AT to a.at.toString(),
+                SavedKeys.PAST_LIMIT_DAY to (a.pastLimitDay?.toString() ?: ""),
             ),
         )
     }
@@ -311,7 +313,9 @@ class Repository internal constructor(
             *reviewDueArgs(limits).toTypedArray(),
         )
         val due = reviewsDue(false)
-        val reviews = minOf(limits.reviews, due)
+        val capped = minOf(limits.reviews, due)
+        // Keep reviewing past today's limit takes every review due today (#1896); the fill's share stays as the limit left it.
+        val reviews = if (ahead.pastLimitOn(today)) due else capped
         val learning = store.count(
             "SELECT COUNT(*) FROM card WHERE state IN (?, ?) AND suspended = 0",
             CardState.LEARNING.value,
@@ -339,7 +343,7 @@ class Repository internal constructor(
         val fillNewWaiting = newWaiting(true)
         val fillLeft = store.count("SELECT COUNT(*) FROM card WHERE ${reviewsOf(fill = true)}")
         // Each Study more today adds a day's budget, as it adds a day's new cards.
-        val room = budgetRoom(today, reviews + learning + story, save = ahead == ahead()) + ReviewBudget.PER_DAY * ahead.extraOn(today)
+        val room = budgetRoom(today, capped + learning + story, save = ahead == ahead()) + ReviewBudget.PER_DAY * ahead.extraOn(today)
         val filledDone = filledStarted(today)
         val fill = ReviewBudget.fill(
             room = room,
@@ -348,7 +352,7 @@ class Repository internal constructor(
             productionWaiting = fillNewWaiting,
             productionDone = filledDone,
             productionCap = ReviewBudget.productionCap(fillLeft, limits.filledNewCards + filledDone),
-            reviewsLeft = limits.reviews - reviews,
+            reviewsLeft = limits.reviews - capped,
         )
         return Plan(limits, due, reviews, learning, learningNow, storyWaiting, story, fillWaiting, fillNewWaiting, fill, fillLeft)
     }
@@ -450,6 +454,7 @@ class Repository internal constructor(
             aheadLater = comingDue(now).later,
             // Reviews past today's limit, named apart where a line says what waits (#1826).
             reviewsOverLimit = queue.later,
+            overLimitMinutes = sitting.minutes(null, queue.later),
         )
     }
 
@@ -653,6 +658,14 @@ class Repository internal constructor(
             val clock = clock()
             saveAhead(ahead().studyMore(clock.dayOf(now), now))
         }
+    }
+
+    /**
+     * Keep reviewing past today's limit (#1896): for the rest of the day the review limit no longer holds back the
+     * reviews due today ([StudyAhead.pastLimitDay]). Nothing moves forward from tomorrow, unlike [studyMore].
+     */
+    fun reviewPastLimit(now: Long) {
+        store.writing { saveAhead(ahead().pastLimit(clock().dayOf(now))) }
     }
 
     /** Whether one more "Study more" would leave any English → Japanese cards to review. */

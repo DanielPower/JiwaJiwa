@@ -17,6 +17,8 @@ internal object SavedKeys {
     const val AHEAD_EXTRA = "ahead_extra"
     /** When Study more was last tapped (`StudyAhead.at`, #1730). */
     const val AHEAD_AT = "ahead_at"
+    /** The study day Keep reviewing past today's limit was chosen on (`StudyAhead.pastLimitDay`, #1896). */
+    const val PAST_LIMIT_DAY = "past_limit_day"
 
     /** "day:room": what the day's review budget left for the level fill when the day began (`Repository.budgetRoom`). */
     const val REVIEW_BUDGET = "review_budget"

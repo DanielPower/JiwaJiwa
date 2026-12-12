@@ -781,8 +781,15 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             val open: () -> Unit = { vm.openStory(e.story.id) }
             // Another story's chapter in place of the reviews: the main line under a library story, or the library story set aside (#952).
             val other = next.orRead?.item
-            val alt = next.orRead?.let(::orReadLine) ?: orReviewLine(next.orReview, d.sittingPace, d.cardsDue, d.pace)
-            val altClick: () -> Unit = if (other != null) ({ vm.openStory(other.story.id) }) else vm::startReview
+            val reviewAlt = orReviewLine(next.orReview, d.sittingPace, d.cardsDue, d.pace)
+            // With today's share done, the reviews past today's limit are the quieter way on in its place (#1896).
+            val pastLimit = orPastLimitLine(d.pace).takeIf { next.orRead == null && reviewAlt == null }
+            val alt = next.orRead?.let(::orReadLine) ?: reviewAlt ?: pastLimit
+            val altClick: () -> Unit = when {
+                other != null -> ({ vm.openStory(other.story.id) })
+                pastLimit != null -> vm::reviewPastLimit
+                else -> vm::startReview
+            }
             val checksFirst = checksThenWarmUp(e, d.kana, d.warmUpRow > 0)
             // A story's first chapter, never read: who it's about (#1286).
             val premise = e.series.premiseShort?.takeIf { e.chapter.number == 1 }
@@ -918,8 +925,9 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             shortRead = next.shortRead?.let(::shortReadLine),
             onShortRead = { vm.openStory(next.orRead.item.story.id) },
             keep = doneKeepLine(d.pace),
-            // Choosing it is keeping on, so the sitting doesn't end before its first card (#1412).
-            onKeep = vm::startReview,
+            // Choosing it is keeping on, so the sitting doesn't end before its first card (#1412); with none due, it's the
+            // reviews past today's limit (#1896).
+            onKeep = if (d.pace.reviewsDue > 0) vm::startReview else vm::reviewPastLimit,
         )
         // Nothing open, and a story waits on its next chapter: say why, and open its lock sheet (#800).
         is NextUp.Waiting -> {
@@ -1562,7 +1570,13 @@ internal fun doneLineUnder(done: NextUp.Done<ChapterEntry>, pace: Pace? = null):
  * the clock otherwise had only the next chapter to tap, with new words, after a full day. Null with none due.
  */
 internal fun doneKeepLine(pace: Pace): String? =
-    pace.keepReviewingLabel?.takeIf { pace.reviewsDue > 0 }?.replaceFirstChar { it.lowercase() }
+    pace.keepReviewingLabel?.takeIf { pace.reviewsDue > 0 }?.replaceFirstChar { it.lowercase() } ?: orPastLimitLine(pace)
+
+/**
+ * The reviews past today's limit once today's share is done ([Pace.pastLimitLabel], #1896), as Home's quiet "or" line:
+ * "keep reviewing · 24 past today's limit · About 3 minutes", the Review tab's and finish page's offer. Null with none.
+ */
+internal fun orPastLimitLine(pace: Pace): String? = pace.pastLimitLabel?.replaceFirstChar { it.lowercase() }
 
 /**
  * The chapter Good for today offers to read now: tomorrow's, as the finish page's Next is a quiet link under its easy
