@@ -1,0 +1,18 @@
+{
+  "title": "Better than his game",
+  "plot": "Yuki and Sora come in while Kenta reads Miho's five pages; he thinks her story may beat his game's, and from then on she draws a little every day.",
+  "split_from": "no-time",
+  "paragraphs": [
+    [["ソラさんとユキも、部屋に来た。", "Sora and Yuki came into the room too."], ["ユキ|「ミホ、マンガ、どう？」", "\"Miho, how's the manga?\""], ["ミホ|「ケンタさんに、見せてる！」", "\"I'm showing Kenta!\""]],
+    [["ソラ|「ケンタさんが、たくさん話してる…」", "\"Kenta's talking so much…\""], ["ユキ|「ケンタは、ゲームの話は、うるさいよ。」", "\"Kenta goes on and on about games.\"", {"senses": {"話": 1, "うるさい": 2}}]],
+    [["ケンタさんは、5ページを、ゆっくり読んだ。", "Kenta read the five pages slowly."]],
+    [["ケンタ|「…この主人公、いい。」", "\"…This heroine's good.\""], ["ミホ|「本当に！？」", "\"Really!?\""]],
+    [["ケンタ|「話は、俺のゲームより、おもしろいかも。」", "\"The story might be better than my game's.\""]],
+    [["ミホ|「ケンタさんのゲームより！？」", "\"Better than your game!?\""], ["ケンタ|「…たぶん。」", "\"…Probably.\""]],
+    [["ユキ|「ケンタが『いい』って言ったよ。」", "\"Kenta said it's good.\""], ["ユキ|「すごいじゃん、ミホ。」", "\"That's huge, Miho.\""]],
+    [["ソラ|「僕も、読みたい！」", "\"I want to read it too!\""], ["ミホ|「描けたら、見せるね！」", "\"When it's done, I'll show you!\""]],
+    [["次の日から、毎日、少し描いた。", "From the next day on, I drew a little every day."]],
+    [["朝も、夜も、少し。", "A little in the morning, a little at night."]],
+    [["きれいじゃない絵で、最後まで。", "Rough drawings, all the way to the end.", {"senses": {"きれい": 2}}]]
+  ]
+}

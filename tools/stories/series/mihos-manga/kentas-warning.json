@@ -1,0 +1,20 @@
+{
+  "title": "Kenta's warning",
+  "plot": "Kenta comes for coffee, asks about the deadline and warns Miho it always comes; she has only pictures so far, and still needs a story.",
+  "senses": {"話": "story"},
+  "split_from": "the-heroine",
+  "paragraphs": [
+    [["ケンタさんも、コーヒーを飲みに来た。", "Kenta came in for coffee too."]],
+    [["ケンタ|「…おはよう。何、それ。」", "\"…Morning. What's that?\""], ["ミホ|「マンガ！雑誌のコンテストに出るの！」", "\"A manga! I'm entering a magazine contest!\"", {"senses": {"出る": 7}}]],
+    [["ケンタ|「…主人公、ユキ？」", "\"…Is the heroine Yuki?\""], ["ミホ|「ユキじゃない！」", "\"She's not Yuki!\""], ["ケンタ|「…ユキだよ。」", "\"…She's Yuki.\""]],
+    [["ケンタ|「締め切りは、いつ？」", "\"When's the deadline?\""], ["ミホ|「夏の最後の日！」", "\"The last day of summer!\""]],
+    [["ケンタ|「話は、もう書いた？」", "\"Have you written the story yet?\""], ["ミホ|「…まだ。」", "\"…Not yet.\""]],
+    [["ケンタ|「ゲームの仕事も、毎日、締め切り。」", "\"In games it's deadlines every day, too.\""], ["ケンタ|「締め切りは、来るよ。絶対来る。」", "\"The deadline will come. It always does.\""]],
+    [["ケンタさんは、コーヒーを飲んで、部屋に帰った。", "Kenta drank his coffee and went back to his room."]],
+    [["ミホ|「今は、絵しかない…」", "\"All I have now is pictures…\""], ["ミホ|「…話も、書かなきゃ。」", "\"…I have to write the story too.\""]],
+    [["ユキ|「頑張って、ミホ。」", "\"Good luck, Miho.\""], ["ユキ|「でも、主人公の名前は、ユキじゃないよね？」", "\"But the heroine's name isn't Yuki, right?\""]],
+    [["ミホ|「…考える！」", "\"…I'll think about it!\""]],
+    [["ユキは、ちょっと笑った。", "Yuki laughed a little."]],
+    [["私は、ノートに、新しい絵を描いた。", "I drew a new picture in my notebook."], ["ベースを弾いて歌う、主人公の絵。", "My heroine, playing bass and singing."]]
+  ]
+}
