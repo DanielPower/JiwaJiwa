@@ -3,8 +3,8 @@
   "plot": "Alex and Yuki hand over their meal tickets, and Alex can't wait for his ramen.",
   "paragraphs": [
     [["店員|「食券、お願いします！」", "\"Tickets, please!\""]],
-    [["食券を出した。", "We handed them over."]],
-    [["アレックス|「ここ、いい？」", "\"Is here okay?\""], ["ユキ|「うん、いいよ。」", "\"Sure.\""]],
+    [["食券を出した。", "We handed them over.", {"senses": {"出す": "to turn in"}}]],
+    [["アレックス|「ここ、いい？」", "\"Is here okay?\"", {"senses": {"いい": 4}}], ["ユキ|「うん、いいよ。」", "\"Sure.\"", {"senses": {"いい": 4}}]],
     [["アレックス|「ラーメン、まだ？」", "\"Is the ramen ready yet?\""], ["ユキ|「まだだよ。」", "\"Not yet.\""]],
     [["アレックス|「…まだ？」", "\"…How about now?\""], ["ユキ|「まだ。」", "\"Not yet.\""]],
     [["アレックス|「来ないね…」", "\"It's not coming…\""], ["ユキ|「来るよ。」", "\"It'll come.\""]]
