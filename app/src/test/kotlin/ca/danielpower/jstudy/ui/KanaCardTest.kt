@@ -227,14 +227,23 @@ class KanaCardTest {
     }
 
     @Test
+    fun `at the day's stop with no easy read, the kana card doesn't offer tomorrow's chapter first (#1863)`() {
+        // Good for today offers it to read now (#1802), but the noon check leading over it would undo the stop.
+        val c = card(NextUp.Done(arrival9, orRead = arrival9))
+        assertNull(c.alt)
+        assertNull(c.read)
+    }
+
+    @Test
     fun `at the day's stop with reviews due and no easy read, the next chapter is the or line (#1700)`() {
         // Reviews still lead, as the stop names them; the chapter is a quiet link, never locked (#1661).
         val pace = Pace(22, 20, 40, 20, readToday = true)
         val next = Suggest.next(pace, 40, arrival9, null, anyRead = true) as NextUp.Review
         assertEquals("read Arrival 9 now", reviewsOrLine(next))
         assertEquals(arrival9.item, offered(next))
-        // Under kana leading at the stop, the same chapter.
-        assertEquals("read Arrival 9 first", card(next).alt)
+        // Under kana leading at the stop, none: Home has just said the chapter is for tomorrow, so the stop holds (#1863).
+        assertNull(card(next).alt)
+        assertNull(card(next).read)
         // With an easy read, it's that, as before (#1634).
         val easy = chapter("The Wait", 1, chapters = 1).copy(newWords = 0, teachesGrammar = false)
         assertEquals("read The Wait · Easy read", reviewsOrLine(Suggest.next(pace, 40, arrival9, easy, anyRead = true) as NextUp.Review))
@@ -271,16 +280,16 @@ class KanaCardTest {
     }
 
     @Test
-    fun `with only kana due, the title is Kana and the tag stays Kana practice`() {
+    fun `with only kana checks due, the title is Quick kana check and the tag stays Kana practice (#1863)`() {
         val c = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0))
         assertEquals("Kana practice", c.tag)
-        assertEquals("Kana", c.title)
+        assertEquals("Quick kana check", c.title)
         assertEquals("20 kana to check · About\u00A02\u00A0minutes", c.sub)
         assertEquals(0, c.cards)
         assertEquals("read Arrival 9 first", c.alt)
         // Nothing at all after the kana: no "or" line.
         val done = card(NextUp.AllRead)
-        assertEquals("Kana", done.title)
+        assertEquals("Quick kana check", done.title)
         assertNull(done.alt)
     }
 
@@ -305,7 +314,7 @@ class KanaCardTest {
         val line = Suggest.welcomeBackLine(Pace(0, 20, 41, 20, dueMinutes = 10.0))
         val c = kanaCard(checks, Suggest.kanaFirst(back, 4), welcomeLine = line)
         assertEquals("Welcome back", c.tag)
-        assertEquals("Kana", c.title)
+        assertEquals("Quick kana check", c.title)
         assertEquals(0, c.cards)
         assertEquals("read Arrival 9 first", c.alt)
         assertEquals("About 41 reviews come after, later today.", c.sub.lines().last())

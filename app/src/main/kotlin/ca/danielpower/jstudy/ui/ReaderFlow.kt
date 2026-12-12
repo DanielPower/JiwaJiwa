@@ -433,7 +433,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
                 fun left(s: Screen) = s !is Screen.StoryReader || s.reading.story.id != story.id || s.impact != null
                 _screen.update { s ->
                     if (left(s)) return@update s
-                    val summed = (s as Screen.StoryReader).copy(impact = impact.copy(firstWords = firstWords && impact.seen.isNotEmpty() && impact.known.isEmpty() && impact.mastered.isEmpty()), pace = pace, reviewMinutes = minutes, rest = rest, held = held, finished = finished, totals = totals, foundation = foundation, metBefore = metBefore, faces = faces)
+                    val summed = (s as Screen.StoryReader).copy(impact = impact.copy(firstWords = firstWords && impact.seen.isNotEmpty() && impact.known.isEmpty() && impact.mastered.isEmpty(), knowNote = firstWords && impact.seen.isNotEmpty()), pace = pace, reviewMinutes = minutes, rest = rest, held = held, finished = finished, totals = totals, foundation = foundation, metBefore = metBefore, faces = faces)
                     reread?.let { (reading, chapter) -> summed.copy(reading = reading, chapter = chapter, next = next) } ?: summed
                 }
                 prefetchClips((_screen.value as? Screen.StoryReader)?.next)

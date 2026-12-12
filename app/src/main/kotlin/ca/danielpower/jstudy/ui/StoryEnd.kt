@@ -120,7 +120,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     // The line over Next, the day's soft stop and what leads all come from one Pace state ([Pace.today]), the one Home's
     // card reads too: once Next would pass the limit "Good for today" leads and Next is one tap under it (#1487, #1529),
     // today's warm-ups done stop it the same way (#1147), and reviews due are offered under it (#1528).
-    val day = pace?.today(nextStep?.newWords ?: 0, hasNext = go != null, warmUps = go?.warmUpsDone != null)
+    val day = endDay(state)
     // Reviews leading at the words' stop say the day goes on with them, not that it's done (#1852).
     val limitLine = day?.endPageLine
     val review = pace?.takeIf { day?.reviews != ReviewsAs.NONE }
@@ -226,6 +226,11 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             // that lead go over the line about Next, which is then under them.
             if (!reviewFirst) Continues()
             if (hasMain) Main()
+            // Reviews lead after a chapter that started words: say why now, not later (#1863).
+            val fresh = endFreshLine(state)
+            if (fresh != null) {
+                Text(fresh, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            }
             if (reviewFirst) Continues()
             if (go != null && open != null) {
                 val done = go.warmUpsDone
@@ -407,8 +412,40 @@ internal const val END_FOUNDATION = "end-foundation"
 /** Over the easy read's button at the day's stop (#1634). */
 internal const val EASY_READ_WHY = "Reading what you know helps it stick."
 
-/** The easy read's button at the day's stop: "Read The Wait · no new words" (#1634). */
-internal fun easyReadButton(e: ChapterEntry) = "Read ${storyChapter(e)} · no new words"
+/** Under the end page's Review when it leads after a chapter that started words (#1863). */
+internal const val REVIEW_FRESH = "The words you just read, while they're fresh."
+
+/** The end page's day ([Pace.today]): its stop, what leads and how reviews are offered. */
+internal fun endDay(state: Screen.StoryReader): DayStop? {
+    val go = state.next ?: state.rest
+    return state.pace?.today(state.next?.newWords ?: 0, hasNext = go != null, warmUps = go?.warmUpsDone != null)
+}
+
+/** The line under the end page's Review when reviews lead ([reviewFreshLine]), counting only the words that became cards. */
+internal fun endFreshLine(state: Screen.StoryReader): String? =
+    if (endDay(state)?.reviews == ReviewsAs.MAIN) state.pace?.let { reviewFreshLine(startedNew(state.impact, state.knewNew), it) } else null
+
+/** The words [impact] started that are cards: those tapped "I know this" ([knewNew]) aren't, so no sitting has them. */
+internal fun startedNew(impact: ReadImpact?, knewNew: Set<Long>): Int = impact?.seen?.count { it.id !in knewNew } ?: 0
+
+/** The same, when the sitting takes other cards too: older reviews, or words from an earlier chapter still in their steps. */
+internal const val REVIEW_INCLUDING = "Including the words you just read."
+
+/**
+ * The line under Review after a chapter that started [seen] words: [REVIEW_FRESH] only when the sitting's cards
+ * ([Pace.sittingCards]) are no more than those words, so every card in it is one just read; else [REVIEW_INCLUDING].
+ */
+internal fun reviewFreshLine(seen: Int, pace: Pace): String? = when {
+    seen == 0 -> null
+    pace.sittingCards <= seen -> REVIEW_FRESH
+    else -> REVIEW_INCLUDING
+}
+
+/**
+ * The easy read's button at the day's stop (#1634): "Read Rush Hour · a short story, no new words" for a story of one
+ * chapter, so a newcomer knows what Rush Hour is (#1863); a chapter of a longer one is "Read Spring Again 3 · no new words".
+ */
+internal fun easyReadButton(e: ChapterEntry) = "Read ${storyChapter(e)} · ${if (e.series.single && !e.warmUp) "a short story, " else ""}no new words"
 
 /** "Review · 6 due", or "Review · 9 cards" with the words just read coming due too, as Home's card counts them (#1681). */
 private fun reviewLabel(review: Pace?) = "Review · ${review?.reviewsLabel}"
@@ -543,7 +580,7 @@ internal fun warmUpStopLine(newKana: Int, offer: KanaOffer.Kind = KanaOffer.Kind
  */
 internal fun warmUpKanaNote(offer: KanaOffer.Kind? = null): String {
     val words = "The words come back in the stories, to learn there."
-    return if (offer == KanaOffer.Kind.CAUTION) words else "Kana practice checks them again over the next few days, until they're clear. $words"
+    return if (offer == KanaOffer.Kind.CAUTION) words else "Kana practice checks them again over the next few days, until they're clear: you read them at a glance. $words"
 }
 
 /** The quieter way on past it: the next warm-up, now. */
@@ -621,11 +658,21 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, allKnown: Boolean, s
             }
         }
     }
-    val cards = impact.seen.count { it.id !in knewNew }
+    val cards = startedNew(impact, knewNew)
     if (impact.firstWords && cards > 0) {
         Text(cardsLine(cards), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
     }
+    // The first page with "I know this" says what it does: the word skips its first steps, not its reviews (#1863).
+    if (impact.knowNote) {
+        Text(KNOW_THIS_LINE, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = if (impact.firstWords && cards > 0) 0.dp else 8.dp))
+    }
 }
+
+/**
+ * What "I know this" does (#1863): the word starts as known (mastery 40, [ca.danielpower.jstudy.core.Reviewer.markKnown]),
+ * first due on a day within a week, so it skips its first reviews, not all of them.
+ */
+internal const val KNOW_THIS_LINE = "\u201CI know this\u201D skips a word's first reviews: it comes back within a week."
 
 /**
  * One word in the end page's lists: its spelling as the story [written] it

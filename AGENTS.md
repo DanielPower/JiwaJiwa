@@ -116,20 +116,29 @@ Study and scheduling:
   shown that takes a word across 40 holds its reading in stories until the
   card shows it bare (no furigana or romaji on the front) and you answer
   Right; a bare Wrong holds it too. An English → Japanese Right frees it
-  as well (that card unlocks at 40 and comes the next day), and a hold lets
-  go a week after it was set whatever the cards say, as below 40 the card
-  always shows the reading, so every reviewed word crossed held and none
-  faded in three weeks (#1415, Lesson Planner; `Reviewer.freesReading`,
-  `Reviewer.HOLD_MILLIS`, the card's `held_at`, progress DB version 20).
-  Reading that takes a word across 40,
+  as well (that card unlocks at 70 since #1820, so it rarely comes first).
+  The answer that sets a hold brings the Japanese → English card due within
+  3 days for that bare test, never later than FSRS has it (#1820, Lesson
+  Planner; `Reviewer.bareTestSoon`, `HOLD_TEST_DAYS`; the next day gave back
+  about 6.5 answers a day by week 4), and a hold lets go
+  4 days after it was set whatever the cards say (a week before #1820), as
+  below 40 the card always shows the reading, so every reviewed word
+  crossed held and none faded in three weeks (#1415, Lesson Planner;
+  `Reviewer.freesReading`, `Reviewer.HOLD_MILLIS`, the card's `held_at`,
+  progress DB version 20).
+  Reading that takes a word across 40 (but for a read credited as a
+  review, below, which leaves a hold to the bare test or the backstop),
   or saying you know it (marked known, imported, level fill), clears the
   hold, and reading alone never sets it, so a reader who doesn't review
   loses furigana at 40 (`Card.readingHeld`, the card's `reading_held`,
   progress DB version 18, which held only words #1117's `bare_passed` held
   whose last crossing was an answer; `bare_passed` is left unused).
 - Recognition (Japanese → English) comes first. The production card
-  (English → Japanese) unlocks when mastery reaches 40. Production reviews
-  schedule their own card but don't change mastery.
+  (English → Japanese) unlocks when mastery reaches 70, about a month's
+  stability, not known's 40 (#1820, pa70, Lesson Planner: production once a
+  word is solid; one constant, `MasteryRules.PRODUCTION_AT`, so it can move
+  back in one line). Production reviews schedule their own card but don't
+  change mastery.
   A Wrong on an English → Japanese card changes no mastery, furigana or
   hold; it brings the word's Japanese → English card due at the next
   rollover, past any Study more that day (never the same day; not one in
@@ -1703,7 +1712,20 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   review, from stability 1 if it has none. Ten reads, counting the one that
   starts the word, take it to mastery 40 (CardsTest). It's logged as a read (`review_log.kind`, as are words marked known),
   so it moves mastery and the words graph but stays out of answer counts,
-  recall, the heatmap and the daily review cap. The end page shows how many words were
+  recall, the heatmap and the daily review cap.
+  Reading as review (#1820, rrw3: the Orchestrator chose reading as review
+  and pa70, Lesson Planner the details, recorded on #1820): a word read
+  untapped whose Japanese → English card is past its steps and due within 3
+  days, or overdue by at most 3 (`Reviewer.READ_CREDIT_DAYS`; longer overdue,
+  after a break, takes the 6% as before), is answered Right by the read, with
+  FSRS, in place of the 6%, at most once a card a day, furigana or not
+  (Lesson Planner on #1881: barring furigana left about 11 credits a day).
+  A credit never lets a held reading go, as the story may have shown it, nor
+  sets a hold (`Reviewer.readCredits`, `readCredit`, settled in
+  `Repository.readWords`). A word still
+  the level fill's isn't credited. It's logged as `LogKind.READ_CREDIT`, out of
+  answer counts, recall and the miss rates. No migration.
+  The end page shows how many words were
   seen, moved to known and moved to mastered, the grammar topic, anyone
   you met (their name with furigana and romaji as a speaker's label has
   them, #1636), and the next chapter: the first in its story you haven't read,

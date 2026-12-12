@@ -1,0 +1,18 @@
+{
+  "title": "A borrowed coin",
+  "plot": "An hour in the freezing line, and at the front Alex has left his money at home. Yuki lends him a coin without a word.",
+  "split_from": "the-first-visit",
+  "readings": {"家": "うち"},
+  "paragraphs": [
+    [["風が、すごく冷たい。", "The wind was freezing."], ["アレックスは、コートの中で、小さくなった。", "Alex hunched down into his coat."]],
+    [["ユキ|「カナダの人なのに、寒いの？」", "\"You're from Canada, and you're cold?\""], ["アレックス|「カナダの風と、違うんだ。」", "\"It's a different wind from Canada's.\""]],
+    [["ソラ|「北海道では、雪の中で並びます。」", "\"In Hokkaido, you line up in the snow.\""], ["ケンタ|「寒い…家に帰りたい…」", "\"So cold… I want to go home…\""]],
+    [["リン|「…ユキ、アレックスさんと、どう？」", "\"…Yuki, how are things with Alex?\""], ["ユキ|「…どうって？」", "\"…How are what?\""], ["リン|「…何も。」", "\"…Nothing.\""]],
+    [["一時間くらい並んで、やっと前に来た。", "After about an hour in line, they finally reached the front.", {"senses": {"時間": 2, "前": 3}}], ["前には、古くて大きな建物があって、その前に、大きな箱がある。", "In front of them stood a big old building, and in front of that, a big box.", {"senses": {"前": 1}}]],
+    [["ソラ|「この箱に、お金を入れます。」", "\"You put money in this box.\""]],
+    [["アレックス|「…あ。」", "\"…Oh.\""], ["アレックス|「お金、家に忘れた。」", "\"I left my money at home.\""]],
+    [["ユキは、何も言わないで、アレックスにお金を貸した。", "Without a word, Yuki lent Alex a coin."], ["小さくて、軽いお金だ。", "A small, light coin."]],
+    [["アレックス|「ありがとう。」", "\"Thanks.\""], ["アレックス|「また、箱にお金を入れるね。」", "\"Me, putting money in a box again.\""], ["アレックス|「カナダの、チケットの箱みたいだ。」", "\"Like my ticket box back in Canada.\""], ["ユキは、ちょっと笑った。", "Yuki smiled a little.", {"senses": {"笑う": 2}}]],
+    [["みんなで、箱にお金を入れて、お願いをした。", "They all put their coins in the box and made their wishes.", {"senses": {"お願い": "wish"}}], ["静かな時間だ。", "A quiet moment."]]
+  ]
+}

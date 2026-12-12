@@ -58,8 +58,8 @@ Phase 2 is now the core series, "One More Year" (below); its N4 order replaces t
 | 1 | `new-housemate` | New Housemate | about 24 | `share-house` | 1 to 8 |
 | 2 | `kentas-first-job` | Kenta's First Job | about 10 | `new-housemate` | 9 to 11 |
 | 3 | `the-band` | The Band | about 24 | `new-housemate` | 12 to 19 |
-| 4 | `mihos-manga` | Miho's Manga | about 12 | `the-band` | 20 to 23 |
-| 5 | `messages-from-canada` | Messages from Canada | about 8 | `mihos-manga` | 24 to 25 |
+| 4 | `mihos-manga` | Miho's Manga | 22 (12 until #1747 split them) | `the-band` | 20 to 23 |
+| 5 | `messages-from-canada` | Messages from Canada | 18 (11 until #1747 split them) | `mihos-manga` | 24 to 25 |
 | 6 | `yukis-song` | Yuki's Song | 32 (16 until #1747 split them) | `the-band`, `kentas-first-job`, `messages-from-canada` | 26 to 30 |
 | 7 | `new-year` | New Year at the House | 10 | `yukis-song` | ～方, ～中, ～ておく (#552) |
 | 8 | `spring-next-door` | Spring Next Door | 10 | `new-year` | none (#553) |
@@ -103,7 +103,7 @@ The band gets a slot at a real live house in Shimokitazawa. Yuki finishes the so
 
 ### New Year at the House (year end and New Year, #552)
 
-Alex stays two more weeks after the show, until the first Monday of the new year. The house's big year-end clean, 木村さん (the owner, a retired teacher in his seventies who lives next door; voiced by 浩明 Hiroaki) and his old building, shopping for New Year food, New Year's Eve, the first shrine visit before dawn, and New Year's lunch. Ends with the train to Narita again. It moves the main walk toward the N4 gate: about 58 of the 522 common N5 words, no new N4 topic. ～方 comes in at chapter 3, ～中 at 6 and ～ておく (`early`) at 9, with lesson-free chapters between. Told in the third person by the usual narrator.
+Alex stays two more weeks after the show, until the first Monday of the new year. The house's big year-end clean, 木村さん (the owner, a retired teacher in his seventies who lives next door; voiced by 浩明 Hiroaki) and his old building, shopping for New Year food, New Year's Eve, the first shrine visit before dawn, and New Year's lunch. Ends with the train to Narita again. It moves the main walk toward the N4 gate: about 58 of the 522 common N5 words, no new N4 topic. Its one lesson, ～ておく (`early`), comes in at Made the day before (～方 and ～中, planned here, now come in earlier on the path). Told in the third person by the usual narrator.
 
 ### Spring Next Door (late winter into spring, #553)
 

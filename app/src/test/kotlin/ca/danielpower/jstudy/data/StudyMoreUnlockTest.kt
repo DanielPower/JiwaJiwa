@@ -26,15 +26,15 @@ class StudyMoreUnlockTest {
     @Before
     fun fresh() = repo.resetAll()
 
-    /** A story word's card at mastery 30, due today, that a Right takes to 40 and unlocks its English → Japanese card. */
+    /** A story word's card at mastery 60, due today, that a Right takes past 70 and unlocks its English → Japanese card (#1820). */
     private fun nearlyKnown(wordId: Long) {
         store.transaction { db ->
             val id = store.insertNewCard(db, wordId, Direction.RECOGNITION, 0)
             store.updateCard(
                 db,
-                store.card(id)!!.copy(state = CardState.REVIEW, stability = 5.0, difficulty = 5.0, lastReviewAt = now - 9 * day, dueAt = now - day),
+                store.card(id)!!.copy(state = CardState.REVIEW, stability = 20.0, difficulty = 5.0, lastReviewAt = now - 21 * day, dueAt = now - day),
             )
-            store.saveProgress(db, WordProgress(wordId, mastery = 30))
+            store.saveProgress(db, WordProgress(wordId, mastery = 60))
         }
     }
 

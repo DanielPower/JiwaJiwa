@@ -218,7 +218,7 @@ open class IntroPathBundledTest {
     }
 
     @Test
-    fun `no kana, every answer right`() { walk(Setup("neither", KanaKnown.NONE, stories = STORIES + "new-housemate", kanaBy = KANA_BY, endPages = true)) }
+    fun `no kana, every answer right`() { walk(Setup("neither", KanaKnown.NONE, stories = STORIES + "new-housemate", kanaBy = KANA_BY, endPages = true, fadesBy = FADES_BY_NO_KANA)) }
 
     @Test
     // It ends with Arrival on day 7, before its first fade (#1412 put the day's reviews after its reading, so a word a
@@ -1679,9 +1679,10 @@ open class IntroPathBundledTest {
                 val today = repo.clock().dayOf(t)
                 // Cards due this morning that the reading counted as reviewed and moved past today: a level's filled word
                 // read keeps its day, so it isn't one.
+                // A read answering a card close to due counts so too (#1820).
                 val readIds = repo.store.readableDatabase.rawQuery(
-                    "SELECT DISTINCT card_id FROM review_log WHERE day = ? AND kind = ? AND reviewed_at >= ?",
-                    arrayOf("$today", "${LogKind.READ.value}", "$morningAt"),
+                    "SELECT DISTINCT card_id FROM review_log WHERE day = ? AND kind IN (?, ?) AND reviewed_at >= ?",
+                    arrayOf("$today", "${LogKind.READ.value}", "${LogKind.READ_CREDIT.value}", "$morningAt"),
                 ).use { c -> buildSet { while (c.moveToNext()) add(c.getLong(0)) } }
                 val read = (morningDue intersect readIds).let { ids -> dueToday().let { due -> ids.count { it !in due } } }
                 val started = repo.store.count(
@@ -1858,13 +1859,18 @@ open class IntroPathBundledTest {
         const val FIRST_READ_BY = 10.0
         const val LOAD_OUT = "build/review-load"
         val MINUTES = Regex("About[ \u00A0]\\d+[ \u00A0]minutes?")
-        // A word crosses mastery 40 about day 4 with its reading shown, and its English → Japanese card frees it the
-        // next day; failing that, a hold lets go a week on (#1415). Lesson Planner's day, 7, a day later since the day's
-        // reviews come after its first chapter (#1412): a word they take over 40 fades from the next day's reading.
+        // A word crosses mastery 40 about day 4 with its reading shown, and is held until a bare Right (#1415). Lesson
+        // Planner's day, 7, a day later since the day's reviews come after its first chapter (#1412): a word they take
+        // over 40 fades from the next day's reading. The English → Japanese card that freed it the next day comes only
+        // at 70 since #1820, so the answer that holds it brings a bare test within 3 days, and a hold lets go 4 days on.
         const val FADES_BY = 8
+        // A learner who starts with no kana spends the first days on romaji over kana not taught yet, and their first
+        // words cross later (#1820, Lesson Planner): a next-day bare test, which would have kept 8, gave back about 6.5
+        // answers a day by week 4 (core FillLoadTest), and load is the point of #1820.
+        const val FADES_BY_NO_KANA = 10
         // The day a daily from-zero learner's katakana practice makes each of the first stories' most used names and
         // words read as kana: core KatakanaWordsTest's days (#1374), and ドア's from #1413, whose chapter is why the
-        // walk for this learner goes on through New Housemate; バイト's from #1418 (Alex asks Sora in New Housemate 22).
+        // walk for this learner goes on through New Housemate; バイト's from #1418 (Alex asks Sora in New Housemate 23).
         val KANA_BY = mapOf("ユキ" to 9, "アレックス" to 13, "ケンタ" to 15, "ラーメン" to 17, "コーヒー" to 19, "ミホ" to 19, "ゲーム" to 23, "ゴミ" to 23, "コンビニ" to 25, "バイト" to 25, "ドア" to 27)
         const val TOKI = 1315840L
         const val CHUU = 1620400L

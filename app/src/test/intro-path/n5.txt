@@ -61,24 +61,26 @@ Day 4
   End of day 4: 950 words started
 Day 5
   09:00
-    Home: next Arrival 13 · Hungry (1 new word) · or review 1 due
+    Home: next Arrival 13 · Hungry (1 new word)
     Read Arrival 13 · Hungry (arrival/hungry): 1 new card: すく; furigana on 0 of 2
-    Home: Review 2 due (reviews first) · or keep reading Arrival 14
-    Reviews: 3 right, 0 wrong; done
+    Home: Review 1 due (reviews first) · or keep reading Arrival 14
+    Reviews: 1 right, 0 wrong; done, 1 learning left for later
     Home: next Arrival 14 · Ramen? (0 new words)
     Read Arrival 14 · Ramen? (arrival/ramen): 0 new cards; furigana on 0 of 8
     Home: next Arrival 15 · Past the konbini (0 new words)
     Read Arrival 15 · Past the konbini (midnight-konbini/midnight-konbini): 0 new cards; furigana on 1 of 5
     Home: next Ramen Night 1 · The ticket machine (2 new words)
   19:00
+    Home: Review 1 due (reviews first) · or start Ramen Night 1
+    Reviews: 1 right, 0 wrong; done
     Home: next Ramen Night 1 · The ticket machine (2 new words)
   End of day 5: 951 words started
 Day 6
   09:00
-    Home: next Ramen Night 1 · The ticket machine (2 new words)
+    Home: next Ramen Night 1 · The ticket machine (2 new words) · or review 1 due
     Read Ramen Night 1 · The ticket machine (ramen-night/the-ticket-machine): 2 new cards: うまい 食券; furigana on 2 of 6
-    Home: Review 2 due (reviews first) · or keep reading Ramen Night 2
-    Reviews: 4 right, 1 wrong; done
+    Home: Review 3 due (reviews first) · or keep reading Ramen Night 2
+    Reviews: 5 right, 1 wrong; done
     Home: next Ramen Night 2 · Hand it over (0 new words)
     Read Ramen Night 2 · Hand it over (ramen-night/hand-it-over): 0 new cards; furigana on 3 of 6
     Home: next Ramen Night 3 · Which one? (0 new words)
@@ -91,24 +93,26 @@ Day 7
   09:00
     Home: next Ramen Night 4 · Slurp (1 new word) · or review 2 due
     Read Ramen Night 4 · Slurp (ramen-night/slurp): 1 new card: ラーメン屋; furigana on 1 of 8
-    Home: Review 2 due (reviews first) · or keep reading Ramen Night 5
-    Reviews: 2 right, 1 wrong; done, 1 learning left for later
+    Home: Review 3 due (reviews first) · or keep reading Ramen Night 5
+    Reviews: 3 right, 1 wrong; done, 1 learning left for later
     Home: next Ramen Night 5 · The manager (2 new words)
     Read Ramen Night 5 · The manager (ramen-night/the-manager): 2 new cards: 店長 バイト; furigana on 1 of 5
     Home: Review 2 due (reviews first) · or keep reading Ramen Night 6
-    Reviews: 6 right, 1 wrong; done
+    Reviews: 4 right, 1 wrong; done, 1 learning left for later
     Home: next Ramen Night 6 · Seconds (0 new words)
     Read Ramen Night 6 · Seconds (seconds/seconds): 0 new cards; furigana on 2 of 11
     Home: next The Share House 1 · Morning (0 new words)
   19:00
+    Home: Review 1 due (reviews first) · or start The Share House 1
+    Reviews: 1 right, 0 wrong; done
     Home: next The Share House 1 · Morning (0 new words)
   End of day 7: 956 words started
 Day 8
   09:00
-    Home: next The Share House 1 · Morning (0 new words) · or review 6 due
+    Home: next The Share House 1 · Morning (0 new words) · or review 2 due
     Read The Share House 1 · Morning (share-house/morning): 0 new cards; furigana on 0 of 7
-    Home: Review 6 due (reviews first) · or keep reading The Share House 2
-    Reviews: 6 right, 2 wrong; done
+    Home: Review 2 due (reviews first) · or keep reading The Share House 2
+    Reviews: 2 right, 1 wrong; done
     Home: next The Share House 2 · All night (2 new words)
     Read The Share House 2 · All night (share-house/all-night): 2 new cards: ゲーム 今夜; furigana on 2 of 10
     Home: Review 2 due (reviews first) · or keep reading The Share House 3
@@ -123,18 +127,22 @@ Day 8
   End of day 8: 958 words started
 Day 9
   09:00
-    Home: next The Share House 4 · The house bike (0 new words) · or review 6 due
+    Home: next The Share House 4 · The house bike (0 new words) · or review 4 due
     Read The Share House 4 · The house bike (alexs-coffee/alexs-coffee): 0 new cards; furigana on 1 of 17
-    Home: Review 6 due (reviews first) · or keep reading The Share House 5
-    Reviews: 5 right, 2 wrong; waits 10 min for 1 learning
+    Home: Review 4 due (reviews first) · or keep reading The Share House 5
+    Reviews: 4 right, 1 wrong; done
     Home: next The Share House 5 · Trash day (1 new word)
     Read The Share House 5 · Trash day (share-house/trash-day): 1 new card: ゴミ; furigana on 2 of 15
     Home: Review 1 due (reviews first) · or keep reading The Share House 6
-    Reviews: 3 right, 0 wrong; done
+    Reviews: 1 right, 0 wrong; done, 1 learning left for later
     Home: next The Share House 6 · Day one (0 new words)
     Read The Share House 6 · Day one (share-house/the-interview): 0 new cards; furigana on 0 of 14
     Home: next The Share House 7 · First shift (0 new words)
   19:00
+    Home: Review 1 due (reviews first) · or keep reading The Share House 7
+    Reviews: 0 right, 1 wrong; waits 1 min for 1 learning
+    Home: next The Share House 7 · First shift (0 new words) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next The Share House 7 · First shift (0 new words)
   End of day 9: 959 words started
 Day 10
@@ -146,26 +154,28 @@ Day 10
     Home: next The Share House 8 · Game night (1 new word)
     Read The Share House 8 · Game night (share-house/game-night): 1 new card: 負ける; furigana on 2 of 12
     Home: Review 1 due (reviews first) · or keep reading The Share House 9
-    Reviews: 0 right, 1 wrong; waits 1 min for 1 learning
-    Home: next The Share House 9 · Kenta: My side (1 new word) · or review 1 due
+    Reviews: 1 right, 0 wrong; done, 1 learning left for later
+    Home: next The Share House 9 · Kenta: My side (1 new word)
     Read The Share House 9 · Kenta: My side (kentas-side/kentas-side): 1 new card: 俺; furigana on 5 of 19
-    Home: Review 2 due (reviews first) · or keep reading The Share House 10
-    Reviews: 4 right, 0 wrong; done
+    Home: Review 1 due (reviews first) · or keep reading The Share House 10
+    Reviews: 3 right, 1 wrong; done, 1 learning left for later
     Home: next The Share House 10 · Alex: The manga shop (0 new words)
   19:00
+    Home: next The Share House 10 · Alex: The manga shop (0 new words) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: next The Share House 10 · Alex: The manga shop (0 new words)
   End of day 10: 961 words started
 Day 11
   09:00
-    Home: next The Share House 10 · Alex: The manga shop (0 new words) · or review 7 due
+    Home: next The Share House 10 · Alex: The manga shop (0 new words) · or review 3 due
     Read The Share House 10 · Alex: The manga shop (share-house/the-manga-shop): 0 new cards; furigana on 0 of 13
-    Home: Review 6 due (reviews first) · or keep reading The Share House 11
-    Reviews: 6 right, 2 wrong; done, 1 learning left for later
+    Home: Review 3 due (reviews first) · or keep reading The Share House 11
+    Reviews: 3 right, 1 wrong; done
     Home: next The Share House 11 · Miho's pick (0 new words)
     Read The Share House 11 · Miho's pick (share-house/mihos-pick): 0 new cards; furigana on 0 of 16
     Home: next The Share House 12 · The bass upstairs (2 new words)
-    Read The Share House 12 · The bass upstairs (share-house/the-bass-upstairs): 2 new cards: ベース ごめん; furigana on 0 of 6
-    Home: Review 3 due (reviews first) · or keep reading The Share House 13
+    Read The Share House 12 · The bass upstairs (share-house/the-bass-upstairs): 2 new cards: ベース ごめん; furigana on 1 of 6
+    Home: Review 2 due (reviews first) · or keep reading The Share House 13
     Reviews: 4 right, 1 wrong; done, 1 learning left for later
     Home: next The Share House 13 · Laundry day (0 new words)
   19:00
@@ -175,48 +185,50 @@ Day 11
   End of day 11: 963 words started
 Day 12
   09:00
-    Home: next The Share House 13 · Laundry day (0 new words) · or review 5 due
+    Home: next The Share House 13 · Laundry day (0 new words) · or review 4 due
     Read The Share House 13 · Laundry day (share-house/laundry-day): 0 new cards; furigana on 0 of 16
-    Home: Review 5 due (reviews first) · or keep reading The Share House 14
-    Reviews: 5 right, 1 wrong; done
-    Home: next The Share House 14 · Yuki's gig (2 new words)
-    Read The Share House 14 · Yuki's gig (share-house/yukis-gig): 2 new cards: ライブ 楽しみ; furigana on 3 of 18
-    Home: Review 2 due (reviews first) · or keep reading The Share House 15
+    Home: Review 4 due (reviews first) · or keep reading The Share House 14
     Reviews: 4 right, 1 wrong; done
+    Home: next The Share House 14 · Yuki's gig (2 new words)
+    Read The Share House 14 · Yuki's gig (share-house/yukis-gig): 2 new cards: ライブ 楽しみ; furigana on 5 of 18
+    Home: Review 2 due (reviews first) · or keep reading The Share House 15
+    Reviews: 3 right, 1 wrong; done, 1 learning left for later
     Home: next The Share House 15 · Cherry blossoms (0 new words)
     Read The Share House 15 · Cherry blossoms (share-house/spring): 0 new cards; furigana on 0 of 21
     Home: next The Share House 16 · Hanami (0 new words)
   19:00
+    Home: Review 1 due (reviews first) · or keep reading The Share House 16
+    Reviews: 1 right, 0 wrong; done
     Home: next The Share House 16 · Hanami (0 new words)
   End of day 12: 965 words started
 Day 13
   09:00
-    Home: next The Share House 16 · Hanami (0 new words) · or review 9 due
+    Home: next The Share House 16 · Hanami (0 new words) · or review 4 due
     Read The Share House 16 · Hanami (share-house/hanami): 0 new cards; furigana on 0 of 24
-    Home: Review 8 due (reviews first) · or keep reading The Share House 17
-    Reviews: 8 right, 2 wrong; done
+    Home: Review 4 due (reviews first) · or keep reading The Share House 17
+    Reviews: 4 right, 1 wrong; done
     Home: next The Share House 17 · Rain on the sakura (1 new word)
     Read The Share House 17 · Rain on the sakura (rain-on-the-sakura/rain-on-the-sakura): 1 new card: 散る; furigana on 1 of 27
     Home: Review 1 due (reviews first) · or keep reading The Share House 18
-    Reviews: 0 right, 1 wrong; waits 1 min for 1 learning
-    Home: next The Share House 18 · A call from home (0 new words) · or review 1 due
-    Read The Share House 18 · A call from home (share-house/a-call-from-home): 0 new cards; furigana on 1 of 29
-    Home: Review 1 due (reviews first) · or start Summer to Snow 1
     Reviews: 1 right, 0 wrong; done, 1 learning left for later
+    Home: next The Share House 18 · A call from home (0 new words)
+    Read The Share House 18 · A call from home (share-house/a-call-from-home): 0 new cards; furigana on 2 of 29
     Home: next Summer to Snow 1 · Summer (0 new words)
   19:00
+    Home: Review 1 due (reviews first) · or start Summer to Snow 1
+    Reviews: 0 right, 1 wrong; waits 1 min for 1 learning
     Home: next Summer to Snow 1 · Summer (0 new words) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done
+    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next Summer to Snow 1 · Summer (0 new words)
   End of day 13: 966 words started
 Day 14
   09:00
-    Home: next Summer to Snow 1 · Summer (0 new words) · or review 9 due
+    Home: next Summer to Snow 1 · Summer (0 new words) · or review 5 due
     Read Summer to Snow 1 · Summer (share-house/summer): 0 new cards; furigana on 1 of 21
-    Home: Review 9 due (reviews first) · or keep reading Summer to Snow 2
-    Reviews: 9 right, 2 wrong; done
+    Home: Review 5 due (reviews first) · or keep reading Summer to Snow 2
+    Reviews: 5 right, 1 wrong; done
     Home: next Summer to Snow 2 · The festival (0 new words)
-    Read Summer to Snow 2 · The festival (share-house/the-festival): 0 new cards; furigana on 0 of 25
+    Read Summer to Snow 2 · The festival (share-house/the-festival): 0 new cards; furigana on 1 of 25
     Home: next Summer to Snow 3 · The stalls (1 new word)
     Read Summer to Snow 3 · The stalls (share-house/the-stalls): 1 new card: 花火; furigana on 3 of 13
     Home: Review 1 due (reviews first) · or keep reading Summer to Snow 4
@@ -224,57 +236,51 @@ Day 14
     Home: next Summer to Snow 4 · Fireworks (0 new words)
   19:00
     Home: next Summer to Snow 4 · Fireworks (0 new words) · or review 1 due
-    Reviews (from the "or" line): 0 right, 1 wrong; waits 1 min for 1 learning
-    Home: next Summer to Snow 4 · Fireworks (0 new words) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done
+    Home: next Summer to Snow 4 · Fireworks (0 new words)
   End of day 14: 967 words started
 Day 15
   09:00
-    Home: next Summer to Snow 4 · Fireworks (0 new words) · or review 9 due
+    Home: next Summer to Snow 4 · Fireworks (0 new words) · or review 5 due
     Read Summer to Snow 4 · Fireworks (share-house/fireworks): 0 new cards; furigana on 2 of 23
-    Home: Review 8 due (reviews first) · or keep reading Summer to Snow 5
-    Reviews: 8 right, 1 wrong; done
+    Home: Review 5 due (reviews first) · or keep reading Summer to Snow 5
+    Reviews: 4 right, 2 wrong; waits 10 min for 1 learning
     Home: next Summer to Snow 5 · The fireworks photo (0 new words)
-    Read Summer to Snow 5 · The fireworks photo (fireworks-photo/fireworks-photo): 0 new cards; furigana on 2 of 26
+    Read Summer to Snow 5 · The fireworks photo (fireworks-photo/fireworks-photo): 0 new cards; furigana on 0 of 26
     Home: next Summer to Snow 6 · Kenta's interview (1 new word)
-    Read Summer to Snow 6 · Kenta's interview (share-house/kentas-interview): 1 new card: 頑張る; furigana on 5 of 24
-    Home: Review 1 due (reviews first) · or keep reading Summer to Snow 7
-    Reviews: 0 right, 1 wrong; waits 1 min for 1 learning
-    Home: next Summer to Snow 7 · Autumn (0 new words) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
+    Read Summer to Snow 6 · Kenta's interview (share-house/kentas-interview): 1 new card: 頑張る; furigana on 6 of 24
+    Home: Review 2 due (reviews first) · or keep reading Summer to Snow 7
+    Reviews: 3 right, 0 wrong; done
     Home: next Summer to Snow 7 · Autumn (0 new words)
   19:00
-    Home: next Summer to Snow 7 · Autumn (0 new words) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: next Summer to Snow 7 · Autumn (0 new words)
   End of day 15: 968 words started
 Day 16
   09:00
-    Home: next Summer to Snow 7 · Autumn (0 new words) · or review 8 due
-    Read Summer to Snow 7 · Autumn (share-house/autumn): 0 new cards; furigana on 2 of 30
-    Home: Review 6 due (reviews first) · or keep reading Summer to Snow 8
-    Reviews: 6 right, 1 wrong; done
+    Home: next Summer to Snow 7 · Autumn (0 new words) · or review 4 due
+    Read Summer to Snow 7 · Autumn (share-house/autumn): 0 new cards; furigana on 3 of 30
+    Home: Review 3 due (reviews first) · or keep reading Summer to Snow 8
+    Reviews: 3 right, 1 wrong; done
     Home: next Summer to Snow 8 · A beautiful song (1 new word)
     Read Summer to Snow 8 · A beautiful song (share-house/yukis-song): 1 new card: 曲; furigana on 6 of 12
     Home: Review 1 due (reviews first) · or keep reading Summer to Snow 9
-    Reviews: 0 right, 1 wrong; waits 1 min for 1 learning
-    Home: next Summer to Snow 9 · Snow (0 new words) · or review 1 due
-    Read Summer to Snow 9 · Snow (share-house/snow): 0 new cards; furigana on 2 of 26
-    Home: Review 1 due (reviews first) · or keep reading Summer to Snow 10
     Reviews: 1 right, 0 wrong; done, 1 learning left for later
+    Home: next Summer to Snow 9 · Snow (0 new words)
+    Read Summer to Snow 9 · Snow (share-house/snow): 0 new cards; furigana on 2 of 26
     Home: next Summer to Snow 10 · The last shift (1 new word)
   19:00
-    Home: next Summer to Snow 10 · The last shift (1 new word) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done
+    Home: Review 1 due (reviews first) · or keep reading Summer to Snow 10
+    Reviews: 1 right, 0 wrong; done
     Home: next Summer to Snow 10 · The last shift (1 new word)
   End of day 16: 969 words started
 Day 17
   09:00
-    Home: next Summer to Snow 10 · The last shift (1 new word) · or review 7 due
+    Home: next Summer to Snow 10 · The last shift (1 new word) · or review 5 due
     Read Summer to Snow 10 · The last shift (share-house/the-last-shift): 1 new card: 最後; furigana on 4 of 24
-    Home: Review 8 due (reviews first) · or keep reading Summer to Snow 11
-    Reviews: 9 right, 2 wrong; done
+    Home: Review 6 due (reviews first) · or keep reading Summer to Snow 11
+    Reviews: 7 right, 2 wrong; done
     Home: next Summer to Snow 11 · Goodbye (2 new words)
-    Read Summer to Snow 11 · Goodbye (share-house/goodbye): 2 new cards: 最初 空港; furigana on 9 of 44
+    Read Summer to Snow 11 · Goodbye (share-house/goodbye): 2 new cards: 最初 空港; furigana on 8 of 44
     Home: Review 2 due (reviews first) · or start New Housemate 1
     Reviews: 3 right, 1 wrong; done, 1 learning left for later
     Home: lesson New Housemate 1 · The new guy (0 new words, lesson ～んだ / ～の？)

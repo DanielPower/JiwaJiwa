@@ -1090,6 +1090,9 @@ class Repository internal constructor(
     fun showsTapIntro(story: StoryRef): Boolean = reader.showsTapIntro(story)
     fun wordTapped() = reader.wordTapped()
 
+    /** Whether no card has been answered yet: the first card ever says how to answer it (#1863). */
+    fun reviewIntroPending(): Boolean = !store.anyAnswer()
+
     /** Whether the first English → Japanese card still needs its line saying what it asks (#1329). */
     fun productionIntroPending(): Boolean = store.getValue(SavedKeys.PRODUCTION_INTRO) == null
 
@@ -1114,6 +1117,9 @@ class Repository internal constructor(
      * tomorrow, though a first review still waits on the budget. Any other filled word stays as it was:
      * still the fill's, or known and out of reviews. Any other word unlocks its English-to-Japanese
      * card when it's due one ([Reviewer.meet]).
+     *
+     * A review card due within three days whose word you read untapped is answered Right instead, once a day at most,
+     * leaving a held reading held ([Reviewer.readCredits], [Reviewer.readCredit], #1820).
      */
     fun readWords(story: SavedStory, lookedUp: Set<Long>, now: Long) {
         val clock = clock()
@@ -1145,7 +1151,9 @@ class Repository internal constructor(
                     }
                 }
                 if (id in lookedUp) continue
-                if (reviewer.readCounts(card, now)) {
+                if (reviewer.readCredits(card, now, tapped = false, filled = filled)) {
+                    save(card, before, reviewer.readCredit(card, before, now, random), reviewer, now)
+                } else if (reviewer.readCounts(card, now)) {
                     save(card, before, reviewer.read(card, before, now, random, filled), reviewer, now)
                 } else if (!filled) {
                     val met = reviewer.meet(card, before) ?: continue

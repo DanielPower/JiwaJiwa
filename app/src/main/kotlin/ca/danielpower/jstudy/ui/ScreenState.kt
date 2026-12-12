@@ -147,6 +147,10 @@ sealed interface Screen {
         val shownBare: Boolean = false,
         /** The first English → Japanese card ever: its front says what it asks, once (#1329). */
         val productionIntro: Boolean = false,
+        /** The first card ever answered: it says how to answer it, until it's answered (#1863). */
+        val reviewIntro: Boolean = false,
+        /** Before the first answer, whether new words here come back more than once in this sitting (#1863). */
+        val stepsAhead: Boolean = false,
     ) : Screen {
         /** Whether the front shows the word with nothing over it to read it by: no furigana, and no romaji. */
         val frontBare: Boolean get() = !furiganaVisible && !current.romajiOnFront
@@ -497,6 +501,8 @@ data class ReadImpact(
     val lookedUp: List<Word> = emptyList(),
     /** The first chapter with words you've finished, which started words and moved none: its page says they come back as cards (#1328). */
     val firstWords: Boolean = false,
+    /** The first chapter with words you've finished, with new words: its page says what "I know this" does (#1863). */
+    val knowNote: Boolean = false,
 )
 
 /**

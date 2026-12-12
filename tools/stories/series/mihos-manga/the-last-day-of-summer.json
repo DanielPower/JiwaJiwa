@@ -1,0 +1,20 @@
+{
+  "title": "The last day of summer",
+  "plot": "At dawn the last page is done; Miho reads all 32 pages once more, and the three of them send it off from the konbini on the deadline.",
+  "split_from": "the-deadline",
+  "paragraphs": [
+    [["朝、最後のページが終わった。", "In the morning, the last page was done."]],
+    [["ミホ|「…終わった！」", "\"…Done!\""], ["ソラ|「…あ、朝？終わった？やった！」", "\"…Huh, is it morning? It's done? Yes!\""]],
+    [["ミホ|「送る前に、もう一回、全部読む！」", "\"Before I send it, I'm reading the whole thing once more!\""]],
+    [["32ページ、全部読んだ。", "I read all 32 pages."]],
+    [["一人で歌う主人公。", "The heroine, singing alone."], ["うるさいドラムと、静かなギター。", "A loud drummer, and a quiet guitarist."], ["三人のバンド。", "A band of three."]],
+    [["最後のページで、主人公が、ステージで笑っている。", "On the last page, the heroine is smiling on stage.", {"senses": {"笑う": 2}}], ["一番大事なページだ。", "The most important page."]],
+    [["ユキ|「…いいマンガだね。」", "\"…It's a good manga.\""]],
+    [["ソラ|「主人公、かっこいい！」", "\"The heroine's so cool!\""], ["ミホ|「ユキのほうが、かっこいいよ。」", "\"Yuki's cooler.\""]],
+    [["ソラ|「ミホさん、早く送らなきゃ！今日が締め切り！」", "\"Miho, you've got to send it, quick! The deadline's today!\""], ["ミホ|「うん！」", "\"Right!\""]],
+    [["三人で、コンビニへ行った。", "The three of us went to the konbini."], ["コンビニから、マンガを送った。", "We sent the manga from there."]],
+    [["ユキ|「頑張ったね、ミホ。」", "\"You worked hard, Miho.\""]],
+    [["ユキ|「…ミホ、寝て。」", "\"…Miho, go to sleep.\""]],
+    [["部屋に帰って、夜まで寝た。", "I went back to my room and slept until night."]]
+  ]
+}

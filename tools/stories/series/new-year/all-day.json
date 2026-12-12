@@ -1,33 +1,16 @@
 {
-  "title": "All day",
-  "plot": "The last week of the year: Miho works all day at the busy manga shop, Yuki and Alex go shopping for the first meal of the new year in a store packed all day, and Sora calls home to find his dad still at work.",
+  "title": "Shopping for New Year",
+  "plot": "The last week of the year: Miho is at the busy manga shop from the morning, and Yuki and Alex go shopping for the new year's first meal, where every fish is too expensive.",
   "senses": {"肉": 2},
   "paragraphs": [
-    [["今年も、あと少しだ。", "The year was nearly over.", {"senses": {"少し": 2}}], ["ミホは、今日、一日中、仕事だ。", "Miho was working all day today."], ["朝、ミホから、眠そうな顔の写真とメッセージが来た。", "In the morning, a message came from Miho, with a photo of her sleepy face."]],
+    [["今年も、あと少しだ。", "The year was nearly over.", {"senses": {"少し": 2}}], ["ミホは、今日、朝から、仕事だ。", "Miho had been at work since the morning."], ["朝、ミホから、眠そうな顔の写真とメッセージが来た。", "In the morning, a message came from Miho, with a photo of her sleepy face."]],
     [["ミホ|「今年の最後は、マンガの店も、すごく忙しいの。」", "\"The manga shop gets really busy at the end of the year.\""], ["ミホ|「今日も、夜まで仕事…」", "\"Work till night again today…\""]],
     [["ユキ|「アレックス、買い物に行こう。」", "\"Alex, let's go shopping.\""], ["アレックス|「何を買うの？」", "\"What are we buying?\""]],
     [["ユキ|「来年の、最初の日の料理。」", "\"Food for the first day of next year.\""], ["ユキ|「この家では、みんなで作って、みんなで食べるの。」", "\"In this house, we all make it and we all eat it.\""], ["ユキ|「今日は、肉や魚を買うの。」", "\"Today we're buying meat and fish and things.\""]],
     [["二人は、駅の前の大きい店に行った。", "The two of them went to the big store in front of the station.", {"senses": {"前": 1}}], ["店の中は、人がすごく多くて、うるさい。", "The store was packed and noisy."], ["ユキ|「今年の最後だから、みんな、買い物するの。」", "\"It's the end of the year, so everyone's shopping.\""]],
-    [["肉も、魚も、色々ある。", "There were all kinds of meat and fish."]],
+    [["肉も、魚も、たくさんある。", "There was lots of meat and fish."]],
     [["アレックス|「すごい。この魚、大きいね。」", "\"Wow. This fish is huge.\""], ["ユキ|「それは、高いよ。」", "\"That one's expensive.\"", {"senses": {"高い": 2}}]],
     [["アレックスは、横の小さい魚を見た。", "Alex looked at the small fish next to it."], ["アレックス|「これは？」", "\"How about this?\""], ["ユキ|「それも、高い。」", "\"That one's expensive too.\"", {"senses": {"高い": 2}}]],
-    [["アレックス|「…日本の魚は、全部、高すぎる。」", "\"…Fish in Japan is way too expensive.\"", {"senses": {"高い": 2}}], ["ユキ|「今は、高いのしか売ってないの。」", "\"Right now they only sell the expensive ones.\"", {"senses": {"高い": 2}}]],
-    [["その時、後ろから、声が聞こえた。", "Just then, they heard a voice behind them."], ["店長|「ユキちゃん！アレックス！」", "\"Yuki! Alex!\""]],
-    [["店長も、買い物に来ていた。", "The manager was out shopping too."], ["荷物が、すごく重そうだ。", "His bags looked really heavy."]],
-    [["店長|「店の肉だよ。」", "\"It's meat for the shop.\""], ["店長|「今年の最後の夜は、みんなで店に来てね。」", "\"Come to the shop together on the last night of the year.\""], ["ユキ|「もちろん！」", "\"Of course!\""]],
-    [["ユキのスマホに、ケンタからメッセージが来た。", "A message from Kenta came to Yuki's phone."], ["ケンタ|「肉、買う？俺、肉がいい！」", "\"Are you buying meat? I want meat!\""], ["ユキ|「ケンタは、仕事中でしょ。」", "\"Kenta, you're at work.\""], ["アレックスは、笑った。", "Alex laughed."]],
-    [["二人は、肉と魚と、それから卵も買った。", "They bought meat and fish, and eggs too."], ["荷物は、重い。", "The bags were heavy."]],
-    [["アレックス|「荷物は、俺が全部持つよ。」", "\"I'll carry the bags.\""], ["ユキ|「一つは、私。」", "\"I'll take one.\""]],
-    [["家に帰ったら、ソラが電話をしていた。", "When they got home, Sora was on the phone."]],
-    [["ソラ|「お母さん？うん、元気だよ。」", "\"Mom? Yeah, I'm fine.\""], ["ソラ|「こっちは、みんな元気。」", "\"Everyone here's fine.\""], ["ソラ|「お父さんは？」", "\"Where's Dad?\""], ["ソラ|「…まだ仕事？今日も？」", "\"…Still at work? Today too?\""], ["ソラ|「北海道は、雪、たくさん降ってる？」", "\"Is it snowing a lot in Hokkaido?\""]],
-    [["電話の後で、ソラは、ちょっと寂しそうだった。", "After the call, Sora looked a little lonely."]],
-    [["ユキ|「お父さん、忙しいの？」", "\"Is your dad busy?\""], ["ソラ|「はい。北海道の冬は、仕事が多いので。」", "\"Yes. Winter in Hokkaido means lots of work.\""], ["ソラ|「でも、今年の最後の日は、お父さんも休みです。」", "\"But Dad has the last day of the year off.\""], ["ソラ|「その日に、電話で話します。」", "\"We'll talk on the phone then.\""], ["ソラ|「今夜は、みんなの写真を送ります。」", "\"Tonight I'll send him a photo of everyone.\""]],
-    [["夜、仕事の後で、ミホが来た。", "That night, Miho came over after work."], ["ミホ|「疲れた…」", "\"I'm beat…\""], ["ミホ|「一日中、立っていた…」", "\"I was on my feet all day…\"", {"senses": {"一日": 2}}], ["ミホ|「でも、明日は、休み…」", "\"But tomorrow's my day off…\""]],
-    [["ミホは、机の横に座った。", "Miho sat down beside the table."], ["アレックスが寝る所だ。", "Where Alex slept."]],
-    [["アレックス|「ミホ、お疲れ様。」", "\"Good work today, Miho.\""], ["ミホ|「…ここ、アレックスの？」", "\"…Is this your spot?\""], ["ミホ|「ごめん、今日は、私の。」", "\"Sorry, it's mine today.\""]],
-    [["ミホ|「ユキ、肉、買った？」", "\"Did you get meat?\""], ["アレックス|「買ったよ。ケンタが、うるさいから。」", "\"We did. Kenta wouldn't stop going on about it.\"", {"senses": {"うるさい": 2}}]],
-    [["その時、ケンタが帰った。", "Just then, Kenta got home."], ["ケンタ|「ただいま！肉は、どこ！？」", "\"I'm home! Where's the meat?!\""]],
-    [["ミホは、笑って、それから、すぐに寝た。", "Miho laughed, and then fell asleep right away."], ["机の横で。", "Beside the table."]],
-    [["ソラは、寝ているミホと、みんなの写真を撮った。", "Sora took a photo of everyone, with Miho asleep in it."], ["ソラ|「お父さんに、送ります。」", "\"I'll send it to Dad.\""]]
+    [["アレックス|「…日本の魚は、全部、高すぎる。」", "\"…Fish in Japan is way too expensive.\"", {"senses": {"高い": 2}}], ["ユキ|「今は、高いのしか売ってないの。」", "\"Right now they only sell the expensive ones.\"", {"senses": {"高い": 2}}]]
   ]
 }

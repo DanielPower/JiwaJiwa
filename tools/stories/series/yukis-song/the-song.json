@@ -24,20 +24,6 @@
     [["アレックスが、泣いている。", "Alex was crying."], ["アレックスが泣くのは、見たことがない。", "I've never seen Alex cry."]],
     [["ソラも、泣いている。", "Sora was crying too."], ["でも、動画は撮っている。", "But he was still filming."]],
     [["『また、来年』", "'Again, next year.'"]],
-    [["『ここで、待ってる』", "'I'll be waiting here.'"]],
-    [["最後に、もう一回。", "And at the end, once more."]],
-    [["『ここで、待ってる』", "'I'll be waiting here.'"]],
-    [["曲が、終わった。", "The song ended."]],
-    [["店が、静かだ。", "The room was quiet."]],
-    [["そして、拍手。", "Then, applause."], ["小さい店の、大きい拍手。", "Huge applause, in that little room."]],
-    [["女の人|「もう一回！」", "\"Encore!\""]],
-    [["ダイチ|「…もう一回は、ない！曲が、もうないから！」", "\"…No encores! We're out of songs!\""], ["みんなが、笑った。", "Everyone laughed."]],
-    [["練習したのに、何もうまくいかなかった夜。", "A night where nothing went right, after all that practice.", {"senses": {"いく": 3, "うまい": 3}}]],
-    [["でも、この歌は、届いた。", "But this song got there."], ["カナダじゃない。", "Not to Canada."], ["ここで、アレックスに。", "Here, to Alex."]],
-    [["アレックス|「ユキ！」", "\"Yuki!\""]],
-    [["アレックスの声。", "Alex's voice."], ["電話の声じゃない。", "Not over the phone."], ["動画の声でもない。", "Not on a video."]],
-    [["アレックス|「来たよ！」", "\"I came!\""]],
-    [["私は、マイクの前で、笑った。", "At the mic, I smiled.", {"senses": {"前": 1, "笑う": 2}}]],
-    [["ユキ|「…おかえり、アレックス。」", "\"…Welcome back, Alex.\""]]
+    [["『ここで、待ってる』", "'I'll be waiting here.'"]]
   ]
 }

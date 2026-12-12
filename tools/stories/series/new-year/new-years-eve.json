@@ -1,7 +1,6 @@
 {
   "title": "New Year's Eve",
-  "plot": "The last night of the year: Yuki and Miho get tomorrow's food ready, the house eats the manager's year-end ramen, Sora's little sister sends snow from home, and at midnight a temple bell from far off rings the year out.",
-  "readings": {"家": "うち"},
+  "plot": "The last day of the year: Yuki and Miho get tomorrow's food ready, and that night the house eats the manager's year-end ramen.",
   "paragraphs": [
     [["今年の、最後の日。", "The last day of the year."]],
     [["朝から、ユキとミホは、料理の準備をしている。", "Since morning, Yuki and Miho had been getting the food ready."], ["明日の、最初のご飯だ。", "For tomorrow, the first meal of the year."]],
@@ -11,31 +10,6 @@
     [["店長|「今年の最後は、ラーメンだよ。」", "\"The last meal of the year is ramen.\""], ["アレックス|「最後の日は、ラーメンを食べるの？」", "\"You eat ramen on the last day of the year?\""], ["店長|「ほかの店は、違う料理だけど、ここはラーメン屋だから。」", "\"Other places serve something else, but this is a ramen shop.\""], ["アレックス|「最後の日のラーメン、食べたことない！」", "\"I've never had last-day-of-the-year ramen!\""]],
     {"note": "On 大晦日, the last night of the year, many people eat 年越しそば, year-crossing soba noodles: long noodles for a long life. Ramen instead is the manager's own joke."},
     [["みんなが、笑った。", "Everyone laughed."], ["ラーメンは、いつもと同じで、おいしい。", "The ramen was as good as ever."]],
-    [["ケンタ|「肉は、明日だよね！」", "\"The meat's tomorrow, right?\""], ["ミホ|「ケンタは、いつも肉。」", "\"Always meat with you, Kenta.\""]],
-    [["店の後ろには、ダイチとリンもいる。", "Daichi and Rin were at the back of the shop too."]],
-    [["ダイチ|「アレックスさん！明日の朝、みんなで一緒に行こう！」", "\"Alex! Let's all go together tomorrow morning!\""], ["アレックス|「どこに？」", "\"Where?\""], ["ダイチ|「みんなで、来年の最初の朝を見よう！」", "\"Let's all see the first morning of the year!\""]],
-    [["リン|「…朝、すごく早いよ。ユキ、寝ないで。」", "\"…It's really early. Yuki, don't sleep in.\""], ["ユキ|「寝ない！」", "\"I won't!\""]],
-    [["ソラのスマホに、メッセージが来た。", "A message came to Sora's phone."], ["ソラ|「あ、妹からです。」", "\"Oh, it's from my little sister.\""]],
-    [["『ソラ！家は、すごい雪！』", "'Sora! Huge snow at home!'"]],
-    [["写真も来た。", "A photo came too."], ["大きな雪の山の前で、ソラの妹が笑っている。", "Sora's sister was laughing in front of a big pile of snow.", {"senses": {"山": 4, "前": 1}}]],
-    [["ソラ|「子供の時、妹と、よく雪の山を作りました。」", "\"When we were kids, my sister and I used to make snow piles.\"", {"senses": {"山": 4, "よく": 2}}], ["ミホ|「ソラの妹、かわいい！」", "\"Your sister's so cute!\""], ["ソラ|「…うるさいですよ。」", "\"…She's noisy.\""]],
-    [["ソラ|「今日は、お父さんも、家にいます。」", "\"Dad's home today, too.\""], ["ソラ|「仕事が休みの日は、今日だけです。」", "\"It's the only day he has off.\""], ["ソラは、店の外で、お父さんに電話した。", "Sora stepped outside the shop and called his dad."], ["電話の後で、ソラは、うれしそうだった。", "After the call, Sora looked happy."]],
-    [["店長|「みんな、来年も、よろしくね。」", "\"Everyone, I'm counting on you next year too.\""]],
-    [["店から帰る時、外は、雪だった。", "On the way home, it was snowing."], ["隣の木村さんの庭も、雪で白い。", "Kimura-san's garden next door was white with snow too."]],
-    [["家に帰ったら、ケンタは、すぐに寝た。", "As soon as they got home, Kenta fell asleep."], ["ミホも、ソラも、寝た。", "Miho and Sora went to bed too."]],
-    [["ユキとアレックスは、まだ起きていて、窓の外の雪を見ている。", "Yuki and Alex were still up, watching the snow outside the window."]],
-    [["ユキ|「今日は、一日中、忙しかった。」", "\"Today was busy all day.\"", {"senses": {"一日": 2}}], ["ユキは、アレックスの横に座った。", "Yuki sat down beside Alex."]],
-    [["アレックス|「カナダの最後の夜は、すごくうるさいよ。」", "\"The last night of the year is really loud in Canada.\""], ["アレックス|「みんなで、大きな声を出す。」", "\"Everyone shouts together.\"", {"senses": {"出す": 6}}]],
-    [["ユキ|「日本は、静か。」", "\"It's quiet in Japan.\""], ["アレックス|「うん、静かで、いいね。」", "\"Yeah, quiet is nice.\""]],
-    [["十一時ごろ、アレックスが、窓を開けた。", "Around eleven, Alex opened the window."], ["外は、すごく寒い。", "It was freezing outside."]],
-    [["遠い所から、大きな音が、小さく聞こえた。", "A big sound came faintly from far away."]],
-    [["アレックス|「…何の音？」", "\"…What's that sound?\""], ["ユキ|「お寺の音だよ。今年の、最後の音。」", "\"It's the temple. The last sound of the year.\""]],
-    {"note": "That's 除夜の鐘, the year-end bell: around midnight on New Year's Eve, temples across Japan ring their big bells 108 times, one for each worldly desire, so the new year starts clean."},
-    [["音が、ゆっくり消えた。", "The sound slowly faded."]],
-    [["ユキ|「…今年が、終わった。」", "\"…The year's over.\""], ["アレックス|「…今年？」", "\"…This year?\""]],
-    [["ユキ|「もう、来年になった。」", "\"It's already next year.\""], ["ユキ|「だから、来年は、今年。」", "\"So next year is this year now.\""]],
-    [["アレックス|「…難しいね。」", "\"…That's confusing.\""], ["ユキは、ちょっと笑った。", "Yuki smiled a little.", {"senses": {"笑う": 2}}]],
-    [["アレックス|「…ユキ、今年も、よろしく。」", "\"…Yuki, here's to this year.\""], ["ユキ|「…うん、よろしく。」", "\"…Yeah, here's to it.\""]],
-    [["二人は、長い時間、窓の外を見た。", "For a long time, the two of them looked out the window."]]
+    [["ケンタ|「肉は、明日だよね！」", "\"The meat's tomorrow, right?\""], ["ミホ|「ケンタは、いつも肉。」", "\"Always meat with you, Kenta.\""]]
   ]
 }

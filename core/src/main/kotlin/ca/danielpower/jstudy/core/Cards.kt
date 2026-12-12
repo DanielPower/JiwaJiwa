@@ -148,7 +148,17 @@ enum class LogKind(val value: Int) {
      * moves mastery as an answer does, but isn't one you gave, so it stays out of answer counts and recall.
      */
     PRODUCED(3),
+
+    /**
+     * A Japanese → English card answered Right by reading its word in a story, untapped and with no furigana over its
+     * kanji, close to its review ([Reviewer.readCredit], #1820). It moves the card as a Right answer would, but isn't
+     * one you gave, so it stays out of answer counts, recall and the miss rates, and an analysis can tell it apart.
+     */
+    READ_CREDIT(4),
     ;
+
+    /** Whether it's an answer you gave, which answer counts, recall, the miss rates and the review cap count (`kind = 0`). */
+    val isAnswer: Boolean get() = this == ANSWER
 
     companion object {
         fun of(value: Int) = entries.first { it.value == value }
@@ -224,15 +234,35 @@ class Reviewer(
             else -> card.readingHeld
         }
         val heldAt = if (sets) now else card.heldAt.takeIf { held }
-        return answer.copy(card = answer.card.copy(readingHeld = held, heldAt = heldAt))
+        val kept = answer.copy(card = answer.card.copy(readingHeld = held, heldAt = heldAt))
+        return if (sets) bareTestSoon(kept, now) else kept
+    }
+
+    /**
+     * The answer that holds a word's reading ([Card.readingHeld]) brings its Japanese → English card due within
+     * [HOLD_TEST_DAYS], for the bare test that lets it go (#1820, Lesson Planner): a Right there frees it, a Wrong
+     * keeps it. Its English → Japanese card had done that the day after the word was known, but comes only at
+     * [MasteryRules.PRODUCTION_AT] now, and the first reading to fade in a story had moved from day 4 to day 10. Only
+     * that answer: a Right with the reading shown on a card still held keeps FSRS's date, or a learner who always shows
+     * the reading would be asked every few days until [HOLD_MILLIS], the backstop. Not the next day: an answer a day
+     * after the last adds little stability, and a month's load at three chapters a day rose by about 6.5 answers a day
+     * in its fourth week (FillLoadTest). Only while the card's front will be bare (in
+     * review, at [MasteryRules.HIDE_AT] or more): below that, every front shows the reading. Never later than FSRS has it.
+     */
+    private fun bareTestSoon(answer: Answer, now: Long): Answer {
+        if (answer.card.state != CardState.REVIEW || answer.progress.mastery < MasteryRules.HIDE_AT) return answer
+        val by = clock.startOf(clock.dayOf(now) + HOLD_TEST_DAYS)
+        if (answer.card.dueAt <= by) return answer
+        return answer.copy(card = answer.card.copy(dueAt = by), log = answer.log.copy(dueAt = by))
     }
 
     /**
      * Whether a [correct] answer to [card] frees its word's reading for stories ([Card.readingHeld] on the Japanese →
      * English card clears): an English → Japanese Right, as recalling えき and checking it against 駅 with its reading
-     * tests the sound, and that card unlocks at [MasteryRules.HIDE_AT], due the next day. Below 40 the Japanese →
+     * tests the sound, and that card came the day after the word was known. Below 40 the Japanese →
      * English card always shows the reading, so a reviewer's every word crossed held, and its next bare test was a
-     * whole interval on: no reading faded in three weeks (#1415). A Wrong there holds nothing.
+     * whole interval on: no reading faded in three weeks (#1415). A Wrong there holds nothing. Since #1820 that card
+     * unlocks only at [MasteryRules.PRODUCTION_AT], so a held card comes due for its bare test within days ([bareTestSoon]).
      */
     fun freesReading(card: Card, correct: Boolean): Boolean = correct && card.direction == Direction.PRODUCTION
 
@@ -368,6 +398,33 @@ class Reviewer(
         else -> false
     }
 
+    /**
+     * Whether reading [card]'s word in a chapter answers its Japanese → English card Right ([readCredit], #1820's rrw3):
+     * a card past its steps, due within [READ_CREDIT_DAYS] (by the end of the third study day from today) or overdue by
+     * at most as many (a card longer overdue, after a break, takes the [read] share as before), not answered, read or credited yet today, so once a day at most. Only a word read untapped ([tapped]), with its
+     * furigana shown or not (Lesson Planner on #1881: barring furigana left about 11 credits a day, and the hold keeps a
+     * shown reading from fading on a read, [readCredit]). A word the reading level filled in that's still the fill's
+     * isn't: its first review settles it, and waits on the budget (#793).
+     */
+    fun readCredits(card: Card, now: Long, tapped: Boolean, filled: Boolean = false): Boolean {
+        if (tapped || filled || card.direction != Direction.RECOGNITION || card.state != CardState.REVIEW) return false
+        val today = clock.dayOf(now)
+        if (card.lastReviewAt?.let { clock.dayOf(it) >= today } == true) return false
+        return card.dueAt < clock.startOf(today + READ_CREDIT_DAYS + 1) && card.dueAt >= clock.startOf(today - READ_CREDIT_DAYS)
+    }
+
+    /**
+     * A word read as [readCredits] allows: a Right on its Japanese → English [card], with FSRS, as #1820's ReplaySim
+     * models it, logged as [LogKind.READ_CREDIT]; its English → Japanese card unlocks as a Right's would. It leaves the
+     * hold as it was ([Card.readingHeld]): the read may have had the reading over it, so only a bare answer or the
+     * backstop lets a held reading go, and, as reading alone never sets a hold, a word it takes across known isn't held.
+     */
+    fun readCredit(card: Card, progress: WordProgress, now: Long, fuzz: Random? = null): Answer {
+        val answer = answer(card, progress, correct = true, now = now, fuzz = fuzz, filled = false, bare = true)
+        val kept = answer.card.copy(readingHeld = card.readingHeld, heldAt = card.heldAt)
+        return answer.copy(card = kept, log = answer.log.copy(kind = LogKind.READ_CREDIT))
+    }
+
     /** A word the reading level filled in that hasn't been answered or read since. */
     private fun awaitsFirstReview(card: Card) = card.startSource == StartSource.LEVEL && card.reps == 0 && card.lastReviewAt != null
 
@@ -501,6 +558,12 @@ class Reviewer(
          */
         const val READ_SHARE = 0.06
 
+        /**
+         * How many days ahead a review card's due date may be for reading its word to answer it ([readCredits], #1820):
+         * three, Lesson Planner's rrw3, which cut nearly as many cards as crediting every read with a quarter the credits.
+         */
+        const val READ_CREDIT_DAYS = 3
+
         /** Stability (mastery 0) a read starts from for a word no answer has given one yet. */
         const val READ_START_STABILITY = 1.0
 
@@ -521,10 +584,14 @@ class Reviewer(
         const val KNOWN_SPREAD = 2
 
         /**
-         * How long a story keeps a held reading ([Card.readingHeld]) at most, whatever the cards say (#1415): the
-         * English → Japanese card that usually frees it may come later, and the pane gives the reading on a tap.
+         * How long a story keeps a held reading ([Card.readingHeld]) at most, whatever the cards say (#1415): the bare
+         * test that usually frees it ([bareTestSoon]) may be missed or skipped, and the pane gives the reading on a tap.
+         * Four days since #1820 (Lesson Planner; a week before), as the English → Japanese card no longer frees it early.
          */
-        const val HOLD_MILLIS = 7 * 24 * 60 * 60 * 1000L
+        const val HOLD_MILLIS = 4 * 24 * 60 * 60 * 1000L
+
+        /** How many days on, at most, a held word's card comes due for its bare test ([bareTestSoon], #1820). */
+        const val HOLD_TEST_DAYS = 3
     }
 
     /**

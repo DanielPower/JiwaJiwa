@@ -20,21 +20,6 @@
     [["アレックス|「…店長のラーメンのほうが、うまい。」", "\"…His is better.\""]],
     [["ユキ|「店長、ちょっと笑った。」", "\"He smiled a little.\"", {"senses": {"笑う": 2}}]],
     [["ユキ|「店長が、『頑張って』って。」", "\"He says, 'Do your best.'\""]],
-    [["アレックス|「店長に、『ありがとう』って言って！」", "\"Tell him thanks from me!\""]],
-    [["アレックス|「今日、日本の人が、お客さんで来たよ。」", "\"A Japanese guy came in as a customer today.\""]],
-    [["アレックス|「『東京のラーメンと、同じ！』って。」", "\"He said, 'Just like ramen in Tokyo!'\""]],
-    [["ミホ|「すごい！」", "\"Amazing!\""], ["ユキ|「店長が、ちょっとうれしい顔。」", "\"The manager looks a little pleased.\""]],
-    [["ソラ|「その店、行きたい！」", "\"I want to go to that shop!\""], ["アレックス|「来て！」", "\"Come!\""]],
-    [["ソラ|「…でも、カナダまでは、高い。」", "\"…But getting to Canada is expensive.\"", {"senses": {"高い": 2}}]],
-    [["アレックス|「…高いね。」", "\"…They are, huh.\"", {"senses": {"高い": 2}}]],
-    [["ケンタ|「アレックス、ラーメン、送って。」", "\"Alex, send me some ramen.\""], ["アレックス|「無理！」", "\"No way!\""]],
-    [["ミホ|「お客さんの前で、緊張する？」", "\"Do you get nervous in front of customers?\"", {"senses": {"前": 5}}]],
-    [["アレックス|「しない。東京の初めての日は、すごく緊張したけど。」", "\"Nope. I was really nervous on my first day in Tokyo, though.\""]],
-    [["ケンタ|「カナダでも、『いらっしゃいませ』って言うの？」", "\"Do you say 'irasshaimase' in Canada too?\""]],
-    [["アレックス|「言うよ！お客さんは、わからないけど。」", "\"I do! The customers don't get it, though.\""]],
-    [["ユキ|「店長も、『いらっしゃいませ！』って。」", "\"The manager just went 'Irasshaimase!' too.\""]],
-    [["仕事は、忙しい。", "Work is busy."], ["でも、楽しい。", "But it's fun."]],
-    [["店の音も、熱いラーメンも、東京の店と同じだ。", "The noise of the shop, the hot ramen: it's just like the shop in Tokyo."]],
-    [["やっぱり、ラーメン屋が好きだ。", "I really do love working at a ramen shop."]]
+    [["アレックス|「店長に、『ありがとう』って言って！」", "\"Tell him thanks from me!\""]]
   ]
 }
