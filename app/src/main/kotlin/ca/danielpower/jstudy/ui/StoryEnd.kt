@@ -121,7 +121,8 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     // card reads too: once Next would pass the limit "Good for today" leads and Next is one tap under it (#1487, #1529),
     // today's warm-ups done stop it the same way (#1147), and reviews due are offered under it (#1528).
     val day = pace?.today(nextStep?.newWords ?: 0, hasNext = go != null, warmUps = go?.warmUpsDone != null)
-    val limitLine = day?.line
+    // Reviews leading at the words' stop say the day goes on with them, not that it's done (#1852).
+    val limitLine = day?.endPageLine
     val review = pace?.takeIf { day?.reviews != ReviewsAs.NONE }
     val reviewFirst = day?.reviews == ReviewsAs.MAIN
     val open = go?.let { g -> { vm.openStory(g.storyId, anyway = pace != null) } }
@@ -134,7 +135,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     // The page's one main button: reviews when they lead, else Home once the day's warm-ups or new words are done, else Next.
     @Composable fun Primary() {
         when (day?.lead) {
-            StopLead.REVIEWS -> EndReview(review!!, vm, main = true)
+            StopLead.REVIEWS -> EndReview(review!!, vm, main = true, minutes = state.reviewMinutes)
             StopLead.GOOD_FOR_TODAY -> PrimaryButton(onClick = vm::goHome, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(GOOD_FOR_TODAY) }
             else -> if (go != null && open != null) PrimaryButton(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 ButtonLine(go.label)
@@ -412,6 +413,10 @@ internal fun easyReadButton(e: ChapterEntry) = "Read ${storyChapter(e)} · no ne
 /** "Review · 6 due", or "Review · 9 cards" with the words just read coming due too, as Home's card counts them (#1681). */
 private fun reviewLabel(review: Pace?) = "Review · ${review?.reviewsLabel}"
 
+/** The reviews button that leads: sized in minutes as Home's card is, "Review · 8 cards · About 3 minutes" (#1852). */
+internal fun leadReviewLabel(review: Pace?, minutes: Int?) =
+    reviewLabel(review) + (minutes?.let { " · About $it minute" + if (it == 1) "" else "s" } ?: "")
+
 /** The end page's reviews past the day's time ([DayStop.keepReviewing], #1412). */
 private fun keepLabel(review: Pace) = review.keepReviewingLabel ?: KEEP_REVIEWING
 
@@ -433,8 +438,8 @@ private fun EndLink(label: String, modifier: Modifier = Modifier, onClick: () ->
 
 /** The end page's reviews button, the main one when a backlog leads. */
 @Composable
-private fun EndReview(review: Pace?, vm: AppViewModel, main: Boolean) {
-    val label = reviewLabel(review)
+private fun EndReview(review: Pace?, vm: AppViewModel, main: Boolean, minutes: Int? = null) {
+    val label = if (main) leadReviewLabel(review, minutes) else reviewLabel(review)
     if (main) PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { ButtonLine(label) }
     else SecondaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth()) { ButtonLine(label) }
 }

@@ -357,7 +357,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         session = null
         undo = null
         refreshBadge()
-        _screen.value = from.copy(pace = from.pace?.let { repo.pace(now()) })
+        val at = now()
+        val pace = from.pace?.let { repo.pace(at) }
+        _screen.value = from.copy(pace = pace, reviewMinutes = pace?.let { repo.reviewMinutes(it, at) })
     }
 
     fun openReviewTab() = launchIo { showReviewTab() }

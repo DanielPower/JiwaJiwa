@@ -362,6 +362,8 @@ sealed interface Screen {
         val impact: ReadImpact? = null,
         /** For a path story, once read: today's pace, and something with nothing new to read when there's no [next]. */
         val pace: Pace? = null,
+        /** With [pace]: about how long its reviews due take, in minutes, as Home's card gives them (#1852). */
+        val reviewMinutes: Int? = null,
         val rest: NextStep? = null,
         /** For a chapter, once read: why its story's next chapter isn't open, when it's locked ([nextHeld], #1425). */
         val held: NextHeld? = null,

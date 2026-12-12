@@ -1333,6 +1333,10 @@ class Repository internal constructor(
     fun kanaState(): KanaState = kanaStore.kanaState()
     fun sittingPace(now: Long): SittingPace = kanaStore.sittingPace(now)
 
+    /** About how long [pace]'s reviews due take, in minutes, as Home's reviews card times them (#1547, #1852); null with none due. */
+    fun reviewMinutes(pace: Pace, now: Long): Int? =
+        pace.reviewsDue.takeIf { it > 0 }?.let { sittingPace(now).minutes(null, it, cardSteps(now)) }
+
     /**
      * The cards due now, by learning step ([CardsDue]): yesterday's new words are answered at each step,
      * so they take more answers than a review (#1114). With them, apart, the learning cards not due yet
