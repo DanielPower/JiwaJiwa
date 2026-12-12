@@ -1,0 +1,14 @@
+{
+  "title": "Safety first",
+  "plot": "Yuki's book says 'careful' on every page, and Kobayashi-san kept saying 'safely'. Kenta's father is the same: he drives for a living, and always said safety comes first.",
+  "split_from": "red-and-blue",
+  "senses": {"注意": 2},
+  "paragraphs": [
+    [["ユキは、本を、また読んだ。", "Yuki went back to her book."], ["ユキ|「この本、『注意』が、すごく多い。」", "\"This book says 'careful' an awful lot.\""]],
+    [["ユキ|「小林さんも、今日、ずっと『安全に』って言ってた。」", "\"Kobayashi-san kept saying 'safely' today too.\""], ["ケンタ|「俺の父も、同じだよ。」", "\"My dad's the same.\""], ["ミホ|「ケンタのお父さん？」", "\"Your dad?\""]],
+    [["ケンタ|「父は、運転の仕事なんだ。毎日、町の道を走ってる。」", "\"Driving's his job. He's out on the roads every day.\"", {"senses": {"走る": 2}}], ["ケンタ|「父が、いつも言ってた。安全が、一番だって。」", "\"He always said: safety first.\""]],
+    [["ケンタ|「子供のとき、父の車の、後ろの席で、よく寝てた。」", "\"When I was a kid, I used to fall asleep in the back seat of his car.\"", {"senses": {"よく": 2}}], ["ケンタ|「父の運転は、すごく静かなんだ。」", "\"He drives so smoothly.\""], ["ユキ|「私も、静かな運転がしたいな。」", "\"I want to drive like that.\""]],
+    [["ケンタ|「父は、朝、いつも早く起きて、仕事に行ってた。」", "\"Dad always got up early and went off to work.\""], ["ケンタ|「夜は、いつも疲れてたけど、車の話は、楽しそうだった。」", "\"He was always tired at night, but he loved talking about cars.\"", {"senses": {"話": 1}}]],
+    [["ミホ|「お父さん、運転、上手なの？」", "\"Is your dad a good driver?\""], ["ケンタ|「すごく上手。危ない運転は、一回も見たことがない。」", "\"Really good. I've never once seen him drive dangerously.\""], ["ケンタ|「父は、いつも、自分より、ほかの車に注意してる。」", "\"He always watches the other cars more than himself.\""]]
+  ]
+}

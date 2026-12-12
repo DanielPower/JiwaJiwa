@@ -1,28 +1,14 @@
 {
   "title": "Red and blue",
-  "plot": "An evening at the house studying the rules of the road: red means stop, and a green light is called blue. Kenta's father drives for a living and always says safety comes first; Kenta hasn't spoken to him in a long while, but Sora talks him into sending a message, and his father writes back at once.",
-  "senses": {"信号": 2, "注意": 2},
+  "plot": "An evening at the house studying the rules of the road: red means stop, and a green light is called blue. Sora quizzes Yuki on what to do at a red light, and when Maru is in the way.",
+  "senses": {"信号": 2},
   "paragraphs": [
     [["その日の夜。", "That night."], ["ユキは、テーブルで、教習所の本を読んでいる。", "Yuki was at the table, reading her driving school book."], ["明日も、教習所のクラスがある。", "She had another class at the driving school tomorrow."]],
     [["ミホ|「勉強中？何の勉強？」", "\"Studying? What for?\""], ["ユキ|「信号。」", "\"Traffic lights.\""]],
     [["ユキ|「赤は、止まる。青は、行ってもいい。」", "\"Red is stop. Blue means you can go.\""], ["ミホ|「でも、信号の青、本当は、青くないよね。」", "\"But the 'blue' light isn't really blue, is it?\""]],
     [["ケンタ|「みんな、青って言うけどね。」", "\"Everyone calls it blue, though.\""], ["ソラ|「北海道でも、青でした。変ですね。」", "\"It was blue in Hokkaido too. Funny, isn't it?\""]],
     {"note": "A green traffic light is 青, blue, in Japanese. Long ago 青 covered green too, and the name stuck; Japan's lights are a bluish green to match it."},
-    [["ユキは、本を、また読んだ。", "Yuki went back to her book."], ["ユキ|「この本、『注意』が、すごく多い。」", "\"This book says 'careful' an awful lot.\""]],
-    [["ユキ|「小林さんも、今日、ずっと『安全に』って言ってた。」", "\"Kobayashi-san kept saying 'safely' today too.\""], ["ケンタ|「俺の父も、同じだよ。」", "\"My dad's the same.\""], ["ミホ|「ケンタのお父さん？」", "\"Your dad?\""]],
-    [["ケンタ|「父は、運転の仕事なんだ。毎日、町の道を走ってる。」", "\"Driving's his job. He's out on the roads every day.\"", {"senses": {"走る": 2}}], ["ケンタ|「父が、いつも言ってた。安全が、一番だって。」", "\"He always said: safety first.\""]],
-    [["ケンタ|「子供のとき、父の車の、後ろの席で、よく寝てた。」", "\"When I was a kid, I used to fall asleep in the back seat of his car.\"", {"senses": {"よく": 2}}], ["ケンタ|「父の運転は、すごく静かなんだ。」", "\"He drives so smoothly.\""], ["ユキ|「私も、静かな運転がしたいな。」", "\"I want to drive like that.\""]],
-    [["ケンタ|「父は、朝、いつも早く起きて、仕事に行ってた。」", "\"Dad always got up early and went off to work.\""], ["ケンタ|「夜は、いつも疲れてたけど、車の話は、楽しそうだった。」", "\"He was always tired at night, but he loved talking about cars.\"", {"senses": {"話": 1}}]],
-    [["ミホ|「お父さん、運転、上手なの？」", "\"Is your dad a good driver?\""], ["ケンタ|「すごく上手。危ない運転は、一回も見たことがない。」", "\"Really good. I've never once seen him drive dangerously.\""], ["ケンタ|「父は、いつも、自分より、ほかの車に注意してる。」", "\"He always watches the other cars more than himself.\""]],
-    [["ミホ|「ケンタは、お父さんと、よく話すの？」", "\"Do you talk to your dad much?\"", {"senses": {"よく": 2}}], ["ケンタは、少し静かになった。", "Kenta went a little quiet."], ["ケンタ|「…あまり。」", "\"…Not really.\""], ["ケンタ|「電話も、あまりしない。」", "\"I don't call much either.\""]],
-    [["ソラ|「じゃあ、ユキさんの免許の話、お父さんに、してみたらどうですか？」", "\"Then why not tell your dad about Yuki's license?\"", {"senses": {"話": 1}}], ["ケンタ|「…なんで、俺の父に？」", "\"…Why my dad?\""], ["ソラ|「運転の仕事ですから。いい話、してくれますよ。」", "\"Driving's his job. He'll have good advice.\"", {"senses": {"話": 1}}]],
-    [["ケンタは、ちょっと考えて、スマホを出した。", "Kenta thought for a moment, then took out his phone."], ["ケンタ|「…まあ、いいか。」", "\"…Well, why not.\""], ["ケンタは、父に、短いメッセージを送った。", "Kenta sent his dad a short message."]],
     [["ソラ|「じゃあ、ユキさん、問題です！」", "\"Okay, Yuki, quiz time!\""], ["ソラ|「赤の信号で、急いでいるときは？」", "\"The light's red and you're in a hurry?\""], ["ユキ|「…待てばいい。青になるまで。」", "\"…I just wait. Till it turns blue.\""], ["ソラ|「そうです！」", "\"Right!\""]],
-    [["ソラ|「じゃあ、前に、マルがいたら？」", "\"And if Maru's in front of you?\"", {"senses": {"前": 1}}], ["ユキ|「絶対、止まる！」", "\"Definitely stop!\""], ["ミホ|「マルは、大事だからね。」", "\"Maru's important, after all.\""]],
-    [["ケンタのスマホに、すぐ、メッセージが来た。", "A message came to Kenta's phone almost right away."], ["ケンタ|「…早い。父からだ。」", "\"…That was quick. It's from my dad.\"", {"senses": {"早い": 1}}], ["ケンタ|「『安全に。それから、楽しく』って。」", "\"'Drive safe. And have fun.'\""]],
-    [["ケンタは、メッセージを、ずっと見ていた。", "Kenta looked at the message for a long moment."], ["ケンタ|「父のメッセージ、本当に久しぶりだ。」", "\"It's been ages since Dad sent me anything.\""], ["ユキ|「…ありがとう、ってお父さんに言って。」", "\"…Tell your dad thanks.\""], ["ケンタ|「うん。」", "\"Will do.\""]],
-    [["ミホ|「ケンタのお父さん、優しいね。」", "\"Your dad's sweet.\""], ["ケンタ|「運転のときだけね。」", "\"Only behind the wheel.\""], ["ケンタは、また、メッセージを書いた。", "Kenta wrote back."]],
-    [["ケンタ|「ユキ、今夜は、早く寝たほうがいいよ。寝なかったら、明日、運転できないよ。」", "\"You'd better get to bed early tonight, Yuki. If you don't sleep, you won't be able to drive tomorrow.\""], ["ユキ|「ケンタは、いつも、寝ないじゃん。」", "\"You never sleep.\""], ["ミホ|「本当だね。」", "\"She's got a point.\""]],
-    [["その夜、寝る前に、ユキは、また思い出した。", "That night, before she fell asleep, it came back to her again."], ["赤、青、赤、青。", "Red, blue, red, blue."], ["信号の色が、ずっと見えた。", "She kept seeing the lights."]]
+    [["ソラ|「じゃあ、前に、マルがいたら？」", "\"And if Maru's in front of you?\"", {"senses": {"前": 1}}], ["ユキ|「絶対、止まる！」", "\"Definitely stop!\""], ["ミホ|「マルは、大事だからね。」", "\"Maru's important, after all.\""]]
   ]
 }
