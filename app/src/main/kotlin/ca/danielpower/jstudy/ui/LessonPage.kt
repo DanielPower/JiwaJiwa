@@ -32,10 +32,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -65,6 +69,7 @@ import ca.danielpower.jstudy.core.Furigana
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.LessonBlock
 import ca.danielpower.jstudy.core.LessonPiece
+import ca.danielpower.jstudy.core.NoteFlow
 import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.RubySides
@@ -193,7 +198,7 @@ internal fun LessonPage(
         val starts = remember(pieces, reading.extra) {
             pieces.runningFold(0) { at, piece ->
                 val run = (piece as? LessonPiece.Japanese)?.let { reading.extra.getOrNull(it.run) }
-                at + (run?.takeIf { it.isNotEmpty() }?.size ?: Regex("\\S+\\s*|\\s+").findAll((piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text).count())
+                at + NoteFlow.lesson(piece, run?.map { it.surface }).size
             }
         }
         // The pieces drawn as Japanese words, whose readings share the English between them.
@@ -215,12 +220,15 @@ internal fun LessonPage(
                     )
                 } else {
                     val text = (piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text
-                    // A word at a time, so the line breaks between words as text would.
-                    for (w in Regex("\\S+\\s*|\\s+").findAll(text)) {
-                        // A lone kana or ending (る, ～た) gets romaji over it as a word would.
-                        if (Lessons.split(w.value).none { it.first }) {
-                            Text(w.value, style = style, color = color, modifier = Modifier.flowText(w.value))
-                        } else EnglishWithKana(w.value, style, color, ((style.fontSize.value + 2) * cap).sp, family, rubySize, reading.unreadKana, Modifier.flowText(w.value))
+                    // A word at a time, so the line breaks between words as text would, and never before 。 or a small kana (#1838).
+                    for (w in NoteFlow.englishWords(text)) {
+                        when {
+                            // A mark the English is about ("。 ends a sentence") is shown as a character, not as punctuation.
+                            NoteFlow.namedMark(w) -> NamedMark(w, style, family, Modifier.flowText(w), color)
+                            // A lone kana or ending (る, ～た) gets romaji over it as a word would.
+                            Lessons.split(w).none { it.first } -> Text(w, style = style, color = color, modifier = Modifier.flowText(w))
+                            else -> EnglishWithKana(w, style, color, ((style.fontSize.value + 2) * cap).sp, family, rubySize, reading.unreadKana, Modifier.flowText(w))
+                        }
                     }
                 }
             }
@@ -413,6 +421,32 @@ internal fun EnglishWithKana(
             }
             else Text(part, style = style, color = color, modifier = Modifier.alignBy(LastBaseline))
         }
+    }
+}
+
+/**
+ * A Japanese mark a note's English is about ("。 ends a sentence, like a period, and 、 is a comma"), drawn as a
+ * character shown: in its own square, as it sits in a line of Japanese, on a faint tile, then the space after it.
+ * Bare, a 。 starting a note read as a stray dot (#1838). It sits on the English's baseline, as [EnglishWithKana] does.
+ */
+@Composable
+internal fun NamedMark(word: String, style: TextStyle, family: FontFamily, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
+    val mark = word.trimEnd()
+    val tile = MaterialTheme.colorScheme.surfaceContainerHighest
+    var baseline by remember { mutableFloatStateOf(0f) }
+    Row(modifier) {
+        Text("\u200b", style = style, maxLines = 1, modifier = Modifier.alignBy(LastBaseline))
+        Text(
+            mark, style = style.copy(fontFamily = family), color = color, maxLines = 1, softWrap = false,
+            onTextLayout = { baseline = it.firstBaseline },
+            // A square a character wide and tall, as on manuscript paper: a character's square sits an eighth of it
+            // under the baseline, not the English's tall line.
+            modifier = Modifier.alignBy(LastBaseline).drawBehind {
+                val side = size.width / mark.length.coerceAtLeast(1)
+                drawRoundRect(tile, Offset(0f, baseline + side * 0.12f - side), Size(size.width, side), CornerRadius(3.dp.toPx()))
+            },
+        )
+        if (word.length > mark.length) Text(word.drop(mark.length), style = style, color = color, modifier = Modifier.alignBy(LastBaseline))
     }
 }
 
