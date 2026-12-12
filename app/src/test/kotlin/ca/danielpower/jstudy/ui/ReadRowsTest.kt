@@ -306,6 +306,26 @@ class ReadRowsTest {
     }
 
     @Test
+    fun `several library stories shown higher up fold under one closed row that names them (#1948)`() {
+        val rush = series("rush", chapters = 1, library = true)
+        val off = series("off", chapters = 1, library = true)
+        val wait = series("wait", chapters = 1, library = true)
+        val pace = Pace(30, 20, 0, 20)
+        val state = Screen.Stories(
+            listOf(share, rush, off, wait), pace = pace, stop = pace.today(5),
+            nothingNew = listOf(rush.chapters[0], off.chapters[0], wait.chapters[0]), genres = genres,
+        )
+        assertEquals(listOf("label:Library", "picks", "fold:ABOVE"), keys(state).takeLast(3))
+        val fold = readRows(state, false, false).filterIsInstance<ReadRow.Fold>().single { it.kind == LibraryFold.ABOVE }
+        assertEquals("Shown above · 3", fold.label)
+        assertFalse(fold.open)
+        assertEquals("rush, off and 1 more", fold.detail)
+        // Opened, each has its line again.
+        val open = readRows(state, false, false, LibraryView(open = setOf(LibraryFold.ABOVE))).map { it.key }
+        assertEquals(listOf("fold:ABOVE", "above:rush", "above:off", "above:wait"), open.takeLast(4))
+    }
+
+    @Test
     fun `with every path story read, what's next isn't called on your path (#958)`() {
         val sora = series("sora", library = true)
         val state = Screen.Stories(listOf(series("share", read = 2), sora), next = sora.chapters[0], genres = genres)

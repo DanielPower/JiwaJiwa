@@ -252,9 +252,13 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                     if (easy == null) {
                         SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { ButtonLine(go.label) }
                     } else {
-                        Text(EASY_READ_WHY, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                        SecondaryButton(onClick = { vm.openStory(easy.storyId) }, modifier = Modifier.fillMaxWidth()) {
-                            ButtonLine(easy.label)
+                        // The why goes under its button, close, as the Review tab's "Optional. …" lines do: over it, the
+                        // fold could cut between them and the page seemed to end on a line with no button (#1947).
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            SecondaryButton(onClick = { vm.openStory(easy.storyId) }, modifier = Modifier.fillMaxWidth()) {
+                                ButtonLine(easy.label)
+                            }
+                            Text(EASY_READ_WHY, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                         }
                         // The next chapter is never locked: where it isn't the easy read, it's a quiet link under it.
                         if (easy.storyId != go.storyId) EndLink(go.label, Modifier.align(Alignment.CenterHorizontally), open)

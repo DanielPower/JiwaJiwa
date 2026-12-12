@@ -167,6 +167,7 @@ internal sealed interface ReadRow {
             LibraryFold.SHORT -> "Short reads · $count"
             LibraryFold.READ -> "Read · $count"
             LibraryFold.OPENS -> "Opens as you learn · $count"
+            LibraryFold.ABOVE -> "Shown above · $count"
         }
         /** Under a closed Read: "Rush Hour, The Wait and 29 more". */
         val detail get() = if (open || latest.isEmpty()) null else latestLine(latest, count)
@@ -200,7 +201,7 @@ private fun lastRead(e: SeriesEntry) = e.chapters.maxOfOrNull { it.story.readAt 
  * The library's folds: the rest before the foundation's end, the rest of a chip, the short reads left over
  * from either ([Library.shortRead]), the ones read, the ones not open yet.
  */
-internal enum class LibraryFold { ALL, MORE, SHORT, READ, OPENS }
+internal enum class LibraryFold { ALL, MORE, SHORT, READ, OPENS, ABOVE }
 
 /** Which library chip is picked and which of its folds are open. */
 internal data class LibraryView(
@@ -377,7 +378,13 @@ private fun MutableList<ReadRow>.library(
         if (none) add(ReadRow.LibraryEmpty)
         add(ReadRow.Picks(state.genres.filter { it.id in state.liked }.map { it.label }))
     }
-    named.forEach { add(ReadRow.Above(it)) }
+    // One such line is the Library's one story; several are only the cards above again, so they fold under one
+    // row that names them, closed, as Read does (#1948).
+    if (named.size > 1) {
+        val open = LibraryFold.ABOVE in view.open
+        add(ReadRow.Fold(LibraryFold.ABOVE, named.size, open, latest = named.take(2).map { it.series.title }))
+        if (open) named.forEach { add(ReadRow.Above(it)) }
+    } else named.forEach { add(ReadRow.Above(it)) }
     fun origin(e: SeriesEntry) = libraryLine(e.series, state.genres, state.showLevel)
     val passed = passedChapters(state.path)
     fun story(e: SeriesEntry) = ReadRow.Story(

@@ -1294,7 +1294,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   A library story shown higher up (Home's pick, or an easy read) isn't
   listed again unless no other unfinished one would show there: then it has
   a line, "Rush Hour · Shown above", so the Library the end page points to
-  doesn't look empty (#1437).
+  doesn't look empty (#1437). Two or more such lines fold under one closed
+  row, "Shown above · 5" over "Rush Hour, Day Off and 3 more", as they only
+  repeat the cards above (#1948).
   Fresh ones go by shelf (written for the library, from the foundation's
   end or in the early tier before it; then set in the foundation with
   something new; then the rest), then a liked genre, then one whose
@@ -1443,8 +1445,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   Keep reviewing, a quiet link under Good for today, as before. Wherever there's an easy
   read, both screens say why it's fine (#1634, words by Lesson Planner): under
   Home's Good for today, "Time left? The Wait has no new words."; on the end
-  page, "Reading what you know helps it stick." over an outlined "Read The Wait
-  · no new words", which takes Next's button, Next staying as a quiet link under
+  page, an outlined "Read The Wait · no new words" with "Reading what you know
+  helps it stick." right under it, so the fold never leaves the line alone over
+  a button out of sight (#1947), which takes Next's button, Next staying as a quiet link under
   it when it's another chapter. One offer, from one rule (`Suggest.easyRead`):
   another story's chapter with nothing new, else the one you're on when it has
   no new words and no lesson. Not as a question once the day's time is used
