@@ -297,7 +297,7 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
         val listed = easy.filter { it.series.single }.map { it.series.id }.toSet()
         val onPath = shown.filter { !it.library && it.series.id !in listed && it.series.id != newPath?.series?.id }
         if (onPath.isNotEmpty()) {
-            add(ReadRow.Label("Your path", gap = true))
+            add(ReadRow.Label("More on your path", gap = true))
             // Stories with a chapter open come first here too (#516).
             onPath.sortedByDescending { openOnPath(it) }.forEach { add(ReadRow.Story(it, "path", origin = state.follows[it.series.id], dimmed = true)) }
         }
@@ -839,9 +839,9 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, scene: String? = 
  * The [lead] one, Home's pick, has a heavier border, not a colour of its own.
  * A [quiet] one, for an optional story off the path, has no bar down the
  * side and says what's open in grey, so it never outranks the path's.
- * A [dimmed] one, while ones with nothing new lead, and a finished one are
- * all in grey with a faded progress bar: dimmed in colour, not faded as a
- * whole, so the text still reads at 4.5:1 (#679).
+ * A finished one is in grey with a faded progress bar: dimmed in colour, not faded as a
+ * whole, so the text still reads at 4.5:1 (#679). A [dimmed] one, while ones with nothing new
+ * lead, keeps its ink and only fades its bar, so it never looks locked (#1858).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -861,7 +861,10 @@ internal fun PathRow(
     val single = entry.series.single
     val done = entry.readCount == entry.chapters.size
     val bar = !single && !quiet
-    val grey = dimmed || done
+    // A dimmed card is open, only not the one to read now: its words stay in ink, as grey text is how a lock reads
+    // (#1858). Only its bar fades, and a finished story is grey.
+    val grey = done
+    val fade = dimmed || done
     val text = if (grey) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified
     Box(
         Modifier
@@ -893,7 +896,7 @@ internal fun PathRow(
             if (!single) {
                 val line = MaterialTheme.colorScheme.outlineVariant
                 // Faded with the card: the line under it says the same in words.
-                Row(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(6.dp).alpha(if (grey) 0.6f else 1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(6.dp).alpha(if (fade) 0.6f else 1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     for (chapter in entry.chapters) {
                         val partWay = place?.takeIf { !chapter.read && it.storyId == chapter.story.id && it.pages > 0 }
                         Box(Modifier.weight(1f).fillMaxHeight().clip(WashiShape).background(line)) {

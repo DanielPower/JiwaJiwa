@@ -511,7 +511,7 @@ class ReadRowsTest {
 
     @Test
     fun `once the next path story is started, or the milestone's day is over, easy reads come first again (#1737)`() {
-        val usual = listOf("nudge", "label:Easy reads", "nothing-new:rush/1", "label:Your path")
+        val usual = listOf("nudge", "label:Easy reads", "nothing-new:rush/1", "label:More on your path")
         assertEquals(usual, top(justDone().copy(foundationHeading = null)))
         assertEquals(usual, top(justDone(series("letter", read = 1, core = true))))
     }
@@ -556,7 +556,7 @@ class ReadRowsTest {
         val state = Screen.Stories(path, pace = Pace(20, 20, 0, 20), stop = Pace(20, 20, 0, 20).today(5), nothingNew = listOf(share.chapters[0]))
         val rows = readRows(state, atLevelOpen = true, comingUpOpen = true)
         assertEquals(
-            listOf("title", "progress", "pace", "nudge", "label:Easy reads", "nothing-new:share/1", "label:Your path"),
+            listOf("title", "progress", "pace", "nudge", "label:Easy reads", "nothing-new:share/1", "label:More on your path"),
             rows.take(7).map { it.key },
         )
         assert(rows.filterIsInstance<ReadRow.Story>().all { it.dimmed })

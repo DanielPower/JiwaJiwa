@@ -19,8 +19,8 @@ class SetupStepTest {
 
     @Test
     fun `every numbered step says the total for the pages this learner will see`() {
-        assertEquals(listOf(null, "Step 1", "Step 2 of 2"), labels(KanaKnown.HIRAGANA))
-        assertEquals(listOf(null, "Step 1", "Step 2 of 2"), labels(KanaKnown.NONE))
+        assertEquals(listOf(null, "Step 1 of 2", "Step 2 of 2"), labels(KanaKnown.HIRAGANA))
+        assertEquals(listOf(null, "Step 1 of 2", "Step 2 of 2"), labels(KanaKnown.NONE))
         assertEquals(listOf(null, "Step 1", "Step 2 of 4", "Step 3 of 4", "Step 4 of 4"), labels(KanaKnown.BOTH, 5))
         assertEquals(
             listOf(null, "Step 1", "Step 2 of 5", "Step 3 of 5", "Step 4 of 5", "Step 5 of 5"),
@@ -29,11 +29,13 @@ class SetupStepTest {
     }
 
     @Test
-    fun `the kana page names no total, so it never changes as an answer is picked`() {
+    fun `the kana page names no total until an answer fixes it`() {
         val setup = Screen.Setup(levelCounts = emptyMap(), reminderMinute = null, page = SetupPage.KANA)
         assertEquals("Step 1", setup.stepLabel)
         assertEquals("Step 1", setup.copy(kana = KanaKnown.BOTH).stepLabel)
-        assertEquals("Step 1", setup.copy(kana = KanaKnown.NONE).stepLabel)
+        // Neither and Hiragana only always have two pages, so the total is known (#1860); Both's changes with the level.
+        assertEquals("Step 1 of 2", setup.copy(kana = KanaKnown.NONE).stepLabel)
+        assertEquals("Step 1 of 2", setup.copy(kana = KanaKnown.HIRAGANA).stepLabel)
     }
 
     @Test
