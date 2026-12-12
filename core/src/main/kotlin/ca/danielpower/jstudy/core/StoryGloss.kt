@@ -87,10 +87,13 @@ class StoryGloss(
         // note's own wording does; neither repeats what its first line already says (帰る's "to go home").
         val said = (n.shown.split("; ") + listOfNotNull(n.note)).map(::same).toSet()
         val rest = if (n.replaces) all.drop(n.glosses.size) else all
-        return listOf(n.text) + rest.filter { same(it) !in said }
+        return listOf(n.text) + rest.filter { same(it) !in said && spelledOut(it) !in said }
     }
 
     private fun same(gloss: String) = Gloss.plain(gloss).lowercase().removePrefix("the ").trim()
+
+    /** A gloss with its brackets read as words: 上手's "good (at)" says what its "good at" does (#1970). */
+    private fun spelledOut(gloss: String) = gloss.replace("(", "").replace(")", "").lowercase().removePrefix("the ").trim()
 
     /**
      * The reader pane's senses, at most [limit], the story's first: each with its number on the word's

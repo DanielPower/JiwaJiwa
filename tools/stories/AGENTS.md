@@ -170,6 +170,9 @@ only reports).
   "to be finished" (not after で: 木でできている). Any other noun keeps
   "can" (日本語ができた). Someone's 字 (僕の字, ユキの字) is "handwriting",
   though 字 is pinned "character" for cards.
+  時間 after a number or 何 (三時間, 何時間) is "hour", though its card
+  asks "time" (pinned in Miho's Manga's No time, as the card would
+  otherwise take its first use, The Band's 三時間くらい; #1970).
   The word stays one word, so nothing new is counted; only that use
   means the other sense, in the pane, and on the end page of a chapter
   whose first use of the word it is. A card keeps the pin; only a word with

@@ -13,7 +13,7 @@
     [["ユキ|「あ、このキャラ！空に飛ばない？」", "\"Hey, this character! Doesn't he fly off into the sky?\""], ["ケンタ|「もう飛ばないよ。」", "\"Not any more.\""]],
     [["ケンタ|「…なんで、知ってるの？」", "\"…How do you know about that?\""], ["ソラ|「寝てるとき、言ってたよ。」", "\"You said it in your sleep.\""]],
     [["朝だ。", "Morning."], ["みんな、まだ起きている。", "Everyone's still up."]],
-    [["ゲームが終わった。", "The game is over."], ["最後に、名前が出る。", "At the end, the names come up.", {"senses": {"出る": 5}}]],
+    [["ゲームが終わった。", "The game is over."], ["最後に、名前が出る。", "At the end, the names come up.", {"senses": {"出る": "to show"}}]],
     [["ユキ|「あ、田中さんの名前！」", "\"Oh, Tanaka-san's name!\""]],
     [["ソラ|「…あ！」", "\"…Oh!\""], ["ケンタの名前だ。", "It's Kenta's name."]],
     [["ユキ|「ケンタの名前！」", "\"Kenta, your name!\""], ["ソラ|「ケンタさん、すごい！」", "\"Kenta, that's amazing!\""]],

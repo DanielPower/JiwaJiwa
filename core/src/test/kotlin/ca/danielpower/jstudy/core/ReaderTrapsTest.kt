@@ -675,6 +675,17 @@ class ReaderTrapsTest {
     }
 
     @Test
+    fun `時間 after a number or 何 is "hour", and "time" elsewhere`() {
+        BundledStories.tools().let { tools ->
+            fun jikan(text: String) = tools.reader.words(text).first { it.surface == "時間" }
+            val hours = listOf("今日は、三時間くらい練習した。", "日本のほうが、十三時間早い。", "一時間くらい、話した。", "何時間も待った。", "3時間かかった。", "九時の、一時間前！")
+            val other = listOf("時間がない。", "時間があるので、行く。", "もう時間だ。", "練習の時間だよ。")
+            val wanted = hours.associateWith { 1 to "hour" } + other.associateWith { null to null }
+            assertEquals(wanted, wanted.mapValues { (text, _) -> jikan(text).let { it.sense to it.gloss } })
+        }
+    }
+
+    @Test
     fun `what follows すごく, 大きい, 小さい, 一番 and 最後 gives the sense they mean`() {
         BundledStories.tools().let { tools ->
             /** The gloss [word]'s use in [text] shows, or "pinned" where no repair gives one, so the stories' pin holds. */

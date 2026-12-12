@@ -994,6 +994,11 @@ internal object TokenRepairs {
             val waits = at(wait)?.let { it.pos == "動詞" && it.base == "待つ" && it.surface == "待っ" } == true && at(wait + 1)?.surface == "て"
             if (t.surface == "ちょっと" && waits) t.copy(sense = "just a minute") else null
         },
+        // 時間 after a number or 何 (三時間, 十三時間, 何時間) is how long, "hour", not the "time" its card asks (#1970),
+        // so no line has to pin it.
+        Repair("時間 after a number", "三時間くらい練習した。") {
+            if (t.surface == "時間" && prev?.let { it.isNumber || it.surface == "何" } == true) t.copy(sense = "hour") else null
+        },
         // 全然 before 違う in any form (全然違う, 全然、違います) is "completely": its pane would lead with "(not) at all" over
         // a sentence with no negative in it (#1959). Its 13 lines need no pins.
         Repair("全然 before 違う", "全然、違う。") {
