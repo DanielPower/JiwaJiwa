@@ -11,6 +11,10 @@ import ca.danielpower.jstudy.core.StepGap
 import ca.danielpower.jstudy.core.StopReason
 import ca.danielpower.jstudy.core.StoryRow
 import ca.danielpower.jstudy.core.Suggest
+import ca.danielpower.jstudy.core.WayOn
+import ca.danielpower.jstudy.data.StudyAheadOffer
+import ca.danielpower.jstudy.data.Summary
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -72,5 +76,49 @@ class WhatsLeftScreensTest {
         // Cards of the day's own still due come first, as Keep reviewing past the day's time; none past the limit, nothing.
         assertEquals("keep reviewing · 85 cards", doneKeepLine(over.copy(reviewsDue = 85)))
         assertEquals(null, doneKeepLine(full))
+    }
+
+    @Test
+    fun `the Review tab, the done screen, Home and the finish page take the way on from one place (#1926)`() {
+        fun summary(ahead: Int) = Summary(
+            newCards = 0, learning = 0, reviews = 0, streak = 1, activeToday = true, daysAhead = 0,
+            reviewedToday = 10, correctToday = 9, today = 100, answersPerDay = emptyMap(), readDays = emptySet(),
+            comingUp = List(7) { 0 }, studyAhead = StudyAheadOffer(ahead, false),
+        )
+        val over = full.copy(reviewsOverLimit = 24, overLimitMinutes = 3)
+        val label = "Keep reviewing · 24 past today's limit · About 3 minutes"
+        // Reviews past the limit: every screen offers them, and the Review tab and done screen not Study ahead (#1897).
+        assertEquals(WayOn.PastLimit(label), reviewTabWayOn(over, summary(39)))
+        assertEquals(label, endPastLimit(over, reviewing = false))
+        assertEquals(label.replaceFirstChar { it.lowercase() }, orPastLimitLine(over))
+        // None past it: Study ahead on the Review tab and done screen only; Home and the finish page offer nothing.
+        assertEquals(WayOn.StudyAhead, reviewTabWayOn(full, summary(39)))
+        assertEquals(WayOn.None, reviewTabWayOn(full, summary(0)))
+        assertEquals(null, endPastLimit(full, reviewing = false))
+        assertEquals(null, orPastLimitLine(full))
+    }
+
+    /**
+     * No screen picks between the reviews past the limit and Study ahead itself (#1926): the UI reads [Pace.wayOn], never
+     * [Pace.pastLimitLabel], and draws Study ahead in one place, [Pace.wayOn]'s branch, so a new screen can't offer it
+     * over them. Comments are left out; a call split over lines still counts, as the files are read whole.
+     */
+    @Test
+    fun `no screen reads the reviews past the limit or Study ahead around Pace's way on`() {
+        val ui = File("src/main/kotlin/ca/danielpower/jstudy/ui").listFiles()!!.filter { it.extension == "kt" }
+        assertTrue("no UI sources found", ui.size > 10)
+        val comment = Regex("""//[^\n]*|/\*[\s\S]*?\*/""")
+        val calls = mutableListOf<String>()
+        for (f in ui) {
+            val code = f.readText().replace(comment, "")
+            assertTrue("${f.name} reads pastLimitLabel, not Pace.wayOn", "pastLimitLabel" !in code)
+            for (m in Regex("""(?<!fun )\bStudyAhead\s*\(""").findAll(code)) {
+                val before = code.substring(maxOf(0, m.range.first - 120), m.range.first)
+                assertTrue("${f.name} draws Study ahead outside Pace.wayOn's branch: ${code.substring(m.range.first).take(80)}", Regex("""WayOn\.StudyAhead\s*->""").containsMatchIn(before))
+                calls += f.name
+            }
+        }
+        // Drawn in one place, so the check above has something to check.
+        assertEquals(listOf("Screens.kt"), calls)
     }
 }

@@ -173,6 +173,14 @@ data class Pace(
         if (reviewsDue == 0 && reviewsOverLimit > 0) "$KEEP_REVIEWING · $reviewsOverLimit past today's limit · ${aboutMinutes(overLimitMinutes)}" else null
 
     /**
+     * The optional way on once today's share is done, chosen here for every screen (#1926): the reviews past today's limit
+     * ([pastLimitLabel]) while any wait, else Study ahead when it would bring in some of tomorrow's [studyAheadCards], else
+     * none. The Review tab, a sitting's done screen, Home's "or" line and the finish page all read it, so none offers
+     * Study ahead over reviews past the limit (#1897). Home and the finish page never offer Study ahead: they pass 0.
+     */
+    fun wayOn(studyAheadCards: Int = 0): WayOn = pastLimitLabel?.let(WayOn::PastLimit) ?: if (studyAheadCards > 0) WayOn.StudyAhead else WayOn.None
+
+    /**
      * The line under Good for today when a sitting ends at the day's time ([sittingEnds]), [reviewsLeft] still to do,
      * giving the reason Home and the finish page give for the stop before the chapter you're on, [adding] new words
      * ([today], #1649): a full day's study (#1680), or the new words when that chapter would pass the guide. [answered]
@@ -450,6 +458,20 @@ const val KEEP_REVIEWING = "Keep reviewing"
 
 /** The finish page's line when the reviews lead at the words' stop ([DayStop.endPageLine], #1852). */
 const val REVIEWS_NEXT = "Your reviews are next."
+
+/** The optional way on once today's share is done ([Pace.wayOn]). */
+sealed interface WayOn {
+    /** Keep reviewing past today's limit, with its [label] ("Keep reviewing · 24 past today's limit · About 3 minutes"). */
+    data class PastLimit(val label: String) : WayOn
+
+    /** Study ahead: some of tomorrow's cards. */
+    data object StudyAhead : WayOn
+
+    data object None : WayOn
+
+    /** The reviews past today's limit's label, or null with another way on. */
+    val pastLimit: String? get() = (this as? PastLimit)?.label
+}
 
 /** What leads: the finish page's main button ([DayStop.lead]) or Home's card ([DayStop.homeLead]). */
 enum class StopLead { NONE, NEXT, GOOD_FOR_TODAY, REVIEWS }

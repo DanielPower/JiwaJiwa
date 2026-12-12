@@ -30,6 +30,20 @@ class PastLimitTest {
     }
 
     @Test
+    fun `the way on is the reviews past the limit while any wait, then Study ahead, chosen in one place (#1926)`() {
+        val over = done.copy(reviewsOverLimit = 24, overLimitMinutes = 3)
+        // Study ahead had offered 39 of tomorrow's cards over 176 already due (#1897).
+        assertEquals(WayOn.PastLimit("Keep reviewing · 24 past today's limit · About 3 minutes"), over.wayOn(studyAheadCards = 39))
+        assertEquals(over.pastLimitLabel, over.wayOn().pastLimit)
+        assertEquals(WayOn.StudyAhead, done.wayOn(studyAheadCards = 39))
+        assertNull(done.wayOn(39).pastLimit)
+        assertEquals(WayOn.None, done.wayOn(0))
+        // While today's own are due, the reviews past the limit wait behind them; the screens pass no Study ahead then,
+        // as there's none to offer (Summary.studyAhead is null while cards are due).
+        assertEquals(WayOn.StudyAhead, done.copy(reviewsDue = 5, reviewsOverLimit = 24).wayOn(39))
+    }
+
+    @Test
     fun `the reviews past the limit aren't promised a day`() {
         val over = done.copy(reviewsOverLimit = 176)
         assertEquals("176 more past today's limit", over.leftLine)

@@ -19,6 +19,7 @@ import ca.danielpower.jstudy.core.KanaState
 import ca.danielpower.jstudy.core.KanaUnit
 import ca.danielpower.jstudy.core.DayStop
 import ca.danielpower.jstudy.core.Pace
+import ca.danielpower.jstudy.core.WayOn
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.StudyClock
 import ca.danielpower.jstudy.core.StudySettings
@@ -172,8 +173,8 @@ sealed interface Screen {
         val readOn: ChapterEntry? = null,
         /** What's left ([Pace.leftLine]), closed with a full stop, as the Review tab gives it (#1887). */
         val left: String? = null,
-        /** Keep reviewing past today's limit ([Pace.pastLimitLabel], #1896), in place of Study ahead. */
-        val pastLimit: String? = null,
+        /** Keep reviewing past today's limit or Study ahead ([reviewTabWayOn], #1896, #1926). */
+        val wayOn: WayOn = WayOn.None,
     ) : Screen
 
     /**

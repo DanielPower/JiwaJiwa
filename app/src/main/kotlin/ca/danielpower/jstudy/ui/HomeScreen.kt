@@ -1569,7 +1569,7 @@ internal fun doneKeepLine(pace: Pace): String? =
  * The reviews past today's limit once today's share is done ([Pace.pastLimitLabel], #1896), as Home's quiet "or" line:
  * "keep reviewing · 24 past today's limit · About 3 minutes", the Review tab's and finish page's offer. Null with none.
  */
-internal fun orPastLimitLine(pace: Pace): String? = pace.pastLimitLabel?.replaceFirstChar { it.lowercase() }
+internal fun orPastLimitLine(pace: Pace): String? = pace.wayOn().pastLimit?.replaceFirstChar { it.lowercase() }
 
 /**
  * The chapter Good for today offers to read now: tomorrow's, as the finish page's Next is a quiet link under its easy
