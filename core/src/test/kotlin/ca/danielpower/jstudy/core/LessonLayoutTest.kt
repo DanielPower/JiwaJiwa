@@ -99,6 +99,60 @@ class LessonLayoutTest {
         assertTrue(problems.isEmpty(), "${problems.size} breaks:\n" + problems.take(40).joinToString("\n"))
     }
 
+    /** A paragraph of English with Japanese in it, as one of the app's notes flows it: its children, and how it's set. */
+    private class Note(val where: String, val width: (Float) -> Float, val children: (Float, Boolean) -> List<FlowWord>)
+
+    @Test
+    fun `no line of a note or a lesson's summary starts with closing punctuation or a small kana`() {
+        val tools = BundledStories.tools()
+        val notes = ArrayList<Note>()
+        // English (bodyLarge 16 sp, bodyMedium 14) a word at a time, as wide as the stories' estimate makes it.
+        fun english(text: String, em: Float) = FlowWord(text, ChapterTime.textWidth(text, em))
+        // A lesson's summary, notes and "What ～ means" (ui/LessonPage.kt Rich): its English a word at a time, its runs
+        // read as words a size up, at most 1.3 times (#1100), on a page with 24 dp sides.
+        for (topic in tools.catalog.grammar) {
+            val runs = tools.runs[Lessons.runsId(topic)].orEmpty()
+            val blocks = Lessons.blocks(topic).mapNotNull { (it as? LessonBlock.Summary)?.pieces ?: (it as? LessonBlock.Note)?.pieces }.map { it to 16f } +
+                listOfNotNull(Lessons.tildeNote(topic)?.let { it to 14f })
+            for ((n, block) in blocks.withIndex()) notes += Note("${topic.id} block $n", { phone -> phone - 48f }) { scale, ruby ->
+                val (pieces, size) = block
+                pieces.flatMap { piece ->
+                    val run = (piece as? LessonPiece.Japanese)?.let { runs.getOrNull(it.run) }.orEmpty()
+                    if (run.isNotEmpty()) ChapterTime.flows(listOf(run), dp(capped(size + 2f, scale), scale), ruby).single()
+                    else NoteFlow.lesson(piece, null).map { english(it, dp(size, scale)) }
+                }
+            }
+        }
+        // A chapter's note in the reader's pane, 16 sp with 20 dp sides, and a grammar point's in the word pane, 14 sp
+        // (ui/ReaderPane.kt NoteLine): a run of Japanese is one child with the bracket before it and the marks after it.
+        fun pane(where: String, pieces: List<LessonPiece>, runs: List<List<ReadingWord>>, size: Float) =
+            Note(where, { phone -> phone - 40f }) { scale, ruby ->
+                val em = dp(size, scale)
+                fun run(k: Int) = (pieces[k] as? LessonPiece.Japanese)?.let { runs.getOrNull(it.run) }.orEmpty()
+                NoteFlow.note(pieces) { run(it).isNotEmpty() }.map { child ->
+                    val k = child.japanese ?: return@map english(child.text, em)
+                    val japanese = ChapterTime.flows(listOf(run(k)), em, ruby).single().sumOf { it.width.toDouble() }.toFloat()
+                    FlowWord(child.shown, ChapterTime.textWidth(child.lead + child.tail, em) + japanese)
+                }
+            }
+        for ((_, chapter) in tools.catalog.chapters) {
+            val runs = tools.runs[Lessons.notesId(chapter.story)].orEmpty()
+            for ((n, pieces) in Lessons.notes(chapter.story).withIndex()) notes += pane("${chapter.story.id} note $n", pieces, runs, 16f)
+        }
+        for (point in grammarPoints()) notes += pane("point ${point.id}", Lessons.pointNote(point), tools.pointRuns[Lessons.pointId(point)].orEmpty(), 14f)
+
+        val problems = phones.flatMap { phone -> scales.flatMap { scale -> listOf(true, false).flatMap { ruby ->
+            notes.mapNotNull { note ->
+                val words = note.children(scale, ruby)
+                val lines = HorizontalText.lines(words, note.width(phone))
+                val bad = lines.drop(1).firstOrNull { !it.isEmpty() && !Kinsoku.mayBreak("", words[it.first].text) } ?: return@mapNotNull null
+                "${note.where} at $scale on $phone: a line starts with ${words[bad.first].text.trim()}: " +
+                    lines.joinToString(" / ") { r -> r.joinToString("") { words[it].text } }
+            }
+        } } }
+        assertTrue(problems.isEmpty(), "${problems.size} breaks:\n" + problems.take(40).joinToString("\n"))
+    }
+
     /**
      * The first wrapped line of [line] that starts with closing punctuation, or runs past the box, set [width] wide at
      * [em] as the lesson sets it: a word too wide for a line shrunk to fit one, then broken as the reader breaks speech.

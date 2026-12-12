@@ -1029,7 +1029,12 @@ shows the page with that word too, and never the stamp unless you were on it
   and horizontal or vertical (tategaki) text. They live only there, not in
   Settings, and fit the pane without scrolling.
   Both layouts follow Japanese line-break rules (`core/Kinsoku.kt`,
-  `VerticalText.kt`, `HorizontalText.kt`).
+  `VerticalText.kt`, `HorizontalText.kt`), and so do a chapter's notes, a
+  grammar point's note and a lesson's summary and notes: no wrapped line
+  starts with 。、！？」 or a small kana, the word before going down with it
+  (core `NoteFlow`, #1838). A mark a note is about ("。 ends a sentence") is
+  drawn in its own square on a faint tile, as on manuscript paper, not as
+  bare punctuation.
 - The app's own text is English. (Labels that turned Japanese as you
   mastered their words were removed on 2026-10-18.)
 - Visual design is "Washi" (paper, ink, vermilion seal) with light, dark and
