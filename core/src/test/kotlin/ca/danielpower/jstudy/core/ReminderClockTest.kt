@@ -50,6 +50,15 @@ class ReminderClockTest {
     }
 
     @Test
+    fun `the new day's hour reads as the other times do, 4 AM on a 12-hour phone and 04 00 on a 24-hour one`() {
+        assertEquals("4:00 AM", ReminderClock.label(4 * 60, h24 = false))
+        assertEquals("04:00", ReminderClock.label(4 * 60, h24 = true))
+        assertEquals("12:00 AM", ReminderClock.label(0, h24 = false))
+        assertEquals("11:00 PM", ReminderClock.label(23 * 60, h24 = false))
+        assertEquals("23:00", ReminderClock.label(23 * 60, h24 = true))
+    }
+
+    @Test
     fun `the common times are in order and all within the day`() {
         assertEquals(ReminderClock.PRESETS.sorted(), ReminderClock.PRESETS)
         assertTrue(ReminderClock.PRESETS.all { it in 0 until ReminderClock.DAY && it % ReminderClock.MINUTE_STEP == 0 })
