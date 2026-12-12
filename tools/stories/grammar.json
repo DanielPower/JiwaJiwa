@@ -508,8 +508,7 @@
     "summary": "～える / ～られる on a verb says you can: 歌える, can sing; 出られる, can take part.",
     "parts": [
       ["「ベースを弾いて、歌も歌える！最高！」", "You play bass and you can sing! Amazing!"],
-      "る verbs take ～られる: 出る, 出られる, often just 出れる in speech. Other verbs change their last sound to the え row and add る.",
-      "The new verb changes like a る verb: 行けない (can't go), 歌えた (could sing)."
+      "Verbs like 出る and 食べる (most that end -eru or -iru) take ～られる: 出られる, often just 出れる in speech. Other verbs change their last sound to an e sound and add る: 行く, 行ける."
     ],
     "forms": {
       "head": ["Verb", "Can"],
@@ -519,8 +518,7 @@
       ]
     },
     "more": [
-      "る verbs take ～られる: 出る, 出られる, often just 出れる in speech. Other verbs change their last sound to the え row and add る: 行く, 行ける; 歌う, 歌える.",
-      "More forms: 行く → 行ける (go); 来る → 来られる (come); する → できる (do).",
+      "The new verb changes like 食べる: 行けない (can't go), 歌えた (could sing).",
       ["歌えるよ！", "Sure you can!"],
       "来る becomes 来られる (in speech, often 来れる), and する becomes できる, which you know already.",
       ["明日は行けない。", "I can't go tomorrow."],
@@ -610,10 +608,9 @@
     "more": [
       ["ユキ、リン、怒ってるみたい…", "Yuki, Rin seems angry…"],
       ["リンさん、ちょっと怖そう。", "Rin looks a bit scary."],
-      "～そう goes on an adjective with its い dropped (怖い, 怖そう; 楽しい, 楽しそう), or on a verb's stem, for what looks about to happen: いい曲になりそう, it looks like it'll be a good song.",
+      "～そう goes on an adjective with its い dropped (怖い, 怖そう; 楽しい, 楽しそう), or on a verb's stem, for what looks about to happen: いい曲になりそう, it looks like it'll be a good song; 負けそう, about to lose.",
       "いい becomes よさそう: it looks good.",
-      "Before a noun it's みたいな: 雨みたいな曲, a song like rain. In writing and formal talk it's ～ようだ.",
-      "On a verb, ～そう often means \"about to\": 負けそう, about to lose; 終わりそう, about to end."
+      "Before a noun it's みたいな: 雨みたいな曲, a song like rain. In writing and formal talk it's ～ようだ."
     ]
   },
   {
@@ -631,7 +628,6 @@
       ]
     },
     "more": [
-      "～てしまう shrinks to ～ちゃう: 忘れちゃう.",
       ["歌、忘れちゃった。", "I forgot the song."],
       "It's often a small \"oops\": it happened, and it can't be undone. It can also just say something's done completely, or can't be helped.",
       ["私、緊張しちゃう。", "I can't help getting nervous."],
@@ -947,7 +943,7 @@
       ["今日は、三時間くらい練習した。", "We practiced for about three hours today."],
       "～くらい and ～ぐらい are the same; say whichever comes easier. It goes after an amount: a number of hours, days, times or people.",
       ["三日ぐらい、雨だった。", "It rained for about three days."],
-      "～ごろ goes after a point in time instead, a clock time or a date. For an amount, it's ～くらい.",
+      "～ごろ goes after a point in time: a clock time, a date or a season.",
       ["来年の春ごろ、また来る。", "I'll come again around next spring."]
     ],
     "more": [
