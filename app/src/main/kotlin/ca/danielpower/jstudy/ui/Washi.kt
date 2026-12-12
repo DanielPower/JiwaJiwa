@@ -261,12 +261,15 @@ enum class Tab(val label: String, val icon: ImageVector) {
 /**
  * What waits behind a tab (#927): the word [cards] due as its number, and whether a kana check is due now ([kana],
  * #1859), a dot while there are no cards. The two are never added: a kana check and a card aren't the same size.
+ * [waits] while the cards wait for the day's first chapter, as Home leads with it
+ * ([ca.danielpower.jstudy.data.Repository.readsBeforeReviews]): the count is drawn quiet, not in the seal's red, so it
+ * doesn't pull against Home's card (#1944).
  */
-data class TabBadge(val cards: Int, val kana: Boolean = false) {
+data class TabBadge(val cards: Int, val kana: Boolean = false, val waits: Boolean = false) {
     /** What a screen reader says after the tab's name, or null with nothing waiting. */
     val said: String?
         get() = listOfNotNull(
-            cards.takeIf { it > 0 }?.let { if (it == 1) "1 card due" else "$it cards due" },
+            cards.takeIf { it > 0 }?.let { (if (it == 1) "1 card due" else "$it cards due") + if (waits) " after today's reading" else "" },
             "kana to check".takeIf { kana },
         ).joinToString(", ").ifEmpty { null }
 }
@@ -312,7 +315,7 @@ fun WashiNavBar(current: Tab, badges: Map<Tab, TabBadge> = emptyMap(), onSelect:
                             Icon(tab.icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
                             val badge = badges[tab]
                             if (badge != null && badge.cards > 0) {
-                                NavBadge(badge.cards, Modifier.align(Alignment.TopEnd))
+                                NavBadge(badge.cards, badge.waits, Modifier.align(Alignment.TopEnd))
                             } else if (badge?.kana == true) {
                                 NavDot(Modifier.align(Alignment.TopEnd))
                             }
@@ -336,9 +339,12 @@ fun WashiNavBar(current: Tab, badges: Map<Tab, TabBadge> = emptyMap(), onSelect:
     }
 }
 
-/** How many are waiting, over a tab's icon. It grows with your text size only so far, to leave the icon showing. */
+/**
+ * How many are waiting, over a tab's icon. It grows with your text size only so far, to leave the icon showing. [quiet]
+ * while they wait for reading ([TabBadge.waits]): ink on a pale tile, outlined, in place of the seal's red.
+ */
 @Composable
-private fun NavBadge(count: Int, modifier: Modifier) {
+private fun NavBadge(count: Int, quiet: Boolean, modifier: Modifier) {
     val (size, line) = with(LocalDensity.current) {
         (if (9.sp.toDp() > 12.dp) 12.dp.toSp() else 9.sp) to (if (11.sp.toDp() > 14.dp) 14.dp.toSp() else 11.sp)
     }
@@ -347,14 +353,22 @@ private fun NavBadge(count: Int, modifier: Modifier) {
         fontSize = size,
         lineHeight = line,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onPrimary,
+        color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onPrimary,
         maxLines = 1,
         softWrap = false,
         modifier = modifier
             .clearAndSetSemantics {}
             .wrapContentSize(Alignment.TopEnd, unbounded = true)
             .offset(x = 10.dp, y = (-4).dp)
-            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp))
+            .then(
+                if (quiet) {
+                    Modifier
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(6.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
+                } else {
+                    Modifier.background(MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp))
+                },
+            )
             .padding(horizontal = 4.dp),
     )
 }

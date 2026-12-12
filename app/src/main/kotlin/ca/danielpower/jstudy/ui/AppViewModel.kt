@@ -297,7 +297,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     private fun refreshBadge(at: Long = now(), pace: Pace = repo.pace(at)) {
         // Past the day's time the cards keep for tomorrow, as Home and the Review tab say, so the badge doesn't count them (#1761).
         // Kana light it only with a check due now: new kana and a check later today aren't there to review (#1859).
-        _due.value = TabBadge(if (pace.sittingEnds) 0 else pace.sittingCards, repo.kanaCounts(at)?.checkDue == true)
+        // While Home leads with the day's first chapter, the cards wait for it, so the count is quiet, not a call (#1944).
+        _due.value = TabBadge(
+            if (pace.sittingEnds) 0 else pace.sittingCards,
+            repo.kanaCounts(at)?.checkDue == true,
+            waits = repo.readsBeforeReviews(at, pace) != null,
+        )
         _showLevels.value = repo.readLevel() != ReadLevel.NONE
     }
 
@@ -378,7 +383,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val at = now()
         val summary = repo.summary(at)
         val pace = repo.pace(at)
-        _screen.value = Screen.ReviewTab(summary, pace, chapterOnOffer(at, summary, pace))
+        _screen.value = Screen.ReviewTab(summary, pace, chapterOnOffer(at, summary, pace), repo.readsBeforeReviews(at, pace))
     }
 
     /**

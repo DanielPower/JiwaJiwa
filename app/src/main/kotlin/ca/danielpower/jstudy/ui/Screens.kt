@@ -169,7 +169,7 @@ fun App(vm: AppViewModel, screen: Screen) {
                         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     }
                     is Screen.Home -> HomeScreen(screen.dashboard, vm)
-                    is Screen.ReviewTab -> ReviewTabScreen(screen.summary, screen.pace, screen.readOn, vm)
+                    is Screen.ReviewTab -> ReviewTabScreen(screen.summary, screen.pace, screen.readOn, screen.readsFirst, vm)
                     is Screen.Review -> ReviewScreen(
                         screen,
                         ReviewActions(vm::reveal, vm::toggleFurigana, vm::answer, vm::sayWord, vm::openWord, vm::closeReview, vm::undoLast),
@@ -233,7 +233,7 @@ fun App(vm: AppViewModel, screen: Screen) {
 
 /** Today's cards, study days, and the way into a review session. */
 @Composable
-private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?, vm: AppViewModel) {
+private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?, readsFirst: ChapterEntry?, vm: AppViewModel) {
     // What the sitting takes, the words just read coming due too: the one count Home, the finish page and Read's nudge
     // give too (#1696, #1762).
     val dueNow = summary.newCards + summary.learning + summary.reviews
@@ -310,6 +310,10 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
                     StudySession.comingDueLine(due, summary.learningAhead)?.let {
                         Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold())
                     }
+                    // Home leads with the day's first chapter, so the tab does too, and says why the cards wait (#1944).
+                    if (readsFirst != null) {
+                        Text(READS_FIRST_LINE, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold())
+                    }
                     answered?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold()) }
                 }
 
@@ -355,6 +359,15 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
             PrimaryButton(onClick = { vm.openStory(warmUp.chapter.item.story.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).testTag(REVIEW_TAB_MAIN)) {
                 Text(warmUpButton(warmUp, summary.kana, summary.warmUpRow), fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             }
+        } else if (kanaDue > 0 && readsFirst != null) {
+            // Before the day's first chapter Home's kana card stops at the kana, the chapter next (#1412): so does this,
+            // and the cards are the quieter choice (#1944).
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrimaryButton(onClick = { vm.startKana(thenCards = false) }, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).testTag(REVIEW_TAB_MAIN)) {
+                    Text(kanaButton(kanaBeforeWords = true), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
+                ReviewsFirstAnyway(due, vm::startReview)
+            }
         } else if (kanaDue > 0) {
             // Kana first, then the cards, so a beginner always has the one thing to press.
             PrimaryButton(onClick = vm::startStudy, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).testTag(REVIEW_TAB_MAIN)) {
@@ -384,6 +397,21 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
             // and choosing it carries on, so the sitting doesn't end before its first card.
             SecondaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 HeldLine(keepReviewing) { shown, _ -> Text(shown, fontSize = 16.sp) }
+            }
+        } else if (due > 0 && readsFirst != null) {
+            // Home leads with the day's first chapter (#1412), so the tab's main button reads it, the cards the quieter
+            // choice: two screens each looking like the next step had pulled a newcomer two ways (#1944).
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val finishes = summary.unfinished?.item == readsFirst
+                PrimaryButton(onClick = { vm.openStory(readsFirst.story.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).testTag(REVIEW_TAB_MAIN)) {
+                    Text(
+                        reviewTabDoneButton(readsFirst.takeIf { finishes }?.let(::shortName), readsFirst.takeIf { !finishes }?.let(::storyChapter)),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                ReviewsFirstAnyway(due, vm::startReview)
             }
         } else if (due > 0) {
             PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).testTag(REVIEW_TAB_MAIN)) {
@@ -418,6 +446,23 @@ private fun WayOnButton(way: WayOn, summary: Summary, offer: StudyAheadOffer?, o
         WayOn.None -> Unit
     }
 }
+
+/** The reviews as the quieter choice while they wait for the day's first chapter (#1944): outlined, under it. */
+@Composable
+private fun ReviewsFirstAnyway(cards: Int, onClick: () -> Unit) {
+    SecondaryButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(REVIEW_TAB_REVIEWS)) {
+        Text(reviewsAnywayLabel(cards), fontSize = 16.sp, textAlign = TextAlign.Center)
+    }
+}
+
+/** The outlined button into the cards while they wait for reading ([ReviewsFirstAnyway]): "Review 31 cards now". */
+internal fun reviewsAnywayLabel(cards: Int) = "Review ${cardCount(cards)} now"
+
+/** Under the Review tab's count while its cards wait for the day's first chapter (#1944). */
+internal const val READS_FIRST_LINE = "Reading comes first today. These are here for after."
+
+/** The Review tab's outlined button into the cards while they wait for reading, for tests (#1944). */
+internal const val REVIEW_TAB_REVIEWS = "review-tab-reviews"
 
 /** The way on the Review tab and a sitting's done screen offer once today's cards are done ([Pace.wayOn], #1926). */
 internal fun reviewTabWayOn(pace: Pace, summary: Summary): WayOn = pace.wayOn(summary.studyAhead?.cards ?: 0)

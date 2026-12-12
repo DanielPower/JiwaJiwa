@@ -295,6 +295,48 @@ class SameLeadTest {
         }
     }
 
+    @Test
+    fun `before the day's first chapter the Review tab leads with Home's chapter, and once one is read with the reviews (#1944)`() {
+        start()
+        // Yesterday's words are due this morning, and nothing is read today: Home leads with reading (#1412).
+        read("alpha/one", System.currentTimeMillis() - day)
+        val due = fixture.repo.pace(System.currentTimeMillis()).sittingCards
+        assertTrue("no reviews due this morning", due > 0)
+        vm.openReviewTab()
+        await<Screen.ReviewTab>()
+        // The badge still counts them, but quietly: they wait for the chapter.
+        assertEquals(TabBadge(due, waits = true), vm.due.value)
+        assertEquals("$due cards due after today's reading", vm.due.value.said)
+        val main = texts(REVIEW_TAB_MAIN)
+        assertEquals(listOf("Read Alpha: Two"), main)
+        compose.onNodeWithText(READS_FIRST_LINE).assertExists()
+        assertEquals(listOf(reviewsAnywayLabel(due)), texts(REVIEW_TAB_REVIEWS))
+        compose.onNodeWithText("Start studying").assertDoesNotExist()
+        // It's the chapter Home's card opens.
+        vm.goHome()
+        await<Screen.Home>()
+        assertEquals(main.single(), homeLead())
+        // The reviews stay one tap away on the tab.
+        vm.openReviewTab()
+        await<Screen.ReviewTab>()
+        compose.onNodeWithTag(REVIEW_TAB_REVIEWS).performClick()
+        await<Screen.Review>()
+
+        // Once a chapter is read today, Home leads with the reviews (#1714), and so do the tab and its badge.
+        vm.goHome()
+        await<Screen.Home>()
+        read("alpha/two")
+        vm.openReviewTab()
+        await<Screen.ReviewTab>()
+        assertEquals(listOf("Start studying"), texts(REVIEW_TAB_MAIN))
+        compose.onNodeWithTag(REVIEW_TAB_REVIEWS).assertDoesNotExist()
+        compose.onNodeWithText(READS_FIRST_LINE).assertDoesNotExist()
+        assertTrue("the badge still waits: ${vm.due.value}", vm.due.value.cards > 0 && !vm.due.value.waits)
+        vm.goHome()
+        await<Screen.Home>()
+        assertEquals(REVIEWS, homeLead())
+    }
+
     // ------------------------------------------------------------------ the two screens
 
     @Test
