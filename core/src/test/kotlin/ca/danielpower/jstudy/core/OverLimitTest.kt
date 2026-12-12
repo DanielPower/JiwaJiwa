@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 
 /**
  * Reviews past the day's review limit (#1826): the welcome back and the sitting's end count the cards a sitting takes,
- * which stops at the limit, and say how many more wait past it, as the reviews card's "45 more after that" does.
+ * which stops at the limit, and say how many more wait past it, as Home's reviews card does, in one phrase (#1889).
  */
 class OverLimitTest {
     // JWJ Returning Student's day 47: 207 cards in today's share (200 reviews, 6 new, 1 learning), 45 reviews past it.
@@ -16,8 +16,8 @@ class OverLimitTest {
 
     @Test
     fun `the welcome back names the reviews past today's limit`() {
-        assertEquals("About 207 reviews come after, and 45 more in the next few days.", Suggest.welcomeBackLine(morning))
-        assertEquals("1 review comes after, and 45 more in the next few days.", Suggest.welcomeBackLine(morning.copy(reviewsDue = 1)))
+        assertEquals("About 207 reviews come after, and 45 more past today's limit.", Suggest.welcomeBackLine(morning))
+        assertEquals("1 review comes after, and 45 more past today's limit.", Suggest.welcomeBackLine(morning.copy(reviewsDue = 1)))
     }
 
     @Test

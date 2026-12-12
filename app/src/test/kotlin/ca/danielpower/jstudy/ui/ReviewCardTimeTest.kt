@@ -32,7 +32,7 @@ class ReviewCardTimeTest {
     fun `no line starts with a dot, as each one stays with what's before it`() {
         // The card holds its line's dots (#1699): the only places it can break are plain spaces, and none comes before one.
         val line = heldLine(reviewCardLine(backlog, paceFor(backlog, due, later = 512), SittingPace.DEFAULT, due))
-        assertEquals("52 today\u00A0· 512 more after that\u00A0· About\u00A013\u00A0minutes", line)
+        assertEquals("52 today\u00A0· 512 more past today's limit\u00A0· About\u00A013\u00A0minutes", line)
     }
 
     @Test
@@ -51,7 +51,7 @@ class ReviewCardTimeTest {
 
     @Test
     fun `reviews past today's limit aren't in the time`() {
-        assertEquals("52 today · 512 more after that · About 13 minutes", line(backlog, due, later = 512))
+        assertEquals("52 today · 512 more past today's limit · About 13 minutes", line(backlog, due, later = 512))
     }
 
     @Test
@@ -67,7 +67,7 @@ class ReviewCardTimeTest {
         val next = NextUp.Review<Unit>(16, backlog = true, orRead = null)
         assertEquals("16 due today · About 7 minutes", line(next, CardsDue(fresh = 16)))
         assertEquals("22 cards today · About 10 minutes", line(next, CardsDue(fresh = 16, ahead = CardsDue(fresh = 6))))
-        assertEquals("22 cards today · 512 more after that · About 10 minutes", line(next, CardsDue(fresh = 16, ahead = CardsDue(fresh = 6)), later = 512))
+        assertEquals("22 cards today · 512 more past today's limit · About 10 minutes", line(next, CardsDue(fresh = 16, ahead = CardsDue(fresh = 6)), later = 512))
     }
 
     @Test

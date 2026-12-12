@@ -922,7 +922,8 @@ Other features (all shipped):
   chapter read and nothing due, "Read again" suggests the read chapter
   with the most words reading would review, else the one read longest ago
   (2026-10-19). The reviews card's line says today's reviews and how many
-  wait past the review limit ("200 today · 512 more after that"). Either
+  wait past the review limit ("200 today · 512 more past today's limit",
+  the one name every line gives them, core `overLimitCount`, #1889). Either
   reviews card ends its line with about how long today's take ("52 due
   today · About 12 minutes", #1547): the kana card's estimate (core
   `SittingPace`), every answer a card takes counted. Under a chapter that
@@ -1366,12 +1367,17 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   20-minute learner no reading that day. A pile
   every morning had taken a tester's whole 20 minutes before any reading,
   days on end. Learning cards due later today are today's (#1717): Good for
-  today says "29 cards come back in the next few minutes" (or "later
-  today"), and the Review tab and a sitting's done screen say "Done for now"
-  with the same line; only cards the day's time carries over "keep for
-  tomorrow" (`Pace.leftLine`, `StudySession.comingBackLine`): past it the
-  Review tab says "Done for today" and "6 cards you're learning keep for
-  tomorrow.", as Home does (#1720). "I know this",
+  today says "29 cards you're learning come back in the next few minutes"
+  (or "later today"), and the Review tab and a sitting's done screen say
+  "Done for now" with the same line; only cards the day's time carries over
+  "keep for tomorrow": past it the Review tab says "Done for today" and "6
+  cards keep for tomorrow.", as Home does (#1720). One count of what's left
+  (`Pace.reviewsLeft`, every card due and every learning card to come) and
+  one line for it (`Pace.leftLine`, #1887), the reviews past today's limit
+  after it ("85 cards keep for tomorrow, and 24 more past today's limit",
+  or alone "24 reviews past today's limit keep for tomorrow", `keptLine`),
+  on Home's Good for today, a kana check to come or not (#1888), the
+  Review tab and a sitting's done screen. "I know this",
   Renshuu imports and reading-level pre-fill (Daniel,
   2026-10-18) date a word started that day but don't count against the
   limit: the card's `start_source` (`StartSource`) says how it began, and

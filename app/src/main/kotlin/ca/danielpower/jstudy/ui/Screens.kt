@@ -176,7 +176,7 @@ fun App(vm: AppViewModel, screen: Screen) {
                     is Screen.Waiting -> WaitingScreen(screen, vm)
                     is Screen.Done -> DoneScreen(
                         screen.summary, screen.moreProduction, screen.firstKnown, vm::studyMore, vm::goHome, screen.carriedOver,
-                        readOn = screen.readOn, onRead = { screen.readOn?.let { vm.openStory(it.story.id) } },
+                        readOn = screen.readOn, onRead = { screen.readOn?.let { vm.openStory(it.story.id) } }, left = screen.left,
                     )
                     is Screen.DayEnd -> DayEndScreen(screen, vm::keepReviewing, vm::goHome, if (screen.canUndo) vm::undoLast else null)
                     is Screen.Settings -> SettingsScreen(
@@ -1255,13 +1255,11 @@ internal fun reviewDoneTitle(summary: Summary, carriedOver: Boolean = false, rea
 }
 
 /**
- * The Review tab's line under its done title: past the day's time ([Pace.sittingEnds]), every card left keeping for
- * tomorrow, "28 cards keep for tomorrow.", counted as Home's Good for today and the sitting's end count them
- * ([Pace.leftLine], #1761); short of it, the learning cards that come back later today (#1717).
+ * The Review tab's line under its done title: what's left, as Home's Good for today and a sitting's done screen say it
+ * ([Pace.leftLine], #1887): past the day's time every card left keeping for tomorrow, "28 cards keep for tomorrow." (#1761);
+ * short of it, the learning cards that come back later today (#1717); and any reviews past today's limit (#1889).
  */
-internal fun reviewTabLeftLine(summary: Summary, pace: Pace): String? =
-    if (pace.sittingEnds && pace.sittingCards > 0) pace.leftLine?.let { "$it." }
-    else StudySession.comingBackLine(summary.learningAhead, pace.sittingEnds)
+internal fun reviewTabLeftLine(pace: Pace): String? = pace.leftLine?.let { "$it." }
 
 /**
  * The lines under the Review tab's done title: learning cards due later today, which come back here then (#1717), or
@@ -1270,7 +1268,7 @@ internal fun reviewTabLeftLine(summary: Summary, pace: Pace): String? =
  * as Home says too. The next kana check is the Kana section's, with its time (#1856), unless that section is giving a count (kana due now).
  */
 internal fun reviewTabDoneLines(summary: Summary, pace: Pace, answered: String?, waiting: Candidate<ChapterEntry>?): List<String> = listOfNotNull(
-    reviewTabLeftLine(summary, pace),
+    reviewTabLeftLine(pace),
     answered,
     waiting?.let { "Finish ${shortName(it.item)} to add its " + if (it.newWords == 1) "new word" else "${it.newWords} new words" },
     // The Kana row gives the checks due now, so the later check's time is only here (past the day's time).
@@ -1322,6 +1320,8 @@ internal fun DoneScreen(
     carriedOver: Boolean = false,
     readOn: ChapterEntry? = null,
     onRead: () -> Unit = {},
+    /** What's left ([Pace.leftLine]), closed with a full stop. */
+    left: String? = null,
 ) {
     Column(
         // Scrolls where large text doesn't fit.
@@ -1350,8 +1350,8 @@ internal fun DoneScreen(
             )
         }
         kanaCheckLine(summary.kana)?.let { Text(it, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center) }
-        // Any learning cards still to come back, a card this sitting left for later among them, in the Review tab's words (#1725).
-        StudySession.comingBackLine(summary.learningAhead, carriedOver)?.let {
+        // What's left, a card this sitting left for later among it, in the Review tab's and Home's words ([Pace.leftLine], #1725, #1887).
+        left?.let {
             Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         if (summary.reviewedToday > 0) {

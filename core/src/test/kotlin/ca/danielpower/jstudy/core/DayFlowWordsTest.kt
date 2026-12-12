@@ -40,7 +40,5 @@ class DayFlowWordsTest {
         assertEquals("34 cards keep for tomorrow", pace.leftLine)
         assertEquals("1 card keeps for tomorrow, and 3 more past today's limit", pace.copy(reviewsDue = 1, reviewsOverLimit = 3).leftLine)
         assertEquals("1 review past today's limit keeps for tomorrow", pace.copy(reviewsDue = 0, reviewsOverLimit = 1).leftLine)
-        assertEquals("1 card you're learning keeps for tomorrow.", StudySession.comingBackLine(StudySession.ComingDue(1, 0), carriedOver = true))
-        assertEquals("3 cards you're learning keep for tomorrow.", StudySession.comingBackLine(StudySession.ComingDue(1, 2), carriedOver = true))
     }
 }

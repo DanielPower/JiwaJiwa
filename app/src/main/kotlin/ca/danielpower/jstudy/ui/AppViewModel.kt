@@ -480,6 +480,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 Screen.Done(
                     summary, repo.studyMoreAddsProduction(now()), s.leftForLater, repo.takeFirstKnownLine(now()), pace.sittingEnds,
                     readOn = chapterOnOffer(now(), summary, pace),
+                    left = reviewTabLeftLine(pace),
                 )
             }
             return

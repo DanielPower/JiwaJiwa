@@ -598,7 +598,7 @@ class HomeTest {
         assertEquals("About 207 reviews come after, spread over the next few days.", Suggest.welcomeBackLine(long))
         assertEquals("About 60 reviews come after, spread over the next few days.", Suggest.welcomeBackLine(fits.copy(minutesToday = 6.0)))
         // More waiting past today's review limit are named apart (#1826, OverLimitTest).
-        assertEquals("About 60 reviews come after, and 12 more in the next few days.", Suggest.welcomeBackLine(fits.copy(reviewsOverLimit = 12)))
+        assertEquals("About 60 reviews come after, and 12 more past today's limit.", Suggest.welcomeBackLine(fits.copy(reviewsOverLimit = 12)))
         // With the day's guide off nothing keeps for another day.
         assertEquals("About 207 reviews come after, later today.", Suggest.welcomeBackLine(long.copy(dayMinutes = 0)))
     }

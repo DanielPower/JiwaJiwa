@@ -123,6 +123,7 @@ import ca.danielpower.jstudy.core.WordDay
 import ca.danielpower.jstudy.core.CardsDue
 import ca.danielpower.jstudy.core.reviewCards
 import ca.danielpower.jstudy.core.aboutMinutes
+import ca.danielpower.jstudy.core.overLimitCount
 import ca.danielpower.jstudy.core.newWordCount
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.data.Dashboard
@@ -328,7 +329,7 @@ internal fun reviewCardLine(next: NextUp.Review<*>, pace: Pace, sittingPace: Sit
         pace.keepReviewingLabel != null -> FULL_DAY_STUDY
         !next.backlog -> reviewsLine(pace, next.nextWouldPass, next.reason)
         // The cards the sitting takes, the words just read coming due too, as the "or review" line counts them (#1681, #1706).
-        later > 0 -> "${pace.reviewsLabel.removeSuffix(" due")} today · $later more after that"
+        later > 0 -> "${pace.reviewsLabel.removeSuffix(" due")} today · ${overLimitCount(later)}"
         else -> "${pace.reviewsLabel} today"
     }
     return "$why · ${reviewTime(next.due, sittingPace, due)}"
@@ -1515,8 +1516,9 @@ internal fun doneSub(done: NextUp.Done<ChapterEntry>, pace: Pace, kanaCheck: Str
     // The day's time stopping it has its own line (#1611), which a check still to come goes under, not over (#1698).
     if (stop == StopReason.REVIEWS) {
         if (check == null) return doneLine(pace, stop)
-        // With cards left, what keeps for tomorrow, or comes back today, stays beside the reason (#1412, #1717).
-        val why = if (pace.reviewsLeft == 0) "$FULL_DAY_STUDY." else doneLine(pace, stop)
+        // What keeps for tomorrow, or comes back today, stays beside the reason, the reviews past today's limit too
+        // (#1412, #1717, #1888): it's [doneLine] whenever there's something to say of what's left.
+        val why = if (pace.leftLine == null) "$FULL_DAY_STUDY." else doneLine(pace, stop)
         return "$why\n$check"
     }
     // With none started today, only a chapter bigger than the whole limit stops the day, and "0 new words" isn't why: the
