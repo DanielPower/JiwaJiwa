@@ -175,8 +175,9 @@ private fun ColumnScope.KanaPage(state: Screen.Setup, vm: AppViewModel) {
         "Japanese is written with two sets of sound letters, hiragana and katakana, plus kanji: characters " +
             "borrowed from Chinese, each with a meaning and often more than one reading. Stories use all three " +
             "from the start, with each kanji's reading written above it until you know the word.",
-        // Under the question it meets the fold, which would cut it mid-line.
-        Modifier.wholeAtFold(),
+        // Under the question on a short phone it meets the fold, which would cut it mid-line. At large text
+        // it's taller than the room left, and held whole it left a blank screen over "More below", so it's cut.
+        if (largeText()) Modifier else Modifier.wholeAtFold(),
     )
     Example("あい", "Hiragana", "Endings, small words, most of a sentence.")
     Example("アイ", "Katakana", "Names and words from other languages.")
