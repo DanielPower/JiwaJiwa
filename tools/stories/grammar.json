@@ -2227,7 +2227,7 @@
   {
     "id": "uchi-ni",
     "title": "～うちに",
-    "title_en": "While (still)",
+    "title_en": "While still …, before it changes",
     "points": [
       "uchi-ni"
     ],
@@ -2438,7 +2438,7 @@
   {
     "id": "nitotte",
     "title": "～にとって",
-    "title_en": "to (someone), from someone's point of view",
+    "title_en": "For someone, to someone",
     "points": [
       "nitotte"
     ],

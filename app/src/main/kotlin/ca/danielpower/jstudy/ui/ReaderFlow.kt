@@ -22,6 +22,7 @@ import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.Voices
 import ca.danielpower.jstudy.core.nextHeld
 import ca.danielpower.jstudy.core.progressStories
+import ca.danielpower.jstudy.core.topicLabel
 import ca.danielpower.jstudy.data.finished
 import ca.danielpower.jstudy.data.ReaderPlace
 import ca.danielpower.jstudy.data.ReaderStyle
@@ -190,11 +191,11 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
 
     /**
      * Where the button at the end of [lesson]'s page before [story] goes, and what it says: on to the next lesson
-     * the chapter takes first ("Next: the だ / です lesson"), else into the chapter.
+     * the chapter takes first ("Next: the だ / です (is) lesson"), else into the chapter.
      */
     private fun afterLesson(story: SavedStory, lesson: GrammarTopic?): NextStep {
         val next = repo.lessonsBefore(story).firstOrNull { it.id != lesson?.id }
-        return NextStep(story.id, next?.let { "Next: the ${it.title} lesson" } ?: readLabel(story))
+        return NextStep(story.id, next?.let { "Next: the ${topicLabel(it)} lesson" } ?: readLabel(story))
     }
 
     /** The button at the end of a grammar page before [story]. */

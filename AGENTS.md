@@ -1509,8 +1509,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   its gap says (`ChapterEntry.keptOpen`): one you left part way, or whose
   lesson you've read; its lesson is `StepGap.keptOpenLesson`. Locked by
   grammar, its row says what it waits on, never the topic it brings in
-  itself (`StepGap.locking`, `StepGap.waits`): "Waits on the ～た lesson",
-  "Needs the ～たら or ～なきゃ lesson first" (meeting either opens it),
+  itself (`StepGap.locking`, `StepGap.waits`): "Waits on the ～た (past)
+  lesson", "Needs the ～たら (if, when) or ～なきゃ (have to, don't have to)
+  lesson first" (meeting either opens it),
   "Needs 2 of 3 lessons first", and for a gated topic "Opens at 400 common
   words · 312 so far". It needs its lessons and few enough new words both,
   so one locked by both says both, in one place (#1130): the row "Needs 2
@@ -1518,7 +1519,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   of 3 lessons and 12 more of its words", the sheet "It opens once you've
   met two of them in other chapters and learned 12 more of its words. The
   last one's lesson comes with it.", its words line then only "Any of its
-  new words below will do." A topic's English in a label loses brackets of
+  new words below will do." Every one of these names a lesson as Home's
+  card does, its pattern with its English (`topicLabel`, #1829): "the から
+  (because, so) lesson", never "the から lesson", which reads as the earlier
+  から / まで. A topic's English in a label loses brackets of
   its own: "～までに (by a time)", "～っけ (…again? trying to remember)"
   (`unbracketed`). A gated chapter's sheet says only words from the 521 move
   the count, and lists up to three open chapters with the most of them not
@@ -1528,8 +1532,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   count, shows only the rows that open a chapter now (three at most, in path order) and
   folds the other lessons and the word list (#573). Tapping it shows the sheet: what it uses, then a
   row a topic to the nearest open chapter that brings it in on its own
-  ("～たら · The Band 5 · If we win ›", lesson first), or "～なきゃ · comes
-  later in The Band"; a gated topic first, with the count and no row;
+  ("～たら (if, when) · The Band 5 · If we win ›", lesson first), or
+  "～なきゃ (have to, don't have to) · comes later in The Band"; a gated topic first, with the count and no row;
   then the words and the open chapters with the most of them
   (only while the words are listed, #576). Each word's chip is a button
   that opens the word's page, with Back returning to the sheet; TalkBack
