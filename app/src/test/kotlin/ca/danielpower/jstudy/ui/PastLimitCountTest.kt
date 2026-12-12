@@ -4,6 +4,7 @@ import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.data.RepositoryFixture
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -75,5 +76,50 @@ class PastLimitCountTest {
         // 本 alone is due, inside the limit, and nothing was answered.
         assertEquals(1 to 0, after.reviewsDue to after.reviewsOverLimit)
         assertEquals(0, repo.summary(now).reviewedToday)
+    }
+
+    /** Alpha 1's three words and three others, all due on the study day of [at]: one inside a limit of one, five past it. */
+    private fun sixDue(at: Long) {
+        repo.saveSettings(repo.settings().copy(reviewCap = 1))
+        val clock = repo.clock()
+        store.transaction { db ->
+            for (word in listOf(101L, 102L, 103L, 104L, 105L, 106L)) {
+                val card = store.cards("word_id = ? AND direction = ?", arrayOf(word.toString(), Direction.RECOGNITION.value.toString()), "id").singleOrNull()
+                    ?: store.insertNewCard(db, word, Direction.RECOGNITION, 0).let { store.cards("id = ?", arrayOf(it.toString()), "id").single() }
+                store.updateCard(db, card.copy(state = CardState.REVIEW, step = null, stability = 5.0, difficulty = 5.0, dueAt = clock.startOf(clock.dayOf(at)), lastReviewAt = at - 5 * day, readingHeld = false))
+            }
+        }
+    }
+
+    @Test
+    fun `reading's credits bring the line, once a day, and it comes back the next day (#1951)`() {
+        sixDue(now)
+        assertNull("nothing credited yet", repo.pace(now).readCreditLine)
+        repo.finishChapter(fixture.saved("alpha/one"), now, emptySet(), emptySet())
+        // The chapter's three left the count: 3 due, one inside the limit, 2 past it.
+        assertEquals(2, repo.pace(now).reviewsOverLimit)
+        assertEquals(READ_CREDIT_LINE_TEXT, repo.pace(now).readCreditLine)
+        repo.readCreditNoteSeen(now)
+        assertNull("seen today", repo.pace(now).readCreditLine)
+        assertNull("still seen, later that day", repo.pace(now + 3_600_000L).readCreditLine)
+
+        // The next day nothing is lowered yet, and the day after reading does again.
+        val next = now + day
+        assertNull(repo.pace(next).readCreditLine)
+        sixDue(next)
+        repo.readWords(fixture.saved("alpha/one"), emptySet(), next)
+        assertEquals(READ_CREDIT_LINE_TEXT, repo.pace(next).readCreditLine)
+    }
+
+    @Test
+    fun `an answer, not a credit, lowering the count brings no line`() {
+        sixDue(now)
+        val session = repo.session(now)
+        repo.answer(session.next(now)!!, correct = true, now = now)
+        assertNull(repo.pace(now).readCreditLine)
+    }
+
+    private companion object {
+        const val READ_CREDIT_LINE_TEXT = "Some words you read counted as reviews, so fewer wait."
     }
 }

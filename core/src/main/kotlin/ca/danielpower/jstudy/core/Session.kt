@@ -72,7 +72,18 @@ data class Pace(
      * learning cards it asks too ([pastLimitCards]), for [pastLimitLabel].
      */
     val overLimitMinutes: Int = 1,
+    /** Reading credited due words today and so took some off the count of [reviewsOverLimit] ([READ_CREDIT_LINE], #1951). */
+    val creditsLoweredToday: Boolean = false,
+    /** The line saying so has been shown today ([readCreditLine]): it shows once a day. */
+    val creditNoteSeenToday: Boolean = false,
 ) {
+    /**
+     * The one quiet line that says why the reviews past today's limit fell with nothing reviewed (#1951, JWJ Lesson
+     * Planner): only when reading's credits ([LogKind.READ_CREDIT]) lowered the count today, only while some are still
+     * past the limit to be named, and once a day. Every screen that names that count asks this, and none decides it.
+     */
+    val readCreditLine: String? get() = READ_CREDIT_LINE.takeIf { creditsLoweredToday && !creditNoteSeenToday && reviewsOverLimit > 0 }
+
     /** The cards a review sitting takes now, as the finish page's Review button names them ([reviewCards], #1681). */
     val reviewsLabel get() = reviewCards(reviewsDue, reviewsAhead)
 
@@ -419,6 +430,9 @@ fun aboutMinutes(n: Int): String = "About $n minute${if (n == 1) "" else "s"}"
 
 /** "[what] keeps for tomorrow", or "keep" when [n] isn't 1: what's left past the day's time, said one way everywhere (#1720). */
 fun keepsForTomorrow(what: String, n: Int): String = "$what ${if (n == 1) "keeps" else "keep"} for tomorrow"
+
+/** Why the reviews past today's limit fell with none answered ([Pace.readCreditLine], #1951): "Some" as a read credit skips held and long overdue cards. */
+const val READ_CREDIT_LINE = "Some words you read counted as reviews, so fewer wait."
 
 /**
  * The reviews due past today's review limit ([Pace.reviewsOverLimit]), named one way on every screen (#1889): "24 more past

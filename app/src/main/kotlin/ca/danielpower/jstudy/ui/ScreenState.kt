@@ -179,13 +179,15 @@ sealed interface Screen {
         val left: String? = null,
         /** Keep reviewing past today's limit or Study ahead ([reviewTabWayOn], #1896, #1926). */
         val wayOn: WayOn = WayOn.None,
+        /** Why the reviews past today's limit fell ([Pace.readCreditLine], #1951). */
+        val creditLine: String? = null,
     ) : Screen
 
     /**
      * A sitting ended at the day's time (core `Pace.sittingEnds`, #1412): Good for today, with Keep reviewing the
      * quieter way on. [line] gives the reason and the [left] cards that keep for tomorrow; [firstKnown] as on [Done].
      */
-    data class DayEnd(val summary: Summary, val line: String, val left: Int, val firstKnown: String? = null, val canUndo: Boolean = false) : Screen
+    data class DayEnd(val summary: Summary, val line: String, val left: Int, val firstKnown: String? = null, val canUndo: Boolean = false, val creditLine: String? = null) : Screen
     data class Settings(
         val settings: StudySettings,
         val attribution: String,

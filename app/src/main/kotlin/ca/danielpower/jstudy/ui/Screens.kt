@@ -179,9 +179,9 @@ fun App(vm: AppViewModel, screen: Screen) {
                     is Screen.Done -> DoneScreen(
                         screen.summary, screen.moreProduction, screen.firstKnown, vm::studyMore, vm::goHome, screen.carriedOver,
                         readOn = screen.readOn, onRead = { screen.readOn?.let { vm.openStory(it.story.id) } }, left = screen.left,
-                        wayOn = screen.wayOn, onPastLimit = vm::reviewPastLimit,
+                        wayOn = screen.wayOn, onPastLimit = vm::reviewPastLimit, creditLine = screen.creditLine, onCreditSeen = vm::readCreditNoteSeen,
                     )
-                    is Screen.DayEnd -> DayEndScreen(screen, vm::keepReviewing, vm::goHome, if (screen.canUndo) vm::undoLast else null)
+                    is Screen.DayEnd -> DayEndScreen(screen, vm::keepReviewing, vm::goHome, if (screen.canUndo) vm::undoLast else null, vm::readCreditNoteSeen)
                     is Screen.Settings -> SettingsScreen(
                         screen,
                         theme,
@@ -295,6 +295,7 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
                     for (line in reviewTabDoneLines(summary, pace, answered, waiting)) {
                         Text(line, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.wholeAtFold())
                     }
+                    ReadCreditNote(pace.readCreditLine, vm::readCreditNoteSeen, Modifier.wholeAtFold())
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1455,6 +1456,9 @@ internal fun DoneScreen(
     /** Keep reviewing past today's limit or Study ahead ([Pace.wayOn], #1896, #1926). */
     wayOn: WayOn,
     onPastLimit: () -> Unit = {},
+    /** Why the reviews past today's limit fell ([Pace.readCreditLine], #1951), with what to do once it's drawn. */
+    creditLine: String? = null,
+    onCreditSeen: () -> Unit = {},
 ) {
     Column(
         // Scrolls where large text doesn't fit.
@@ -1487,6 +1491,7 @@ internal fun DoneScreen(
         left?.let {
             Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
+        ReadCreditNote(creditLine, onCreditSeen)
         if (summary.reviewedToday > 0) {
             Text(
                 doneAnswersLine(summary.reviewedToday, summary.correctToday),
@@ -1520,7 +1525,7 @@ internal fun DoneScreen(
  * is (#1495). The card's Undo stays at the top right while the answer that crossed the day's time can be taken back (#1295).
  */
 @Composable
-internal fun DayEndScreen(state: Screen.DayEnd, onKeepReviewing: () -> Unit, onHome: () -> Unit, onUndo: (() -> Unit)? = null) {
+internal fun DayEndScreen(state: Screen.DayEnd, onKeepReviewing: () -> Unit, onHome: () -> Unit, onUndo: (() -> Unit)? = null, onCreditSeen: () -> Unit = {}) {
     val large = LocalDensity.current.fontScale >= 1.3f
     Column(Modifier.fillMaxSize()) {
         if (onUndo != null) {
@@ -1554,6 +1559,7 @@ internal fun DayEndScreen(state: Screen.DayEnd, onKeepReviewing: () -> Unit, onH
                 )
             }
             Text(state.line, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            ReadCreditNote(state.creditLine, onCreditSeen)
             for (line in waitTally(state.summary)) Text(line, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         }
         Column(

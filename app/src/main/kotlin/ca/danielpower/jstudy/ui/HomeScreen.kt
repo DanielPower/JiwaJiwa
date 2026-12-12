@@ -583,6 +583,10 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
             if (c.alt != null) OrLine(c.alt, weight(DoneOr.ALT), c.onAlt)
             reread?.let { e -> OrLine(rereadLine(e, offered(d.next)), if (lead == null) OrWeight.PLAIN else OrWeight.QUIET) { vm.openStory(e.story.id) } }
         }
+        // Under whatever on the card names the reviews past today's limit, why they fell (#1951).
+        if (listOf(c.sub, c.alt, c.keep, c.timeLeft).any { it?.contains("past today's limit") == true }) {
+            ReadCreditNote(d.pace.readCreditLine, vm::readCreditNoteSeen, align = TextAlign.Start)
+        }
     }
 }
 

@@ -20,6 +20,10 @@ internal object SavedKeys {
     /** The study day Keep reviewing past today's limit was chosen on (`StudyAhead.pastLimitDay`, #1896). */
     const val PAST_LIMIT_DAY = "past_limit_day"
 
+    /** The study day reading's credits last lowered the reviews past today's limit, and the day the line saying so was shown (#1951). */
+    const val CREDIT_LOWERED_DAY = "credit_lowered_day"
+    const val CREDIT_NOTE_DAY = "credit_note_day"
+
     /** "day:room": what the day's review budget left for the level fill when the day began (`Repository.budgetRoom`). */
     const val REVIEW_BUDGET = "review_budget"
 

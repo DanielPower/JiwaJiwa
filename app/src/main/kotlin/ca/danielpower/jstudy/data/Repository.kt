@@ -457,6 +457,8 @@ class Repository internal constructor(
             reviewsOverLimit = queue.later,
             // Timed with the learning cards that sitting takes as well (#1942).
             overLimitMinutes = sitting.minutes(null, queue.later, steps),
+            creditsLoweredToday = store.getValue(SavedKeys.CREDIT_LOWERED_DAY)?.toLongOrNull() == today,
+            creditNoteSeenToday = store.getValue(SavedKeys.CREDIT_NOTE_DAY)?.toLongOrNull() == today,
         )
     }
 
@@ -1128,6 +1130,8 @@ class Repository internal constructor(
         val today = clock.dayOf(now)
         val paragraphs = paragraphs(story)
         val ids = StoryPath.words(paragraphs).mapNotNull { it.wordId }
+        val pastLimitBefore = pastLimitCount(now)
+        var credited = false
         // As the reader drew them, before this chapter moves any card or meets its readings.
         val aided = reader.aidedWords(paragraphs)
         // One commit for the chapter, not one a word: after a big fill a chapter can release hundreds.
@@ -1156,6 +1160,7 @@ class Repository internal constructor(
                 }
                 if (id in lookedUp) continue
                 if (reviewer.readCredits(card, now, tapped = false, filled = filled)) {
+                    credited = true
                     save(card, before, reviewer.readCredit(card, before, now, aided = id in aided, fuzz = random), reviewer, now)
                 } else if (reviewer.readCounts(card, now)) {
                     save(card, before, reviewer.read(card, before, now, random, filled), reviewer, now)
@@ -1166,7 +1171,14 @@ class Repository internal constructor(
                 }
             }
         }
+        // Reading's credits took some of the reviews past today's limit inside it, with nothing answered (#1951).
+        if (credited && pastLimitCount(now) < pastLimitBefore) store.setValues(mapOf(SavedKeys.CREDIT_LOWERED_DAY to today.toString()))
     }
+
+    private fun pastLimitCount(now: Long): Int = settings().let { queue(it, clock(it), now) }.later
+
+    /** The line saying reading lowered the reviews past today's limit was shown ([Pace.readCreditLine]): not again today (#1951). */
+    fun readCreditNoteSeen(now: Long) = store.setValues(mapOf(SavedKeys.CREDIT_NOTE_DAY to clock().dayOf(now).toString()))
 
     /**
      * Each word's first chapter in path order, the one that brings it in: it's new there to someone
