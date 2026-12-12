@@ -42,6 +42,7 @@ import ca.danielpower.jstudy.core.PageTime
 import ca.danielpower.jstudy.core.ReadToday
 import ca.danielpower.jstudy.core.ReadingPace
 import ca.danielpower.jstudy.core.Speech
+import ca.danielpower.jstudy.core.StopBefore
 import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.RenshuuTerm
 import ca.danielpower.jstudy.core.ReviewBudget
@@ -493,8 +494,8 @@ class Repository internal constructor(
      * Keeps that the day's soft stop came today, when [pace] says it comes before [next] ([DayStop.keep]), so it holds
      * until tomorrow, across a restart too (#1620). A read that keeps what it worked out: if a write is under way it's kept next time.
      */
-    private fun keepStop(now: Long, pace: Pace, next: Candidate<ChapterEntry>?) {
-        if (next == null || next.item.warmUp || !pace.today(next.newWords).keep) return
+    private fun keepStop(now: Long, at: StopBefore<ChapterEntry>?) {
+        if (at == null || at.chapter.item.warmUp || !at.stop.keep) return
         store.setValuesIfFree(mapOf(SavedKeys.STOP_DAY to clock().dayOf(now).toString()))
     }
 
@@ -1741,18 +1742,19 @@ class Repository internal constructor(
         // quiet link names what Home does, not a long read Home left out.
         val homeEasy = if (up is NextUp.Done) (up.easyRead ?: up.shortRead)?.item else home
         val pace = pace(now)
-        // At the day's stop, for new words or for today's reviews (#1611), Next stays the chapter you're on.
-        val stop = current?.let { pace.today(it.newWords) }
-        if (current != null && stop?.stopped == true) {
+        // At the day's stop, for new words or for today's reviews (#1611), Next stays the chapter it's checked before,
+        // as Home works it out ([Suggest.stopBefore], #1928).
+        val at = Suggest.stopBefore(pace, pace.reviewsDue, current, nothingNew)
+        if (at != null && at.stop.stopped) {
             EndNext(
-                current.item,
-                overLimit = stop.passes,
-                nothingNew = homeEasy?.takeIf { it.story.id != current.item.story.id },
-                easyRead = Suggest.easyRead(current, nothingNew)?.item,
-                stop = stop,
+                at.chapter.item,
+                overLimit = at.stop.passes,
+                nothingNew = homeEasy?.takeIf { it.story.id != at.chapter.item.story.id },
+                easyRead = Suggest.easyRead(at.chapter, nothingNew)?.item,
+                stop = at.stop,
             )
         } else {
-            EndNext(home, overLimit = false, nothingNew = null, warmUpsDone = warmUpsDone(up, storyPath(), clock().dayOf(now), pace), stop = stop)
+            EndNext(home, overLimit = false, nothingNew = null, warmUpsDone = warmUpsDone(up, storyPath(), clock().dayOf(now), pace), stop = at?.stop)
         }
     }
 
@@ -1845,7 +1847,7 @@ class Repository internal constructor(
         }
         val currentCandidate = current?.let { candidate(it, place, path) }
         val easyCandidate = nothingNew?.let { candidate(it, place, path) }
-        keepStop(now, pace, currentCandidate)
+        keepStop(now, Suggest.stopBefore(pace, pace.reviewsDue, currentCandidate, easyCandidate))
         val up = Suggest.next(
             pace,
             due = pace.reviewsDue,

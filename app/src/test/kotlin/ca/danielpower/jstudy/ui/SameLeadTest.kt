@@ -165,6 +165,36 @@ class SameLeadTest {
     }
 
     @Test
+    fun `past the day's time with only easy reads open, Home, the finish page, the Read tab and the Review tab all stop (#1928)`() {
+        start(RepositoryFixture(easy = true), dayMinutes = 1)
+        // Every chapter with new words read yesterday, so only Easy's are open; nothing due today, and two minutes of
+        // reading today take the day's one minute. Home's fallback to any open chapter makes Easy 2 the chapter you're
+        // on, so this drives stopBefore's first branch; the easy-read-only one is DayStopTest's.
+        val now = System.currentTimeMillis()
+        for (id in listOf("alpha/one", "alpha/two", "beta/one", "beta/two", "beta/three")) read(id, now - day)
+        tomorrowsCards()
+        fixture.repo.addReadTime(PageTime("easy/1", 150, 2 * 60_000L), now)
+        val (finishPage, home) = leads(finishing = "easy/1") {
+            assertTrue("the day's time isn't used, or reviews are due: $it", it.reviewsTookDay && it.reviewsDue == 0)
+        }
+        assertEquals("$GOOD_FOR_TODAY, Easy 2 tomorrow", finishPage)
+        assertEquals(finishPage, home)
+        // The Read tab's nudge and meter read the same stop (#1741), not a chapter with nothing new leading.
+        vm.openStories()
+        await<Screen.Stories>()
+        val stories = composed as Screen.Stories
+        assertTrue("the Read tab has no stop: ${stories.stop}", stories.stop?.stopped == true)
+        compose.onNodeWithText("A full day's study", substring = true).assertExists()
+        // It calls Easy 2 short as Home's Good for today does, by one rule (Repository.isShortRead, #1929).
+        val done = fixture.repo.dashboard(System.currentTimeMillis()).next as NextUp.Done
+        assertEquals("Home's short read vs the Read tab's", done.shortRead != null, "easy/2" in stories.shortReads)
+        // The Review tab's way on is Home, not the easy read Home leaves for tomorrow (#1851).
+        vm.openReviewTab()
+        await<Screen.ReviewTab>()
+        assertEquals(listOf("Home"), texts(REVIEW_TAB_DONE_MAIN))
+    }
+
+    @Test
     fun `a review sitting that leaves Home a chapter for today says Done for now and reads on to it (#1883)`() {
         start()
         read("alpha/one")
