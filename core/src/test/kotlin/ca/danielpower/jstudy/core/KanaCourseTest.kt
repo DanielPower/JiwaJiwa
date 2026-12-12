@@ -62,14 +62,18 @@ class KanaCourseTest {
             "あ VOWELS", "か", "さ", "た", "な", "は", "ま", "や", "ら", "わ",
             "っ SMALL_TSU",
             "が DAKUTEN", "ざ", "だ", "ば", "ぱ HANDAKUTEN",
-            "きゃ SMALL_YA", "ちゃ", "ひゃ", "りゃ", "じゃ", "ぴゃ",
+            "きゃ SMALL_YA", "ちゃ", "にゃ", "みゃ", "ぎゃ", "ぴゃ",
         )
         val katakana = listOf(
             "ア KATAKANA", "カ", "ヤ", "ラ", "ワ", "サ", "ッ", "タ", "マ", "ー LONG_VOWEL", "ハ", "ナ",
             "ガ", "バ", "ダ", "ザ", "パ",
-            "キャ", "チャ", "ヒャ", "リャ", "ジャ", "ピャ",
+            "キャ", "チャ", "ニャ", "ミャ", "ギャ", "ピャ",
             "ファ BORROWED", "ティ", "シェ",
         )
+        // Combined kana follow story need: じゃ is paired with ちゃ (#1959).
+        val sets = KanaCourse.sets
+        assertEquals(listOf("ちゃ", "ちゅ", "ちょ", "じゃ", "じゅ", "じょ"), sets.first { it.kana.first() == "ちゃ" }.kana)
+        assertEquals(listOf("チャ", "チュ", "チョ", "ジャ", "ジュ", "ジョ"), sets.first { it.kana.first() == "チャ" }.kana)
         assertEquals(hiragana + katakana, KanaCourse.sets.map { set -> listOfNotNull(set.kana.first(), set.lesson?.name).joinToString(" ") })
     }
 

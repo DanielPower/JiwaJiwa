@@ -114,6 +114,12 @@ object KanaCourse {
         listOf("ぴゃ" to "pya", "ぴゅ" to "pyu", "ぴょ" to "pyo"),
     )
 
+    /**
+     * [combined] in the order they're taught: じゃ, the stories' most common, moves up beside ちゃ, which sounds
+     * alike, so it reads as kana from day 20 instead of 26 (#1959).
+     */
+    private val combinedCourse = listOf(0, 1, 2, 8, 3, 4, 5, 6, 7, 9, 10).map { combined[it] }
+
     /** Katakana spellings for sounds Japanese borrowed, with no hiragana twin, a set a row. */
     private val loanSounds = listOf(
         listOf("ファ" to "fa", "フィ" to "fi", "フェ" to "fe", "フォ" to "fo", "ヴ" to "vu"),
@@ -169,7 +175,7 @@ object KanaCourse {
         basic.forEachIndexed { i, row -> hiragana(row, if (i == 0) KanaLesson.VOWELS else null) }
         add(KanaSet(listOf("っ"), Script.HIRAGANA, KanaLesson.SMALL_TSU))
         voiced.forEachIndexed { i, row -> hiragana(row, if (i == 0) KanaLesson.DAKUTEN else if (i == voiced.lastIndex) KanaLesson.HANDAKUTEN else null) }
-        combined.chunked(2).forEachIndexed { i, rows -> hiragana(rows.flatten(), if (i == 0) KanaLesson.SMALL_YA else null) }
+        combinedCourse.chunked(2).forEachIndexed { i, rows -> hiragana(rows.flatten(), if (i == 0) KanaLesson.SMALL_YA else null) }
         // Katakana's rows come in the order the stories need them (#1374), so their names and words read as kana
         // soon after katakana starts: ユキ with the k and y rows, アレックス once the r, w and s rows bring ッ, ケンタ
         // with the t row, ラーメン once the m row brings ー, then ミホ and コーヒー with the h row.
@@ -180,14 +186,14 @@ object KanaCourse {
         }
         // ゲーム and ゴミ, then コンビニ, ボン and ビール.
         for (row in listOf(0, 3, 2, 1, 4)) katakana(voiced[row])
-        combined.chunked(2).forEach { katakana(it.flatten()) }
+        combinedCourse.chunked(2).forEach { katakana(it.flatten()) }
         loanSounds.forEachIndexed { i, row -> add(KanaSet(row.map { it.first }, Script.KATAKANA, if (i == 0) KanaLesson.BORROWED else null)) }
     }
 
     /** Hiragana's plain rows and っ, all learned before katakana starts (#1279). */
     val plainHiragana: Set<String> = (basic.flatten().map { it.first } + "っ").toSet()
 
-    /** Every unit: hiragana, then katakana, each in the chart's order (the course's, [sets], differs for katakana). */
+    /** Every unit: hiragana, then katakana, each in the chart's order (the course's, [sets], differs for katakana and for hiragana's combinations). */
     val units: List<KanaUnit> = buildList {
         for (script in Script.entries) {
             for (group in listOf(basic, voiced, combined)) {
@@ -284,7 +290,7 @@ object KanaCourse {
         "ジャ" to ("ジャム" to "jam"), "ジュ" to ("ジュース" to "juice"), "ジョ" to ("ジョーク" to "joke"),
         "ビュ" to ("デビュー" to "debut"),
         "ピュ" to ("コンピューター" to "computer"),
-        "ファ" to ("ファン" to "fan"), "フィ" to ("オフィス" to "office"), "フェ" to ("カフェ" to "café"), "フォ" to ("フォーク" to "fork"),
+        "ファ" to ("ファン" to "fan (of a band or team)"), "フィ" to ("オフィス" to "office"), "フェ" to ("カフェ" to "café"), "フォ" to ("フォーク" to "fork"),
         "ティ" to ("パーティー" to "party"), "ディ" to ("ディナー" to "dinner"), "トゥ" to ("タトゥー" to "tattoo"),
         "シェ" to ("シェアハウス" to "share house"), "チェ" to ("チェック" to "check"), "ジェ" to ("プロジェクト" to "project"),
         "ウィ" to ("ハロウィン" to "Halloween"), "ウェ" to ("ウェブ" to "web"), "ウォ" to ("ウォーキング" to "walking"),
