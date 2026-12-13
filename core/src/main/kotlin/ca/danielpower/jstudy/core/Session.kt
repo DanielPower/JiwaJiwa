@@ -202,7 +202,12 @@ data class Pace(
      * none. The Review tab, a sitting's done screen, Home's "or" line and the finish page all read it, so none offers
      * Study ahead over reviews past the limit (#1897). Home and the finish page never offer Study ahead: they pass 0.
      */
-    fun wayOn(studyAheadCards: Int = 0): WayOn = pastLimitLabel?.let(WayOn::PastLimit) ?: if (studyAheadCards > 0) WayOn.StudyAhead else WayOn.None
+    fun wayOn(studyAheadCards: Int = 0): WayOn = pastLimitLabel?.let(WayOn::PastLimit) ?: if (studyAheadCards >= STUDY_AHEAD_MIN) WayOn.StudyAhead else WayOn.None
+
+    companion object {
+        /** Study ahead isn't worth a button and a line under this many of tomorrow's cards (#2036); reviews past the limit have no floor. */
+        const val STUDY_AHEAD_MIN = 3
+    }
 
     /**
      * The line under Good for today when a sitting ends at the day's time ([sittingEnds]), [reviewsLeft] still to do,

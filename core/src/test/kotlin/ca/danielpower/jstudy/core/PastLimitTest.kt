@@ -40,6 +40,15 @@ class PastLimitTest {
     }
 
     @Test
+    fun `Study ahead has a floor of 3 cards, the reviews past the limit none (#2036)`() {
+        assertEquals(WayOn.None, done.wayOn(1))
+        assertEquals(WayOn.None, done.wayOn(2))
+        assertEquals(WayOn.StudyAhead, done.wayOn(Pace.STUDY_AHEAD_MIN))
+        val over = done.copy(reviewsOverLimit = 1, overLimitMinutes = 1)
+        assertEquals(true, over.wayOn(0) is WayOn.PastLimit)
+    }
+
+    @Test
     fun `the way on is the reviews past the limit while any wait, then Study ahead, chosen in one place (#1926)`() {
         val over = done.copy(reviewsOverLimit = 24, overLimitMinutes = 3)
         // Study ahead had offered 39 of tomorrow's cards over 176 already due (#1897).

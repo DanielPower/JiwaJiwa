@@ -94,6 +94,10 @@ class WhatsLeftScreensTest {
         // None past it: Study ahead on the Review tab and done screen only; Home and the finish page offer nothing.
         assertEquals(WayOn.StudyAhead, reviewTabWayOn(full, summary(39)))
         assertEquals(WayOn.None, reviewTabWayOn(full, summary(0)))
+        // Under 3 of tomorrow's cards isn't worth a button and a line (#2036); 3 is.
+        assertEquals(WayOn.None, reviewTabWayOn(full, summary(1)))
+        assertEquals(WayOn.None, reviewTabWayOn(full, summary(2)))
+        assertEquals(WayOn.StudyAhead, reviewTabWayOn(full, summary(3)))
         assertEquals(null, endPastLimit(full, reviewing = false))
         assertEquals(null, orPastLimitLine(full))
     }
