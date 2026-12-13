@@ -1072,7 +1072,7 @@ class KanaDrillTest {
     }
 
     @Test
-    fun `a kana is clear after three days quick and right, and a miss starts the count again`() {
+    fun `a kana is clear after two quick days, 3 days apart, and a miss starts the count again`() {
         var state = none()
         val set = state.nextSet(day)!!.map { KanaCourse.unit(it)!! }
         state = state.copy(progress = drill(KanaSession(state, day, noon, set, random = Random(3))))
@@ -1089,17 +1089,18 @@ class KanaDrillTest {
             state = state.copy(progress = state.progress + s.practised.associateWith { s.progress(it) })
         }
         dayOf(day + 1)
-        dayOf(day + 2, wrong = setOf(text))
+        assertEquals(1, state.progress.getValue(text).passDays)
+        // The second quick day is 3 days on (#2049): missed there, the count starts again, the next day.
+        dayOf(day + 1 + KanaRules.LEARNING_GAP, wrong = setOf(text))
         assertEquals(0, state.progress.getValue(text).passDays)
         // Slow but right doesn't count, and isn't a miss.
-        dayOf(day + 3, millis = 5000)
+        dayOf(day + 5, millis = 5000)
         assertEquals(0, state.progress.getValue(text).passDays)
-        dayOf(day + 4)
-        dayOf(day + 5)
-        assertEquals(KanaStage.LEARNING, state.progress.getValue(text).stage)
         dayOf(day + 6)
+        assertEquals(KanaStage.LEARNING, state.progress.getValue(text).stage)
+        dayOf(day + 6 + KanaRules.LEARNING_GAP)
         assertEquals(KanaStage.CLEAR, state.progress.getValue(text).stage)
-        assertEquals(day + 6 + KanaRules.CHECK_DAYS, state.progress.getValue(text).checkDue)
+        assertEquals(day + 6 + KanaRules.LEARNING_GAP + KanaRules.CHECK_DAYS, state.progress.getValue(text).checkDue)
         // The others had no misses, so they were clear days earlier.
         assertEquals(KanaStage.CLEAR, state.progress.getValue(set[1].text).stage)
         assertTrue(state.done || state.nextSet(day) != null)
@@ -1132,7 +1133,7 @@ class KanaDrillTest {
     }
 
     @Test
-    fun `a missed weekly check costs a kana one day`() {
+    fun `a missed check costs a clear kana one day, and its gap a step`() {
         val text = "あ"
         val p = KanaProgress(text, KanaStage.CLEAR, introducedDay = day - 17, passDays = 3, lastDay = day - 7, checkDue = day, checks = 2)
         var state = KanaState(KanaKnown.NONE, mapOf(text to p))
@@ -1144,7 +1145,7 @@ class KanaDrillTest {
         assertEquals(KanaStage.LEARNING, r.progress.stage)
         assertNull(r.progress.checkDue)
         assertEquals(KanaRules.CLEAR_DAYS - 1, r.progress.passDays)
-        // The next day, quick and right: clear again, and its weekly checks carry on from the third.
+        // The next day, quick and right: clear again, its checks a step closer, 18 days on, not 44 (#2049).
         state = state.copy(progress = mapOf(text to r.progress))
         val next = day + 1
         val at = noon + 86_400_000L
@@ -1153,8 +1154,8 @@ class KanaDrillTest {
         val q2 = again.next()!!
         val r2 = again.answer(q2, q2.answer, 1000, at)
         assertEquals(KanaStage.CLEAR, r2.progress.stage)
-        assertEquals(next + KanaRules.CHECK_DAYS, r2.progress.checkDue)
-        assertEquals(2, r2.progress.checks)
+        assertEquals(next + KanaRules.clearGap(1), r2.progress.checkDue)
+        assertEquals(1, r2.progress.checks)
     }
 
     @Test

@@ -103,11 +103,13 @@ class KanaPaceTest {
     }
 
     @Test
-    fun `a quick reader's first week keeps the old schedule`() {
+    fun `a quick reader's first week isn't held back by the cap`() {
         val days = simulate(8) { _, _ -> true }
-        // The schedule before the cap (#842's table): kana last answered quickly are never held back.
-        assertEquals(listOf(0, 25, 37, 55, 40, 36, 26, 24), days.map { it.morning.check })
-        assertEquals(listOf(0, 0, 0, 25, 37, 55, 65, 73), days.map { it.clear })
+        // Kana last answered quickly are never held back, so this is the plain schedule: each day's kana are checked the next
+        // day and 3 days after that, and clear then (#2049; #842's table had 37, 55, 40 from days 3 to 5, checked daily).
+        assertEquals(listOf(0, 25, 12, 18, 35, 20, 26, 18), days.map { it.morning.check })
+        // Clear a day later than daily checks made them, on the second quick day.
+        assertEquals(listOf(0, 0, 0, 0, 25, 37, 55, 65), days.map { it.clear })
     }
 
     @Test
@@ -210,9 +212,9 @@ class KanaPaceTest {
     }
 
     @Test
-    fun `after a slow stretch, a quick day still counts towards clear and a miss, either way, brings it back to daily`() {
+    fun `after a slow stretch, a quick day still counts towards clear and a miss, either way, brings it back the next day`() {
         val text = "あ"
-        val spaced = KanaProgress(text, KanaStage.LEARNING, introducedDay = first, passDays = 1, lastDay = first + 5, checkDue = first + 9, lastMillis = 4500)
+        val spaced = KanaProgress(text, KanaStage.LEARNING, introducedDay = first, passDays = 0, lastDay = first + 5, checkDue = first + 9, lastMillis = 4500)
         val day = first + 9
         fun answer(millis: Long, right: Boolean): KanaProgress {
             val s = KanaSession(KanaState(KanaKnown.NONE, mapOf(text to spaced)), day, at(day, 8), emptyList(), random = Random(1))
@@ -221,9 +223,10 @@ class KanaPaceTest {
             return s.progress(text)
         }
         val quick = answer(1500, right = true)
-        assertEquals(2, quick.passDays)
-        assertNull(quick.checkDue)
-        assertEquals(listOf(text), KanaState(KanaKnown.NONE, mapOf(text to quick)).due(day + 1, at(day + 1, 8)))
+        assertEquals(1, quick.passDays)
+        // Its second quick day is a few days off, as for any kana (#2049).
+        assertEquals(day + KanaRules.LEARNING_GAP, quick.checkDue)
+        assertEquals(listOf(text), KanaState(KanaKnown.NONE, mapOf(text to quick)).due(day + KanaRules.LEARNING_GAP, at(day + KanaRules.LEARNING_GAP, 8)))
         val missed = answer(1500, right = false)
         assertEquals(0, missed.passDays)
         assertNull(missed.checkDue)

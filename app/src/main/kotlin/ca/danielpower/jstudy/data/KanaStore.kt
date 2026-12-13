@@ -109,6 +109,15 @@ internal class KanaStore(
     /** Whether the phone has a Japanese voice to say a kana that has no recording; the view model says. */
     @Volatile var hasJapaneseVoice = true
 
+    /**
+     * The kana in [words], read in a chapter at [now] without a tap: a clear one whose check falls due within a few days
+     * counts as checked ([KanaState.readCredits], #2049).
+     */
+    fun readKana(words: Collection<String>, now: Long) {
+        val credits = kanaState().readCredits(words, clock().dayOf(now))
+        if (credits.isNotEmpty()) store.creditKana(credits)
+    }
+
     fun saveKana(result: KanaResult, now: Long, millis: Long) {
         store.writing {
             val before = kanaState()

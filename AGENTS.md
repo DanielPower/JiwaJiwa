@@ -510,15 +510,29 @@ version 9 deleted the old kana cards):
   the next. Each new kana is right 3 times in the first sitting (a
   miss means 2 more), a quick check 3 hours later (when that would be
   after midnight, the next day's check instead, and never under 3 hours
-  on), then once a day until quick (under 3 s) and right on 3 days. A
+  on), then checks that space out as it's answered right (#2049, Lesson
+  Planner's option c, after a model of the Neither and Hiragana-only
+  learners on the issue): the next day, and once quick (under 3 s) and
+  right there, 3 days later (`KanaRules.LEARNING_GAP`); quick and right on
+  those 2 days, it's Clear (`KanaRules.CLEAR_DAYS`, 3 days in a row until
+  #2049: two quick answers spread over 3 days are as much evidence). A
   right but slow answer doesn't count towards that, but puts the kana's
   next check off 1, 2, 4, then 8 days (`KanaRules.slowGap`, the learning
-  kana's `check_due`); a quick answer or a miss brings it back to daily
+  kana's `check_due`); a miss brings it back the next day
   (JWJ Orchestrator, #927: the 3 s rule stays, and a slow reader's day of
-  checks falls instead of sitting at the cap). Then Clear, with a weekly check
-  for a month; a missed check costs one day (draft, 2026-10-20): back to
-  Learning, one quick day from Clear again, and the checks it passed still
-  count. A day checks at most 40 kana last answered slowly or missed
+  checks falls instead of sitting at the cap). Then Clear, with checks 7,
+  18, 44, 109 days apart and on, each 2.5 times the last (`KanaRules.clearGap`;
+  until #2049 a weekly check for a month, then none), so once the course is
+  done kana practice is a small part of the day: a from-zero learner's,
+  whose last set comes on day 38, falls to about 14 answers a day after it,
+  from about 26, and to about 10 in week 7, from 20 (`KanaSpacingTest`).
+  A clear kana read untapped in a chapter counts as its check, quick and
+  right, when that falls due within 3 days either way (`KanaState.readCredits`,
+  `KanaRules.READ_CREDIT_DAYS`, as #1820's read credit; no answer logged,
+  not one asked that day); learning kana never are, their quick days come
+  from practice. A missed check costs one day (draft, 2026-10-20): back to
+  Learning, one quick day from Clear again, its next gap a step shorter.
+  No migration: a kana whose weekly checks had ended keeps none. A day checks at most 40 kana last answered slowly or missed
   (`KanaRules.DAILY_CHECKS`, #842), counting every check done or due that
   day: the longest waiting first, then the slowest, and the rest wait for a
   later day, so a slow reader's count can't grow without end. Kana last

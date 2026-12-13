@@ -68,7 +68,7 @@ class KanaDonePageTest {
         assertEquals(
             // The next check by its time, as Home and the Review tab give it (#1776).
             "5 new kana, 12 checked. ${kanaCheckLine(LATER)}. " +
-                "A kana turns clear once you've answered it quickly and right on 3 more days.",
+                "A kana turns clear once you've answered it quickly and right on 2 more days.",
             kanaDoneLine(done),
         )
         val clear = KanaChart(KanaState(KanaKnown.NONE, met("あ", on = today - 30, stage = KanaStage.CLEAR)), today)
