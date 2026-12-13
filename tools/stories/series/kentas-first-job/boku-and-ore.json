@@ -18,6 +18,6 @@
     [["ユキ|「ケンタ、コーヒー飲まない？」", "\"Kenta, want a coffee?\""], ["ケンタ|「…お願いします。」", "\"…Yes, please.\""]],
     [["ユキ|「あ、敬語！」", "\"Ha, polite!\""], ["ケンタ|「あ…飲む。ありがとう。」", "\"Oh… yeah. Thanks.\""]],
     {"note": "To a friend's plain 飲まない？, the plain answer is 飲む. Kenta's お願いします is how he talks at the office."},
-    [["ソラ|「僕も、前は、いつも敬語だった。」", "\"I used to be polite all the time too.\""], ["ユキ|「今は、友達だからね。」", "\"We're friends now, that's why.\""]]
+    [["ソラ|「僕も、前は、ずっと敬語だった。」", "\"I used to be polite all the time too.\""], ["ユキ|「今は、友達だからね。」", "\"We're friends now, that's why.\""]]
   ]
 }

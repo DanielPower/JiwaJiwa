@@ -499,6 +499,7 @@ object SenseNotes {
         1582670L to Note(0, listOf("two persons", "two people"), null, "two people"), // 二人
         1589040L to Note(0, listOf("to be late"), null), // 遅れる
         1348910L to Note(0, listOf("few"), null), // 少ない
+        2607690L to Note(0, listOf("alright", "all right", "right on", "looking good", "OK", "okay"), "said to get going", "okay"), // よし, apart from 大丈夫's "all right" (#2033)
         1289590L to Note(0, listOf("to be troubled", "to have difficulty", "to be in a fix", "to be at a loss", "to be stumped", "to be embarrassed"), null, "to be in trouble; to be at a loss", replaces = true), // 困る, the pane too (#2023)
         1591420L to Note(0, listOf("to be decided"), null), // 決まる
         1510640L to Note(0, listOf("strange"), null), // 変
