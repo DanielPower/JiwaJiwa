@@ -381,7 +381,7 @@ data class Pace(
         !over(adding) -> "${newWordCount(newToday)} is enough for one day. This one adds $adding more."
         atLimit -> "You've started $newToday new ${if (newToday == 1) "word" else "words"} today, more than a day usually needs. This adds $adding more."
         newToday == 0 -> "This one adds $adding new words, more than the usual $limit or so a day."
-        else -> "You've started ${newWordCount(newToday)} today. This one adds $adding, which would take you past about $limit today."
+        else -> "You've started ${newWordCount(newToday)} today. This one adds $adding, which takes you past your limit of about $limit a day."
     }
 
 }

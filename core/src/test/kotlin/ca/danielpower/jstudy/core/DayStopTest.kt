@@ -203,8 +203,8 @@ class DayStopTest {
     fun `the over-limit sheet asks before any chapter the day's stop comes before, saying the meter's count until the limit`() {
         // 18 started and a chapter with 5: it would pass the limit, but 18 isn't more than a day needs (#1527). The count
         // isn't set against the limit as a target; the limit is only what the chapter would pass (#1993).
-        assertEquals("You've started 18 new words today. This one adds 5, which would take you past about 20 today.", pace(18).today(5).sheet)
-        assertEquals("You've started 1 new word today. This one adds 20, which would take you past about 20 today.", pace(1).today(20).sheet)
+        assertEquals("You've started 18 new words today. This one adds 5, which takes you past your limit of about 20 a day.", pace(18).today(5).sheet)
+        assertEquals("You've started 1 new word today. This one adds 20, which takes you past your limit of about 20 a day.", pace(1).today(20).sheet)
         assertEquals("You've started 20 new words today, more than a day usually needs. This adds 5 more.", pace(20).today(5).sheet)
         assertEquals("You've started 23 new words today, more than a day usually needs. This adds 5 more.", pace(23).today(5).sheet)
         // Nothing started yet, and a chapter bigger than the whole day's limit: no "You've started 0".
