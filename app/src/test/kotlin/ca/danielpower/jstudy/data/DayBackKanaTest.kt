@@ -4,6 +4,7 @@ import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaProgress
 import ca.danielpower.jstudy.core.KanaStage
+import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.Script
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -57,6 +58,28 @@ class DayBackKanaTest {
             assertEquals(0, after.new)
             assertEquals(hiragana.size, repo.summary(now).kana!!.check)
         }
+    }
+
+    @Test
+    fun `once the day back's ten are checked, Home leads with the chapter and its other kana come after it`() {
+        val fixture = RepositoryFixture()
+        val repo = fixture.repo
+        repo.setKanaKnown(KanaKnown.NONE)
+        practise(repo, hiragana, first)
+        val now = first + 4 * day
+        // Ten checked this morning, as a chapter with more than ten kana has its first sitting (#2034).
+        val chapter = setOf("ね", "こ", "い", "ぬ", "み", "る")
+        val checked = hiragana.filter { it !in chapter }.take(8) + chapter.take(2)
+        for (k in checked) repo.store.saveKana(KanaProgress(k, KanaStage.LEARNING, introducedDay = repo.clock().dayOf(first), lastDay = repo.clock().dayOf(now), lastMillis = 900), now - 60_000, repo.clock().dayOf(now), true, 900)
+        // Not a second kana check before the reading its done page promised.
+        val home = repo.dashboard(now)
+        assertEquals(0, home.kana?.check ?: 0)
+        assertTrue("Home leads with ${home.next}", home.next is NextUp.Read)
+        assertEquals(0, repo.summary(now).kana?.check ?: 0)
+        assertEquals(0, repo.kanaSession(now).checkRemaining)
+        // Read, the chapter's other four come with the rest.
+        repo.finishChapter(fixture.saved("alpha/one"), now - 30_000, emptySet(), emptySet())
+        assertEquals(hiragana.size - checked.size, repo.dashboard(now).kana!!.check)
     }
 
     @Test

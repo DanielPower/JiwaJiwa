@@ -61,6 +61,24 @@ class KanaDayBackTest {
     }
 
     @Test
+    fun `the ten before reading are for the day, so a chapter's other kana wait for after it`() {
+        // A chapter with 14 kana: the first sitting checks 10, then reading leads, as its done page says (#2034).
+        val today = day + 3
+        val fourteen = met.take(14)
+        val first = state(KanaDayBack(fourteen)).due(today, noon(today))
+        assertEquals(fourteen.take(10), first)
+        val answered = progress + first.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day, lastDay = today, lastMillis = 1000) }
+        val after = state(KanaDayBack(fourteen)).copy(progress = answered, kanaDays = setOf(day, today))
+        assertTrue(after.dayBack(today), "still the day back once its kana are answered")
+        assertEquals(emptyList(), after.due(today, noon(today)))
+        assertEquals(0, after.counts(today, noon(today)).check)
+        // Read, the chapter's other four come with the rest: none is lost.
+        val read = after.copy(readOn = today).due(today, noon(today))
+        assertTrue(read.containsAll(fourteen.drop(10)))
+        assertTrue(first.none { it in read })
+    }
+
+    @Test
     fun `after reading the rest come, as many as the day's time left takes, and the others carry over`() {
         val today = day + 3
         val all = state().due(today, noon(today))
