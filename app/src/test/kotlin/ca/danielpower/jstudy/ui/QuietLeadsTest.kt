@@ -9,15 +9,14 @@ import org.junit.Test
 /** Which quiet line leads where several sit together (#1946), and the kana bar's legend (#1945). */
 class QuietLeadsTest {
     @Test
-    fun `under Good for today the easy read leads its or lines, else the next chapter, never Keep reviewing (#1946)`() {
-        assertEquals(DoneOr.SHORT_READ, doneOrLead(done = true, timeLeft = false, shortRead = true, keep = true, alt = true))
-        assertEquals(DoneOr.ALT, doneOrLead(done = true, timeLeft = false, shortRead = false, keep = true, alt = true))
-        // Keep reviewing alone with nothing to read leads nothing: there's no choice to weigh.
-        assertNull(doneOrLead(done = true, timeLeft = false, shortRead = false, keep = true, alt = false))
-        assertNull(doneOrLead(done = true, timeLeft = false, shortRead = false, keep = false, alt = true))
-        // "Time left?" already sets the easy read apart, and a card with a button leads with that.
-        assertNull(doneOrLead(done = true, timeLeft = true, shortRead = false, keep = true, alt = true))
-        assertNull(doneOrLead(done = false, timeLeft = false, shortRead = true, keep = true, alt = true))
+    fun `under Good for today the line that opens the finish page's button leads, never Keep reviewing (#1946, #1967)`() {
+        assertEquals(DoneOr.ALT, doneOrLead(DoneOr.ALT, lines = 2))
+        assertEquals(DoneOr.SHORT_READ, doneOrLead(DoneOr.SHORT_READ, lines = 3))
+        // With one line there's no choice to weigh.
+        assertNull(doneOrLead(DoneOr.ALT, lines = 1))
+        // "Time left?" already sets the easy read apart.
+        assertNull(doneOrLead(DoneOr.TIME_LEFT, lines = 2))
+        assertNull(doneOrLead(null, lines = 3))
     }
 
     @Test

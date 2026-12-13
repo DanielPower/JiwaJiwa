@@ -172,7 +172,7 @@ class SittingEndTest {
         val read = Candidate(item = "Arrival 3", newWords = 0, teachesGrammar = false)
         // Past it, the easy read is tomorrow's (#1905), and the card's kana go on to no cards.
         val next = Suggest.next(pace(21.0, due = 30), due = 30, current = null, nothingNew = read, anyRead = true)
-        assertEquals(NextUp.Done(read, read, timeLeft = false), next)
+        assertEquals(NextUp.Done(read, read), next)
         assertEquals(0, Suggest.kanaFirst(next, 0).reviews)
         // Short of it, after a chapter, the reviews lead and the kana go on to them (#1714).
         val before = Suggest.next(pace(12.0, due = 30), due = 30, current = null, nothingNew = read, anyRead = true)

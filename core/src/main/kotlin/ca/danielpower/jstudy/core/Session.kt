@@ -511,6 +511,9 @@ enum class SheetLead { EASY_READ, REVIEWS, GOOD_FOR_TODAY }
 /** How the finish page shows Next ([DayStop.next]): the main button, an outlined one under what leads, or not at all. */
 enum class NextAs { MAIN, OUTLINED, NONE }
 
+/** The finish page's outlined button under Good for today ([DayStop.stopButton]): the easy read, or Next. */
+enum class StopButton { EASY_READ, NEXT }
+
 /** How the finish page offers the reviews due ([DayStop.reviews]): a quiet link at the stop (#1531). */
 enum class ReviewsAs { NONE, MAIN, OUTLINED, LINK }
 
@@ -595,6 +598,19 @@ data class DayStop(
      * Null where the line is that one sentence.
      */
     val nudgeLine: String? get() = line?.substringAfter(". ", "")?.ifEmpty { null }
+
+    /**
+     * The finish page's outlined button under Good for today, given whether an easy read is open ([Suggest.easyRead]):
+     * the easy read where the stop offers one ([easyRead], #1634), else Next (#1531). Home's Good for today leads its
+     * "or" lines with the line that opens the same ([NextUp.Done.button], #1946, #1967), so the two never drift apart.
+     * Null where Good for today doesn't lead the finish page.
+     */
+    fun stopButton(easyReadOpen: Boolean): StopButton? = when {
+        lead != StopLead.GOOD_FOR_TODAY -> null
+        easyRead && easyReadOpen -> StopButton.EASY_READ
+        next == NextAs.OUTLINED -> StopButton.NEXT
+        else -> null
+    }
 
     /** A next chapter's label past the limit says what it adds, "Next: 10. Title · 3 new words"; within it, [label] as is. */
     fun withNew(label: String) = if (passes) "$label · $adding new word${if (adding == 1) "" else "s"}" else label
