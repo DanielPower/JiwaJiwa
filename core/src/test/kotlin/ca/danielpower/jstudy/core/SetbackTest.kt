@@ -43,20 +43,22 @@ class SetbackTest {
     }
 
     @Test
-    fun `it stands through rights that leave the number held up, and goes once it climbs back`() {
+    fun `it goes at the first right after the miss, though the number is still held up`() {
         val now = at("2026-10-14T12:00")
         val (card, progress) = knownFor(63, now)
-        var a = reviewer.answer(card, progress, correct = false, now = now)
-        val logs = mutableListOf(a.log)
-        var t = now
-        // Rights after the drop: mastery waits at 42, then follows stability up past 63.
-        while (a.progress.mastery < 63) {
-            t = maxOf(a.card.dueAt, t) + 3_600_000
-            a = reviewer.answer(a.card, a.progress, correct = true, now = t)
-            logs.add(0, a.log)
-            val setback = Setback.of(logs.map { it.answered }, a.progress.mastery)
-            if (a.progress.mastery < 63) assertEquals(63, assertNotNull(setback).before) else assertNull(setback)
-        }
+        val missed = reviewer.answer(card, progress, correct = false, now = now)
+        val right = reviewer.answer(missed.card, missed.progress, correct = true, now = now + 10 * 60_000)
+        assertEquals(42, right.progress.mastery)
+        assertNull(Setback.of(listOf(right.log.answered, missed.log.answered), right.progress.mastery))
+        // A Wrong after that Right is a setback of its own.
+        val again = reviewer.answer(right.card, right.progress, correct = false, now = now + 20 * 60_000)
+        val logs = listOf(again.log.answered, right.log.answered, missed.log.answered)
+        assertEquals(42, assertNotNull(Setback.of(logs, again.progress.mastery)).before)
+    }
+
+    @Test
+    fun `it goes once the number climbs back`() {
+        assertNull(Setback.of(listOf(Setback.Answered(1, correct = false, masteryBefore = 63, masteryAfter = 42)), 63))
     }
 
     @Test

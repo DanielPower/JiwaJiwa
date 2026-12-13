@@ -47,6 +47,16 @@ class MissedLineTest {
     }
 
     @Test
+    fun `the word page drops it at the first right after the miss`() {
+        at63()
+        repo.answer(card(), correct = false, now = now)
+        repo.answer(card(), correct = true, now = now + 10 * 60_000)
+        assertEquals(42, mastery())
+        assertNull(repo.wordDetail(cat)!!.setback)
+        assertNull(repo.missedTodayLine(cat, mastery(), now + 20 * 60_000))
+    }
+
+    @Test
     fun `a right says nothing`() {
         at63()
         repo.answer(card(), correct = true, now = now)

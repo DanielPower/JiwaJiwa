@@ -114,8 +114,8 @@ object MasteryRules {
 /**
  * A Wrong on a word's Japanese → English card that took its mastery down ([MasteryRules.afterMiss]), on study [day],
  * from [before] to [after] (#2075). Nothing said why the number fell, and a Right never lowers it, so it waits there
- * until stability catches up: the card says so the day of the miss, and the word's page while the number is under
- * [before] still.
+ * until stability catches up: the card says so the day of the miss, and the word's page until a Right, while the
+ * number is under [before] still.
  */
 data class Setback(val day: Long, val before: Int, val after: Int) {
     /** One answer to the word's Japanese → English card, as its review log keeps it, for [of]. */
@@ -137,12 +137,16 @@ data class Setback(val day: Long, val before: Int, val after: Int) {
     companion object {
         /**
          * The setback that stands for a word at [mastery], from its Japanese → English [answers] (answers you gave,
-         * not reads), newest first: the newest Wrong whose mastery fell, while the word is still under where it stood
-         * before it. Null after a Right, a Wrong that took nothing (at 0), or once the number has climbed back.
+         * not reads), newest first: the newest Wrong whose mastery fell, until the first Right after it, and while the
+         * word is still under where it stood before it. The number can wait under it for weeks, and an old miss
+         * shouldn't follow a word you've got right since (Lesson Planner on PR 2077). Null for a Wrong that took
+         * nothing (at 0) too.
          */
         fun of(answers: List<Answered>, mastery: Int): Setback? {
-            val miss = answers.firstOrNull { !it.correct && it.masteryAfter < it.masteryBefore } ?: return null
-            return Setback(miss.day, miss.masteryBefore, miss.masteryAfter).takeIf { mastery < it.before }
+            val miss = answers.indexOfFirst { !it.correct && it.masteryAfter < it.masteryBefore }.takeIf { it >= 0 } ?: return null
+            if (answers.take(miss).any { it.correct }) return null
+            val log = answers[miss]
+            return Setback(log.day, log.masteryBefore, log.masteryAfter).takeIf { mastery < it.before }
         }
     }
 }
