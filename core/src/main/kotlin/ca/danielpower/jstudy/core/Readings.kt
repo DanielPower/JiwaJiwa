@@ -44,16 +44,23 @@ data class MetReading(val wordId: Long, val reading: String)
  * there. A word with no dictionary furigana, or written with other kanji
  * than its dictionary form, can't be compared, so it counts as met, as
  * before readings were tracked.
+ *
+ * A word whose card heads it in kana ([cardsInKana]: わかる, as the stories first write it, #286) never has its
+ * kanji tested by a card, so where a story writes it in kanji (分かる) its reading is never met: furigana fades
+ * only after a bare Right on a card that shows the word as the story writes it (#2021, Lesson Planner).
  */
 class ReadingsMet(
     private val met: Set<MetReading> = emptySet(),
     /** Each word's dictionary form as furigana, by word id. */
     private val dictionary: Map<Long, List<Ruby>> = emptyMap(),
+    /** The words whose review card heads them in kana ([Headword.onCard]), by word id. */
+    private val cardsInKana: Set<Long> = emptySet(),
 ) {
     /** Whether [word]'s kanji, as written here, have a reading you've met. */
     fun has(word: ReadingWord): Boolean {
         val key = KanjiReading.of(word.ruby) ?: return true
         val id = word.wordId ?: return true
+        if (id in cardsInKana) return false
         return MetReading(id, key) in met || isDictionaryReading(word)
     }
 
@@ -81,8 +88,9 @@ object Furigana {
      * ([mastery]); past that, while its card holds it until a bare test
      * ([held], [Card.readingHeld]: a Right with the reading shown took it
      * across, #1117, so a story isn't the first to hide it; reading alone
-     * never holds it, #1142), or while its reading as written here is one
-     * you haven't met ([readings]). The reader's furigana and the word pane's
+     * never holds it, #1142; a Wrong or an overdue card holds it too, as its
+     * recognition has lapsed, #2021, [Reviewer.lapsed]), or while its reading
+     * as written here is one you haven't met ([readings]). The reader's furigana and the word pane's
      * "reading hidden" both come from here, so they never disagree.
      *
      * A grammar token (時 in その時, 後 in 雨の後) goes by its kanji's own word ([GrammarReadings]): the

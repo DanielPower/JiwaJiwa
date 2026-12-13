@@ -377,7 +377,8 @@ class BackupRestoreTest {
     @Test
     fun `a version 17 install's held readings count their week from the card's last answer`() {
         val answered = now - 2 * day
-        val old = edited(version17()) { db -> db.execSQL("UPDATE card SET last_review_at = $answered WHERE direction = 0") }
+        // Due well after the backstop, so none is overdue: an overdue card's reading comes back (#2021).
+        val old = edited(version17()) { db -> db.execSQL("UPDATE card SET last_review_at = $answered, due_at = ${now + 30 * day} WHERE direction = 0") }
         repo.resetAll()
 
         repo.importBackup(ByteArrayInputStream(old))

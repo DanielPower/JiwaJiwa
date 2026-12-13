@@ -279,6 +279,8 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
 
     /** Open a story, or a grammar page; a grammar page leaves the story it was opened from as it was. */
     fun showStory(id: Long, then: NextStep? = null, startAt: Pair<Int, Int>? = null, resume: Pair<Int, Int>? = null) {
+        // Readings of cards overdue since a rollover come back, as Home brings them back (#2021), if Home hasn't since.
+        repo.holdLapsed(now())
         val reading = repo.readStory(id, before = then?.storyId) ?: return showStories()
         reading.kanaNotes?.let(repo::saveKanaNotes)
         // A lesson is timed as one page from here; a chapter's pages once the pager shows one (#1694).

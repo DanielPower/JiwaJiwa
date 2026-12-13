@@ -155,6 +155,51 @@ class ReadingHeldTest {
     }
 
     @Test
+    fun `an overdue card brings the reading back in stories until a bare right`() {
+        // #2021: 痛い, mastered, a whole study day overdue, was bare in Spring Next Door 3 though the learner couldn't read it.
+        reviewCard(60.0, daysAgo = 40)
+        store.writableDatabase.execSQL("UPDATE card SET due_at = ${now - 3 * day} WHERE word_id = $cat AND direction = 0")
+        assertFalse(storyShowsCat())
+        repo.dashboard(now)
+        assertTrue(held())
+        assertTrue(storyShowsCat())
+        // A Right with the reading shown keeps it; a bare one lets it go.
+        repo.answer(card(), correct = true, now = now)
+        assertTrue(held())
+        assertTrue(storyShowsCat())
+        repo.answer(card(), correct = true, now = card().dueAt + 3_600_000L, bare = true)
+        assertFalse(held())
+        assertFalse(storyShowsCat())
+    }
+
+    @Test
+    fun `a card due yesterday or a suspended one doesn't bring the reading back`() {
+        reviewCard(60.0, daysAgo = 40)
+        store.writableDatabase.execSQL("UPDATE card SET due_at = ${now - day} WHERE word_id = $cat AND direction = 0")
+        repo.dashboard(now)
+        assertFalse(held())
+        store.writableDatabase.execSQL("UPDATE card SET due_at = ${now - 3 * day}, suspended = 1 WHERE word_id = $cat AND direction = 0")
+        repo.dashboard(now)
+        assertFalse(held())
+    }
+
+    @Test
+    fun `an overdue reading comes back without Home, as opening a chapter brings it back`() {
+        reviewCard(60.0, daysAgo = 40)
+        store.writableDatabase.execSQL("UPDATE card SET due_at = ${now - 3 * day} WHERE word_id = $cat AND direction = 0")
+        repo.holdLapsed(now)
+        assertTrue(storyShowsCat())
+    }
+
+    @Test
+    fun `a wrong with the reading shown brings it back too`() {
+        reviewCard(60.0, daysAgo = 1)
+        assertFalse(storyShowsCat())
+        repo.answer(card(), correct = false, now = now)
+        assertTrue(storyShowsCat())
+    }
+
+    @Test
     fun `a right with the reading shown past known changes nothing`() {
         reviewCard(60.0, daysAgo = 1)
         repo.answer(card(), correct = true, now = now)

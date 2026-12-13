@@ -80,7 +80,7 @@ class CardsTest {
     @Test
     fun `a bare right lets a story hide the reading, a bare wrong holds it, and a right with it shown changes nothing past known`() {
         val now = at("2026-10-14T12:00")
-        val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = 8.0, difficulty = 5.0, lastReviewAt = at("2026-10-06T12:00"))
+        val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = 8.0, difficulty = 5.0, lastReviewAt = at("2026-10-06T12:00"), dueAt = at("2026-10-14T04:00"))
         val progress = WordProgress(7, mastery = MasteryRules.fromStability(8.0))
         assertTrue(progress.mastery >= MasteryRules.HIDE_AT)
         val held = card.copy(readingHeld = true)
@@ -88,6 +88,7 @@ class CardsTest {
         assertTrue(reviewer.answer(card, progress, correct = false, now = now, bare = true).card.readingHeld)
         assertFalse(reviewer.answer(card, progress, correct = true, now = now).card.readingHeld)
         assertTrue(reviewer.answer(held, progress, correct = true, now = now).card.readingHeld)
+        // A Wrong with the reading shown that leaves the word below known holds nothing: its mastery shows the reading (#2021).
         assertFalse(reviewer.answer(card, progress, correct = false, now = now).card.readingHeld)
         // An English → Japanese card holds nothing of its own: its Right frees the Japanese → English card's ([Reviewer.freesReading]).
         assertTrue(reviewer.answer(held.copy(direction = Direction.PRODUCTION), progress, correct = true, now = now, bare = true).card.readingHeld)

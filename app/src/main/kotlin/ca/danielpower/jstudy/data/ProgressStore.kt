@@ -771,6 +771,28 @@ class ProgressStore(
         }
     }
 
+    /**
+     * Brings back the reading of every word whose Japanese → English card had lapsed by being overdue at [now], due before
+     * [before] ([Reviewer.lapsed], #2021): a story shows it until a bare Right. Not a suspended card, nor the level fill's
+     * first reviews or its words confirmed known, which wait on the budget or have left reviews and are never overdue.
+     * Only if no other thread is writing, as [releaseHolds]; called after it, so a hold the backstop let go on a card
+     * still overdue is set again.
+     */
+    fun holdLapsed(before: Long, now: Long) {
+        if (!writer.tryLock()) return
+        try {
+            writableDatabase.execSQL(
+                """
+                UPDATE card SET reading_held = 1, held_at = ?
+                WHERE direction = ? AND state = ? AND reading_held = 0 AND due_at < ? AND suspended = 0 AND NOT $FILL_FIRST AND NOT $FILL_KNOWN
+                """,
+                arrayOf<Any>(now, Direction.RECOGNITION.value, CardState.REVIEW.value, before),
+            )
+        } finally {
+            writer.unlock()
+        }
+    }
+
     fun setSuspended(db: SQLiteDatabase, wordId: Long, suspended: Boolean) {
         val values = ContentValues().apply { put("suspended", if (suspended) 1 else 0) }
         db.update("card", values, "word_id = ?", arrayOf(wordId.toString()))
