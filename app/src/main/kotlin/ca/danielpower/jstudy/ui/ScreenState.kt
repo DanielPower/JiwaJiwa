@@ -89,6 +89,9 @@ data class ReviewCard(
 
     /** Romaji on the front too, while a kana in it hasn't been practised at all: whenever [face] has some. */
     val romajiOnFront: Boolean get() = face != null
+
+    /** Whether the front shows kanji, whose reading furigana gives: not a word headed in kana ([written]) or written in kana only. */
+    val asksKanji: Boolean get() = written == null && word.showsKanji
 }
 
 data class ReviewCounts(val new: Int, val learning: Int, val review: Int)
@@ -159,8 +162,12 @@ sealed interface Screen {
         /** Before the first answer, whether new words here come back more than once in this sitting (#1863). */
         val stepsAhead: Boolean = false,
     ) : Screen {
-        /** Whether the front shows the word with nothing over it to read it by: no furigana, and no romaji. */
-        val frontBare: Boolean get() = !furiganaVisible && !current.romajiOnFront
+        /**
+         * Whether the front shows the word with nothing over it to read it by: no furigana, and no romaji. A word with no
+         * kanji on its front (ちょっと, or わかる as the stories write it) has no reading to show, so it's always bare: a
+         * Right there holds nothing for a story and brings no early test ([ca.danielpower.jstudy.core.Reviewer.answer]).
+         */
+        val frontBare: Boolean get() = !current.asksKanji || !furiganaVisible && !current.romajiOnFront
     }
 
     /** Only learning steps remain and none is due yet. */
