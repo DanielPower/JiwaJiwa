@@ -692,6 +692,25 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `a hiragana reader gets 8 from their first katakana day, cautioned past 8 and stopped past 16 (#1989)`() {
+        val reader = KanaState(KanaKnown.HIRAGANA, emptyMap())
+        assertEquals(8, reader.allowance(day))
+        // Their first katakana day: the first [n] katakana in today.
+        val katakana = KanaCourse.sets.filter { it.script == Script.KATAKANA }.flatMap { it.kana }
+        fun met(n: Int) = reader.copy(progress = katakana.take(n).associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day, lastDay = day) })
+        val first = met(5)
+        assertEquals(8, first.allowance(day))
+        assertEquals(KanaOffer.Kind.CAUTION, met(9).offer(day, 5).kind)
+        assertEquals(KanaOffer.Kind.STOPPED, first.offer(day, 12).kind)
+        assertEquals(KanaOffer.Kind.OPEN, first.offer(day, 3).kind)
+        // A from-zero learner keeps 15 and 12 on their first two days, and a Both learner has none to learn.
+        assertEquals(15, none().allowance(day))
+        assertEquals(12, learnedOver(20, listOf(15, 5)).allowance(day))
+        assertEquals(KanaOffer.Kind.OPEN, learnedOver(10, listOf(10)).offer(day, 5).kind)
+        assertEquals(15, KanaState(KanaKnown.BOTH, emptyMap()).allowance(day))
+    }
+
+    @Test
     fun `offers of more kana caution past the allowance and stop at twice it (#1198)`() {
         // Day 1: 10 new so far, 5 more is still within 15.
         assertEquals(KanaOffer(10, KanaOffer.Kind.OPEN), learnedOver(10, listOf(10)).offer(day, 5))

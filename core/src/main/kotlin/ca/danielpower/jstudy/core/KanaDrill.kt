@@ -104,11 +104,14 @@ object KanaRules {
     /**
      * New kana a day can take before each offer of more cautions (#1198): 15 on a learner's first day of kana
      * (three warm-ups' rows), 12 on the second, then [NEW_PER_DAY]. [day] counts earlier days that brought
-     * any in. Offers stop for the day at [OFFER_CEILING] times it.
+     * any in. Offers stop for the day at [OFFER_CEILING] times it. A hiragana reader ([known]) starts on [NEW_PER_DAY]
+     * from their first katakana day (#1989, Lesson Planner): they know how kana work and every sound katakana stands for,
+     * and setup told them about 5 to 8 a day; the 15 and 12 were sized for a from-zero learner's warm-up rows.
      */
-    fun allowance(day: Int): Int = when (day) {
-        0 -> 15
-        1 -> 12
+    fun allowance(day: Int, known: KanaKnown = KanaKnown.NONE): Int = when {
+        known == KanaKnown.HIRAGANA -> NEW_PER_DAY
+        day == 0 -> 15
+        day == 1 -> 12
         else -> NEW_PER_DAY
     }
 
@@ -640,7 +643,7 @@ data class KanaState(
     fun kanaDay(today: Long): Int = toLearn.mapNotNull { progress[it]?.introducedDay }.filter { it < today }.distinct().size
 
     /** New kana today can take before offers of more caution ([KanaRules.allowance], #1198). */
-    fun allowance(today: Long): Int = KanaRules.allowance(kanaDay(today))
+    fun allowance(today: Long): Int = KanaRules.allowance(kanaDay(today), known)
 
     /**
      * Whether [today]'s new kana stop the warm-ups for the day, however few were read (#1198): at the day's

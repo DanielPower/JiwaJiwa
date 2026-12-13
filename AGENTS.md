@@ -725,7 +725,9 @@ version 9 deleted the old kana cards):
   a later check's done page and the extra set's own don't offer it (#1173,
   Lesson Planner; core `KanaState.extraNew`). A day's allowance of new kana
   is 15 on a learner's first day of kana, 12 on the second, then 8
-  (`KanaRules.allowance`, JWJ Orchestrator, #1198): at exactly it, as day
+  (`KanaRules.allowance`, JWJ Orchestrator, #1198), and 8 from a hiragana
+  reader's first katakana day, as setup's "about 5 to 8" says (#1989,
+  Lesson Planner): at exactly it, as day
   3's ら and わ rows make 8, the link's line only informs, "That's today's 8
   new kana. 5 more adds checks over the next few days." (Lesson Planner,
   #1435); past it, every offer of
