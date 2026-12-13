@@ -180,4 +180,16 @@ class StoryGlossTest {
         assertEquals(listOf(null to listOf("live music club")), livehouse.paneLines())
         assertEquals("live music club", livehouse.brief())
     }
+
+    @Test
+    fun `the pane drops a gloss that only brackets a word of the wording before it`() {
+        // 上手 (#1970): "good (at)" said again what the note's "good at" says; 隣's "next (to)" after "next to" likewise.
+        val jouzu = StoryGloss(listOf(listOf("skillful", "skilled", "proficient", "good (at)", "adept", "clever"), listOf("flattery")), note = SenseNotes.byWord[1353320L])
+        assertEquals(listOf("good at", "skillful", "skilled", "proficient", "adept", "clever"), jouzu.paneGlosses(0))
+        val tonari = StoryGloss(listOf(listOf("next (to)", "adjoining", "adjacent")), note = SenseNotes.Note(0, listOf("next (to)"), null, "next to"))
+        assertEquals(listOf("next to", "adjoining", "adjacent"), tonari.paneGlosses(0))
+        // さあ: "come (on)" goes, as it says "come on" again; "come now" and "come along" share only "come" with it and stay.
+        val come = StoryGloss(listOf(listOf("come (on)", "come now", "come along")), note = SenseNotes.Note(0, listOf("come (on)"), null, "come on"))
+        assertEquals(listOf("come on", "come now", "come along"), come.paneGlosses(0))
+    }
 }

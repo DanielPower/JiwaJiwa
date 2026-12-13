@@ -60,7 +60,7 @@ object SenseNotes {
         1576870L to Note(0, listOf("I", "me"), "male, casual"), // 俺
         1311125L to Note(0, listOf("I", "me"), "female, casual"), // あたし
         2015370L to Note(0, listOf("I", "me"), "old man"), // わし
-        1311300L to Note(0, listOf("we", "us"), "polite"), // 私たち
+        1311300L to Note(0, listOf("we", "us"), "polite; casual for women"), // 私たち
         1521420L to Note(0, listOf("we"), "male, gentle", "we; us"), // 僕たち
         1521410L to Note(0, listOf("we", "us"), "male, gentle"), // 僕ら
         1863230L to Note(0, listOf("we", "us"), "male, casual"), // 俺たち
