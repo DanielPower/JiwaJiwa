@@ -8,10 +8,12 @@ class KanaTightTest {
     private fun pulled(text: String) = tightKana(text).spanStyles.map { it.start to it.item.letterSpacing }
 
     @Test
-    fun `the kana before a small one is pulled in`() {
-        assertEquals(listOf(0 to SMALL_KANA_PULL), pulled("ファ"))
-        assertEquals(listOf(0 to SMALL_KANA_PULL), pulled("きゃ"))
-        assertEquals(listOf(1 to SMALL_KANA_PULL), pulled("ふジェ"))
+    fun `a small kana after a kana is pulled in itself`() {
+        assertEquals(listOf(1 to SMALL_KANA_PULL), pulled("ファ"))
+        assertEquals(listOf(1 to SMALL_KANA_PULL), pulled("きゃ"))
+        assertEquals(listOf(2 to SMALL_KANA_PULL), pulled("ふジェ"))
+        assertEquals(listOf(2 to SMALL_KANA_PULL), pulled("チケット"))
+        assertEquals(listOf(1 to SMALL_KANA_PULL, 2 to SMALL_KANA_PULL), pulled("ちょっと"))
     }
 
     @Test

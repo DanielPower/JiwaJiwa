@@ -9,18 +9,20 @@ import androidx.compose.ui.unit.em
 /** Small kana (ァ ィ ゥ ェ ォ ッ ャ ュ ョ and their hiragana). */
 private const val SMALL = "ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ"
 
-/** How far a small kana is pulled toward the kana before it. */
-internal val SMALL_KANA_PULL = (-0.6).em
+/** How far a small kana after another kana is pulled in, half on each side of it (#2071). */
+internal val SMALL_KANA_PULL = (-0.25).em
 
 /**
  * Zen Kaku Gothic New draws a small kana centred in a full-width box, so ファ shows a wide gap
- * between フ and ァ. Pulling the kana before it in by a fraction of an em closes the gap to an
- * ordinary one. Text without a small kana after another kana comes back unchanged.
+ * between フ and ァ, and ッ in チケット one on each side. Android puts half a character's letter
+ * spacing before it and half after, so a negative spacing on the small kana itself closes its box
+ * in on both sides: the kana before and the kana after each sit an ordinary gap from it. (Pulling
+ * the kana before in instead drew ッ against ケ and left ト a wide gap off, #2071.) Text without a
+ * small kana after a kana comes back unchanged.
  */
 internal fun tightKana(text: String): AnnotatedString = buildAnnotatedString {
     text.forEachIndexed { i, c ->
-        val next = text.getOrNull(i + 1)
-        if (next != null && next in SMALL && c !in SMALL) withStyle(SpanStyle(letterSpacing = SMALL_KANA_PULL)) { append(c) } else append(c)
+        if (c in SMALL && isKanaLetter(text.getOrNull(i - 1))) withStyle(SpanStyle(letterSpacing = SMALL_KANA_PULL)) { append(c) } else append(c)
     }
 }
 

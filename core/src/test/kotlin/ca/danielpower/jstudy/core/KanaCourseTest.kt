@@ -7,6 +7,12 @@ import kotlin.test.assertTrue
 
 class KanaCourseTest {
     @Test
+    fun `two kana a chart tile take three columns, single kana five (#2071)`() {
+        for (text in listOf("きゃ", "ショ", "ファ", "ティ")) assertEquals(3, KanaCourse.chartColumns(text), text)
+        for (text in listOf("あ", "ガ", "ッ", "ー")) assertEquals(5, KanaCourse.chartColumns(text), text)
+    }
+
+    @Test
     fun `a set is named by its script and what it teaches (#1327)`() {
         fun name(first: String) = KanaCourse.setName(KanaCourse.sets.first { first in it.kana })
         assertEquals("Hiragana · the vowels", name("あ"))
