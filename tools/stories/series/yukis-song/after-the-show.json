@@ -1,6 +1,7 @@
 {
   "title": "After the show",
   "plot": "Outside in the snow, Alex tells Yuki he came for her secret song.",
+  "senses": {"着る": "to wear"},
   "paragraphs": [
     [["ライブが、終わった。", "The show was over."], ["店の外は、寒い。", "It was cold outside."], ["雪が、ちょっと降っている。", "A little snow was falling."]],
     [["アレックスが、大きい荷物と一緒に、店の前で待っていた。", "Alex was waiting outside the live house with his big bag.", {"senses": {"前": 1}}]],

@@ -523,7 +523,6 @@ object SenseNotes {
         1246700L to Note(0, listOf("shoe", "shoes"), null, "shoes"), // 靴
         1180570L to Note(3, listOf("beside"), null), // 横
         1535780L to Note(0, listOf("of course"), null), // もちろん
-        1001150L to Note(0, listOf("let me see"), null), // えっと
         1399790L to Note(0, listOf("cleaning"), null), // 掃除
         1156800L to Note(0, listOf("meaning"), null), // 意味
         1178940L to Note(0, listOf("dirty"), null), // 汚い
