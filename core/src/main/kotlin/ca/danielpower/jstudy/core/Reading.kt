@@ -70,6 +70,9 @@ data class ReadingWord(
     /** A verb or adjective stem on its own, waiting for what follows it: 見 in 見に行く, 暑く in 暑くなる. */
     val stem get() = conjugation.singleOrNull() in setOf("stem (continuing)", "stem", "adverb (-ly)")
 
+    /** [conjugation] as the pane shows it, each label in the lessons' words ([shownLabel]). */
+    val shownConjugation get() = conjugation.map(::shownLabel)
+
     /**
      * How the word is said: its kana, the reading of its kanji, and a particle は or へ as わ or え,
      * so a voice reads it right, whether or not its furigana shows.
@@ -100,6 +103,17 @@ data class ReadingWord(
 
     /** Identifies the word for counting: its dictionary entry, or its dictionary form if it has none. */
     val key: String get() = wordId?.toString() ?: lemma
+}
+
+/**
+ * A conjugation label as the learner sees it. The lessons never say "stem" (#1981), so a verb's continuing form is
+ * "form before ます" (起き in 朝起き、) and an adjective's stem "without its い" (高 in 高そう); the other labels are
+ * shown as they are. The names stay as they were inside, where [ReadingWord.stem] and the grammar points match on them.
+ */
+fun shownLabel(label: String): String = when (label) {
+    "stem (continuing)" -> "form before ます"
+    "stem" -> "without its い"
+    else -> label
 }
 
 /** A story's paragraphs as written: blank lines and single line breaks both start a new one. */
