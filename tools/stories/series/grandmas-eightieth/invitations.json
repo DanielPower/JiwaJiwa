@@ -115,7 +115,8 @@
     [
       [
         "おばあちゃんは、一人一人、名前を言った。",
-        "Grandma said the names one by one."
+        "Grandma said the names one by one.",
+        {"senses": {"一人": 1}}
       ],
       [
         "家族も入れて、二十人になった。",

@@ -12,7 +12,7 @@
     [["ユウタ|「あ、幽霊のかばん？」", "\"Oh, the ghost's bag?\""]],
     [["マイ|「幽霊？」", "\"Ghost?\""]],
     [["ユウタ|「駅の人は、みんなそう呼んでるよ。」", "\"Everyone at the station calls it that.\""]],
-    [["ユウタ|「去年から来ているそうだよ。」", "\"Apparently it's been coming in since last year.\""], ["ユウタ|「でも、取りに来た人は、まだ一人も見たことがないらしい。」", "\"But nobody's ever seen anyone come for it, apparently.\""]],
+    [["ユウタ|「去年から来ているそうだよ。」", "\"Apparently it's been coming in since last year.\""], ["ユウタ|「でも、取りに来た人は、まだ一人も見たことがないらしい。」", "\"But nobody's ever seen anyone come for it, apparently.\"", {"senses": {"一人": 1}}]],
     [["ユウタ|「夜の電車で、白い服の男の人を見た人がいるそうだ。」", "\"They say someone saw a man in white on a night train.\""], ["ユウタ|「その人は、駅で降りると、消えたらしい。」", "\"And when he got off at a station, he vanished.\""]],
     [["マイ|「幽霊は、いないよ。」", "\"There's no such thing as ghosts.\""], ["マイ|「いても、かばんは忘れないでしょ。」", "\"And even if there were, they wouldn't forget a bag.\""]],
     [["ユウタ|「わからないよ。」", "\"You never know.\""], ["ユウタ|「幽霊も、忘れ物をするらしいよ。」", "\"I hear ghosts lose things too.\""]],

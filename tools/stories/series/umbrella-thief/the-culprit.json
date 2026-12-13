@@ -9,7 +9,7 @@
     [["大野さんが、会社の傘の近くに行った。", "Ono-san went over to the office's umbrellas."], ["自分の傘と、白い傘を一つ持った。", "He took his own umbrella, and one white one."]],
     [["大野さんは、外に出た。", "He went outside."], ["私も、すぐ外に出た。", "I went straight out after him."]],
     [["雨が強い。", "The rain is heavy."], ["大野さんは、コンビニに行かなかった。", "Ono-san didn't go to the konbini."], ["学校の前に行った。", "He went to the front of the school."]],
-    [["学校の前で、子供が一人、待っている。", "Outside the school, a kid is waiting on his own."], ["傘がない。", "He has no umbrella."]],
+    [["学校の前で、子供が一人、待っている。", "Outside the school, a kid is waiting on his own.", {"senses": {"一人": 1}}], ["傘がない。", "He has no umbrella."]],
     [["大野さんが、子供に白い傘を出した。", "Ono-san held out a white umbrella to him."]],
     [["大野さん|「はい、これ。使って。」", "\"Here you go. Use this.\""]],
     [["男の子|「いつもありがとう！」", "\"Thanks again!\""], ["子供は、白い傘で帰った。", "The kid went home under the white umbrella."]],

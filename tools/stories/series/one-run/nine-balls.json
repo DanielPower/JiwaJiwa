@@ -4,7 +4,7 @@
   "paragraphs": [
     [["大会の前の日、練習は早く終わった。", "The day before the tournament, practice ended early."], ["星野先生は、みんなを自分の教室に呼んだ。", "Hoshino-sensei called us all to his classroom."]],
     [["机の上に、あの本と、新しい白いボールがあった。", "On the desk were the book and some new white balls."]],
-    [["星野先生|「一人に一つずつです。名前を書きました。」", "\"One each. I wrote your names on them.\""]],
+    [["星野先生|「一人に一つずつです。名前を書きました。」", "\"One each. I wrote your names on them.\"", {"senses": {"一人": 1}}]],
     [["僕は、数えた。", "I counted."], ["九人に、一つずつ。", "One each for nine."], ["僕のボールにも、僕の名前があった。", "My ball had my name on it too."], ["先生の字は、とてもきれいだった。", "His writing was very neat."]],
     [["星野先生|「えーと、明日の試合のルールを読みます。」", "\"Um, I'm going to read the rules for tomorrow's game.\""], ["星野先生|「『五回で十点負けていると、試合は早く終わります。』」", "\"'If a team is ten runs behind after the fifth inning, the game ends early.'\"", {"senses": {"回": 3}}], ["ゴウスケ|「先生、それは、読まなくてもいいです。」", "\"Sensei, you don't need to read that one.\""], ["星野先生|「大事なルールですよ。」", "\"It's an important rule.\""]],
     [["その時、誰かが、ドアを開けた。", "Just then, someone opened the door."], ["階段から落ちた一年だった。", "It was the first-year who'd fallen down the stairs."]],

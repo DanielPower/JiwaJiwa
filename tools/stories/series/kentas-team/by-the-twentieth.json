@@ -9,7 +9,7 @@
   "paragraphs": [
     [["冬の、月曜日の朝。", "A Monday morning in winter."], ["会社の窓の外は、寒そうだ。", "It looked cold outside the office window."], ["ケンタは、机で、温かいコーヒーを飲んでいる。", "Kenta was at his desk with a hot coffee."]],
     [["田中さんが、来た。", "Tanaka-san came over."], ["田中|「ケンタさん、ちょっと、いいですか。」", "\"Kenta-san, do you have a moment?\""], ["ケンタ|「はい！」", "\"Yes!\""]],
-    [["田中|「冬の休みの前に、ゲームに、新しい町を作ることになりました。」", "\"We're adding a new town to the game before the winter holidays.\""], ["田中|「雪の町と、新しいキャラが一人です。」", "\"A town in the snow, and one new character.\""], ["田中|「この仕事を、ケンタさんに、任せたいです。」", "\"I'd like to put you in charge of it.\""]],
+    [["田中|「冬の休みの前に、ゲームに、新しい町を作ることになりました。」", "\"We're adding a new town to the game before the winter holidays.\""], ["田中|「雪の町と、新しいキャラが一人です。」", "\"A town in the snow, and one new character.\"", {"senses": {"一人": 1}}], ["田中|「この仕事を、ケンタさんに、任せたいです。」", "\"I'd like to put you in charge of it.\""]],
     [["ケンタ|「…僕に、ですか？」", "\"…Me?\""], ["田中|「はい。ケンタさんのチームです。」", "\"Yes. It's your team.\""], ["ケンタ|「チーム…。」", "\"A team…\""], ["田中|「二十日の夜に、ゲームに出します。」", "\"It goes into the game on the night of the twentieth.\""], ["田中|「二十日までに、お願いします。」", "\"I need it by the twentieth.\""], ["ケンタ|「二十日…。」", "\"The twentieth…\""]],
     [["田中さんの後ろに、若い男の人と女の人が、立っていた。", "Behind Tanaka-san stood a young man and a young woman."], ["田中|「新しく入った二人です。」", "\"These two have just joined us.\""]],
     [["カズキ|「…カズキです。よろしくお願いします。」", "\"…I'm Kazuki. Pleased to meet you.\""], ["声が、すごく小さい。", "His voice was very quiet."], ["ノゾミ|「ノゾミです！このゲーム、大好きです！」", "\"I'm Nozomi! I love this game!\""], ["ノゾミ|「新しい町の話は、もう、全部読みました！」", "\"I've already read everything about the new town!\""], ["ケンタ|「…ケンタです。よろしく、お願いします。」", "\"…I'm Kenta. Pleased to meet you.\""]],

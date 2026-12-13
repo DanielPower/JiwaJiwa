@@ -117,7 +117,8 @@
     [
       [
         "おばあちゃんは、一人一人の名前を、全部覚えている。",
-        "Grandma remembers every one of their names."
+        "Grandma remembers every one of their names.",
+        {"senses": {"一人": 1}}
       ]
     ],
     [
