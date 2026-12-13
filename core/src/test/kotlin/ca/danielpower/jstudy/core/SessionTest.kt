@@ -41,6 +41,16 @@ class SessionTest {
     }
 
     @Test
+    fun `a sitting's header says one count, the cards it has left, as Home and the Review tab count them (#1995)`() {
+        // "5 learning · 21 due" over "4 of about 33" was three numbers; the header is now the cards, and only them.
+        assertEquals("26 cards left", cardsLeft(5 + 21))
+        assertEquals("1 card left", cardsLeft(1))
+        // At the start it's Home's count: "Review 26 cards" there, "26 cards left" here.
+        assertEquals("26 cards", reviewCards(due = 21, ahead = 5))
+        assertEquals("26 cards left", cardsLeft(sittingCards(due = 21, ahead = 5)))
+    }
+
+    @Test
     fun `the Review tab splits its count only when there's more than one kind to show (#1945)`() {
         assertEquals(emptyList(), CardCount.breakdown(new = 0, learning = 0, due = 31))
         assertEquals(emptyList(), CardCount.breakdown(new = 0, learning = 9, due = 0))

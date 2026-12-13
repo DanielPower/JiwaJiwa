@@ -100,6 +100,7 @@ import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.KEEP_REVIEWING
 import ca.danielpower.jstudy.core.cardCount
+import ca.danielpower.jstudy.core.cardsLeft
 import ca.danielpower.jstudy.core.kanaThenCards
 import ca.danielpower.jstudy.core.CardCount
 import ca.danielpower.jstudy.core.Direction
@@ -786,6 +787,9 @@ private fun Count(label: String, value: Int, color: Color, modifier: Modifier) {
 
 // ------------------------------------------------------------------ review
 
+/** A review sitting's header, its one count of the cards left ([cardsLeft]), for tests (#1995). */
+internal const val REVIEW_HEADER = "review-header"
+
 /** What a review card's controls do. */
 internal class ReviewActions(
     val reveal: () -> Unit,
@@ -819,23 +823,18 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             WashiIconButton(WashiIcons.Close, "Close", actions.close)
-            // At large text sizes a count that doesn't fit goes to the next line whole, not a letter a line (#378).
-            FlowRow(
-                Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally),
-            ) {
-                CardCount.shown(state.counts.new, state.counts.learning, state.counts.review).forEach { (kind, n) ->
-                    val label = when (kind) {
-                        CardCount.NEW -> "new"
-                        CardCount.LEARNING -> "learning"
-                        CardCount.DUE -> "due"
-                    }
-                    QueueCount(label, n, countColor(kind))
-                }
-            }
+            // One count, the cards left, as Home and the Review tab counted them: "5 learning · 21 due" over "4 of about
+            // 33" was three numbers that didn't add up (#1995). The line under it still fills as you answer.
+            Text(
+                cardsLeft(state.counts.new + state.counts.learning + state.counts.review),
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f).testTag(REVIEW_HEADER),
+            )
             WashiIconButton(WashiIcons.Undo, "Undo", actions.undo, enabled = state.canUndo)
         }
-        SittingBar(state.progress, Modifier.padding(horizontal = 20.dp))
+        SittingBar(state.progress, Modifier.padding(horizontal = 20.dp), count = false)
         // At the start, why there are more answers than cards, as well as at the first card back (#1863). The first
         // card ever says how to answer it here instead. One line at a time, as two pushed the card sideways at 2.0: the
         // steps line first, the coming-due line on the card after it ([AppViewModel]).
@@ -1146,11 +1145,6 @@ private fun CardTopper(label: String, production: Boolean) {
             .padding(horizontal = 24.dp, vertical = 8.dp)
             .saidPlainly(label),
     )
-}
-
-@Composable
-private fun QueueCount(label: String, value: Int, color: Color) {
-    Text("$value $label", color = color, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, softWrap = false)
 }
 
 /**

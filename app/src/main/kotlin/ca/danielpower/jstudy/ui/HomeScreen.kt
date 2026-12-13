@@ -579,7 +579,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
                 DoneStamp()
             }
         }
-        // Back after a break, the chapter read last is a quiet way into the story again, beside the next one (#1248).
+        // Back after a break with no chapter offered, the chapter read last is a quiet way into the story again (#1248, #1999).
         Column {
             // At the day's stop the easy read comes first, then the next chapter, never locked (#1634, #1661).
             // The line that opens what the finish page's button does is tagged for tests (#1967).
@@ -591,7 +591,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
             c.shortRead?.let { OrLine(it, weight(DoneOr.SHORT_READ), way(DoneOr.SHORT_READ), c.onShortRead) }
             c.keep?.let { OrLine(it, weight(DoneOr.KEEP), onClick = c.onKeep) }
             if (c.alt != null) OrLine(c.alt, weight(DoneOr.ALT), way(DoneOr.ALT), c.onAlt)
-            reread?.let { e -> OrLine(rereadLine(e, offered(d.next)), if (lead == null) OrWeight.PLAIN else OrWeight.QUIET) { vm.openStory(e.story.id) } }
+            reread?.let { e -> OrLine(rereadLine(e), if (lead == null) OrWeight.PLAIN else OrWeight.QUIET) { vm.openStory(e.story.id) } }
         }
         // Under whatever on the card names the reviews past today's limit, why they fell (#1951).
         if (listOf(c.sub, c.alt, c.keep, c.timeLeft).any { it?.contains("past today's limit") == true }) {
@@ -620,13 +620,16 @@ internal fun offered(next: NextUp<ChapterEntry>): ChapterEntry? = when (next) {
     else -> null
 }
 
-/** The chapter read last, to read again on the day you come back (#1248); not when it's the one already [offered]. */
+/**
+ * The chapter read last, to read again on the day you come back (#1248), only when the card offers no chapter of its
+ * own: beside "read Through the wall first", "read The washing machine again" was a second way on of equal weight, and
+ * a re-read is an odd thing to put to someone just back (#1999). The chapter that carries on comes first.
+ */
 internal fun rereadChapter(r: Returning, offered: ChapterEntry?): ChapterEntry? =
-    r.last?.takeIf { it.story.id != offered?.story?.id }
+    r.last?.takeIf { offered == null }
 
-/** The quiet line offering [e] again: "read Ch. 7 again" beside Ch. 8 of its story, else "read Arrival 7 again". */
-internal fun rereadLine(e: ChapterEntry, offered: ChapterEntry? = null) =
-    "read ${if (offered?.series?.id == e.series.id) shortName(e) else storyChapter(e)} again"
+/** The quiet line offering [e] again, "read Arrival 7 again"; the card offers no chapter beside it ([rereadChapter]). */
+internal fun rereadLine(e: ChapterEntry) = "read ${storyChapter(e)} again"
 
 /**
  * The chapter's card on the first day back after a break (#1721): headed "Welcome back" in place of "Next", or ahead of

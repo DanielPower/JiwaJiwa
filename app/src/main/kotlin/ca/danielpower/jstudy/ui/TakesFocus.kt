@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -34,8 +35,18 @@ internal fun Modifier.takesFocus(key: Any? = Unit, after: Long = 0): Modifier {
     LaunchedEffect(key) {
         if (taken) return@LaunchedEffect
         if (after > 0) delay(after)
-        focus.requestFocus()
-        taken = true
+        // Inside a BoxWithConstraints (a review card) a change of room can compose the node again a frame before it's
+        // attached, and asking then throws: wait a frame or two for it rather than crash.
+        repeat(FOCUS_TRIES) {
+            if (runCatching { focus.requestFocus() }.isSuccess) {
+                taken = true
+                return@LaunchedEffect
+            }
+            withFrameNanos { }
+        }
     }
     return focusRequester(focus).focusable().semantics(mergeDescendants = true) {}
 }
+
+/** Frames [takesFocus] waits for its node to be attached before giving up. */
+private const val FOCUS_TRIES = 5

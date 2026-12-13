@@ -414,6 +414,13 @@ fun reviewCards(due: Int, ahead: Int): String = if (due > 0 && ahead > 0) "${sit
 fun cardCount(n: Int): String = if (n == 1) "1 card" else "$n cards"
 
 /**
+ * A review sitting's header: the one count of the cards it has left, "26 cards left", the same cards Home's "Review 26
+ * cards" and the Review tab counted at its start ([sittingCards]). It had "5 learning · 21 due" over "4 of about 33"
+ * answered, three numbers that didn't add up and none saying what the sitting was (#1995); the answers stay a line.
+ */
+fun cardsLeft(n: Int): String = "${cardCount(n)} left"
+
+/**
  * A sitting of kana that goes on to [n] word cards ([sittingCards]), as Home's kana card heads it and the Review tab's
  * Start studying says under it: "Kana, then 25 word cards", one wording and one count, as the two had said "Kana, then 22
  * word cards" and "Kana first, then 25 cards" at once (#1996). "word cards", as beside kana a bare count reads as kana (#1219).
@@ -627,8 +634,8 @@ enum class CardCount {
 
     companion object {
         /**
-         * The counts to show on the Review tab and over a card. A zero is left out, so a first
-         * session reads just "9 learning" (#602), unless all three are zero.
+         * The counts to show on the Review tab. A zero is left out, so a first session reads just
+         * "9 learning" (#602), unless all three are zero. A card's header has one count ([cardsLeft], #1995).
          */
         fun shown(new: Int, learning: Int, due: Int): List<Pair<CardCount, Int>> {
             val all = listOf(NEW to new, LEARNING to learning, DUE to due)

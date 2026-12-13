@@ -31,11 +31,16 @@ class HomeReturningTest {
     }
 
     @Test
-    fun `the chapter read last is offered again, unless the card already offers it`() {
+    fun `the chapter read last is offered again only when the card offers no chapter (#1999)`() {
         val back = Returning(7, 17, chapter(7))
-        assertEquals("read Chapter 7 again", rereadChapter(back, chapter(8))?.let { rereadLine(it, chapter(8)) })
-        assertEquals("read Arrival: Chapter 7 again", rereadChapter(back, null)?.let { rereadLine(it, null) })
+        assertEquals("read Arrival: Chapter 7 again", rereadChapter(back, null)?.let { rereadLine(it) })
         assertNull(rereadChapter(back, chapter(7)))
-        assertNull(rereadChapter(Returning(0, 3, null), chapter(1)))
+        assertNull(rereadChapter(Returning(0, 3, null), null))
+    }
+
+    @Test
+    fun `beside a chapter to read first, the day back offers no re-read as a second way on (#1999)`() {
+        // The welcome back's kana card with "or read Chapter 8 first" under it had "or read Chapter 7 again" too.
+        assertNull(rereadChapter(Returning(7, 17, chapter(7)), chapter(8)))
     }
 }
