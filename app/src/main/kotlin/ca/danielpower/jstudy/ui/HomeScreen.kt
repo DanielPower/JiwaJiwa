@@ -340,7 +340,10 @@ internal fun reviewCardLine(next: NextUp.Review<*>, pace: Pace, sittingPace: Sit
     }
     if (why != null) return "$time\n$why"
     // The cards the sitting takes, the words just read coming due too, as the "or review" line counts them (#1681, #1706).
-    if (later > 0) return "${pace.reviewsLabel.removeSuffix(" due")} today · $time\n${overLimitCount(later)}"
+    // Catching up means something waited past yesterday, so "today" would disagree with the title (UX's days 29-42 pass, W4).
+    val count = if (next.catchUp) "${pace.reviewsLabel}, some from earlier" else "${pace.reviewsLabel.removeSuffix(" due")} today"
+    if (later > 0) return "$count · $time\n${overLimitCount(later)}"
+    if (next.catchUp) return "$count · $time"
     return "${pace.reviewsLabel} today · $time"
 }
 
@@ -425,7 +428,8 @@ internal fun kanaCard(
     }
     val verb = if ((first.then as? NextUp.Read)?.kind == ReadKind.CONTINUE) "finish" else "read"
     // A pile of checks isn't quick, and "to check" under a title that says so is said twice (UX's days 15-28 pass, W1).
-    val bigCheck = cards == 0 && kana.new == 0 && kana.held == 0 && kana.check > QUICK_CHECK_MAX
+    // The title says "Kana check, then 3 new" when new kana follow, so the line counts the checks alone (W3).
+    val bigCheck = cards == 0 && kana.check > 0 && (kana.new > 0 || kana.held > 0 || kana.check > QUICK_CHECK_MAX)
     return KanaCard(
         when {
             first.welcomeBack -> WELCOME_BACK
@@ -438,7 +442,8 @@ internal fun kanaCard(
             kana.check == 0 && kana.held == 0 -> kana.setName ?: "Kana"
             // Checks alone, named as the time line names them: "A quick kana check at 12:00 PM" (#1863).
             kana.new == 0 && kana.held == 0 -> if (kana.check > QUICK_CHECK_MAX) KANA_CHECK else QUICK_KANA_CHECK
-            else -> "Kana"
+            // Checks, then new kana: "Kana" alone says nothing a newcomer can act on (UX's days 29-42 pass, W3).
+            else -> "$KANA_CHECK, then ${kana.new + kana.held} new"
         },
         listOfNotNull(
             // Timed on the cards due: the ones ahead are timed from [due] ([SittingPace.seconds]).
@@ -472,9 +477,10 @@ internal const val QUICK_CHECK_MAX = 16
 internal fun kanaCardCount(kana: KanaCounts, titled: Boolean = false): String? = listOfNotNull(
     // Under the "Kana check" title the checks are said once: "58 kana" (W1).
     kana.check.takeIf { it > 0 }?.let { if (titled) "$it kana" else "$it kana to check" },
-    kana.new.takeIf { it > 0 }?.let { if (kana.check > 0) "$it\u00A0new" else "$it new kana" },
+    // Titled, the title names the new kana ("Kana check, then 3 new"), so the line doesn't (W3).
+    kana.new.takeIf { it > 0 && !titled }?.let { if (kana.check > 0) "$it\u00A0new" else "$it new kana" },
     // Sets are only held back behind checks, so "kana" has been said.
-    kana.held.takeIf { it > 0 }?.let { "then $it\u00A0new" },
+    kana.held.takeIf { it > 0 && !titled }?.let { "then $it\u00A0new" },
 ).joinToString(", ").ifEmpty { null }
 
 /** A chapter with its story, for a line that names it out of context: "Arrival: Narita", or a one-chapter story's title ([chapterName], #1923). */
@@ -1543,7 +1549,7 @@ private fun WordsChart(history: List<WordDay>) {
 private const val TODAYS_NEW_WORDS = "That's today's new words"
 
 /** Home's reviews card on an ordinary day, once a chapter is read: plain, as nothing has slipped (#1715). */
-internal const val REVIEW_TODAYS_WORDS = "Review today's words"
+internal const val REVIEW_TODAYS_WORDS = "Reviews"
 
 /**
  * The heading over Home's reviews card at the day's stop: the new words, or when the day's time is what stopped it,

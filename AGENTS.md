@@ -164,7 +164,10 @@ Study and scheduling:
 - Home's kana-checks card says "Quick kana check · 15 kana to check" for 16
   checks or fewer (`QUICK_CHECK_MAX`), and past that "Kana check · 58 kana ·
   About 6 minutes": a pile isn't quick, and "to check" under that title said
-  it twice (#2002). A Japanese → English card's front carries a faint "What does
+  it twice (#2002). With new kana after the checks it's "Kana check, then 3
+  new" over "49 kana · About 6 minutes" (the title names the new ones, so the
+  line counts only the checks; "Kana" alone said nothing a newcomer could act
+  on, UX's days 29-42 pass, W3). A Japanese → English card's front carries a faint "What does
   it mean? Then tap Show answer." for the first 3 days the learner is shown one
   (today counted, calendar days skipped not, kana, reading and English → Japanese days not: `Repository.inFirstStudyDays`),
   never on kana or English → Japanese cards, nor over the first card ever's
@@ -671,7 +674,7 @@ version 9 deleted the old kana cards):
   `kana_notes` value); chapters read before it count as having shown them.
 - Setup asks Both / Hiragana only / Neither, with none picked: Next
   waits for an answer, so the level page is never skipped unasked
-  (#656). Unset (older installs) is Both. Settings has the same row, and switching it to Neither or Hiragana only there clears the level, as setup saves none for them (`Setup.asksLevel`; one who has finished the kana course keeps it). The
+  (#656). Unset (older installs) is Both. Settings has the same row, worded "At setup you said: Neither" over "Change it to skip practice for a script you already read." (W5), and switching it to Neither or Hiragana only there clears the level, as setup saves none for them (`Setup.asksLevel`; one who has finished the kana course keeps it). The
   Kana page says what's to come (core `KanaKnown.plan`, #1431): for Neither,
   about 15, about 10, then up to about 8 new kana a day (what a daily learner
   really gets, not the allowances below, #1554), with ついに; for Hiragana only,
@@ -956,7 +959,8 @@ Other features (all shipped):
 - Home (Daniel, 2026-10-17, layout "Journal"): one next-step card with a
   quiet blue "or ..." line under it (`core/Home.kt` `Suggest`): reviews
   first with a backlog (`Pace.backlog`, below; "Catch up on reviews" only
-  when some were due before today, else "Today's reviews", #325); else the chapter you left
+  when some were due before yesterday, its line "43 due, some from earlier",
+  as "43 due today" under it disagreed, W4; else "Reviews" over "43 due today", #325); else the chapter you left
   part way, or the next one in the story you read last, branch or not.
   A library chapter opened and left before any chapter of its story is
   read is a look, not a start: it doesn't lead, isn't the story you read
@@ -1447,7 +1451,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   reviews are the chapter card's quiet "or review 57 due", a pile named there
   even in place of another story's chapter (#952's line). Once a chapter is
   read today, any reviews due lead, however few (#1714, JWJ Orchestrator;
-  `Pace.reviewsLead`): Home's card is "Next · Review today's words", sized
+  `Pace.reviewsLead`): Home's card is "Next · Reviews", sized
   in minutes, with the next chapter its "or" line, and the finish page leads
   with Review, Next an outlined button under it. Once after each chapter: a
   card answered since (`Pace.reviewedSinceRead`) puts the next chapter back
@@ -1873,7 +1877,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   A library story the chapter opened isn't Next: under it, "Now open in
   your Library: Rush hour", the name a link to the story's page (#904); the first time, a line under it says the Library holds more stories, optional ones, and the main story carries on either way (#1358, the `library_intro` value). Not on the page that's both the day's stop and the foundation's end, which keeps to the link; the line comes the next time (#1531).
   Read for the first time, a story's last chapter heads its end page
-  "Saving the House · finished" in place of "Chapter 14 done"; when it
+  "Saving the House finished" in place of "Chapter 14 done", the last chapter's
+  title under it, smaller (W6); when it
   leaves every foundation and core chapter read (or at your level), the
   page also says "That's every story on the path. From here, read what
   you like from the Library." (core `Finished`, #951). The chapter that

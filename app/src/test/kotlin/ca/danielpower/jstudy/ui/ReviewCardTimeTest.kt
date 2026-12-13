@@ -29,6 +29,13 @@ class ReviewCardTimeTest {
     }
 
     @Test
+    fun `a pile that waited past yesterday says so, not that it's due today (W4)`() {
+        val late = NextUp.Review<Unit>(52, backlog = true, orRead = null, catchUp = true)
+        assertEquals("52 due, some from earlier · About 13 minutes", line(late, due))
+        assertEquals("52 due, some from earlier · About 13 minutes\n512 more past today's limit", line(late, due, later = 512))
+    }
+
+    @Test
     fun `no line starts with a dot, as each one stays with what's before it`() {
         // The card holds its line's dots (#1699): the only places it can break are plain spaces, and none comes before one.
         val line = heldLine(reviewCardLine(backlog, paceFor(backlog, due, later = 512), SittingPace.DEFAULT, due))
