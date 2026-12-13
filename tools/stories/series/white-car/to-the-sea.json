@@ -7,7 +7,7 @@
     [["ケンタ|「後ろに座るって、言ったのに！」", "\"I said I'd sit in the back!\""], ["ダイチ|「後ろは、ドラムと、俺と、リンと、マル。」", "\"The back's drums, me, Rin and Maru.\""]],
     [["ユキは、車の前と後ろを見た。", "Yuki checked the front and back of the car.", {"senses": {"前": 3}}], ["緑と黄色の若葉マークが、前にも後ろにもある。", "The green and yellow beginner's mark was on, front and back.", {"senses": {"前": 3}}], ["昨日、ケンタが、もう一回、貼ってくれた。", "Kenta had stuck them on again for her yesterday."]],
     [["木村さん|「みんなで旅行だね。」", "\"A trip, all of us together.\""], ["木村さん|「遅くなっても、大丈夫。急がなくていいよ。」", "\"It's fine if we're late. No need to hurry.\""], ["木村さん|「休みたければ、言ってね。」", "\"If you want a rest, just say so.\""], ["ユキ|「はい。安全に運転するようにします。」", "\"Okay. I'll make sure to drive safely.\""]],
-    [["家の前の細い道を、ゆっくり出た。", "She eased out down the narrow street in front of the house.", {"senses": {"前": 1}}], ["信号が、青になった。", "The light turned green."], ["大きな橋を渡って、町の外に出た。", "They crossed a big bridge and left the city."]],
+    [["家の前の細い道を、ゆっくり出た。", "She eased out down the narrow street in front of the house.", {"senses": {"前": 1}}], ["信号が、青になった。", "The light turned green.", {"senses": {"青": 3}}], ["大きな橋を渡って、町の外に出た。", "They crossed a big bridge and left the city."]],
     [["ダイチ|「音、大きくしていい？」", "\"Can I turn it up?\""], ["ユキ|「少しだけね。」", "\"Just a little.\""]],
     [["窓の外に、低い山が、たくさん見える。", "Low hills filled the windows."], ["マルは、窓から、外を見ている。", "Maru was looking out the window."]],
     [["長い時間、走った。", "They drove for a long time.", {"senses": {"走る": 2}}], ["木村さん|「コンビニがあれば、休もう。」", "\"Let's take a break if there's a convenience store.\""]],

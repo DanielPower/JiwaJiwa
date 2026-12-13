@@ -4,7 +4,7 @@
   "split_from": "her-first-drive",
   "senses": {"夕方": "early evening"},
   "paragraphs": [
-    [["木村さんは、古い写真を出した。", "Kimura-san brought out an old photo."], ["白い車の前に、若い女の子が立っている。", "A young woman stood in front of a white car.", {"senses": {"前": 1}}], ["口を開けて、大きく笑っている。", "She was laughing, her mouth wide open."]],
+    [["木村さんは、古い写真を出した。", "Kimura-san brought out an old photo."], ["白い車の前に、若い女の子が立っている。", "A young woman stood in front of a white car.", {"senses": {"前": 1, "女の子": 2}}], ["口を開けて、大きく笑っている。", "She was laughing, her mouth wide open."]],
     [["ユキ|「奥さんですか？素敵！」", "\"Is that your wife? She's lovely!\""], ["木村さん|「うん。素敵な人だった。」", "\"Yes. She was a lovely person.\""]],
     [["ユキ|「奥さん、試験は、すぐ…？」", "\"Did she pass the test right away…?\""], ["木村さん|「ううん。最初の試験は、だめだった。でも、次で、免許を取った。」", "\"No. She failed the first one. But she got her license on the next try.\"", {"senses": {"だめ": 1}}]],
     [["ユキ|「この車…あの白い車ですか？」", "\"This car… is it the white one?\""], ["木村さん|「そう。この車で、初めての海に行った。」", "\"That's right. We took it to the sea for the first time.\""]],
