@@ -382,6 +382,27 @@ class SameLeadTest {
         assertEquals(REVIEWS, homeLead())
     }
 
+    @Test
+    fun `Home and its Review badge take one pick, worked out once (#1973)`() {
+        start()
+        // Yesterday's words are due this morning and nothing is read today, so Home leads with reading and the badge waits.
+        read("alpha/one", System.currentTimeMillis() - day)
+        for (readToday in listOf(false, true)) {
+            if (readToday) read("alpha/two")
+            vm.openReviewTab()
+            await<Screen.ReviewTab>()
+            val before = fixture.repo.homePicksMade
+            vm.goHome()
+            await<Screen.Home>()
+            // Home's card and the badge read one pick: working it out again for the badge cost the cold start (#567).
+            assertEquals("Home's pick worked out more than once", before + 1, fixture.repo.homePicksMade)
+            val d = (composed as Screen.Home).dashboard
+            val reads = (d.next as? NextUp.Read)?.chapter?.item?.takeIf { d.pace.readFirst && d.pace.sittingCards > 0 }
+            assertEquals("the badge and Home's card disagree (read today: $readToday)", reads != null, vm.due.value.waits)
+            assertEquals(!readToday, vm.due.value.waits)
+        }
+    }
+
     // ------------------------------------------------------------------ the two screens
 
     @Test

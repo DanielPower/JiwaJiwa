@@ -316,12 +316,14 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         trail.clear()
         session = null
         undo = null
-        // The badge and Home counted at one moment, so they share the queue and the path's reads (#980).
+        // The badge and Home counted at one moment, so they share the queue and the path's reads (#980), and the badge
+        // takes Home's own pick and pace: working them out again cost the cold start 5 to 10 ms (#567, #1973).
         val at = now()
         val home = Screen.Home(
             repo.onePath {
-                refreshBadge(at)
-                repo.dashboard(at).let { d -> homeBranch(d).let { b -> d.copy(branch = b, branchGenre = b?.let(::primaryGenre)) } }
+                val d = repo.dashboard(at)
+                refreshBadge(at, d.pace, repo.readsBeforeReviews(d.next, d.pace))
+                homeBranch(d).let { b -> d.copy(branch = b, branchGenre = b?.let(::primaryGenre)) }
             },
         )
         // A chapter added behind you is pointed out once (#374): this Home shows it, the next won't.
