@@ -429,7 +429,7 @@ class KanaCardTest {
     }
 
     @Test
-    fun `back after a break, the time counts the set the checks are likely to open, without naming it (#1251)`() {
+    fun `back after a break, the time counts the set the checks are likely to open, and the card names it (#1251, #2088)`() {
         // JWJ Student's day 9: 30 checks after six days away, then 5 words started before it and 12 reviews; the
         // m and y rows wait until 23 of the 30 are right first time.
         val back = KanaCounts(new = 0, check = 30, clear = 0, total = 105, learning = 30, awayHeld = 8, awaySets = 2, awayChecks = 30, awaySlack = 7)
@@ -437,10 +437,11 @@ class KanaCardTest {
         val first = Suggest.kanaFirst(NextUp.Review<ChapterEntry>(17, backlog = true, orRead = null, welcomeBack = true), 6, noAhead)
         val c = kanaCard(back, first, due = due)
         assertEquals("Welcome back", c.tag)
-        assertEquals("30 kana to check · About\u00A012\u00A0minutes", c.sub)
+        // Named, as the sitting may teach it: unnamed, it came as a surprise inside "Kana, then 47 word cards" (#2088).
+        assertEquals("30 kana to check, then 8\u00A0new · About\u00A012\u00A0minutes", c.sub)
         // The checks alone were 8, four short of the sitting the tap runs.
         assertEquals("30 kana to check · About\u00A08\u00A0minutes", kanaCard(back.copy(awayHeld = 0, awaySets = 0), first, due = due).sub)
-        // Too many already missed for the set to open today: nothing added.
+        // Too many already missed for the set to open today: nothing added, and nothing named.
         assertEquals("30 kana to check · About\u00A08\u00A0minutes", kanaCard(back.copy(awaySlack = -1), first, due = due).sub)
         // A warm-up's checks never go on to the day's set.
         assertEquals(checksThenWarmUpLine(back.copy(awayHeld = 0, awaySets = 0), row = 5), checksThenWarmUpLine(back, row = 5))

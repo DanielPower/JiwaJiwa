@@ -1467,7 +1467,11 @@ class Repository internal constructor(
         val chapter = onePath { homeBasis().current }?.let { e ->
             KanaDayBack.used(reader.paragraphs(e.story).flatten().flatMap { w -> w.ruby.map { it.ruby ?: it.base } })
         }
-        return state.copy(back = KanaDayBack(chapter, pace.secondsLeft, sittingPace(now)))
+        // Once read, the sitting goes on to the word cards, unless the day's time has ended it: a set must leave room for
+        // them, timed as Home's card times them (#2088).
+        val sitting = sittingPace(now)
+        val reviews = if (pace.readToday && !pace.sittingEnds && pace.reviewsDue > 0) sitting.seconds(null, pace.reviewsDue, cardSteps(now)) else 0.0
+        return state.copy(back = KanaDayBack(chapter, pace.secondsLeft, sitting, reviews))
     }
     fun kanaSetStarted(now: Long) = kanaStore.kanaSetStarted(now)
     fun kanaLessonSeen(lesson: KanaLesson) = kanaStore.kanaLessonSeen(lesson)

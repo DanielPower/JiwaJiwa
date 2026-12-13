@@ -559,8 +559,11 @@ version 9 deleted the old kana cards):
   the day's set in the same sitting, as SLOW_POOL's hold does, so a
   learner who practises every other day keeps moving; fewer, and the set
   waits for a day that brings them back (Lesson Planner's review). Home's
-  "About N minutes" counts that set as likely as your miss rate makes it,
-  though the line doesn't name it (`SittingPace.awayOpens`, #1251). Kana
+  "About N minutes" counts that set as likely as your miss rate makes it
+  (`SittingPace.awayOpens`, #1251), and while the checks can still open
+  it the line names it, "30 kana to check, then 8 new", as the Review
+  tab's does (`KanaCounts.thenNew`, #2088: unnamed, 7 katakana came as a
+  surprise inside "Kana, then 47 word cards"). Kana
   the daily cap held back while you practised, an ordinary day 2 and a
   missed evening check aren't a break. Nothing promises the set meanwhile;
   the sitting that checks them and falls short says why ("After a break,
@@ -579,9 +582,12 @@ version 9 deleted the old kana cards):
   left takes (`Pace.secondsLeft`, a check's retries counted), the others
   carrying over, and new kana follow the rule above, so a learner who
   comes every third day still moves on, but only when the set fits the
-  time left after those checks: at 16 minutes of 20, Home had offered 30
-  checks and 6 new kana, about 7 minutes (#2072; "There isn't time left
-  today for new kana. They come tomorrow.", `KanaDayBack.setFits`).
+  time left after those checks and the word cards the sitting goes on to,
+  timed as Home's card times them: the whole sitting, or the set waits
+  for tomorrow. At 16 minutes of 20, Home had offered 30 checks and 6 new
+  kana, about 7 minutes (#2072), and a set that fit before 45 reviews took
+  the day to 23 minutes (#2088; "There isn't time left today for new
+  kana. They come tomorrow.", `KanaDayBack.setFits`, `reviewSeconds`).
 - A set's intro has "I know these" beside Practice: each kana is asked once, a
   quick right one is clear and a slow or missed one goes back to ordinary
   practice (`KanaSession.checkKnown`). Under it, small, "One quick check each. Slow or

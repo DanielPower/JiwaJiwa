@@ -263,6 +263,13 @@ data class KanaCounts(
     val due get() = new + check
 
     /**
+     * New kana the sitting comes to after its checks, as Home's card and the Review tab name them ("then 5 new"): [held],
+     * and a break's held sets ([awayHeld]) when its checks can open them, so a set the sitting may teach is never one Home
+     * didn't name (#2088). Below [awaySlack] 0 they can't open today, and aren't named.
+     */
+    val thenNew get() = held + if (awaySlack >= 0) awayHeld else 0
+
+    /**
      * Whether a kana check is due now, what the Review tab's dot means (#1859): new kana aren't a review, as Home
      * leads with them and none has been learned yet on day 1, and a check later today waits for its time.
      */
@@ -883,19 +890,29 @@ data class KanaLapse(val day: Long, val kana: Set<String>, val firstRight: Map<S
  * reading, as its done page says, not a second sitting of the chapter's other kana (#2034); with nothing to read, there's no
  * chapter to wait for. After it, the rest, as many as the day's time left ([secondsLeft], from [Pace.secondsLeft], null with
  * no day's time) takes at [pace] ([SittingPace.checkSeconds], a miss's retry included), so they end at the day's time, and a
- * new set only when it fits after them ([setFits]): at 16 minutes of 20, Home had offered 30 checks and 6 new kana, about 7
- * minutes (#2072). The others carry over, due as before, and the set comes another day.
+ * new set only when it fits after them and the word cards the sitting goes on to ([setFits]): at 16 minutes of 20, Home had
+ * offered 30 checks and 6 new kana, about 7 minutes (#2072). The others carry over, due as before, and the set comes another day.
  */
-data class KanaDayBack(val chapter: List<String>?, val secondsLeft: Double? = null, val pace: SittingPace = SittingPace.DEFAULT) {
+data class KanaDayBack(
+    val chapter: List<String>?,
+    val secondsLeft: Double? = null,
+    val pace: SittingPace = SittingPace.DEFAULT,
+    /** Seconds the word cards the sitting goes on to after the kana take ([SittingPace.seconds]): a set must leave room for them (#2088). */
+    val reviewSeconds: Double = 0.0,
+) {
     fun checks(due: List<String>, read: Boolean, checked: Int = 0): List<String> = when {
         !read && chapter != null -> chapter.filter { it in due }.take((BEFORE_READING - checked).coerceAtLeast(0))
         secondsLeft != null -> due.take((secondsLeft / pace.checkSeconds).toInt())
         else -> due
     }
 
-    /** Whether [kana] new kana in [sets] sets fit in the day's time left after [checks] checks. */
+    /**
+     * Whether [kana] new kana in [sets] sets fit in the day's time left after [checks] checks and the word cards the sitting
+     * goes on to ([reviewSeconds]): the whole sitting, or the set waits for tomorrow. Counted before the reviews, a set of 7
+     * katakana took a day back with 45 reviews due to 23 minutes of 20 (#2088).
+     */
     fun setFits(checks: Int, kana: Int, sets: Int): Boolean =
-        secondsLeft == null || checks * pace.checkSeconds + pace.newKanaSeconds(kana, sets) <= secondsLeft
+        secondsLeft == null || checks * pace.checkSeconds + pace.newKanaSeconds(kana, sets) + reviewSeconds <= secondsLeft
 
     companion object {
         /** The most kana checked before the day's first chapter, in one sitting or several. */

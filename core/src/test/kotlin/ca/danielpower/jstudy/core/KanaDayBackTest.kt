@@ -147,6 +147,29 @@ class KanaDayBackTest {
     }
 
     @Test
+    fun `after reading, a new set fits only with the word cards the sitting goes on to counted too`() {
+        // #2088: 45 reviews due, and a set that fit the time before them took the day to 23 minutes of 20.
+        val today = day + 3
+        val back = KanaLapse(today, met.toSet(), met.associateWith { setOf(today) })
+        fun s(left: Double?, reviews: Double) =
+            state(KanaDayBack(chapter, secondsLeft = left, reviewSeconds = reviews), readOn = today).copy(lapse = back, kanaDays = setOf(day, today))
+        val pace = SittingPace.DEFAULT
+        val all = s(null, 0.0).due(today, noon(today))
+        val set = s(null, 0.0).todaysSets(today)
+        assertTrue(set.isNotEmpty())
+        val both = all.size * pace.checkSeconds + pace.newKanaSeconds(set.sumOf { it.kana.size }, set.size)
+        // Room for the checks and the set, and none for the reviews: the set waits for tomorrow, and says so.
+        assertEquals(set, s(both + 1, 0.0).todaysSets(today))
+        assertTrue(s(both + 1, 500.0).todaysSets(today).isEmpty())
+        assertEquals(KanaOffer.Kind.LATER, s(both + 1, 500.0).offer(today, 5).kind)
+        assertEquals(0, s(both + 1, 500.0).counts(today, noon(today)).let { it.new + it.thenNew })
+        // The checks still take the time as before: only the set waits.
+        assertEquals(all, s(both + 1, 500.0).due(today, noon(today)))
+        // Room for all of it: the set opens.
+        assertEquals(set, s(both + 501, 500.0).todaysSets(today))
+    }
+
+    @Test
     fun `with nothing to read there's no chapter to wait for`() {
         val today = day + 3
         assertEquals(state().due(today, noon(today)), state(KanaDayBack(chapter = null)).due(today, noon(today)))
