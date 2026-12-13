@@ -166,8 +166,10 @@ sealed interface Screen {
          * Whether the front shows the word with nothing over it to read it by: no furigana, and no romaji. A word with no
          * kanji on its front (ちょっと, or わかる as the stories write it) has no reading to show, so it's always bare: a
          * Right there holds nothing for a story and brings no early test ([ca.danielpower.jstudy.core.Reviewer.answer]).
+         * Romaji over a kanji is drawn only with its furigana ([FuriganaText]'s `drawnOver`), so with the reading hidden
+         * a front's romaji is over kana alone (痛い's い) and its kanji are still read bare (#2032).
          */
-        val frontBare: Boolean get() = !current.asksKanji || !furiganaVisible && !current.romajiOnFront
+        val frontBare: Boolean get() = !current.asksKanji || !furiganaVisible
     }
 
     /** Only learning steps remain and none is due yet. */

@@ -52,8 +52,25 @@ class FrontBareTest {
     }
 
     @Test
-    fun `romaji on the front reads the word for you`() {
-        assertFalse(review(50, romajiOnFront = true).frontBare)
+    fun `romaji over the kanji reads the word for you, while its reading shows`() {
+        assertFalse(review(50, romajiOnFront = true).copy(furiganaVisible = true).frontBare)
+    }
+
+    /**
+     * Romaji over a kanji goes with its furigana, so with the reading hidden only the kana not practised have any (痛い, い
+     * not practised: "i" over い, nothing over 痛). The kanji are read bare, so a Right there is the bare test (#2032).
+     */
+    @Test
+    fun `romaji over only the kana leaves the kanji bare`() {
+        val itai = Word(3, "痛い", "いたい", false, listOf(FuriganaSegment("痛", "いた"), FuriganaSegment("い", null)), 5, emptyList())
+        val card = reviewCard(Card(1, 3, Direction.RECOGNITION), itai, 50, null, null)
+            .copy(face = listOf(FuriganaSegment("痛", "いた") to null, FuriganaSegment("い", null) to "i"))
+        val front = Screen.Review(card, revealed = false, furiganaVisible = false, counts = ReviewCounts(0, 0, 1), canUndo = false)
+        assertTrue(front.frontBare)
+        assertFalse(front.copy(furiganaVisible = true).frontBare)
+        // Romaji over the kanji too (痛's kana not practised either) is drawn only with the reading, so hidden it's bare as well.
+        val whole = front.copy(current = card.copy(face = listOf(FuriganaSegment("痛", "いた") to "ita", FuriganaSegment("い", null) to "i")))
+        assertTrue(whole.frontBare)
     }
 
     @Test
