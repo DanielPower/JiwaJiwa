@@ -45,23 +45,47 @@ data class MetReading(val wordId: Long, val reading: String)
  * than its dictionary form, can't be compared, so it counts as met, as
  * before readings were tracked.
  *
- * A word whose card heads it in kana ([cardsInKana]: わかる, as the stories first write it, #286) never has its
- * kanji tested by a card, so where a story writes it in kanji (分かる) its reading is never met: furigana fades
- * only after a bare Right on a card that shows the word as the story writes it (#2021, Lesson Planner).
+ * Furigana fades only over kanji a card has shown (#2021, #2031): a spelling whose kanji aren't those of the
+ * word's card ([cards]) is never met, so its furigana stays. わかる's card is in kana, so 分かる keeps it; 早い's
+ * card asks 早い, so 速い (one entry, both はやい) keeps it too, while 早かった, its kanji shown, fades as usual.
+ * A card that asks 速い, first met so, fades 速い and keeps 早い's.
  */
 class ReadingsMet(
     private val met: Set<MetReading> = emptySet(),
     /** Each word's dictionary form as furigana, by word id. */
     private val dictionary: Map<Long, List<Ruby>> = emptyMap(),
-    /** The words whose review card heads them in kana ([Headword.onCard]), by word id. */
-    private val cardsInKana: Set<Long> = emptySet(),
+    /** Each of your words as its review card heads it (the app's `Word.shownAsMet`): わかる, 早い, 空く; by word id. */
+    private val cards: Map<Long, String> = emptyMap(),
+    /** Your words whose own reading has faded ([Furigana.faded]), by word id. */
+    private val faded: Set<Long> = emptySet(),
 ) {
     /** Whether [word]'s kanji, as written here, have a reading you've met. */
     fun has(word: ReadingWord): Boolean {
         val key = KanjiReading.of(word.ruby) ?: return true
         val id = word.wordId ?: return true
-        if (id in cardsInKana) return false
+        if (!cardShows(id, word) && !entryShows(word)) return false
         return MetReading(id, key) in met || isDictionaryReading(word)
+    }
+
+    /**
+     * Whether [word]'s card, if it has one, shows the kanji [word] is written with here: those of its dictionary form
+     * as written, as 使い方's 方 and 急いで来た's 来 are grammar or another word. A use read as its own entry, learned
+     * as another ([ReadingWord.entry]: 良い as いい, #1442), has the learned word's form, so its own kanji count.
+     */
+    private fun cardShows(id: Long, word: ReadingWord): Boolean {
+        val card = cards[id] ?: return true
+        val written = (if (word.entry != null) word.surface else word.lemma).filter(Kanjis::isKanji)
+        return card.filter(Kanjis::isKanji) == written
+    }
+
+    /**
+     * Whether [word], a use read as its own entry ([ReadingWord.entry]: よろしくお願いします, learned as よろしく), is
+     * written with kanji that entry's own card shows (お願いします's 願), and that card's reading has faded: you've
+     * read them bare there (Lesson Planner on PR 2045).
+     */
+    private fun entryShows(word: ReadingWord): Boolean {
+        val entry = word.entry?.takeIf { it in faded } ?: return false
+        return cards[entry]?.filter(Kanjis::isKanji) == word.surface.filter(Kanjis::isKanji)
     }
 
     /** Whether [word] reads its kanji as its dictionary form does, or can't be compared with it. */
@@ -103,6 +127,9 @@ object Furigana {
         return isNew || word.kind == WordKind.NAME || MasteryRules.furigana(mastery) == FuriganaMode.SHOWN ||
             (held && KanjiReading.of(word.ruby) != null) || !readings.has(word)
     }
+
+    /** Whether a word's own reading has faded: known by [MasteryRules.furigana] and not held for a bare test. */
+    fun faded(mastery: Int, held: Boolean): Boolean = MasteryRules.furigana(mastery) != FuriganaMode.SHOWN && !held
 
     /**
      * The words of a chapter's [words] read at least once with furigana (or romaji) over their kanji, as [shows] says

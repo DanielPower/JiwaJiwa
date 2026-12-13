@@ -129,7 +129,7 @@ internal class ChapterReader(
             names = (paragraphs + extra).flatten().filter { it.kind == WordKind.NAME }.map { it.surface }.distinct()
                 .mapNotNull { name -> catalog.nameGloss(name)?.let { name to it } }.toMap(),
             metReadings = store.metReadings(ids),
-            cardsInKana = cardsInKana(statuses.keys.intersect(ids), words),
+            cards = cardHeadings(statuses.keys.intersect(ids), words),
             grammarReadable = knewBefore + paths.grammarReadEnough(),
         ).let { r -> r.copy(clips = clips(story, r.narration).mapIndexed { i, clip -> if (lead != null && r.narration[i].p == 0) lead.line.clip else clip }) }
     }
@@ -243,10 +243,11 @@ internal class ChapterReader(
         val words = paragraphs.flatten()
         val ids = words.mapNotNullTo(HashSet()) { it.wordId }
         if (ids.isEmpty()) return emptySet()
+        words.forEach { w -> w.entry?.let(ids::add) }
         val statuses = store.wordStatuses()
         val entries = dictionary.words(ids)
         val furigana = entries.mapValues { (_, w) -> w.furigana?.map { Ruby(it.base, it.ruby) }.orEmpty() }.filterValues { it.isNotEmpty() }
-        val readings = ReadingsMet(store.metReadings(ids), furigana, cardsInKana(statuses.keys.intersect(ids), entries))
+        val readings = ReadingsMet(store.metReadings(ids), furigana, cardHeadings(statuses.keys.intersect(ids), entries), fadedWords(statuses))
         return Furigana.aided(words) { w ->
             val status = statuses[w.wordId]
             Furigana.shows(w, status?.mastery ?: 0, status == null, readings, status?.readingHeld ?: false)
@@ -254,13 +255,13 @@ internal class ChapterReader(
     }
 
     /**
-     * The words of [ids] whose review card heads them in kana ([Headword.onCard]: わかる, as first met or as the stories
-     * first write it), so a story keeps the furigana over their kanji, which no card tests ([ReadingsMet], #2021).
+     * Each of [ids] as its review card heads it ([Word.shownAsMet]: わかる in kana, 早い though a chapter writes 速い), so a
+     * story keeps the furigana over kanji no card has shown ([ReadingsMet], #2021, #2031).
      */
-    private fun cardsInKana(ids: Set<Long>, words: Map<Long, Word>): Set<Long> {
-        if (ids.isEmpty()) return emptySet()
+    private fun cardHeadings(ids: Set<Long>, words: Map<Long, Word>): Map<Long, String> {
+        if (ids.isEmpty()) return emptyMap()
         val met = store.metWords(ids)
-        return ids.filterTo(HashSet()) { id -> words[id]?.let { Headword.onCard(MetWord.asked(met[id], storySpelling(id))?.spelling, it.display) } != null }
+        return ids.mapNotNull { id -> words[id]?.let { id to it.shownAsMet(MetWord.asked(met[id], storySpelling(id))).display } }.toMap()
     }
 
     /** [story]'s paragraphs of words. */
@@ -439,3 +440,7 @@ internal class ChapterReader(
 
     fun clearReaderPlace() = store.deleteValue(SavedKeys.READER_PLACE)
 }
+
+/** The words of [statuses] whose own reading has faded ([Furigana.faded]), for a use read as one of them ([ReadingsMet]). */
+internal fun fadedWords(statuses: Map<Long, WordStatus>): Set<Long> =
+    statuses.filterValues { Furigana.faded(it.mastery, it.readingHeld) }.keys

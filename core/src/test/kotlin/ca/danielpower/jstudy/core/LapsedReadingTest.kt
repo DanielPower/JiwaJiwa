@@ -117,11 +117,32 @@ class LapsedReadingTest {
         val wakaru = ReadingWord("分かる", "分かる", "わかる", WordKind.WORD, 9, emptyList(), listOf(Ruby("分", "わ"), Ruby("かる", null)))
         val dictionary = mapOf(9L to wakaru.ruby)
         assertFalse(Furigana.shows(wakaru, 100, isNew = false, readings = ReadingsMet(dictionary = dictionary)))
-        val inKana = ReadingsMet(dictionary = dictionary, cardsInKana = setOf(9L))
+        val inKana = ReadingsMet(dictionary = dictionary, cards = mapOf(9L to "わかる"))
         assertTrue(Furigana.shows(wakaru, 100, isNew = false, readings = inKana))
         // Written in kana, as its card is, there's nothing over it either way.
         val kana = wakaru.copy(surface = "わかる", lemma = "わかる", ruby = listOf(Ruby("わかる", null)))
         assertFalse(Furigana.shows(kana, 100, isNew = false, readings = inKana))
+    }
+
+    @Test
+    fun `only a word's own kanji are matched with its card, not grammar's, and a word read as another entry by its own`() {
+        // 使い方 is 使う with ～方, whose 方 no card asks; 使う's card shows 使, so it fades as before (#2031).
+        val tsukaikata = ReadingWord("使い方", "使う", "つかいかた", WordKind.WORD, 5, emptyList(), listOf(Ruby("使", "つか"), Ruby("い", null), Ruby("方", "かた")))
+        val met = ReadingsMet(cards = mapOf(5L to "使う", 6L to "いい"))
+        assertTrue(met.has(tsukaikata))
+        // 良い is its own entry learned as いい (#1442), whose card is in kana: no card has shown 良.
+        val yoi = ReadingWord("良い", "いい", "よい", WordKind.WORD, 6, emptyList(), listOf(Ruby("良", "よ"), Ruby("い", null)), entry = 7)
+        assertFalse(met.has(yoi))
+        // よろしくお願いします, learned as よろしく (kana), reads 願 as お願いします's card shows it: once that card's reading
+        // has faded, so does this one's (Lesson Planner on PR 2045); until then, or with no such card, it keeps it.
+        val yoroshiku = ReadingWord("よろしくお願いします", "よろしく", "よろしくおねがいします", WordKind.WORD, 8, emptyList(), listOf(Ruby("よろしくお", null), Ruby("願", "ねが"), Ruby("いします", null)), entry = 9)
+        val cards = mapOf(8L to "よろしく", 9L to "お願いします")
+        assertFalse(ReadingsMet(cards = cards).has(yoroshiku))
+        assertTrue(ReadingsMet(cards = cards, faded = setOf(9L)).has(yoroshiku))
+        assertFalse(ReadingsMet(cards = mapOf(8L to "よろしく"), faded = setOf(9L)).has(yoroshiku))
+        assertTrue(Furigana.faded(50, held = false))
+        assertFalse(Furigana.faded(50, held = true))
+        assertFalse(Furigana.faded(30, held = false))
     }
 
     @Test

@@ -189,7 +189,7 @@ class KanjiCardsBundledTest {
     private companion object {
         /**
          * Words whose card heads them in kana though a story writes them in kanji, each with why. The reader keeps their
-         * kanji's furigana instead ([ca.danielpower.jstudy.core.ReadingsMet]'s cardsInKana). Lesson Planner on PR 2027:
+         * kanji's furigana instead ([ca.danielpower.jstudy.core.ReadingsMet]'s cards). Lesson Planner on PR 2027:
          * "Keeping furigana over 分かる and お休み, whose cards are kana, follows the rule."
          */
         val KANA_CARDS = mapOf(

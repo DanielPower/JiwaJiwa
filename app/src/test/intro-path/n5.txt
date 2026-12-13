@@ -290,7 +290,7 @@ Day 17
     Home: Review 2 due (reviews first) · or start New Housemate: The new guy
     Reviews: 4 right, 1 wrong; waits 1 min for 1 learning
     Home: lesson New Housemate 1 · The new guy (0 new words, lesson ～んだ / ～の？) · or review 1 due
-    Read New Housemate 1 · The new guy (new-housemate/the-new-guy): lesson ～んだ / ～の？; 0 new cards; furigana on 4 of 32
+    Read New Housemate 1 · The new guy (new-housemate/the-new-guy): lesson ～んだ / ～の？; 0 new cards; furigana on 5 of 32
     Home: Review 1 due (reviews first) · or keep reading New Housemate: Sora: Alex's room
     Reviews: 1 right, 0 wrong; done, 1 learning left for later
     Home: next New Housemate 2 · Sora: Alex's room (0 new words)
