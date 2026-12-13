@@ -977,7 +977,7 @@
       ]
     },
     "more": [
-      "待つ becomes 待てば, and する becomes すれば. 休みたい, want a rest, becomes 休みたければ, if you want a rest.",
+      "Said on its own as a question, ～ば？ suggests something: 休めば？ why don't you rest? To ask \"what if\", use ～たら: 雨になったら？ what if it rains?",
       ["教習所に行けばいいです。", "You just go to a driving school."],
       "～ばいい can also say it's all you need: もっとバイトすればいい, just work more shifts.",
       ["毎日、練習すれば、できるよ。", "If you practice every day, you can do it."],
@@ -1011,24 +1011,14 @@
   },
   {
     "id": "you-ni-naru", "title": "～ようになる / ～ようにする", "title_en": "Come to; make a point of", "points": ["you-ni-naru", "you-ni-suru"],
-    "summary": "～ようになる says something has changed; ～ようにする says you make a point of it.",
+    "summary": "～ように after a verb, then なる, says something has changed: 曲がれるようになった, now I can turn. With する in place of なる, it's something you make a point of: 運転するようにする, make a point of driving.",
     "parts": [
       ["右にも、曲がれるようになった！", "Now I can turn right too!"]
     ],
-    "forms": {
-      "head": ["Verb", "With ように"],
-      "rows": [
-        ["曲がれる", "曲がれるようになる", "come to be able to turn"],
-        ["運転する", "運転するようにする", "make a point of driving"],
-        ["忘れない", "忘れないようにする", "make sure not to forget"]
-      ]
-    },
     "more": [
-      "なる says it has become so, and なった that it's so now.",
-      "～ようになる goes after a verb's plain form, often a can form: 曲がれる, can turn.",
-      "More forms: できる → できるようになる (become able to).",
+      "～ようになる often follows a can form: できるようになる, become able to.",
       ["毎日、少し運転するようにしよう。", "Let's make a point of driving a little every day."],
-      "With する in place of なる, it's something you do on purpose. With ない before it, it's making sure not to: 忘れないようにする.",
+      "With ない before it, it's making sure not to: 忘れないようにする.",
       ["曲がる前に、右と左を見るのも、忘れないようにします。", "And I'll make sure I don't forget to look right and left before I turn."],
       "With ～ている, it's a habit you keep up: 毎日、運転するようにしている, I make a point of driving every day.",
       "Politely, they're ～ようになりました and ～ようにします."
