@@ -69,4 +69,13 @@ class FirstStudyDaysTest {
         answerOn(1, Direction.PRODUCTION)
         assertTrue("today is only the third", repo.inFirstStudyDays(now))
     }
+
+    @Test
+    fun `a long history still tells the first 3 days from the fourth, whenever it was answered`() {
+        // Months of daily answers, the earliest three days first.
+        for (ago in 90 downTo 1) answerOn(ago)
+        assertFalse(repo.inFirstStudyDays(now))
+        assertTrue("the store gives only the first four", repo.store.recognitionDays().size == 4)
+        assertTrue(repo.store.recognitionDays().min() == repo.clock().dayOf(now - 90 * day))
+    }
 }
