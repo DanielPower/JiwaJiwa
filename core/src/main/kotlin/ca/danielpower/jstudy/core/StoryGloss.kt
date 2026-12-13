@@ -96,7 +96,12 @@ class StoryGloss(
     /** A gloss with its brackets read as words: 上手's "good (at)" says what its "good at" does (#1970). */
     private fun spelledOut(gloss: String) = bare(gloss.replace("(", "").replace(")", "").lowercase())
 
-    private fun bare(gloss: String) = gloss.removePrefix("the ").removePrefix("a ").removePrefix("an ").trim()
+    private fun bare(gloss: String): String {
+        val noThe = gloss.removePrefix("the ")
+        // "a few" and "a little" say something "few" and "little" don't (some, not hardly any), so they keep their "a".
+        val article = Regex("^an? (?!(few|little)\\b)").find(noThe)?.value.orEmpty()
+        return noThe.removePrefix(article).trim()
+    }
 
     /**
      * The reader pane's senses, at most [limit], the story's first: each with its number on the word's

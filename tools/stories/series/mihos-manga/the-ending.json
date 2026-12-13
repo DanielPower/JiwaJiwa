@@ -5,7 +5,7 @@
     [["マンガの話は、最後まで描いた。", "I've drawn the story all the way to the end."], ["絵も、前より、きれいになった。", "The drawings are cleaner than before, too.", {"senses": {"きれい": 2}}]],
     [["でも、最後のページが違う。", "But the last page is wrong.", {"senses": {"違う": "to be wrong"}}]],
     [["最後のページを、もう一回、もう一回と描いた。", "I drew the last page over and over."], ["でも、全部違う。", "But every one was wrong.", {"senses": {"違う": "to be wrong"}}]],
-    [["主人公のバンドは、ステージに出る。", "The heroine's band goes on stage.", {"senses": {"出る": 7}}], ["そして…", "And then…"]],
+    [["主人公のバンドは、ステージに出る。", "The heroine's band goes on stage.", {"senses": {"出る": "to perform"}}], ["そして…", "And then…"]],
     [["そして、どうなる？", "And then what happens?"], ["わからない。", "I don't know."]],
     [["締め切りまで、もう時間がない。", "There's hardly any time left before the deadline."]],
     [["スタジオに、みんなに聞きに行った。", "I went to the studio to ask everyone.", {"senses": {"聞く": 3}}]],

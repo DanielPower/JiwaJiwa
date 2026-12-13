@@ -54,6 +54,14 @@ class SenseNotesTest {
     }
 
     @Test
+    fun `a few and a little aren't taken for few and little`() {
+        // Some, not hardly any: a note that says "a few; a little" keeps "few" and "little" after it (#1983).
+        val sukoshi = listOf(listOf("a few", "a little", "few", "little", "some"))
+        val note = SenseNotes.Note(0, listOf("a few", "a little"), null)
+        assertEquals(listOf("a few; a little", "few", "little", "some"), StoryGloss(sukoshi, note = note).paneGlosses(0))
+    }
+
+    @Test
     fun `お客さん and 佳作 read as the stories use them`() {
         val okyaku = listOf(listOf("guest", "visitor"), listOf("customer", "client", "shopper", "spectator", "audience", "tourist", "sightseer", "passenger"))
         val customer = StoryGloss(okyaku, pinnedSense = 1, note = SenseNotes.byWord[1001760])
