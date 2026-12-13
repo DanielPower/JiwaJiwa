@@ -39,17 +39,16 @@ class RecentChipTest {
     }
 
     @Test
-    fun aGrammarChipSaysWhatItIsUnderItsPatternAndIsReadAsOne() {
+    fun aGrammarChipShowsItsPatternAloneAndIsReadWithItsMeaning() {
         compose.setContent {
             WithDefaultFonts {
                 Chip(
                     "～中", "Grammar", Color.Black, Color.Black, fontFamily = FontFamily.Default,
-                    meaning = inSentence("In the middle of"),
                     spoken = WordSpeech.grammarName("～中", inSentence("In the middle of")),
                 ) {}
             }
         }
         compose.onNodeWithText("中, in the middle of").assertHasClickAction()
-        compose.onAllNodesWithText("in the middle of", useUnmergedTree = true).assertCountEquals(1)
+        compose.onAllNodesWithText("in the middle of", useUnmergedTree = true).assertCountEquals(0)
     }
 }

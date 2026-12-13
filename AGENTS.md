@@ -700,6 +700,8 @@ version 9 deleted the old kana cards):
   side as one run, がっこう over 学校) and romaji over the kana not practised,
   both from the reader's own rules (`Headword.chip`, `romajiPieces`, #1290). A は or へ
   those titles name on its own reads wa or e, as the particle is said.
+  A Recent grammar chip is its pattern alone, no English under it (Daniel,
+  #2099); a screen reader still says both (#1381).
   The first chapter you open that uses
   を, a small っ, or は or へ as a particle, while that kana isn't Clear,
   adds a one-line 注 note after the paragraph it's first in ("は is ha; as
