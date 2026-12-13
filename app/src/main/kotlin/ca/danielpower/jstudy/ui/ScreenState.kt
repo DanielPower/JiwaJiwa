@@ -164,6 +164,8 @@ sealed interface Screen {
         val askMeaning: Boolean = false,
         /** Before the first answer, whether new words here come back more than once in this sitting (#1863). */
         val stepsAhead: Boolean = false,
+        /** On the back, under the mastery bar, the day a Wrong took it down: "Missed today, so it comes back sooner." (#2075). */
+        val missedLine: String? = null,
     ) : Screen {
         /**
          * Whether the front shows the word with nothing over it to read it by: no furigana, and no romaji. A word with no

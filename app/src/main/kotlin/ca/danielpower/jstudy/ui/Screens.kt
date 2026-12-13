@@ -986,6 +986,15 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                         MasteryBar(state.current.mastery, Modifier.weight(1f), masteryColor(state.current.mastery))
                         Text("${state.current.mastery} of 100", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                     }
+                    // Why the number fell, the day a Wrong took it down (#2075): it waits there until the word's back up.
+                    state.missedLine?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                        )
+                    }
                     // The word's page; Back comes back to this card.
                     TextButton(onClick = { actions.openWord(word.id) }, modifier = Modifier.align(Alignment.End)) {
                         Text("Full entry →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.saidPlainly("Full entry →"))

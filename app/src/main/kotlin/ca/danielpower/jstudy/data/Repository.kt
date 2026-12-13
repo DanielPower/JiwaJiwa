@@ -548,6 +548,15 @@ class Repository internal constructor(
 
     fun progress(wordId: Long): WordProgress = store.progress(wordId)
 
+    /**
+     * The line a Japanese → English card's back gives on the day a Wrong took the word's mastery down at [now], at
+     * [mastery], else null ([Setback], #2075): never after a Right alone, nor on a day with no such miss.
+     */
+    fun missedTodayLine(wordId: Long, mastery: Int, now: Long): String? {
+        val today = clock().dayOf(now)
+        return setbackOf(store.logs(wordId), mastery)?.takeIf { it.on(today) }?.line(today)
+    }
+
     /** Holds the readings of words whose cards have lapsed by being overdue ([Reviewer.lapsed], #2021). */
     internal fun holdLapsed(now: Long) = store.holdLapsed(Reviewer(Fsrs(), clock()).lapsedBefore(now), now)
 
