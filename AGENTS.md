@@ -50,6 +50,12 @@ python3 tools/dictionary/build_dictionary.py   # needed before assembling an APK
   `maven.google.com`, so the Android app can't be built or tested there. Run
   the core tests locally and let CI build the app. `-PcoreOnly=true` drops
   `:app` from `settings.gradle.kts` for this.
+- `gradle.properties` turns Kotlin's incremental compile off (`kotlin.incremental=false`):
+  an incremental compile of the app's tests wrote classes needing `ComposableFunction0`,
+  missing from Compose 1.7.8, into the shared build cache, and `ScreenSemanticsTest`
+  then failed with `NoClassDefFoundError` locally while CI (always a full compile)
+  passed. If it shows again, rerun with `--no-build-cache`. Remove the line once the
+  Compose BOM brings in runtime 1.8.
 - Maven Central sometimes answers 429 from those containers; retry, with
   `--max-workers=1` if it keeps happening.
 - Tests use JUnit 5 + `kotlin.test` in core, JUnit 4 + Robolectric in app
