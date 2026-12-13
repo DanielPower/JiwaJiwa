@@ -293,7 +293,8 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             }
             // Home's pick past the limit, something with nothing new, and any new story this one opened. With the
             // easy read on its button, that's the one offer of it.
-            for (link in listOfNotNull(nextStep?.nothingNew.takeIf { easy == null && shortRead == null }, nextStep?.branch?.takeIf { it.storyId != easy?.storyId && it.storyId != shortRead?.storyId })) {
+            val opened = nextStep?.branch?.takeIf { it.storyId != easy?.storyId && it.storyId != shortRead?.storyId }
+            for ((link, isOpened) in listOfNotNull(nextStep?.nothingNew.takeIf { easy == null && shortRead == null }?.to(false), opened?.to(true))) {
                 val library = link.libraryStory
                 if (library != null) {
                     LibraryOpenedLink(link.label, Modifier.align(Alignment.CenterHorizontally)) { vm.openLibraryStory(library) }
@@ -308,7 +309,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 // A main-line story this one opened is a choice beside Next, not the next step, so it's quieter than
                 // Next's link: in the same ink, "New story open: The Band" under "Next story: Kenta's First Job" left a
                 // newcomer guessing which to read, as the Read tab's "Also open" now says (#2055).
-                EndLink(link.label, Modifier.align(Alignment.CenterHorizontally), onClick = { vm.openStory(link.storyId) }, quiet = link == nextStep?.branch)
+                EndLink(link.label, Modifier.align(Alignment.CenterHorizontally), onClick = { vm.openStory(link.storyId) }, quiet = isOpened)
             }
             TextButton(onClick = vm::readAgain, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 // Quiet, as the links over it are: in ink it outweighed "One more warm-up" and the easy read.
@@ -489,7 +490,7 @@ private fun ButtonLine(label: String) {
     HeldLine(label) { shown, _ -> Text(shown, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
 }
 
-/** A quiet way on under the end page's buttons: text alone, in the quieter ink. */
+/** A quiet way on under the end page's buttons: text alone, underlined in ink, or with [quiet] in the quieter ink. */
 @Composable
 private fun EndLink(label: String, modifier: Modifier = Modifier, onClick: () -> Unit, quiet: Boolean = false) {
     TextButton(onClick = onClick, modifier = modifier) {
