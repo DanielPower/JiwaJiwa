@@ -102,11 +102,12 @@ class TokenSenseTest {
     @Test
     fun `a line's pin to one gloss shows only that gloss in the pane, and the card and word page keep the sense`() {
         val r = reading().copy(words = mapOf(ashi.id to ashi))
-        assertEquals(listOf(null to listOf("paw"), 0 to foot.glosses, 1 to leg.glosses), r.paneSenses(ashi, ashiUse(0, "paw", linePin = true)))
+        // 足's first sense is "foot; paw" in the pane (SenseNotes, #2033), its octopus arm left out.
+        assertEquals(listOf(null to listOf("paw"), 0 to listOf("foot; paw"), 1 to leg.glosses), r.paneSenses(ashi, ashiUse(0, "paw", linePin = true)))
         // A repair's gloss (not a line's) still leads its whole sense.
         assertEquals(listOf(0 to listOf("paw", "foot", "arm (of an octopus, squid, etc.)"), 1 to leg.glosses, 2 to gait.glosses), r.paneSenses(ashi, ashiUse(0, "paw", linePin = false)))
         // A line's pin to a sense's number, with no gloss of its own: the whole sense.
-        assertEquals(listOf(null to leg.glosses, 0 to foot.glosses, 2 to gait.glosses), r.paneSenses(ashi, ashiUse(1, null, linePin = true)))
+        assertEquals(listOf(null to leg.glosses, 0 to listOf("foot; paw"), 2 to gait.glosses), r.paneSenses(ashi, ashiUse(1, null, linePin = true)))
         // A pin past the first two senses: its sense right under the Here line, numbered (できた "to be finished").
         val finished = Sense(emptyList(), listOf("to be finished", "to be completed", "to be done", "to be ready"), null)
         val dekiru5 = dekiru.copy(senses = listOf(able, good, form, form, finished))
@@ -114,7 +115,8 @@ class TokenSenseTest {
         assertEquals(listOf(null to listOf("to be finished"), 4 to finished.glosses, 0 to able.glosses), r.paneSenses(dekiru5, use))
         // The word page and the card: the dictionary's sense whole, as no line pin reaches them.
         assertEquals(foot.glosses, ashi.pageGlosses(0))
-        assertEquals(Gloss.brief(foot.glosses), ashi.briefGloss())
+        // With no chapter pin the card takes SenseNotes' "foot; paw"; in the app the stories pin it "foot".
+        assertEquals("foot; paw", ashi.briefGloss())
     }
 
     @Test
