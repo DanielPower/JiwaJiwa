@@ -154,6 +154,8 @@ sealed interface Screen {
         val productionIntro: Boolean = false,
         /** The first card ever answered: it says how to answer it, until it's answered (#1863). */
         val reviewIntro: Boolean = false,
+        /** A Japanese → English front in the learner's first study days says what to do with it (W4). */
+        val askMeaning: Boolean = false,
         /** Before the first answer, whether new words here come back more than once in this sitting (#1863). */
         val stepsAhead: Boolean = false,
     ) : Screen {

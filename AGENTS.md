@@ -94,6 +94,15 @@ keys, passwords or API keys in the repo. Daniel may open-source it later.
 
 Study and scheduling:
 
+- Home's kana-checks card says "Quick kana check · 15 kana to check" for 16
+  checks or fewer (`QUICK_CHECK_MAX`), and past that "Kana check · 58 kana ·
+  About 6 minutes": a pile isn't quick, and "to check" under that title said
+  it twice (W1). A Japanese → English card's front carries a faint "What does
+  it mean? Tap to see." during the learner's first 3 study days only (today
+  counted, `Repository.inFirstStudyDays`), never on kana or English →
+  Japanese cards, nor over the first card ever's own line (W4). Read's path
+  heading stays the whole path's count, "48 of 413 chapters", on purpose
+  (#49; the story's own count is on its cards, W5 left as is).
 - Two grade buttons only: **Wrong** (crimson) and **Right** (pine green), mapped to
   FSRS Again and Good. FSRS-6, 90% target retention.
 - Study days roll over at 4am local time (`StudyClock`). One definition of
@@ -909,6 +918,10 @@ Other features (all shipped):
   Kana section, not again under Done for now (#1856). Anyone who
   learns kana here reads "Word reviews", whether or not any are waiting:
   "Reviews" alone would deny the kana ones (`Summary.learnsKana`, #1197).
+  Before the day's first chapter the tab says why its cards wait, "Reading
+  comes first today. These cards are for after.", or with the "Practice kana"
+  button under it "Kana and reading come first today. These cards are for
+  after." (`readsFirstLine`, UX's days 15-28 pass, W2).
 - Home (Daniel, 2026-10-17, layout "Journal"): one next-step card with a
   quiet blue "or ..." line under it (`core/Home.kt` `Suggest`): reviews
   first with a backlog (`Pace.backlog`, below; "Catch up on reviews" only

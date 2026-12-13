@@ -94,6 +94,16 @@ class FirstTimeNotesTest {
     }
 
     @Test
+    fun `a Japanese to English front asks what it means on a learner's first study days (W4)`() {
+        launch()
+        finish("alpha/one")
+        vm.startReview()
+        waitFor { it is Screen.Review }
+        assertTrue("day one's front says what to do", (vm.screen.value as Screen.Review).askMeaning)
+        assertTrue(fixture.repo.inFirstStudyDays(System.currentTimeMillis()))
+    }
+
+    @Test
     fun `a sitting with new words in their steps says so, and never what's coming due on top`() {
         launch()
         finish("alpha/one")

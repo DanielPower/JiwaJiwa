@@ -539,6 +539,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             progress = sitting.at(s.asksLeft(now())),
             productionIntro = card.direction == Direction.PRODUCTION && repo.productionIntroPending(),
             reviewIntro = reviewIntro,
+            askMeaning = card.direction != Direction.PRODUCTION && repo.inFirstStudyDays(now()),
             stepsAhead = steps,
         )
     }

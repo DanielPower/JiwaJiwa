@@ -316,7 +316,7 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
                     }
                     // Home leads with the day's first chapter, so the tab does too, and says why the cards wait (#1944).
                     if (readsFirst != null) {
-                        Text(READS_FIRST_LINE, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold())
+                        Text(readsFirstLine(kanaButtonShows = warmUp == null && kanaDue > 0), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold())
                     }
                     answered?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold()) }
                 }
@@ -464,7 +464,8 @@ private fun ReviewsFirstAnyway(cards: Int, onClick: () -> Unit) {
 internal fun reviewsAnywayLabel(cards: Int) = "Review ${cardCount(cards)} now"
 
 /** Under the Review tab's count while its cards wait for the day's first chapter (#1944). */
-internal const val READS_FIRST_LINE = "Reading comes first today. These are here for after."
+internal fun readsFirstLine(kanaButtonShows: Boolean) =
+    if (kanaButtonShows) "Kana and reading come first today. These cards are for after." else "Reading comes first today. These cards are for after."
 
 /** The Review tab's outlined button into the cards while they wait for reading, for tests (#1944). */
 internal const val REVIEW_TAB_REVIEWS = "review-tab-reviews"
@@ -938,6 +939,14 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                                     if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), sayLabel, say)
                                 }
                                 CardRomaji(state.current, revealed)
+                                // A newcomer doesn't know to say the meaning, then tap; only the first days, and not over the first card's own line.
+                                if (!revealed && state.askMeaning && !state.reviewIntro) Text(
+                                    ASK_MEANING_LINE,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(top = 8.dp),
+                                )
                                 if (!revealed && face.showsKanji && state.current.furigana == FuriganaMode.HIDDEN) {
                                     Text(
                                         "Tap the word for its reading",
@@ -1046,6 +1055,9 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
 }
 
 /** The first card ever's line under the header (#1863). */
+/** Faint, under a Japanese → English front in the first study days (W4). */
+internal const val ASK_MEANING_LINE = "What does it mean? Tap to see."
+
 internal const val REVIEW_INTRO_FRONT = "Think of the meaning, then tap Show answer."
 
 /** The same card's line once the answer shows. */

@@ -385,7 +385,7 @@ class SameLeadTest {
         assertEquals("$due cards due after today's reading", vm.due.value.said)
         val main = texts(REVIEW_TAB_MAIN)
         assertEquals(listOf("Read Alpha: Two"), main)
-        compose.onNodeWithText(READS_FIRST_LINE).assertExists()
+        compose.onNodeWithText(readsFirstLine(kanaButtonShows = false)).assertExists()
         assertEquals(listOf(reviewsAnywayLabel(due)), texts(REVIEW_TAB_REVIEWS))
         compose.onNodeWithText("Start studying").assertDoesNotExist()
         // It's the chapter Home's card opens.
@@ -406,7 +406,7 @@ class SameLeadTest {
         await<Screen.ReviewTab>()
         assertEquals(listOf("Start studying"), texts(REVIEW_TAB_MAIN))
         compose.onNodeWithTag(REVIEW_TAB_REVIEWS).assertDoesNotExist()
-        compose.onNodeWithText(READS_FIRST_LINE).assertDoesNotExist()
+        compose.onNodeWithText(readsFirstLine(kanaButtonShows = false)).assertDoesNotExist()
         assertTrue("the badge still waits: ${vm.due.value}", vm.due.value.cards > 0 && !vm.due.value.waits)
         vm.goHome()
         await<Screen.Home>()
