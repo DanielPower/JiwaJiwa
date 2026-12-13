@@ -175,9 +175,11 @@ class StoryLayoutTest {
         names: Boolean,
         unread: Set<String> = emptySet(),
     ): String? {
-        val flows = ChapterTime.flows(paragraphs, em, ruby, rubyEm, unread)
         val columns = Speech.columns(speakers.take(paragraphs.size), Speech.longestName(width)) { textWidth(it, em * nameRatio) + em * nameGap }
-        val spoken = flows.mapIndexed { p, flow -> HorizontalText.spoken(flow, width, columns.getOrNull(p) ?: 0f, em, margin = 24f) }
+        // A word too wide for a line breaks inside it, as the reader breaks it (#2022).
+        val wrapped = ChapterTime.wrap(paragraphs, ChapterTime.flows(paragraphs, em, ruby, rubyEm, unread), columns, em, ruby, rubyEm, unread)
+        val flows = wrapped.map { it.first.words }
+        val spoken = wrapped.map { it.second }
         for ((p, set) in spoken.withIndex()) {
             val column = columns.getOrNull(p) ?: 0f
             if (names && set.above && fitsBeside(flows[p], column, em)) alone += "$where: ${speakers[p]} over ${text(flows[p], flows[p].indices)}"

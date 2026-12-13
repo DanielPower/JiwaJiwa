@@ -46,8 +46,9 @@ internal fun KinsokuFlow(modifier: Modifier = Modifier, quoteSize: TextUnit = Te
  * A [KinsokuFlow] whose children are told which line each is on: [content] is composed once with null and broken
  * into lines, then again with those [FlowLines] and drawn on them, so a word can be set for its own line as the story
  * reader sets one ([ca.danielpower.jstudy.core.RubyFit.line], #1511). Its children must come out the same in both,
- * and no wider the second time. Where it [shrinks], a word wider than a line is broken on as drawn shrunk to fit one, as the
- * reader draws it ([HorizontalText.shrink], #1346, #1787): its child draws it so, by [FlowLines.scale].
+ * and no wider the second time. Where it [shrinks], a word wider than a line is broken on as drawn shrunk to fit one
+ * ([HorizontalText.shrink], #1346, #1787): its child draws it so, by [FlowLines.scale]. (The story reader breaks such
+ * a word inside it instead, [ca.danielpower.jstudy.core.WideWords], #2022.)
  *
  * Given a [hangSize], its Japanese's size, closing marks hang past a line's end by up to a character in that size,
  * as the reader hangs them, with their ink at most [hangRoom] past its edge (a lesson card's padding), and a word

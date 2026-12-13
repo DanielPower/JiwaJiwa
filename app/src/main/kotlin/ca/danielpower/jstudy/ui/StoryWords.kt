@@ -77,6 +77,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.Furigana
+import ca.danielpower.jstudy.core.wordParts
 import ca.danielpower.jstudy.core.Kanjis
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Romaji
@@ -535,6 +536,8 @@ internal fun StoryWord(
     amongEnglish: Boolean = false,
     /** Among English, its pieces as [RubyFit.run] placed them to keep its kanji with the next word's ([RubySides.places], #1692). */
     places: List<RubyPlace>? = null,
+    /** Only these of its pieces as a word too wide for a line breaks ([RubyPiece.parts], [WideWords]): its share of one line. */
+    part: IntRange? = null,
 ) {
     val unknown = !plain && reading.isUnknown(word)
     val indigo = MaterialTheme.colorScheme.secondary
@@ -560,9 +563,18 @@ internal fun StoryWord(
     modifier = modifier
         .wordSpeech(heard, WordSpeech.state(unknown, newGrammar != null), word.tappable(), onTap, onHold)
         .storyWordGestures(onTap, onHold)
-    val pieces = reading.pieces(word, next, previous)
+    val whole = reading.pieces(word, next, previous)
+    val split = part?.let { wordParts(whole, showRuby) }
+    // A split word's bare kana go back together, one text, so its underline runs on unbroken; their widths add up as measured.
+    val groups = if (split == null) whole.indices.map { it..it } else plainRuns(split.slice(part))
+    val pieces = if (split == null) whole else split.slice(part).let { drawn ->
+        groups.map { g -> if (g.first == g.last) drawn[g.first] else RubyPiece(drawn.slice(g).joinToString("") { it.base }, null) }
+    }
+    val tightDrawn = if (split == null) tight else groups.indices.filter { g -> groups[g].first == groups[g].last && groups[g].first in tight }.toSet()
+    // Where the pieces drawn start in the word, for its new grammar.
+    val offset = if (split == null) 0 else split.take(part.first).sumOf { it.base.length }
     Layout({
-        var at = 0
+        var at = offset
         for ((n, piece) in pieces.withIndex()) {
             val start = at
             at += piece.base.length
@@ -597,7 +609,7 @@ internal fun StoryWord(
                 textDecoration = if (unknown) TextDecoration.Underline else null,
             )
             // Romaji also set tight, drawn instead where RubyFit says, so what's drawn is what was measured.
-            if (n in tight && piece.romaji) {
+            if (n in tightDrawn && piece.romaji) {
                 Text(
                     text = piece.ruby ?: " ",
                     fontSize = rubySize,
@@ -621,7 +633,7 @@ internal fun StoryWord(
         for ((n, piece) in pieces.withIndex()) {
             rubies += placed[k++]
             bases += placed[k++]
-            tights += if (n in tight && piece.romaji) placed[k++] else null
+            tights += if (n in tightDrawn && piece.romaji) placed[k++] else null
         }
         val boxes = pieces.mapIndexed { n, piece -> piece.box(bases[n].width, rubies[n].width, showRuby, tights[n]?.width ?: 0) }
         val fit = if (amongEnglish) RubyFit.amongEnglish(boxes, size.toPx(), RubySides(after, before, push, pull, clear, limit, places))
@@ -640,6 +652,18 @@ internal fun StoryWord(
                 base.placeRelative(baseX, rubyHeight)
                 x += widths[n]
             }
+        }
+    }
+}
+
+/** [pieces] in runs to draw as one: neighbouring pieces with no reading (bare kana and marks) together, the rest alone. */
+private fun plainRuns(pieces: List<RubyPiece>): List<IntRange> = buildList {
+    var start = 0
+    for (k in 1..pieces.size) {
+        val plain = { i: Int -> pieces[i].ruby == null && !pieces[i].romaji }
+        if (k == pieces.size || !(plain(k - 1) && plain(k))) {
+            add(start until k)
+            start = k
         }
     }
 }
