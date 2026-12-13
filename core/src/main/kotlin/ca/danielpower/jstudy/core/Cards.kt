@@ -230,7 +230,7 @@ class Reviewer(
         if (card.direction != Direction.RECOGNITION) return answer
         // A bare Wrong holds it, and a Wrong with it shown that leaves the word known (below, its mastery shows the reading,
         // and the Right back across holds it); so does a Right with it shown to a card overdue or crossing known (#2021).
-        val sets = if (correct) !bare && (crosses(progress, answer) || lapsed(card, now)) else bare || answer.progress.mastery >= MasteryRules.HIDE_AT
+        val sets = if (correct) !bare && (crosses(progress, answer) || lapsed(card, now, filled)) else bare || answer.progress.mastery >= MasteryRules.HIDE_AT
         val held = when {
             sets -> true
             bare -> false
@@ -264,9 +264,12 @@ class Reviewer(
      * review card due before yesterday, so it slipped past a whole study day, as Home's catching up counts it (#1715).
      * Its reading comes back in stories ([Card.readingHeld], set by [lapse]) until a bare Right; a card a day's time
      * kept for tomorrow isn't. The app holds every such card's reading when the study day starts, from [lapsedBefore].
+     * Nor is a [filled] word, the reading level's still waiting on its first review or confirmed known by it
+     * ([FillStatus]): the one waits on the daily budget, the other has left reviews, so neither has a bare test coming
+     * and a hold could only end at the backstop (the app's ProgressStore.holdLapsed leaves them out too, #2021).
      */
-    fun lapsed(card: Card, now: Long): Boolean =
-        card.direction == Direction.RECOGNITION && card.state == CardState.REVIEW && card.dueAt < lapsedBefore(now)
+    fun lapsed(card: Card, now: Long, filled: Boolean = false): Boolean =
+        !filled && card.direction == Direction.RECOGNITION && card.state == CardState.REVIEW && card.dueAt < lapsedBefore(now)
 
     /** The due date before which a review card has [lapsed] at [now]: the start of yesterday. */
     fun lapsedBefore(now: Long): Long = clock.startOf(clock.dayOf(now) - 1)
@@ -470,7 +473,7 @@ class Reviewer(
         // Reading that takes the word across the line is reason enough to hide its reading (#1142), but a lapsed
         // card's read, with its reading shown again, holds it for a bare test (#2021).
         val read = when {
-            lapsed(card, now) -> graded.copy(card = graded.card.copy(readingHeld = true, heldAt = card.heldAt ?: now))
+            lapsed(card, now, filled) -> graded.copy(card = graded.card.copy(readingHeld = true, heldAt = card.heldAt ?: now))
             crosses(progress, graded) -> graded.copy(card = graded.card.copy(readingHeld = false, heldAt = null))
             else -> graded
         }
