@@ -122,4 +122,4 @@ First-time screens in days 15 to 28:
   likely to quit. This isn't a scheduling change request, only a note that the card's wording (W1) makes it sound small.
 - Dark mode looks right on Home and Review ([Home](dark-home.png), [Review](dark-review.png)).
 
-PR: (link added below once open)
+PR with the four fixes: https://github.com/DanielPower/JiwaJiwa/pull/1984
