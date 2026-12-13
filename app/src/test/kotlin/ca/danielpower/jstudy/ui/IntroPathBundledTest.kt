@@ -901,7 +901,7 @@ class IntroPathBundledTest {
             if (d.pace.reviewsLeft > 0 && "keep for tomorrow" !in sub && "keeps for tomorrow" !in sub) problem("the day's time is used with ${d.pace.reviewsLeft} cards left, but Good for today doesn't say they keep for tomorrow: $sub")
             if (d.pace.reviewsDue > 0 && doneLineUnder(next, d.pace)?.contains("or keep reviewing") != true) problem("the day's time is used with ${d.pace.reviewsDue} due, but Good for today has no \"or keep reviewing\": ${describe(d)}")
             val stop = repo.endNext(t).stop?.takeIf { it.stopped }
-            val meter = d.pace.meterLine(stop)
+            val meter = d.pace.todayLine
             if (stop?.dayDone != true || "of about" in meter) problem("the day's time is used, but the Read tab's meter says \"$meter\" (#1753)")
         }
 

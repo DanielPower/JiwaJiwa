@@ -236,21 +236,11 @@ data class Pace(
         else listOfNotNull(comingBack(comingDue), keptLine(null, 0, reviewsOverLimit)).joinToString(". ").ifEmpty { null }
 
     /**
-     * The meter's count. The limit is a guide, so within it "5 of about 20 words today" and past it only
-     * what you've done, never "40 of 20" (#876).
+     * The meter's line, on the Read tab and the finish page: only what the day gave, "4 new words today", never against
+     * the limit. The limit is an upper bound, not a target (#1993): with the day's time ending most days at 3 to 6, "3 of
+     * about 20" read as falling short every day, and "2 of about 20" under Good for today read the same (#1753).
      */
-    val todayLine get() = if (newToday > limit) "${newWordCount(newToday)} today" else "$newToday of about $limit words today"
-
-    /**
-     * The meter's line given the day's stop ([today]). Once the day is done ([DayStop.dayDone]) it says only what the day
-     * gave, "2 new words today": a full day often brings a beginner 2 or 3, and "2 of about 20" under Good for today read
-     * as falling far short (#1753). Before that it's [todayLine].
-     */
-    fun meterLine(stop: DayStop?): String = when {
-        stop?.dayDone != true -> todayLine
-        newToday == 0 -> "No new words today"
-        else -> "${newWordCount(newToday)} today"
-    }
+    val todayLine: String get() = if (newToday == 0) "No new words today" else "${newWordCount(newToday)} today"
 
     /**
      * The day's stop before a Next that adds [adding] new words, as every surface shows it: the finish page, Home,
@@ -382,7 +372,7 @@ data class Pace(
     /**
      * The "A lot for one day" sheet's line, before a chapter whose [adding] new words the day's stop comes before
      * ([stopsBefore]), giving the stop's [reason] as the finish page's line does ([endLine], #1626). Past the limit, short
-     * of it, it says the count against the guide, as the meter did before the stop ([todayLine]); "more than a day usually needs" only once you're at it (#1527). With
+     * of it, it says the count, as the meter does ([todayLine]), and only then the guide it would pass (#1993: never "18 of about 20", as if 20 were a target); "more than a day usually needs" only once you're at it (#1527). With
      * none started yet, only a chapter bigger than the whole day's limit gets there, so it says that. Within the limit,
      * it's the day's time ([reviewsTookDay]) or the stop held from earlier (#1620).
      */
@@ -391,7 +381,7 @@ data class Pace(
         !over(adding) -> "${newWordCount(newToday)} is enough for one day. This one adds $adding more."
         atLimit -> "You've started $newToday new ${if (newToday == 1) "word" else "words"} today, more than a day usually needs. This adds $adding more."
         newToday == 0 -> "This one adds $adding new words, more than the usual $limit or so a day."
-        else -> "You've started $newToday of about $limit new words today. This one adds $adding, past today's new words."
+        else -> "You've started ${newWordCount(newToday)} today. This one adds $adding, which takes you past your limit of about $limit a day."
     }
 
 }
@@ -572,8 +562,7 @@ data class DayStop(
     val keepReviewing: Boolean = false,
 ) {
     /**
-     * The day is done, by its new words or its time, so the new-word meter stops measuring it against the guide
-     * ([Pace.meterLine]). Not at the warm-ups' stop, which is about kana.
+     * The day is done, by its new words or its time. Not at the warm-ups' stop, which is about kana.
      */
     val dayDone: Boolean get() = stopped && reason != StopReason.WARM_UPS
 
