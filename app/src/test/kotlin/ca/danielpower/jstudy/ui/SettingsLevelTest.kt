@@ -65,7 +65,7 @@ class SettingsLevelTest {
     fun `a Neither learner sees no level to pick`() {
         settings(KanaKnown.NONE)
         compose.onNodeWithText("Level you can already read").assertDoesNotExist()
-        compose.onNodeWithText("At setup you said: Neither").assertExists()
+        compose.onNodeWithText("Kana you already read: Neither").assertExists()
     }
 
     @Test

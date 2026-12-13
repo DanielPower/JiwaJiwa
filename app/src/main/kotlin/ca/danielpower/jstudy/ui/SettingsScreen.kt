@@ -103,9 +103,11 @@ fun SettingsScreen(
             }
 
             Section("Daily study")
-            // What setup recorded, and what changing it does: after weeks it reads as a setting of its own (UX's days 29-42 pass, W5).
-            Text("At setup you said: ${(state.kana ?: KanaKnown.BOTH).label}", style = MaterialTheme.typography.bodyLarge)
-            Text("Change it to skip practice for a script you already read.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Named for what it is, with its value, and what changing it does (UX's days 29-42 pass, W5).
+            val known = state.kana ?: KanaKnown.BOTH
+            Text("Kana you already read: ${known.label}", style = MaterialTheme.typography.bodyLarge)
+            // Both already skips every script's practice, so there's nothing to skip.
+            if (known != KanaKnown.BOTH) Text("Change it to skip practice for a script you already read.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             KanaKnownChips(state.kana, vm::setKanaKnown)
             // Only once you read both kana, as setup asks it (#1988).
             if (state.asksLevel) {

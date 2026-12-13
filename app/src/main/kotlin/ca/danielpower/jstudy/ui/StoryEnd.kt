@@ -613,8 +613,8 @@ internal const val ONE_MORE_WARM_UP = "One more warm-up"
 /** How long TalkBack takes to give up on the stamp it was on, once the end page has taken its place. */
 internal const val END_SETTLE_MS = 500L
 
-/** The end page's heading when a chapter finished its story: "Saving the House finished" (#951, UX's days 29-42 pass, W6). */
-internal fun endLabel(story: String) = "$story finished"
+/** The end page's heading when a chapter finished its story: "Finished: Saving the House" (#951, UX's days 29-42 pass, W6). */
+internal fun endLabel(story: String) = "Finished: $story"
 
 /** The end page's line once every story on the path is read (#951). */
 internal const val PATH_DONE = "That's every story on the path. From here, read what you like from the Library."
