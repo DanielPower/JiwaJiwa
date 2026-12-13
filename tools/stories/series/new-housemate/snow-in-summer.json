@@ -22,6 +22,6 @@
     [["アレックス|「ユキ！動画、見たよ！最高！」", "\"Yuki! I saw the video! Amazing!\""], ["ユキ|「…ありがとう。」", "\"…Thanks.\""]],
     [["アレックス|「ユキの歌、また聞きたい！」", "\"I want to hear you sing again!\""], ["ユキ|「…うん。新しい曲も、あるから。」", "\"…Okay. I've got new ones, too.\""]],
     [["ユキさんの部屋から、また歌だ。", "Singing from Yuki's room again."]],
-    [["僕は、ちょっと笑った。", "I smiled a little.", {"senses": {"笑う": 2}}]]
+    [["僕は、少し笑った。", "I smiled a little.", {"senses": {"笑う": 2}}]]
   ]
 }
