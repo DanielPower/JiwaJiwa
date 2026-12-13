@@ -51,6 +51,35 @@ class SessionTest {
     }
 
     @Test
+    fun `a sitting's cards left never go up, however many it misses (#1995)`() {
+        // The header's one count has to read as a countdown: a miss keeps a card, it never adds one.
+        val start = at("2026-10-10T20:00")
+        val endOfDay = clock.startOf(clock.dayOf(start) + 1)
+        val reviewer = Reviewer(Fsrs(), clock)
+        for (seed in 1..5) {
+            val random = kotlin.random.Random(seed)
+            val learning = (21L..24L).map { reviewer.introduce(newCard(it), start - 86_400_000L) }
+            val session = StudySession((1L..10L).map { review(it).copy(dueAt = start) }, (11L..14L).map(::newCard), learning, random = random)
+            val progress = mutableMapOf<Long, WordProgress>()
+            fun left() = session.newRemaining + session.learningRemaining + session.reviewRemaining
+            var before = left()
+            var now = start
+            var answers = 0
+            while (!session.isEmpty() && answers < 200) {
+                val card = session.next(now) ?: session.nextLearningDue?.let { now = maxOf(now, it); session.next(now) } ?: break
+                val result = reviewer.answer(card, progress.getOrPut(card.wordId) { WordProgress(card.wordId) }, random.nextInt(3) != 0, now)
+                progress[card.wordId] = result.progress
+                session.answered(result.card, endOfDay)
+                answers++
+                now += 10_000
+                assertTrue(left() <= before, "seed $seed, answer $answers: ${left()} cards left after $before")
+                before = left()
+            }
+            assertTrue(answers >= 18, "seed $seed asked every card at least once")
+        }
+    }
+
+    @Test
     fun `the Review tab splits its count only when there's more than one kind to show (#1945)`() {
         assertEquals(emptyList(), CardCount.breakdown(new = 0, learning = 0, due = 31))
         assertEquals(emptyList(), CardCount.breakdown(new = 0, learning = 9, due = 0))
