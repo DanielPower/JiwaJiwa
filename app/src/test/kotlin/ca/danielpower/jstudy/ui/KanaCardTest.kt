@@ -319,21 +319,31 @@ class KanaCardTest {
         // The day after taking every kana: 217 checks, each missed 1 in 8 and asked again, at 4 s and 5 s more to read
         // a miss (#1123): about 20 minutes.
         val keen = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0), kana = checks.copy(check = 217))
-        assertEquals("217 kana to check · About\u00A020\u00A0minutes", keen.sub)
+        assertEquals("217 kana · About\u00A020\u00A0minutes", keen.sub)
     }
 
     @Test
-    fun `with only kana checks due, the title is Quick kana check and the tag stays Kana practice (#1863)`() {
+    fun `with only a pile of kana checks due, the title is Kana check and the tag stays Kana practice (#1863)`() {
         val c = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0))
         assertEquals("Kana practice", c.tag)
-        assertEquals("Quick kana check", c.title)
-        assertEquals("20 kana to check · About\u00A02\u00A0minutes", c.sub)
+        assertEquals("Kana check", c.title)
+        assertEquals("20 kana · About\u00A02\u00A0minutes", c.sub)
         assertEquals(0, c.cards)
         assertEquals("read Arrival: Part 9 first", c.alt)
         // Nothing at all after the kana: no "or" line.
         val done = card(NextUp.AllRead)
-        assertEquals("Quick kana check", done.title)
+        assertEquals("Kana check", done.title)
         assertNull(done.alt)
+    }
+
+    @Test
+    fun `sixteen checks or fewer are a quick kana check, more are a kana check without the second to check`() {
+        val few = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0), kana = checks.copy(check = QUICK_CHECK_MAX))
+        assertEquals("Quick kana check", few.title)
+        assertTrue(few.sub, few.sub.startsWith("16 kana to check · "))
+        val many = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0), kana = checks.copy(check = QUICK_CHECK_MAX + 1))
+        assertEquals("Kana check", many.title)
+        assertTrue(many.sub, many.sub.startsWith("17 kana · About"))
     }
 
     @Test
@@ -357,7 +367,7 @@ class KanaCardTest {
         val line = Suggest.welcomeBackLine(Pace(0, 20, 41, 20, dueMinutes = 10.0))
         val c = kanaCard(checks, Suggest.kanaFirst(back, 4, noAhead), welcomeLine = line)
         assertEquals("Welcome back", c.tag)
-        assertEquals("Quick kana check", c.title)
+        assertEquals("Kana check", c.title)
         assertEquals(0, c.cards)
         assertEquals("read Arrival: Part 9 first", c.alt)
         assertEquals("About 41 reviews come after, later today.", c.sub.lines().last())

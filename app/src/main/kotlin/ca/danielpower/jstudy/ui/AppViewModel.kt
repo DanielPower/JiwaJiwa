@@ -158,6 +158,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** The sitting whose first card was the first ever, so its once-only header lines wait a card (#1863). */
     private var introSession: StudySession? = null
+    /** Whether a sitting is in the learner's first study days, worked out once a sitting (W4). */
+    private var firstDays: Pair<StudySession, Boolean>? = null
     // One progress cue for a sitting, its kana and the word cards after them.
     private val sitting = SittingProgress()
     private var undo: Undo? = null
@@ -539,6 +541,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             progress = sitting.at(s.asksLeft(now())),
             productionIntro = card.direction == Direction.PRODUCTION && repo.productionIntroPending(),
             reviewIntro = reviewIntro,
+            askMeaning = card.direction != Direction.PRODUCTION && (firstDays?.takeIf { it.first === s }?.second ?: repo.inFirstStudyDays(now()).also { firstDays = s to it }),
             stepsAhead = steps,
         )
     }

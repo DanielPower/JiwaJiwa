@@ -315,8 +315,8 @@ internal fun checksThenWarmUpLine(kana: KanaCounts, row: Int, pace: SittingPace 
     kanaTimeLine(kana.copy(new = row, held = 0, sets = 1, awayHeld = 0, awaySets = 0), pace)
 
 /** The kana a sitting asks, then about how long it takes with any [cards] after them, at your own [pace]. */
-private fun kanaTimeLine(kana: KanaCounts, pace: SittingPace, cards: Int = 0, due: CardsDue = CardsDue()): String {
-    return listOfNotNull(kanaCardCount(kana), heldMinutes(Suggest.sittingMinutes(kana, cards, pace, due))).joinToString(" · ")
+private fun kanaTimeLine(kana: KanaCounts, pace: SittingPace, cards: Int = 0, due: CardsDue = CardsDue(), titled: Boolean = false): String {
+    return listOfNotNull(kanaCardCount(kana, titled), heldMinutes(Suggest.sittingMinutes(kana, cards, pace, due))).joinToString(" · ")
 }
 
 /** About how long a sitting takes, held whole as every count with its unit is ([heldCounts]): never "About" with "1 minute" under it (#1813). */
@@ -424,6 +424,8 @@ internal fun kanaCard(
         else -> false
     }
     val verb = if ((first.then as? NextUp.Read)?.kind == ReadKind.CONTINUE) "finish" else "read"
+    // A pile of checks isn't quick, and "to check" under a title that says so is said twice (UX's days 15-28 pass, W1).
+    val bigCheck = cards == 0 && kana.new == 0 && kana.held == 0 && kana.check > QUICK_CHECK_MAX
     return KanaCard(
         when {
             first.welcomeBack -> WELCOME_BACK
@@ -435,12 +437,12 @@ internal fun kanaCard(
             // One new set and no checks: name it, so a hiragana reader isn't left asking which kana (#1327).
             kana.check == 0 && kana.held == 0 -> kana.setName ?: "Kana"
             // Checks alone, named as the time line names them: "A quick kana check at 12:00 PM" (#1863).
-            kana.new == 0 && kana.held == 0 -> QUICK_KANA_CHECK
+            kana.new == 0 && kana.held == 0 -> if (kana.check > QUICK_CHECK_MAX) KANA_CHECK else QUICK_KANA_CHECK
             else -> "Kana"
         },
         listOfNotNull(
             // Timed on the cards due: the ones ahead are timed from [due] ([SittingPace.seconds]).
-            kanaTimeLine(kana, pace, first.reviews, due),
+            kanaTimeLine(kana, pace, first.reviews, due, titled = bigCheck),
             done?.offer?.line,
             // Back after a break, the kana then the chapter, and the reviews that waited after it (#1721).
             welcomeLine.takeIf { first.welcomeBack && cards == 0 && first.then is NextUp.Read },
@@ -455,14 +457,21 @@ internal fun kanaCard(
 /** Home's kana card when it's only checks (#1863). */
 internal const val QUICK_KANA_CHECK = "Quick kana check"
 
+/** The same card's title once the checks aren't a few: "Kana check · 58 kana · About 6 minutes". */
+internal const val KANA_CHECK = "Kana check"
+
+/** The most checks that still make a "Quick kana check". */
+internal const val QUICK_CHECK_MAX = 16
+
 /**
  * The kana a sitting asks, beside its time on Home's card (#1198) and on the Review tab: "217 kana to check",
  * "5 new kana", "40 kana to check, then 5 new", so a big day of checks after a big day of new kana isn't a surprise.
  * The first count says "kana", as under "Kana, then 17 word cards" a bare number reads as words (#1219). Null with
  * none, as for a quick check later. A no-break space keeps a later count with its "new" where large text wraps.
  */
-internal fun kanaCardCount(kana: KanaCounts): String? = listOfNotNull(
-    kana.check.takeIf { it > 0 }?.let { "$it kana to check" },
+internal fun kanaCardCount(kana: KanaCounts, titled: Boolean = false): String? = listOfNotNull(
+    // Under the "Kana check" title the checks are said once: "58 kana" (W1).
+    kana.check.takeIf { it > 0 }?.let { if (titled) "$it kana" else "$it kana to check" },
     kana.new.takeIf { it > 0 }?.let { if (kana.check > 0) "$it\u00A0new" else "$it new kana" },
     // Sets are only held back behind checks, so "kana" has been said.
     kana.held.takeIf { it > 0 }?.let { "then $it\u00A0new" },

@@ -1102,6 +1102,16 @@ class Repository internal constructor(
     /** Whether no card has been answered yet: the first card ever says how to answer it (#1863). */
     fun reviewIntroPending(): Boolean = !store.anyAnswer()
 
+    /**
+     * Whether today is one of the first [FIRST_STUDY_DAYS] days a Japanese → English card was shown, today counted (UX's
+     * days 15-28 pass, W4): a front's faint "What does it mean?" line is for a newcomer who doesn't know to say the
+     * meaning, then tap. Days of kana or reading alone don't use one up.
+     */
+    fun inFirstStudyDays(now: Long): Boolean {
+        val clock = clock()
+        return (store.recognitionDays() + clock.dayOf(now)).size <= FIRST_STUDY_DAYS
+    }
+
     /** Whether the first English → Japanese card still needs its line saying what it asks (#1329). */
     fun productionIntroPending(): Boolean = store.getValue(SavedKeys.PRODUCTION_INTRO) == null
 
@@ -2195,6 +2205,9 @@ class Repository internal constructor(
     }
 
     companion object {
+        /** How many study days a card front keeps its "What does it mean?" line (W4). */
+        const val FIRST_STUDY_DAYS = 3
+
         /**
          * Review cards not suspended that are the level fill's first reviews ([ProgressStore.FILL_FIRST]),
          * else the rest that come up: never a word confirmed known ([ProgressStore.FILL_KNOWN]).

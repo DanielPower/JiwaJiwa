@@ -1083,6 +1083,17 @@ class ProgressStore(
             buildList { while (c.moveToNext()) add(c.getLong(0)) }
         }
 
+    /**
+     * The first 4 days a Japanese → English card was answered, so shown, oldest first: [Repository.inFirstStudyDays]
+     * counts these, not kana or reading days, and four are enough to tell the fourth from the third. Capped so a long
+     * history isn't walked at each sitting's first card.
+     */
+    fun recognitionDays(): Set<Long> =
+        readableDatabase.rawQuery(
+            "SELECT DISTINCT l.day FROM review_log l JOIN card c ON c.id = l.card_id WHERE l.kind = 0 AND c.direction = ? ORDER BY l.day LIMIT 4",
+            arrayOf(Direction.RECOGNITION.value.toString()),
+        ).use { c -> buildSet { while (c.moveToNext()) add(c.getLong(0)) } }
+
     // ------------------------------------------------------------ kana
 
     /** Each kana question answered from [sinceDay] on, in order, for [SittingPace.measure], each kana's first ever marked. */

@@ -141,6 +141,17 @@ Study and scheduling:
   loses furigana at 40 (`Card.readingHeld`, the card's `reading_held`,
   progress DB version 18, which held only words #1117's `bare_passed` held
   whose last crossing was an answer; `bare_passed` is left unused).
+- Home's kana-checks card says "Quick kana check · 15 kana to check" for 16
+  checks or fewer (`QUICK_CHECK_MAX`), and past that "Kana check · 58 kana ·
+  About 6 minutes": a pile isn't quick, and "to check" under that title said
+  it twice (#2002). A Japanese → English card's front carries a faint "What does
+  it mean? Then tap Show answer." for the first 3 days the learner is shown one
+  (today counted, calendar days skipped not, kana, reading and English → Japanese days not: `Repository.inFirstStudyDays`),
+  never on kana or English → Japanese cards, nor over the first card ever's
+  own line; it names the button because tapping the word toggles its reading
+  (`ASK_MEANING_LINE`, no-break spaces so no word wraps alone). Read's path
+  heading stays the whole path's count, "48 of 413 chapters", on purpose
+  (#49; the story's own count is on its cards, left as is).
 - Recognition (Japanese → English) comes first. The production card
   (English → Japanese) unlocks when mastery reaches 70, about a month's
   stability, not known's 40 (#1820, pa70, Lesson Planner: production once a
@@ -909,6 +920,10 @@ Other features (all shipped):
   Kana section, not again under Done for now (#1856). Anyone who
   learns kana here reads "Word reviews", whether or not any are waiting:
   "Reviews" alone would deny the kana ones (`Summary.learnsKana`, #1197).
+  Before the day's first chapter the tab says why its cards wait, "Reading
+  comes first today. These cards are for after.", or with the "Practice kana"
+  button under it "Kana and reading come first today. These cards are for
+  after." (`readsFirstLine`, UX's days 15-28 pass, W2).
 - Home (Daniel, 2026-10-17, layout "Journal"): one next-step card with a
   quiet blue "or ..." line under it (`core/Home.kt` `Suggest`): reviews
   first with a backlog (`Pace.backlog`, below; "Catch up on reviews" only

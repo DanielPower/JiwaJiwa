@@ -385,7 +385,7 @@ class SameLeadTest {
         assertEquals("$due cards due after today's reading", vm.due.value.said)
         val main = texts(REVIEW_TAB_MAIN)
         assertEquals(listOf("Read Alpha: Two"), main)
-        compose.onNodeWithText(READS_FIRST_LINE).assertExists()
+        compose.onNodeWithText(readsFirstLine(kanaButtonShows = false)).assertExists()
         assertEquals(listOf(reviewsAnywayLabel(due)), texts(REVIEW_TAB_REVIEWS))
         compose.onNodeWithText("Start studying").assertDoesNotExist()
         // It's the chapter Home's card opens.
@@ -406,7 +406,7 @@ class SameLeadTest {
         await<Screen.ReviewTab>()
         assertEquals(listOf("Start studying"), texts(REVIEW_TAB_MAIN))
         compose.onNodeWithTag(REVIEW_TAB_REVIEWS).assertDoesNotExist()
-        compose.onNodeWithText(READS_FIRST_LINE).assertDoesNotExist()
+        compose.onNodeWithText(readsFirstLine(kanaButtonShows = false)).assertDoesNotExist()
         assertTrue("the badge still waits: ${vm.due.value}", vm.due.value.cards > 0 && !vm.due.value.waits)
         vm.goHome()
         await<Screen.Home>()
@@ -466,6 +466,24 @@ class SameLeadTest {
         // Home's card heads the sitting with the same; it had counted only the cards due now.
         val home = texts(HOME_CARD).map { it.replace('\u00a0', ' ') }
         assertTrue("Home's card says $home, not \"$said\"", said in home)
+    }
+
+    @Test
+    fun `with Practice kana showing before the day's reading, the Review tab says kana and reading come first (W2)`() {
+        start()
+        fixture.repo.setKanaKnown(KanaKnown.HIRAGANA)
+        val now = System.currentTimeMillis()
+        val yesterday = fixture.repo.clock().dayOf(now) - 1
+        for (k in "ア イ ウ エ オ".split(' ')) {
+            fixture.store.saveKana(KanaProgress(k, KanaStage.LEARNING, introducedDay = yesterday, lastDay = yesterday), now - day, yesterday, true, 900)
+        }
+        // Yesterday's words are due this morning and nothing is read today, so the cards wait for the chapter.
+        read("alpha/one", now - day)
+        vm.openReviewTab()
+        await<Screen.ReviewTab>()
+        compose.onNodeWithText("Practice kana").assertExists()
+        compose.onNodeWithText(readsFirstLine(kanaButtonShows = true)).assertExists()
+        compose.onNodeWithText(readsFirstLine(kanaButtonShows = false)).assertDoesNotExist()
     }
 
     // ------------------------------------------------------------------ the two screens
