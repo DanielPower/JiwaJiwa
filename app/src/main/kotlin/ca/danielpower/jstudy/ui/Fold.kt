@@ -56,16 +56,38 @@ internal fun foldCut(lines: Collection<Pair<Int, Int>>, fold: Int): Int {
 internal fun foldClip(lines: Collection<Pair<Int, Int>>, scrolled: Int, height: Int): Int =
     (foldCut(lines, scrolled + height) - scrolled).takeIf { it > 0 } ?: height
 
+/** Lines marked [wholeAtFold] with the same group are one line to the foot: cut above all of them or none. */
+internal class FoldGroup {
+    internal val key = Any()
+    internal val parts = HashMap<Any, Pair<Int, Int>>()
+}
+
 /** In a [FoldColumn], shown whole or, where the foot would cut it, not until it's scrolled up. */
 @Composable
-internal fun Modifier.wholeAtFold(): Modifier {
+internal fun Modifier.wholeAtFold(group: FoldGroup? = null): Modifier {
     val fold = LocalFoldLines.current ?: return this
     val key = remember { Any() }
-    DisposableEffect(fold) { onDispose { fold.spans.remove(key) } }
+    DisposableEffect(fold) {
+        onDispose {
+            if (group == null) {
+                fold.spans.remove(key)
+            } else {
+                group.parts.remove(key)
+                if (group.parts.isEmpty()) fold.spans.remove(group.key)
+                else fold.spans[group.key] = group.parts.values.minOf { it.first } to group.parts.values.maxOf { it.second }
+            }
+        }
+    }
     return onGloballyPositioned { at ->
         val column = fold.column?.takeIf { it.isAttached } ?: return@onGloballyPositioned
         val bounds = column.localBoundingBoxOf(at, clipBounds = false)
-        fold.spans[key] = bounds.top.roundToInt() to bounds.bottom.roundToInt()
+        val span = bounds.top.roundToInt() to bounds.bottom.roundToInt()
+        if (group == null) {
+            fold.spans[key] = span
+        } else {
+            group.parts[key] = span
+            fold.spans[group.key] = group.parts.values.minOf { it.first } to group.parts.values.maxOf { it.second }
+        }
     }
 }
 

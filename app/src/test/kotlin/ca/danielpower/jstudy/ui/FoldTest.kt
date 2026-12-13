@@ -76,51 +76,39 @@ class FoldTest {
     }
 
     @Test
-    fun `the study days' map waits below the foot whole, never cut to a row or two`() {
+    fun `the study days' calendar starts above the foot and is cut between rows, never through one (#2050)`() {
         val lines = FoldLines()
         var px = 0f
         compose.setContent {
             px = LocalDensity.current.density
             FoldColumn(ScrollState(0), Modifier.size(320.dp), lines = lines) {
-                StudyHeatmap(mapOf(100L to 5), emptySet(), emptySet(), today = 100L)
+                StudyHeatmap(mapOf(100L to 5, 60L to 2), emptySet(), emptySet(), today = 100L)
             }
         }
         compose.waitForIdle()
-        // The map starts at the top: a foot through its week's row stops the page above it.
-        assertEquals(0, foldCut(lines.spans.values, (40 * px).toInt()))
+        // A foot through the third week's row stops the page at that row's top, with the rows above it showing.
+        val rows = lines.spans.values.sortedBy { it.first }
+        val third = rows[2]
+        val foot = (third.first + third.second) / 2
+        val cut = foldCut(lines.spans.values, foot)
+        assertEquals(third.first, cut)
+        assert(cut > (40 * px).toInt()) { "the calendar waited below the foot whole: $cut" }
     }
 
     @Test
-    fun `a few weeks' calendar waits below the foot whole too`() {
-        val lines = FoldLines()
-        var px = 0f
-        compose.setContent {
-            px = LocalDensity.current.density
-            FoldColumn(ScrollState(0), Modifier.size(320.dp), lines = lines) {
-                StudyHeatmap(mapOf(100L to 5, 80L to 2), emptySet(), emptySet(), today = 100L)
-            }
-        }
-        compose.waitForIdle()
-        // Its days' initials and four weeks: a foot through its third week stops the page above it all.
-        assertEquals(0, foldCut(lines.spans.values, (90 * px).toInt()))
-    }
-
-    @Test
-    fun `the study days' heading waits below the foot with its calendar, never alone over a gap`() {
+    fun `the study days' heading goes with its initials and first row, never left alone over a gap (#2050)`() {
         val lines = FoldLines()
         var px = 0f
         compose.setContent {
             px = LocalDensity.current.density
             FoldColumn(ScrollState(0), Modifier.size(320.dp), lines = lines) {
                 Spacer(Modifier.height(100.dp))
-                StudyHeatmap(mapOf(100L to 5), emptySet(), emptySet(), today = 100L) {
-                    Spacer(Modifier.fillMaxWidth().height(30.dp))
-                }
+                StudyHeatmap(mapOf(100L to 5), emptySet(), emptySet(), today = 100L) { Spacer(Modifier.fillMaxWidth().height(30.dp)) }
             }
         }
         compose.waitForIdle()
-        // A foot through the calendar, under the heading: the page stops above the heading too.
-        assertEquals((100 * px).toInt(), foldCut(lines.spans.values, (150 * px).toInt()))
+        // A foot through the days' initials, just under the heading: the page stops above the heading too.
+        assertEquals((100 * px).toInt(), foldCut(lines.spans.values, (140 * px).toInt()))
     }
 
     @Test
