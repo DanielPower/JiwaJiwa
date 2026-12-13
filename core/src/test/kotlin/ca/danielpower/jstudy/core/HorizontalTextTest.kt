@@ -551,10 +551,29 @@ class HorizontalTextTest {
 
     @Test
     fun `gives a last line the end of a paragraph that fills the page before`() {
-        // One paragraph fills a page of ten lines; it breaks a line early so the last one isn't alone.
+        // One paragraph fills a page of ten lines; it breaks two lines early so the last page holds three, as two
+        // read as a leftover (#2067).
         val pages = pages(listOf(List(10) { "あいうえおか" }, listOf("きくけこさし")), 10f, 10f, 100f)
-        assertEquals(listOf(9, 2), pages.map { it.size })
-        assertEquals(TextLine(0, 9..9), pages[1][0])
+        assertEquals(listOf(8, 3), pages.map { it.size })
+        assertEquals(TextLine(0, 8..8), pages[1][0])
+    }
+
+    @Test
+    fun `gives a last page of two lines a third`() {
+        // Two full lines on a page of their own were a leftover, though longer together than a line (#2067, The
+        // White Car 10). The page before gives its last paragraph.
+        val pages = pages(listOf(List(4) { "あいうえおか" }, List(4) { "かきくけこさ" }, listOf("きくけこさし"), List(2) { "さしすせそた" }), 10f, 10f, 100f)
+        assertEquals(listOf(listOf(0, 0, 0, 0, 1, 1, 1, 1), listOf(2, 3, 3)), pages.map { page -> page.map { it.paragraph } })
+    }
+
+    @Test
+    fun `at five lines a page, keeps two and gives three rather than end on one`() {
+        // The default size with the system's text at 2.0 holds five lines a page (#2067): two quotes of two lines, a
+        // name over the second, then the last quote's one line. The page before keeps the first quote, half a page.
+        val words = listOf(listOf("「明日、", "大丈夫？」"), listOf("「私は、大丈夫", "じゃありません。」"), listOf("「僕も…。」")).map { p -> p.map { FlowWord(it, 1f) } }
+        val lines = listOf(listOf(0..0, 1..1), listOf(0 until 0, 0..0, 1..1), listOf(0..0))
+        val pages = HorizontalText.pages(words, lines, 83.36f, 16f, 434f)
+        assertEquals(listOf(listOf(0, 0), listOf(1, 1, 1, 2)), pages.map { page -> page.map { it.paragraph } })
     }
 
     @Test

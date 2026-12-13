@@ -1168,7 +1168,12 @@ shows the page with that word too, and never the stamp unless you were on it
   words you haven't started join your reviews when you finish the story;
   the pane has no way to mark one known. Stories show a page at a time, swiping between
   pages (no scrolling); horizontal pages are top-aligned, vertical pages
-  are centred and turn right to left. The text ends with a 読了 seal stamp
+  are centred and turn right to left. Its last page of text holds at least
+  three lines or columns (half a page where a page holds fewer than six)
+  wherever the page before can spare them: the two fold into one, or the
+  page before gives it paragraphs, or breaks one after a sentence (core
+  `Widows`, one rule for both directions; #1758, #2067, `LastPageTest`).
+  Stories have no way to mark a deliberate short last page. The text ends with a 読了 seal stamp
   (`FinishStamp`, grained like the icon), always on a page of its own after
   the text (Daniel, 2026-10-20: bigger, and never tapped by mistake while
   reading). The last page of text has a "Finish ›" link by the page

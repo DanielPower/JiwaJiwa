@@ -220,7 +220,7 @@ object VerticalText {
         val longest = chars.values.max()
         fun tail(cols: List<Column>): Boolean {
             val text = cols.filter { it.text.isNotEmpty() }
-            return text.size <= 1 || (text.size == 2 && text.sumOf { chars.getValue(it.col) } < longest)
+            return Widows.tail(text.size, text.sumOf { chars.getValue(it.col) }.toDouble(), longest.toDouble(), perPage)
         }
         val before = columns.values.filter { it.col / perPage == page - 1 }
         val last = columns.values.filter { it.col / perPage == page }
@@ -235,6 +235,7 @@ object VerticalText {
             // Columns break between characters, not words, so a column given alone could turn the page inside one
             // (お願いしま / す。」): at least what [Kinsoku.pageStarts] carries on.
             tailChars = Kinsoku.MIN_PAGE_TAIL,
+            half = perPage / 2,
         ) ?: return spots
         // The columns that move, each to its new place: on after the page before's last, or from the last page's start.
         val moved = if (take == 0) last.withIndex().associate { (j, c) -> c.col to before.last().col + 1 + j }

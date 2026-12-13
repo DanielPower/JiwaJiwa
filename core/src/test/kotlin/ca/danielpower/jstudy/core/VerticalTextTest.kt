@@ -256,11 +256,12 @@ class VerticalTextTest {
 
     @Test
     fun `never breaks a paragraph for the tail leaving fewer than six of its characters`() {
-        // Giving the tail the second paragraph's last column would start the page with しすせ, three characters of
-        // it, the end of a word as often as not (お願いしま / す。」), so the tail stays.
+        // Five columns a page, so two make a last page (#2067), but giving the tail the second paragraph's last column
+        // would start the page with そたち, three characters of it, the end of a word as often as not (お願いしま /
+        // す。」): it gives two, six characters. Giving the whole paragraph would leave the page before one column.
         assertEquals(
-            mapOf(0 to "あいう", 1 to "えお", 2 to "かきく", 3 to "けこさ", 4 to "しすせ", 5 to "たちつ"),
-            paged(listOf("あいうえお", "かきくけこさしすせ", "たちつ"), 3, 5),
+            mapOf(0 to "あいう", 1 to "かきく", 2 to "けこさ", 5 to "しすせ", 6 to "そたち", 7 to "なにぬ"),
+            paged(listOf("あいう", "かきくけこさしすせそたち", "なにぬ"), 3, 5),
         )
     }
 
@@ -272,13 +273,12 @@ class VerticalTextTest {
     }
 
     @Test
-    fun `keeps three columns on the page before, or two at four columns a page`() {
+    fun `keeps three columns on the page before, or two at four columns a page or for a one-column tail`() {
         // Two paragraphs of two columns, then a name set apart and its quote's one column on a page of their own.
-        // At five columns a page, giving the tail the second paragraph would leave the page before two columns, and
-        // the second can't break with only one column of it behind, so the tail stays.
-        assertEquals(listOf(0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 6, 6, 6), pagedQuote(listOf("あいうえお", "かきくけこ"), "「さ」", 5))
-        // At four, two columns is half a page: the second paragraph goes with the quote.
+        // At four columns a page, two is half a page: the second paragraph goes with the quote. At five too, as the
+        // tail is a single column, and two kept is two fifths of a page (#2067).
         assertEquals(listOf(0, 0, 0, 1, 1, 4, 4, 4, 5, 5, 7, 7, 7), pagedQuote(listOf("あいうえお", "かきくけこ"), "「さ」", 4))
+        assertEquals(listOf(0, 0, 0, 1, 1, 5, 5, 5, 6, 6, 8, 8, 8), pagedQuote(listOf("あいうえお", "かきくけこ"), "「さ」", 5))
         // Never fewer than two, even at three columns a page.
         assertEquals(listOf(2, 2, 2, 3, 3), listOf(1, 3, 4, 5, 8).map { VerticalText.kept(it) })
     }
