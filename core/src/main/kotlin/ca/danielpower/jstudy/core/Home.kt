@@ -140,9 +140,17 @@ sealed interface NextUp<out T> {
 
 /**
  * Kana practice leading Home's card: [welcomeBack] after a break, and [then] the reviews or chapter to offer
- * after it, if any. [reviews] are the cards due, which the kana go on to in the same sitting (#297, #842).
+ * after it, if any. [reviews] are the cards due, which the kana go on to in the same sitting (#297, #842), and [ahead]
+ * the learning cards that sitting takes as well ([Pace.reviewsAhead]).
  */
-data class KanaFirst<out T>(val welcomeBack: Boolean, val then: NextUp<T>?, val reviews: Int = 0)
+data class KanaFirst<out T>(val welcomeBack: Boolean, val then: NextUp<T>?, val reviews: Int = 0, val ahead: Int = 0) {
+    /**
+     * The cards the kana go on to, as the card names them: [sittingCards], the count the Review tab, its badge and the
+     * sitting's header give, so Home's "Kana, then 25 word cards" isn't 22 beside the tab's 25 (#1996). [reviews] alone
+     * times them, as [SittingPace.minutes] adds the ones ahead itself.
+     */
+    val cards: Int get() = sittingCards(reviews, ahead)
+}
 
 /** The chapter the day's stop is checked before ([Suggest.stopBefore]), and the stop. */
 data class StopBefore<out T>(val chapter: Candidate<T>, val stop: DayStop)
@@ -251,9 +259,10 @@ object Suggest {
      * "Welcome back" after a break ([AWAY_DAYS], as for reviews), and [next]'s
      * reviews or chapter is the step offered after it, so neither drops out.
      * Reviews due under a chapter come after the kana, as Start studying runs them, once a chapter is read today
-     * ([NextUp.Read.afterKana], #1412).
+     * ([NextUp.Read.afterKana], #1412). The learning cards the sitting takes ahead come from [pace], as every other
+     * count of the sitting's cards does ([KanaFirst.cards], #1996); Home passes its own, and with none, none are ahead.
      */
-    fun <T> kanaFirst(next: NextUp<T>, daysAway: Int): KanaFirst<T> =
+    fun <T> kanaFirst(next: NextUp<T>, daysAway: Int, pace: Pace? = null): KanaFirst<T> =
         KanaFirst(
             welcomeBack = daysAway >= AWAY_DAYS,
             then = next.takeIf { it is NextUp.Review || it is NextUp.Read || it is NextUp.Done },
@@ -263,6 +272,7 @@ object Suggest {
                 is NextUp.Review -> next.afterKana
                 else -> 0
             },
+            ahead = pace?.reviewsAhead ?: 0,
         )
 
     /**
