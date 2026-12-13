@@ -1,0 +1,47 @@
+{
+  "title": "Makoto's tree",
+  "plot": "Sora will come every morning, Miho on weekends, and Kenta every day until he finds a girlfriend. Kimura-san laughs out loud for the first time in a while. Makoto used to climb the tree in the garden as a boy. But the house is Makoto's decision now, and Kimura-san can't promise anything.",
+  "split_from": "if-its-money",
+  "paragraphs": [
+    [
+      [
+        "ソラ|「僕も、朝は、毎日来ます。」",
+        "\"I'll come every morning too.\""
+      ],
+      [
+        "ミホ|「私は、週末に、来ます！」",
+        "\"And I'll come on weekends!\""
+      ],
+      [
+        "ケンタ|「…俺は、彼女ができるまで、毎日、来ます。」",
+        "\"…And I'll come every day until I find a girlfriend.\""
+      ],
+      [
+        "木村さんは、久しぶりに、声を出して、笑った。",
+        "Kimura-san laughed out loud, for the first time in a while."
+      ],
+      [
+        "木村さん|「マコトも、子供の頃は、この庭で、よく遊んだよ。」",
+        "\"Makoto used to play in this garden a lot when he was a boy, too.\""
+      ],
+      [
+        "木村さん|「あの木に登るから、妻が、いつも怒っていた。」",
+        "\"He'd climb that tree, and my wife was always mad at him.\""
+      ]
+    ],
+    [
+      [
+        "木村さん|「でも、家は、もう、マコトが決めることになったんだ。」",
+        "\"But the house is Makoto's decision now.\""
+      ],
+      [
+        "木村さん|「僕からは、何も言えないよ。」",
+        "\"There's nothing I can say.\""
+      ],
+      [
+        "ユキ|「はい。それは、わかっています。」",
+        "\"Yes. We know that.\""
+      ]
+    ]
+  ]
+}
