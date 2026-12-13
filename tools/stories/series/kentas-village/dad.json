@@ -5,7 +5,7 @@
     {"name": "ケンタの父", "about": "Kenta's father, about sixty; has driven for a living for thirty years, quiet and gruff, laid up with a bad leg", "voice": "man", "pitch": 0.9}
   ],
   "paragraphs": [
-    [["次の朝、ユキとソラは、テツと川を見に行った。", "The next morning, Yuki and Sora went with Tetsu to see the river."], ["ケンタは、一人で家にいた。", "Kenta stayed home by himself."]],
+    [["次の朝、ユキとソラは、川を見に行った。", "The next morning, Yuki and Sora went to see the river."], ["ケンタは、一人で家にいた。", "Kenta stayed home by himself."]],
     [["ケンタは、父の部屋の前に立った。", "He stood outside his father's room.", {"senses": {"前": 1}}], ["中から、小さいテレビの音が聞こえる。", "He could hear the TV inside, turned low."], ["ケンタは、少し待って、部屋に入った。", "He waited a moment, then went in."]],
     [["父は、新しいベッドの上にいた。", "His father was in a new bed."], ["ベッドの横に、ボタンがたくさんある。", "There were lots of buttons on the side of it."], ["ケンタ|「…おはよう。」", "\"…Morning.\""], ["ケンタの父|「…ケンタか。帰ってきたのか。」", "\"…Kenta. So you're back.\""]],
     [["父は、ケンタの顔を見て、それから、少し上を見た。", "His father looked at Kenta's face, then a little higher."], ["ケンタの父|「背は、まだテツより低いな。」", "\"Still shorter than Tetsu.\""], ["ケンタ|「…もう、高くならないよ。」", "\"…I'm not going to get any taller.\""]],
