@@ -61,6 +61,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
@@ -101,6 +102,7 @@ import ca.danielpower.jstudy.core.Romaji
 import ca.danielpower.jstudy.core.RubyFit
 import ca.danielpower.jstudy.core.RubyPiece
 import ca.danielpower.jstudy.core.RubyPlace
+import ca.danielpower.jstudy.core.WordHead
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.box
 import ca.danielpower.jstudy.core.drawsRuby
@@ -444,13 +446,7 @@ internal fun WordCard(
     val points = word.grammar.map { it.point }.distinctBy { it.id }
     // The topic's page, unless that's the page you're on.
     fun lessonFor(point: GrammarPoint): (() -> Unit)? = reading.lessons[point.id]?.takeIf { it != reading.story.id }?.let { id -> { onLesson(id) } }
-    // Headed as the story wrote it: 来た read きた, from 来る くる; ついに, also 遂に.
-    // A changed one keeps its own entry's dictionary form: よかった, from 良い, learned as いい.
-    val head = if (word.entry != null) {
-        Headword.card(word.copy(lemma = shown?.display?.takeIf { word.conjugated } ?: word.surface), shown?.display, shown?.kana)
-    } else {
-        Headword.card(word, entry?.display, entry?.kana)
-    }
+    val head = reading.paneHead(word)
     val title = if (grammarOnly) word.surface else head.title
     val kana = head.reading
     followed?.let { point ->
@@ -476,7 +472,7 @@ internal fun WordCard(
             val middle = Modifier.align(Alignment.CenterVertically)
             // Said once, in Japanese, by its reading (来た is きた), as the line it's from is (#858).
             val said = if (grammarOnly) title else kana
-            Text(title, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = (if (large) middle else Modifier.weight(1f, fill = false)).japaneseSpeech(said))
+            WholeHeadword(title, middle.japaneseSpeech(said))
             if (!grammarOnly && kana != title) {
                 Text(kana, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = middle.clearAndSetSemantics {})
             }
@@ -496,10 +492,12 @@ internal fun WordCard(
         }
         // At large text the title row is only the word, its reading and speaker, so the first meaning
         // follows it on screen; "Full entry" and the status wait under that meaning (#953).
+        // The word is never broken inside (#1980): where its reading doesn't fit beside it, the reading and speaker go
+        // under it, and only a word too wide for the line shrinks.
         if (large) PaneRow(wraps = true, spacing = 12.dp) {
             heading()
         } else Row(verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), content = heading)
+            Box(Modifier.weight(1f)) { PaneRow(wraps = true, spacing = 12.dp, content = heading) }
             fullEntry()
         }
         // Under the title, not at the foot of the meanings, so a long entry never cuts it off.
@@ -631,6 +629,68 @@ internal fun WordCard(
             if (!large) hintLine(Modifier)
         }
     }
+}
+
+/**
+ * The word pane's heading for [word]: as the story wrote it, 来た read きた, from 来る くる; ついに, also 遂に.
+ * A changed one keeps its own entry's dictionary form: よかった, from 良い, learned as いい.
+ */
+internal fun StoryReading.paneHead(word: ReadingWord): WordHead {
+    val shown = shownEntry(word)
+    if (word.entry != null) return Headword.card(word.copy(lemma = shown?.display?.takeIf { word.conjugated } ?: word.surface), shown?.display, shown?.kana)
+    val entry = word.wordId?.let { words[it] }
+    return Headword.card(word, entry?.display, entry?.kana)
+}
+
+/** The word pane's headword size. */
+internal val HEADWORD_SIZE = 22.sp
+
+/**
+ * The least the word pane's headword shrinks to (#1980), at any text size: its reading's size at text size 1.0, so it
+ * never reads smaller than its reading does by default. The foundation's longest word, あけましておめでとうございます,
+ * fits beside "Full entry" on a 360 dp phone at about 15 dp a character, and needs about 21 at 2.0, where it has the
+ * line to itself.
+ */
+internal val HEADWORD_FLOOR = 14.dp
+
+/** Whether the pane's headword was laid out whole, on one line with nothing cut off; for tests (#1980). */
+val WholeLine = SemanticsPropertyKey<Boolean>("WholeLine")
+
+/**
+ * The word pane's headword, never broken inside (お願いしま over す, #1980). Wider than the pane, it shrinks to fit,
+ * down to [HEADWORD_FLOOR]; only a word too long even at that wraps, as cutting it off would hide some of it.
+ */
+@Composable
+private fun WholeHeadword(title: String, modifier: Modifier) {
+    val density = LocalDensity.current
+    var size by remember(title) { mutableStateOf(HEADWORD_SIZE) }
+    var whole by remember(title) { mutableStateOf(true) }
+    var fits by remember(title) { mutableStateOf(true) }
+    Text(
+        title,
+        fontFamily = Gothic,
+        fontWeight = FontWeight.Bold,
+        fontSize = size,
+        softWrap = !fits,
+        maxLines = if (fits) 1 else Int.MAX_VALUE,
+        onTextLayout = { layout ->
+            whole = layout.lineCount == 1 && !layout.hasVisualOverflow
+            if (!fits) return@Text
+            with(density) {
+                // A word's width grows with its size in pixels; Android grows large sizes in sp by less (nonlinear
+                // font scaling), so the size it would fill its room at is worked out in pixels, never over the usual.
+                val natural = layout.multiParagraph.intrinsics.maxIntrinsicWidth
+                val room = layout.layoutInput.constraints.maxWidth.toFloat()
+                val wanted = minOf(HEADWORD_SIZE.toPx(), size.toPx() * room / natural * 0.99f)
+                when {
+                    wanted < HEADWORD_FLOOR.toPx() -> { size = HEADWORD_FLOOR.toSp(); fits = false }
+                    // Shrunk whenever it's cut off; grown back only by more than a pixel, so it settles.
+                    natural > room || wanted > size.toPx() + 1f -> size = wanted.toSp()
+                }
+            }
+        },
+        modifier = Modifier.semantics { set(WholeLine, whole) }.then(modifier),
+    )
 }
 
 /**

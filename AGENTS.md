@@ -916,6 +916,12 @@ Other features (all shipped):
   of the reader's height (`PANE_SHARE`), its card scrolling inside, and at
   large text a page's top and bottom margins are halved, so a 360 × 568 dp
   phone at text size 2.0 reads two lines a page, not one (#1576).
+  The pane's word is never broken inside (#1980: お願いしま over す): where its
+  reading doesn't fit beside it, the reading and speaker go under it, and a
+  word too wide for the line shrinks, to no less than 14 dp, its reading's
+  size at 1.0 (`WholeHeadword`; `WholeHeadwordBundledTest` lays out the
+  foundation's widest, あけましておめでとうございます, at 1.0 and 2.0 on a
+  360 dp phone). The pane's height is fixed, so the page never moves.
 - Daily reminder has **no default time**; the user picks one, in the app's
   own sheet, not Android's clock face (#1837): six common times a tap each,
   hour and 5-minute steppers and AM / PM, on the phone's 12- or 24-hour
