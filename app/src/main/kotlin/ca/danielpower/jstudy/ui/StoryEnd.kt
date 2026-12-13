@@ -305,7 +305,10 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                     }
                     continue
                 }
-                EndLink(link.label, Modifier.align(Alignment.CenterHorizontally)) { vm.openStory(link.storyId) }
+                // A main-line story this one opened is a choice beside Next, not the next step, so it's quieter than
+                // Next's link: in the same ink, "New story open: The Band" under "Next story: Kenta's First Job" left a
+                // newcomer guessing which to read, as the Read tab's "Also open" now says (#2055).
+                EndLink(link.label, Modifier.align(Alignment.CenterHorizontally), onClick = { vm.openStory(link.storyId) }, quiet = link == nextStep?.branch)
             }
             TextButton(onClick = vm::readAgain, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 // Quiet, as the links over it are: in ink it outweighed "One more warm-up" and the easy read.
@@ -488,10 +491,10 @@ private fun ButtonLine(label: String) {
 
 /** A quiet way on under the end page's buttons: text alone, in the quieter ink. */
 @Composable
-private fun EndLink(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun EndLink(label: String, modifier: Modifier = Modifier, onClick: () -> Unit, quiet: Boolean = false) {
     TextButton(onClick = onClick, modifier = modifier) {
         HeldLine(label) { shown, _ ->
-            Text(shown, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface, textDecoration = TextDecoration.Underline, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            Text(shown, style = MaterialTheme.typography.labelLarge, color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface, textDecoration = TextDecoration.Underline, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
     }
 }
