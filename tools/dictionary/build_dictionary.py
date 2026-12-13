@@ -479,11 +479,35 @@ class Word:
     relevel: str | None = None
 
 
+def kana_owners(entries: dict[str, dict], ranks: dict[tuple[str, str], int]) -> dict[str, str]:
+    """Kana spelling -> the id of the entry Jiten's kana rank belongs to.
+
+    Jiten ranks a kana spelling once, for every homophone together. It goes to
+    the entry with no kanji spelling in use or whose kanji spellings rank best
+    of the entries read that way, however they're written: ある is 有る, not
+    或る; いる is 居る, not 要る; やめる is 辞める, not 止める. Only an entry
+    marked uk takes it (see select_word).
+    """
+    best: dict[str, tuple[int, str]] = {}
+    for eid, entry in entries.items():
+        usable = [k["text"] for k in valid_kanji(entry) if has_kanji(k["text"])]
+        for k in valid_kana(entry):
+            text = k["text"]
+            if (text, hiragana(text)) not in ranks:
+                continue
+            own = [ranks.get((j, hiragana(text)), UNRANKED) for j in usable if kana_applies(k, j)]
+            claim = min(own) if own else 0
+            if text not in best or (claim, eid) < best[text]:
+                best[text] = (claim, eid)
+    return {text: eid for text, (_, eid) in best.items()}
+
+
 def select_word(
     entry: dict,
     rows: list[JlptRow],
     curated: dict[str, list[tuple[str, int]]],
     ranks: dict[tuple[str, str], int],
+    kana_owners: dict[str, str] | None = None,
 ) -> Word:
     """Pick the display spelling and reading for one JMdict entry.
 
@@ -494,7 +518,8 @@ def select_word(
     which replaces Waller's rare spellings with common ones and writes some
     words in kana; without a match, Waller's spelling is kept when JMdict
     considers it valid. JMdict's "usually kana" flag is not used: it is set
-    on many words learners meet in kanji (分かる, 眼鏡). A kana word keeps its
+    on many words learners meet in kanji (分かる, 眼鏡), so it only adds the kana
+    spelling's frequency rank (see below). A kana word keeps its
     usual kanji spelling, if any, for the word page.
     """
     first = rows[0]
@@ -556,6 +581,13 @@ def select_word(
     word_rank = min([rank(t) for t in ranked] or [UNRANKED])
     if word_rank == UNRANKED:
         word_rank = min([rank(t) for t in all_kanji + kanas] or [UNRANKED])
+    # A word JMdict marks usually kana is met in kana, so its kana rank counts
+    # even when the lists show it in kanji (ある, できる, よく; #2011), but only
+    # for the entry that owns that kana spelling: Jiten ranks いる once for every
+    # homophone (要る "to need" is not 居る). Other kanji words keep the guard
+    # above (ない is not 亡い).
+    if "uk" in senses[0]["misc"] and (kana_owners is None or kana_owners.get(kana) == entry["id"]):
+        word_rank = min(word_rank, rank(kana))
 
     forms: list[tuple[str, bool]] = []
     shown = [(kana, True), (kanji, False)] if usually_kana or not kanji else [(kanji, False), (kana, True)]
@@ -986,6 +1018,7 @@ def build(src: dict, overrides: dict[str, dict[str, str]], additions: list[dict]
     furigana = parse_furigana(src["furigana"])
     linked, unlinked = parse_jlpt(src["jlpt"])
     curated = parse_spellings(src["spellings"])
+    owners = kana_owners(entries, ranks)
 
     # The lists link some kana-only words to a rarer entry with the same
     # spelling (コップ as "cop"); a link override moves those rows to the
@@ -1009,7 +1042,7 @@ def build(src: dict, overrides: dict[str, dict[str, str]], additions: list[dict]
         entry = entries.get(seq)
         if entry is None:
             raise SystemExit(f"JMdict entry {seq} ({rows[0].kanji or rows[0].kana}) not found; pin a matching JMdict release")
-        word = select_word(entry, rows, curated, ranks)
+        word = select_word(entry, rows, curated, ranks, owners)
         if seq in relinked:
             word.notes.append(f"the list links {relinked[seq]}")
         if seq in overrides:

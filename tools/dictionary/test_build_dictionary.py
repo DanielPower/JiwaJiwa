@@ -124,6 +124,50 @@ class SelectWordTest(unittest.TestCase):
         w = bd.select_word(ha, rows, {}, {("は", "は"): 2, ("歯", "は"): 900})
         self.assertEqual(w.freq_rank, 900)
 
+    def test_usually_kana_words_are_ranked_by_their_kana_spelling_too(self):
+        # The JLPT lists write these in kanji the stories never use (#2011).
+        cases = [
+            (entry(1296400, [kanji("有る"), kanji("在る")], [kana("ある")], [sense("to be", misc=["uk"])]), "ある", "有る", 18, 10382),
+            (entry(1588780, [kanji("出来る")], [kana("できる")], [sense("to be able to", misc=["uk"])]), "できる", "出来る", 60, 1136),
+            (entry(1604890, [kanji("善く"), kanji("好く")], [kana("よく")], [sense("often", misc=["uk"])]), "よく", "善く", 117, 3407),
+        ]
+        for e, kana_text, kanji_text, kana_rank, kanji_rank in cases:
+            ranks = {(kana_text, kana_text): kana_rank, (kanji_text, kana_text): kanji_rank}
+            w = bd.select_word(e, [bd.JlptRow(e["id"], kana_text, kanji_text, 5)], {}, ranks)
+            self.assertEqual(w.freq_rank, kana_rank, kana_text)
+
+    def test_a_homophone_does_not_take_the_kana_rank_of_the_word_that_owns_it(self):
+        # Jiten ranks いる once for every entry read that way.
+        aru = entry(1296400, [kanji("有る"), kanji("在る")], [kana("ある")], [sense("to be", misc=["uk"])])
+        aru2 = entry(1586840, [kanji("或る")], [kana("ある")], [sense("a certain", misc=["uk"])])
+        iru = entry(1577980, [kanji("居る", common=False, tags=["rK"])], [kana("いる")], [sense("to be", misc=["uk"])])
+        kaname = entry(1546640, [kanji("要る")], [kana("いる")], [sense("to need", misc=["uk"])])
+        ranks = {("ある", "ある"): 18, ("在る", "ある"): 10382, ("有る", "ある"): 12756, ("或る", "ある"): 53350,
+                 ("いる", "いる"): 37, ("要る", "いる"): 3003, ("居る", "いる"): 3423}
+        entries = {e["id"]: e for e in (aru, aru2, iru, kaname)}
+        owners = bd.kana_owners(entries, ranks)
+        self.assertEqual(owners, {"ある": "1296400", "いる": "1577980"})
+        got = {}
+        for e, k, kj in ((aru, "ある", "有る"), (aru2, "ある", "或る"), (kaname, "いる", "要る")):
+            w = bd.select_word(e, [bd.JlptRow(e["id"], k, kj, 5)], {}, ranks, owners)
+            got[kj] = w.freq_rank
+        self.assertEqual(got, {"有る": 18, "或る": 53350, "要る": 3003})
+
+    def test_a_word_not_marked_usually_kana_can_own_the_kana_rank_too(self):
+        yameru = entry(1310680, [kanji("止める")], [kana("やめる")], [sense("to stop", misc=["uk"])])
+        quit_ = entry(1314990, [kanji("辞める")], [kana("やめる")], [sense("to quit")])
+        ranks = {("やめる", "やめる"): 135, ("止める", "やめる"): 86863, ("辞める", "やめる"): 1674}
+        owners = bd.kana_owners({e["id"]: e for e in (yameru, quit_)}, ranks)
+        self.assertEqual(owners, {"やめる": "1314990"})
+        w = bd.select_word(yameru, [bd.JlptRow("1310680", "やめる", "止める", 4)], {}, ranks, owners)
+        self.assertEqual(w.freq_rank, 86863)
+
+    def test_a_kanji_word_not_marked_usually_kana_keeps_its_kanji_rank(self):
+        nai = entry(1000001, [kanji("亡い")], [kana("ない")], [sense("dead")])
+        ranks = {("ない", "ない"): 5, ("亡い", "ない"): 9000}
+        w = bd.select_word(nai, [bd.JlptRow("1000001", "ない", "亡い", 5)], {}, ranks)
+        self.assertEqual(w.freq_rank, 9000)
+
     def test_frequency_readings_compared_in_hiragana(self):
         ranks = bd.parse_frequency("Word,Form,Rank\n眼鏡,メガネ,4876\nめがね,めがね,46385\nドア,ドア,1481\n眼鏡,めがね,9000\n")
         self.assertEqual(ranks[("眼鏡", "めがね")], 4876)
@@ -283,7 +327,8 @@ class BuildTest(unittest.TestCase):
 
     def test_usually_kana_override_ranks_by_the_kana_spelling(self):
         src = self.source()
-        src["jmdict"]["words"].append(SUGU)
+        # Not marked uk here, so only the override moves the rank to the kana.
+        src["jmdict"]["words"].append(entry(1430610, [kanji("直ぐ")], [kana("すぐ")], [sense("immediately")]))
         src["jlpt"][1] += "1430610,すぐ,直ぐ,immediately\n"
         src["spellings"].append(["直ぐ", "freq", {"reading": "すぐ", "frequency": {"displayValue": "N1"}}])
         src["frequency"] += "すぐ,すぐ,264\n直ぐ,すぐ,31663\n"
