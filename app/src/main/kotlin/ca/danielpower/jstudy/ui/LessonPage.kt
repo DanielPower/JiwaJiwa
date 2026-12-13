@@ -286,6 +286,10 @@ internal fun LessonPage(
                     val b = button?.takeIf { it.isAttached }
                     val v = view?.takeIf { it.isAttached }
                     if (b == null || v == null) null else v.localPositionOf(b, Offset(0f, b.size.height.toFloat())).y
+                }, keepClearTop = {
+                    val b = button?.takeIf { it.isAttached }
+                    val v = view?.takeIf { it.isAttached }
+                    if (b == null || v == null) null else v.localPositionOf(b, Offset.Zero).y
                 })
                 .padding(horizontal = 24.dp, vertical = if (large) 12.dp else 20.dp),
             verticalArrangement = Arrangement.spacedBy(if (large) 10.dp else 14.dp),

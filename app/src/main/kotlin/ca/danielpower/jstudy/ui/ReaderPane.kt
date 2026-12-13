@@ -693,16 +693,21 @@ private fun PaneRow(wraps: Boolean, spacing: Dp = 0.dp, content: @Composable Row
  * reads as more to scroll to rather than as all there is (#302). [slack] is how much can be
  * left to scroll without any of it being text.
  */
-internal fun Modifier.scrollWithFade(state: ScrollState, fade: Dp = 28.dp, slack: Dp = 0.dp, keepClear: () -> Float? = { null }): Modifier = this
+internal fun Modifier.scrollWithFade(state: ScrollState, fade: Dp = 28.dp, slack: Dp = 0.dp, keepClear: () -> Float? = { null }, keepClearTop: () -> Float? = { null }): Modifier = this
     .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
     .drawWithContent {
         drawContent()
         if (state.maxValue - state.value > slack.roundToPx()) {
-            val top = fadeTop(size.height, fade.toPx().coerceAtMost(size.height / 2), keepClear())
+            val f = fade.toPx().coerceAtMost(size.height / 2)
+            val bottom = keepClear()
+            val cut = fadeEnd(size.height, keepClearTop(), bottom)
+            // A button cut by the foot stays solid: the fade ends above it (#1994).
+            val end = cut ?: size.height
+            val top = if (cut != null) (cut - f).coerceAtLeast(0f) else fadeTop(size.height, f, bottom)
             drawRect(
-                Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = top, endY = size.height),
+                Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = top, endY = end),
                 topLeft = Offset(0f, top),
-                size = Size(size.width, size.height - top),
+                size = Size(size.width, end - top),
                 blendMode = BlendMode.DstIn,
             )
         }
@@ -718,6 +723,14 @@ internal fun fadeTop(height: Float, fade: Float, clearBottom: Float?): Float {
     val top = height - fade
     return if (clearBottom != null && clearBottom > top && clearBottom < height) clearBottom else top
 }
+
+/**
+ * Where the fade at a scroll's foot ends when something it mustn't wash out (a lesson's Read button, #1994) runs
+ * from [clearTop] to [clearBottom] and the foot cuts it off: at its top, so it's drawn solid, not greyed. Null when
+ * nothing is cut off, and the fade goes to the foot as usual.
+ */
+internal fun fadeEnd(height: Float, clearTop: Float?, clearBottom: Float?): Float? =
+    if (clearTop != null && clearBottom != null && clearTop in 0f..height && clearBottom >= height) clearTop else null
 
 /**
  * A word card's text button, as tall as its speaker rather than the 48dp

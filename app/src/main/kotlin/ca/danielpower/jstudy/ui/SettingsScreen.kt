@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -37,6 +38,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -364,17 +368,25 @@ internal fun ReminderSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
+/** The widest a stepper's value gets, measured to size them all alike (#1997). */
+internal const val STEP_VALUE_WIDEST = "12:00 AM"
+
 /** [less] and [more] name the − and + buttons for a screen reader, which hears [said] with them, the value unless that's only part of it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun Stepper(label: String, value: String, less: String, more: String, said: String = value, onStep: (Int) -> Unit) {
     val tight = tightRows()
+    // Every stepper's value is as wide as the widest, in the same type, so "4:00 AM" doesn't crowd its buttons while "5" has room (#1997).
+    val valueStyle = TextStyle(fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+    val measurer = rememberTextMeasurer()
+    val valueWidth = with(LocalDensity.current) { measurer.measure(STEP_VALUE_WIDEST, valueStyle, maxLines = 1).size.width.toDp() }
     val buttons: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically) {
             StepButton("−", less, said) { onStep(-1) }
             Text(
                 value,
-                modifier = Modifier.widthIn(min = 64.dp).padding(horizontal = if (tight) 8.dp else 4.dp).clearAndSetSemantics {},
+                modifier = Modifier.width(valueWidth + (if (tight) 16.dp else 8.dp)).padding(horizontal = if (tight) 8.dp else 4.dp).clearAndSetSemantics {},
+                maxLines = 1,
                 textAlign = TextAlign.Center,
                 fontFamily = Gothic,
                 fontWeight = FontWeight.Bold,
