@@ -109,6 +109,34 @@ class SenseNotesTest {
     }
 
     @Test
+    fun `息子 and 叔父さん keep to the sense the stories use in the pane, and a line pin still reaches the others`() {
+        val musuko = listOf(listOf("son"), listOf("penis"))
+        assertEquals(listOf(null to listOf("son (usually my own)")), StoryGloss(musuko, note = SenseNotes.byWord[1404390]).paneLines())
+        val ojisan = listOf(listOf("uncle"), listOf("old man", "mister"), listOf("manybar goatfish (Parupeneus multifasciatus)"))
+        val note = SenseNotes.byWord[2261490]
+        assertEquals(listOf(null to listOf("uncle")), StoryGloss(ojisan, note = note).paneLines())
+        // Local Trains South's Kai calls a stranger おじさん, pinned to "old man; mister" (#2078).
+        val stranger = StoryGloss(ojisan, pinnedSense = 1, note = note)
+        assertEquals("old man; mister", stranger.brief())
+        assertEquals(listOf("old man", "mister"), stranger.paneLines().first().second)
+    }
+
+    @Test
+    fun `玄関 is an entryway, and 直す's plain wording leads its other senses`() {
+        val genkan = listOf(listOf("entrance", "front door", "entryway", "entranceway", "entry hall", "vestibule", "porch", "foyer", "mud room"))
+        assertEquals(listOf(null to listOf("entryway")), StoryGloss(genkan, note = SenseNotes.byWord[1263400]).paneLines())
+        val naosu = listOf(
+            listOf("to repair", "to mend", "to fix", "to correct (a mistake, bad habit, etc.)", "to put right", "to restore", "to straighten (e.g. a tie)", "to tidy up (one's hair, make-up, etc.)", "to revive (one's spirits)"),
+            listOf("to change", "to alter", "to convert", "to translate"),
+            listOf("to put back", "to put away"),
+            listOf("to cure", "to heal"),
+        )
+        val s = StoryGloss(naosu, note = SenseNotes.byWord[1599390])
+        assertEquals("to fix", s.brief())
+        assertEquals(listOf(listOf("to fix"), listOf("to change", "to alter", "to convert", "to translate"), listOf("to put back", "to put away")), s.paneLines().map { it.second })
+    }
+
+    @Test
     fun `お名前's note reads before the meaning`() {
         val s = StoryGloss(listOf(listOf("name")), note = SenseNotes.byWord[2853328])
         assertEquals("(someone else's) name", s.brief())
