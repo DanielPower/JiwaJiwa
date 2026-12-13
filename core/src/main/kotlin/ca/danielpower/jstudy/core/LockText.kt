@@ -476,8 +476,8 @@ fun chapterName(series: PathSeries, chapter: Chapter): String = when {
     series.prologue -> "Warm-up ${chapter.number}"
     series.single -> series.title
     titledAsStory(series, chapter) -> "${series.title} ${chapter.number}"
-    // A title naming its narrator has a colon already ("Kenta: Every last flyer"), so a dot keeps the two apart.
-    else -> series.title + (if (':' in chapter.story.title) " · " else ": ") + chapter.story.title
+    // One form for every title, narrator's colon or not (#2024): "Yuki's Song: Kenta: Every last flyer".
+    else -> "${series.title}: ${chapter.story.title}"
 }
 
 fun chapterName(entry: ChapterEntry) = chapterName(entry.series, entry.chapter)
