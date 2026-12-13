@@ -267,7 +267,7 @@ object KanaCourse {
         // pick for a rare sound was a mimetic word (きょとん, ごにょごにょ). A sound with no everyday word (にょ,
         // ヒュ) has none, and its intro gives just how it's built.
         "ぱ" to ("しんぱい" to "worry"), "ぴ" to ("えんぴつ" to "pencil"), "ぷ" to ("きっぷ" to "ticket"),
-        "ぺ" to ("ぺらぺら" to "fluent"), "ぽ" to ("さんぽ" to "walk"),
+        "ぺ" to ("ぺこぺこ" to "starving"), "ぽ" to ("さんぽ" to "walk"),
         "きゃ" to ("おきゃくさん" to "customer"), "きゅ" to ("きゅう" to "nine"), "きょ" to ("きょう" to "today"),
         "しゃ" to ("しゃしん" to "photo"), "しゅ" to ("しゅうまつ" to "weekend"), "しょ" to ("いっしょに" to "together"),
         "ちゃ" to ("おちゃ" to "tea"), "ちゅ" to ("とちゅう" to "on the way"), "ちょ" to ("ちょっと" to "a little"),
