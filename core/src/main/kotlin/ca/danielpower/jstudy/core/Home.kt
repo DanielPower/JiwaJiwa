@@ -109,22 +109,23 @@ sealed interface NextUp<out T> {
     /**
      * Good for today: the day's stop ([Pace.today]) came before the chapter you're on, [tomorrow], and nothing is due
      * (#1528). [orRead] is the easy read for the line under the card ([Suggest.easyRead], #1634), which may be
-     * [tomorrow] itself; with none it's [tomorrow], to read now, so Home never leaves nothing to tap (#1639).
+     * [tomorrow] itself; with none it's [tomorrow], to read now, so Home never leaves nothing to tap (#1639). [button] is
+     * the finish page's outlined button at the same stop ([DayStop.stopButton]), which Home's lines follow (#1967).
      */
-    data class Done<T>(val tomorrow: Candidate<T>, val orRead: Candidate<T>, val timeLeft: Boolean = true) : NextUp<T> {
+    data class Done<T>(val tomorrow: Candidate<T>, val orRead: Candidate<T>, val button: StopButton = StopButton.NEXT) : NextUp<T> {
         /**
-         * The easy read the card offers, "Time left? The Wait has no new words." ([DayStop.easyRead]): [orRead] when it's
-         * one, but not once the day's time is used ([timeLeft] false), where asking about time left contradicted the
-         * reason just given (#1882).
+         * The easy read the card offers, "Time left? The Wait has no new words.": [orRead] when the finish page's button
+         * is the easy read ([DayStop.easyRead]), so not once the day's time is used, where asking about time left
+         * contradicted the reason just given (#1882).
          */
-        val easyRead: Candidate<T>? get() = orRead.takeIf { it.easy && timeLeft }
+        val easyRead: Candidate<T>? get() = orRead.takeIf { it.easy && button == StopButton.EASY_READ }
 
         /**
          * Past the day's time, the easy read offered as a plain "or" line with no question, "or read Day Off · no new
          * words": lighter than tomorrow's chapter, which brings new words. Only a short one ([Candidate.short]); with
          * none, nothing (#1882, Lesson Planner).
          */
-        val shortRead: Candidate<T>? get() = orRead.takeIf { it.easy && !timeLeft && it.short }
+        val shortRead: Candidate<T>? get() = orRead.takeIf { it.easy && button != StopButton.EASY_READ && it.short }
     }
 
     /**
@@ -207,7 +208,8 @@ object Suggest {
                     readOn = here.takeIf { nothingNew == null },
                 )
             } else {
-                NextUp.Done(here, easyRead(here, nothingNew) ?: here, timeLeft = stop.easyRead)
+                val easy = easyRead(here, nothingNew)
+                NextUp.Done(here, easy ?: here, stop.stopButton(easyReadOpen = easy != null) ?: StopButton.NEXT)
             }
         }
         if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due, afterKana = afterKana, welcomeBack = back)

@@ -796,12 +796,12 @@ class HomeTest {
     @Test
     fun `at the day's stop with nothing due, it's good for today with tomorrow's chapter and the easy read under it`() {
         // As the end page's Good for today said one tap before (#1528), and short of the limit too, as it stops there (#1529).
-        assertEquals(NextUp.Done(ch5, orRead = easy), Suggest.next(pace(newToday = 17), 0, ch5, easy, anyRead = true))
-        assertEquals(NextUp.Done(ch5, orRead = easy), Suggest.next(pace(newToday = 20), 0, ch5, easy, anyRead = true))
+        assertEquals(NextUp.Done(ch5, orRead = easy, button = StopButton.EASY_READ), Suggest.next(pace(newToday = 17), 0, ch5, easy, anyRead = true))
+        assertEquals(NextUp.Done(ch5, orRead = easy, button = StopButton.EASY_READ), Suggest.next(pace(newToday = 20), 0, ch5, easy, anyRead = true))
         // Within the limit the chapter you're on leads as ever.
         assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 0), Suggest.next(pace(newToday = 16), 0, ch5, easy, anyRead = true))
         // Kana due lead, with the easy read still there to read first.
-        assertEquals(NextUp.Done(ch5, orRead = easy), Suggest.kanaFirst(Suggest.next(pace(newToday = 20), 0, ch5, easy, anyRead = true), daysAway = 0).then)
+        assertEquals(NextUp.Done(ch5, orRead = easy, button = StopButton.EASY_READ), Suggest.kanaFirst(Suggest.next(pace(newToday = 20), 0, ch5, easy, anyRead = true), daysAway = 0).then)
     }
 
     @Test
@@ -809,14 +809,14 @@ class HomeTest {
         // #1611: today's kana, word cards and reading took the day's 20 minutes, with a chapter read (#1655).
         val reviewed = Pace(4, 20, 0, 20, minutesToday = 20.0, readToday = true)
         // With the day's time used, no easy read is offered: "Time left?" under "A full day's study." contradicted it (#1882).
-        val done = NextUp.Done(ch5, orRead = easy, timeLeft = false)
+        val done = NextUp.Done(ch5, orRead = easy)
         assertEquals(done, Suggest.next(reviewed, 0, ch5, easy, anyRead = true))
         assertEquals(null, done.easyRead)
         // It's still offered, as a plain line, when it's a short read (#1882, Lesson Planner); a long one isn't.
         assertEquals(easy, done.shortRead)
-        assertEquals(null, NextUp.Done(ch5, orRead = easy.copy(short = false), timeLeft = false).shortRead)
-        assertEquals(null, NextUp.Done(ch5, orRead = easy).shortRead)
-        assertEquals(NextUp.Done(ch5, orRead = ch5, timeLeft = false), Suggest.next(reviewed, 0, ch5, null, anyRead = true))
+        assertEquals(null, NextUp.Done(ch5, orRead = easy.copy(short = false)).shortRead)
+        assertEquals(null, NextUp.Done(ch5, orRead = easy, button = StopButton.EASY_READ).shortRead)
+        assertEquals(NextUp.Done(ch5, orRead = ch5), Suggest.next(reviewed, 0, ch5, null, anyRead = true))
         // Nor tomorrow's chapter when it's an easy read itself: it's offered to read now, not as time left.
         val easyNext = ch5.copy(newWords = 0)
         assertEquals(null, (Suggest.next(reviewed.copy(stopShown = true), 0, easyNext, null, anyRead = true) as NextUp.Done).easyRead)
@@ -828,7 +828,7 @@ class HomeTest {
             Suggest.next(reviewed.copy(reviewsDue = 3, keepReviewing = true), 3, ch5, easy, anyRead = true),
         )
         // With only an easy read open, it's tomorrow's too: reading it spends the day's time as any chapter does (#1905).
-        assertEquals(NextUp.Done(easy, easy, timeLeft = false), Suggest.next(reviewed, 0, null, easy, anyRead = true))
+        assertEquals(NextUp.Done(easy, easy), Suggest.next(reviewed, 0, null, easy, anyRead = true))
         // Past the new words as well, the day's time used, no easy read either.
         assertEquals(done, Suggest.next(reviewed.copy(newToday = 18), 0, ch5, easy, anyRead = true))
         // A little short, or with nothing read today however long the reviews, the chapter leads as ever.
@@ -1213,7 +1213,7 @@ class HomeTest {
     fun `an easy read leads only with no open next chapter, so it never blames the day's allowance`() {
         val big = Candidate("big", newWords = 10, teachesGrammar = false)
         // An open next chapter past the allowance is the day's stop, with the easy read under it (#1528).
-        assertEquals(NextUp.Done(big, orRead = easy), Suggest.next(pace(newToday = 19), 0, big, easy, anyRead = true))
+        assertEquals(NextUp.Done(big, orRead = easy, button = StopButton.EASY_READ), Suggest.next(pace(newToday = 19), 0, big, easy, anyRead = true))
         assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 0), Suggest.next(pace(newToday = 19), 0, null, easy, anyRead = true))
     }
 

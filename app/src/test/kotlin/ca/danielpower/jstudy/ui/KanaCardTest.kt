@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import ca.danielpower.jstudy.core.CardsDue
 import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.Chapter
+import ca.danielpower.jstudy.core.StopButton
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaOffer
@@ -92,9 +93,9 @@ class KanaCardTest {
     fun `under Good for today an easy read is said to have no new words (#1634)`() {
         val wait = chapter("The Wait", 1, chapters = 1).copy(newWords = 0, teachesGrammar = false)
         // Tomorrow's chapter is offered under it too, never locked, as the finish page's Next is (#1661).
-        assertEquals("Time left? The Wait has no new words.\nor read Arrival: Part 9 now", doneLineUnder(NextUp.Done(arrival9, wait)))
+        assertEquals("Time left? The Wait has no new words.\nor read Arrival: Part 9 now", doneLineUnder(NextUp.Done(arrival9, wait, StopButton.EASY_READ)))
         val easyNext = arrival9.copy(newWords = 0, teachesGrammar = false)
-        assertEquals("Time left? Arrival: Part 9 has no new words.", doneLineUnder(NextUp.Done(easyNext, easyNext)))
+        assertEquals("Time left? Arrival: Part 9 has no new words.", doneLineUnder(NextUp.Done(easyNext, easyNext, StopButton.EASY_READ)))
         // With a new word or a lesson it isn't an easy read: the chapter is only offered to read now.
         assertEquals("or read Arrival: Part 9 now", doneLineUnder(NextUp.Done(arrival9, arrival9.copy(newWords = 3))))
         val lesson = arrival9.copy(newWords = 0, teachesGrammar = true)
@@ -198,7 +199,7 @@ class KanaCardTest {
     @Test
     fun `at the word stop with an easy read, the card still gives the reason before the check time (#1731)`() {
         val wait = chapter("The Wait", 1, chapters = 1).copy(newWords = 0, teachesGrammar = false)
-        val stop = NextUp.Done(arrival9, wait)
+        val stop = NextUp.Done(arrival9, wait, StopButton.EASY_READ)
         val check = "A quick kana check at 12:02 PM"
         val pace = Pace(19, 20, 0, 20)
         assertEquals("19 new words is enough for one day.\n$check.", doneSub(stop, pace, check))

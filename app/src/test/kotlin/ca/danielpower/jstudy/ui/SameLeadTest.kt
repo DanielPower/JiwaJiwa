@@ -24,6 +24,7 @@ import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.PageTime
 import ca.danielpower.jstudy.core.Pace
+import ca.danielpower.jstudy.core.StopReason
 import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.data.RepositoryFixture
 import java.time.Duration
@@ -162,6 +163,50 @@ class SameLeadTest {
         compose.onNodeWithText("Time left?", substring = true).assertDoesNotExist()
         compose.onNodeWithText("· no new words", substring = true).assertExists()
         compose.onNodeWithText("or read Beta: Until now").assertExists()
+    }
+
+    // Under Good for today the finish page has one outlined button, the easy read or Next, and Home's card leads its
+    // lines with the one that opens the same chapter (#1946, #1967).
+
+    @Test
+    fun `at the new-word stop with an easy read, Home's line opens the finish page's button (#1967)`() {
+        start(RepositoryFixture(easy = true), newPerDay = 4)
+        assertSameStopWay("at the new-word stop, an easy read open", finishing = "alpha/one") {
+            assertTrue("not the new-word stop with time left: $it", it.today(3).let { s -> s.stopped && s.reason == StopReason.NEW_WORDS && s.easyRead })
+        }
+    }
+
+    @Test
+    fun `at the new-word stop with no easy read, Home's line opens the finish page's button (#1967)`() {
+        start(newPerDay = 5)
+        read("alpha/one")
+        assertSameStopWay("at the new-word stop, no easy read", finishing = "alpha/two") {
+            assertTrue("not the new-word stop with nothing due: $it", it.today(3).reason == StopReason.NEW_WORDS && it.reviewsDue == 0)
+        }
+    }
+
+    @Test
+    fun `past the day's time with a short easy read open, Home's line opens the finish page's button (#1967)`() {
+        start(RepositoryFixture(easy = true), dayMinutes = 1)
+        val now = System.currentTimeMillis()
+        read("alpha/one", now - day)
+        val cards = { fixture.store.cards("direction = ?", arrayOf(Direction.RECOGNITION.value.toString()), "id") }
+        val due = cards().filter { it.dueAt <= now }.map { it.id }.toSet()
+        for (ok in listOf(false, false, true)) for (card in cards().filter { it.id in due }) fixture.repo.answer(card, ok, now)
+        // The finish page keeps Next on its button, the easy read a quiet link (#1882); Home offers it as a short read too.
+        assertSameStopWay("past the day's time, a short easy read open", finishing = "alpha/two") {
+            assertTrue("the day's time isn't used: $it", it.reviewsTookDay && it.reviewsDue == 0)
+        }
+    }
+
+    @Test
+    fun `past the day's time with no easy read and reviews kept, Home's line opens the finish page's button (#1967)`() {
+        start(dayMinutes = 1)
+        read("alpha/one", System.currentTimeMillis() - day)
+        fixture.repo.addReadTime(PageTime("alpha/two", 150, 2 * 60_000L), System.currentTimeMillis())
+        assertSameStopWay("past the day's time, reviews kept", finishing = "alpha/two") {
+            assertTrue("not past the day's time with reviews due: $it", it.sittingEnds && it.reviewsDue > 0)
+        }
     }
 
     @Test
@@ -393,8 +438,37 @@ class SameLeadTest {
         assertEquals("$state: the finish page leads with \"$finishPage\", Home with \"$home\"", finishPage, home)
     }
 
-    /** Finishes [finishing], and gives what the finish page leads with and then Home. [check] runs on the finish page. */
-    private fun leads(finishing: String, check: (Pace) -> Unit): Pair<String, String> {
+    /**
+     * Finishes [finishing] and fails unless the finish page's outlined button under Good for today and the line on Home's
+     * Good for today that leads with it open the same chapter (#1967). [check] runs on the finish page.
+     */
+    private fun assertSameStopWay(state: String, finishing: String, check: (Pace) -> Unit) {
+        val end = finish(finishing)
+        check(end.pace!!)
+        assertEquals("$state: the finish page doesn't lead with Good for today", listOf(GOOD_FOR_TODAY), texts(END_MAIN))
+        val button = texts(END_STOP_BUTTON).map { it.replace('\u00a0', ' ') }.distinct().joinToString(" ")
+        val go = end.next ?: end.rest
+        val easy = end.next?.easyRead
+        val finishPage = when (button) {
+            easy?.label -> "Read ${name(easy.storyId)}"
+            go?.label -> "Read ${name(go.storyId)}"
+            else -> "".also { fail("$state: the finish page's button under Good for today is one this test doesn't know: \"$button\"") }
+        }
+        vm.goHome()
+        await<Screen.Home>()
+        // The chapter the line names: "Time left? Easy 1 has no new words.", "or read Easy 1 · no new words" or "or read
+        // Beta: Until now". Read, not tapped: some of the fixture's chapters open a lesson its assets don't have.
+        val node = compose.onNodeWithTag(HOME_STOP_WAY).fetchSemanticsNode()
+        assertTrue("$state: Home's line can't be tapped", SemanticsActions.OnClick in node.config)
+        val said = node.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ") { it.text }.replace('\u00a0', ' ')
+        val named = Regex("^Time left\\? (.+) has no new words\\.$|^or read (.+?)(?: · no new words| now)$").find(said)?.groupValues
+            ?: return fail("$state: Home's line under Good for today is one this test doesn't know: \"$said\"")
+        val home = "Read " + named[1].ifEmpty { named[2] }
+        assertEquals("$state: the finish page's button opens \"$finishPage\", Home's leading line \"$home\"", finishPage, home)
+    }
+
+    /** Finishes [finishing] through the view model, and gives the finish page once its summary shows. */
+    private fun finish(finishing: String): Screen.StoryReader {
         val id = fixture.saved(finishing).id
         // Past the limit, opening it asks first.
         vm.openStory(id, anyway = true)
@@ -406,7 +480,12 @@ class SameLeadTest {
             (composed as? Screen.StoryReader)?.impact != null
         }
         compose.waitForIdle()
-        val end = composed as Screen.StoryReader
+        return composed as Screen.StoryReader
+    }
+
+    /** Finishes [finishing], and gives what the finish page leads with and then Home. [check] runs on the finish page. */
+    private fun leads(finishing: String, check: (Pace) -> Unit): Pair<String, String> {
+        val end = finish(finishing)
         check(end.pace!!)
         val finishPage = finishLead(end)
         vm.goHome()

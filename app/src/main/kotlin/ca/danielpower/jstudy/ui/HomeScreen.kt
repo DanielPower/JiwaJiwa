@@ -117,6 +117,7 @@ import ca.danielpower.jstudy.core.box
 import ca.danielpower.jstudy.core.drawsRuby
 import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.Streak
+import ca.danielpower.jstudy.core.StopButton
 import ca.danielpower.jstudy.core.StopReason
 import ca.danielpower.jstudy.core.FULL_DAY_STUDY
 import ca.danielpower.jstudy.core.Suggest
@@ -273,6 +274,8 @@ internal class NextContent(
     /** Past the day's time, a short easy read as a plain "or" line over [keep] ([shortReadLine], #1882); [onShortRead] opens it. */
     val shortRead: String? = null,
     val onShortRead: () -> Unit = {},
+    /** Under Good for today, the line that opens what the finish page's button does ([doneWay], #1967). */
+    val doneWay: DoneOr? = null,
 )
 
 /**
@@ -492,6 +495,9 @@ internal fun NextContent.naming(branch: SeriesEntry?, genre: String? = null, ope
 /** The next-step card, for tests: SameLeadTest reads what it leads with (#1541). */
 internal const val HOME_CARD = "home-card"
 
+/** The line under Good for today that opens what the finish page's button does ([doneWay]), for tests (#1967). */
+internal const val HOME_STOP_WAY = "home-stop-way"
+
 @Composable
 private fun NextCard(d: Dashboard, vm: AppViewModel) {
     val story = d.warmUpsDone?.let { w -> warmUpsDoneContent(w, d.kana, MaterialTheme.washi.pine) { vm.openStory(w.next.story.id) } }
@@ -574,13 +580,15 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         // Back after a break, the chapter read last is a quiet way into the story again, beside the next one (#1248).
         Column {
             // At the day's stop the easy read comes first, then the next chapter, never locked (#1634, #1661).
-            c.timeLeft?.let { TimeLeftLine(it, c.onTimeLeft) }
+            // The line that opens what the finish page's button does is tagged for tests (#1967).
+            fun way(line: DoneOr) = if (c.doneWay == line) Modifier.testTag(HOME_STOP_WAY) else Modifier
+            c.timeLeft?.let { TimeLeftLine(it, c.onTimeLeft, way(DoneOr.TIME_LEFT)) }
             // Under Good for today, the way on the finish page gives a button leads; the others are quieter (#1946).
-            val lead = doneOrLead(done = c.onClick == null, timeLeft = c.timeLeft != null, shortRead = c.shortRead != null, keep = c.keep != null, alt = c.alt != null)
+            val lead = doneOrLead(c.doneWay, listOf(c.shortRead, c.keep, c.alt).count { it != null })
             fun weight(line: DoneOr) = if (lead == null) OrWeight.PLAIN else if (lead == line) OrWeight.LEAD else OrWeight.QUIET
-            c.shortRead?.let { OrLine(it, weight(DoneOr.SHORT_READ), c.onShortRead) }
-            c.keep?.let { OrLine(it, weight(DoneOr.KEEP), c.onKeep) }
-            if (c.alt != null) OrLine(c.alt, weight(DoneOr.ALT), c.onAlt)
+            c.shortRead?.let { OrLine(it, weight(DoneOr.SHORT_READ), way(DoneOr.SHORT_READ), c.onShortRead) }
+            c.keep?.let { OrLine(it, weight(DoneOr.KEEP), onClick = c.onKeep) }
+            if (c.alt != null) OrLine(c.alt, weight(DoneOr.ALT), way(DoneOr.ALT), c.onAlt)
             reread?.let { e -> OrLine(rereadLine(e, offered(d.next)), if (lead == null) OrWeight.PLAIN else OrWeight.QUIET) { vm.openStory(e.story.id) } }
         }
         // Under whatever on the card names the reviews past today's limit, why they fell (#1951).
@@ -631,7 +639,7 @@ internal fun NextContent.welcomedBack(line: String?): NextContent {
     val welcomed = NextContent(
         heading, tagColor, title, sub, onClick, alt, onAlt,
         progress = progress, clickLabel = clickLabel, unreadKana = unreadKana, premise = premise, timeLeft = timeLeft, onTimeLeft = onTimeLeft,
-        keep = keep, onKeep = onKeep, shortRead = shortRead, onShortRead = onShortRead,
+        keep = keep, onKeep = onKeep, shortRead = shortRead, onShortRead = onShortRead, doneWay = doneWay,
     )
     return line?.let { welcomed.withLine(it) } ?: welcomed
 }
@@ -642,30 +650,38 @@ internal const val WELCOME_BACK = "Welcome back"
 internal fun NextContent.withLine(line: String) = NextContent(
     tag, tagColor, title, listOf(sub, line).filter { it.isNotEmpty() }.joinToString("\n"), onClick, alt, onAlt,
     progress = progress, clickLabel = clickLabel, unreadKana = unreadKana, premise = premise, timeLeft = timeLeft, onTimeLeft = onTimeLeft,
-    keep = keep, onKeep = onKeep, shortRead = shortRead, onShortRead = onShortRead,
+    keep = keep, onKeep = onKeep, shortRead = shortRead, onShortRead = onShortRead, doneWay = doneWay,
 )
 
-/** The "or" lines under Good for today ([doneOrLead]): the easy read, Keep reviewing, the next chapter. */
-internal enum class DoneOr { SHORT_READ, KEEP, ALT }
+/** The lines under Good for today: "Time left?", the short easy read, Keep reviewing, the next chapter. */
+internal enum class DoneOr { TIME_LEFT, SHORT_READ, KEEP, ALT }
 
 /** How an "or" line is drawn: as ever, the one under Good for today that leads, or one of the others there. */
 internal enum class OrWeight { PLAIN, LEAD, QUIET }
 
 /**
- * Which "or" line under Good for today ([done]) leads, as the finish page's button does (#1946): the easy read,
- * else the next chapter, never Keep reviewing, which the day's stop keeps a quiet link. Null with one line or none,
- * or under "Time left?" (#1634), which already sets the easy read apart.
+ * The line under Good for today that opens what the finish page's outlined button does at the same stop
+ * ([NextUp.Done.button], from [DayStop.stopButton], #1967): the easy read, asked as "Time left?" (#1634); else Next,
+ * which is the "or read … now" line, or the short easy read when that's tomorrow's chapter itself (#1882). Never
+ * Keep reviewing, which the finish page keeps a quiet link.
  */
-internal fun doneOrLead(done: Boolean, timeLeft: Boolean, shortRead: Boolean, keep: Boolean, alt: Boolean): DoneOr? {
-    if (!done || timeLeft || listOf(shortRead, keep, alt).count { it } < 2) return null
-    return if (shortRead) DoneOr.SHORT_READ else if (alt) DoneOr.ALT else null
+internal fun doneWay(done: NextUp.Done<ChapterEntry>): DoneOr? = when (done.button) {
+    StopButton.EASY_READ -> DoneOr.TIME_LEFT.takeIf { done.easyRead != null }
+    StopButton.NEXT -> if (doneReadOn(done) != null) DoneOr.ALT else DoneOr.SHORT_READ.takeIf { done.shortRead != null }
 }
+
+/**
+ * Which "or" line under Good for today leads, a size up (#1946): the one that opens the finish page's button ([way]),
+ * where there are two or more ([lines]). Null with one or none, or under "Time left?" (#1634), which already sets the
+ * easy read apart.
+ */
+internal fun doneOrLead(way: DoneOr?, lines: Int): DoneOr? = way?.takeIf { it != DoneOr.TIME_LEFT && lines >= 2 }
 
 /** The quiet "or …" line under the next-step card, its link indigo; under Good for today one leads, a size up, and the others' links aren't bold ([weight]). */
 @Composable
-internal fun OrLine(alt: String, weight: OrWeight = OrWeight.PLAIN, onClick: () -> Unit) {
+internal fun OrLine(alt: String, weight: OrWeight = OrWeight.PLAIN, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val link = SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = if (weight == OrWeight.QUIET) FontWeight.Normal else FontWeight.Bold)
-    HeldLine("or $alt", Modifier.clickable(role = Role.Button, onClick = onClick).padding(horizontal = 2.dp, vertical = 4.dp)) { line, modifier ->
+    HeldLine("or $alt", modifier.clickable(role = Role.Button, onClick = onClick).padding(horizontal = 2.dp, vertical = 4.dp)) { line, held ->
         Text(
             buildAnnotatedString {
                 append(line)
@@ -673,7 +689,7 @@ internal fun OrLine(alt: String, weight: OrWeight = OrWeight.PLAIN, onClick: () 
             },
             style = if (weight == OrWeight.LEAD) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = modifier,
+            modifier = held,
         )
     }
 }
@@ -683,13 +699,13 @@ internal fun OrLine(alt: String, weight: OrWeight = OrWeight.PLAIN, onClick: () 
  * chapter [name] its link. The whole line takes the tap, as the "or" line does.
  */
 @Composable
-internal fun TimeLeftLine(name: String, onClick: () -> Unit) {
+internal fun TimeLeftLine(name: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val link = SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
     // At large text a chapter's number stays with its story's name, while TalkBack reads the line as written.
     val shown = if (largeText()) heldLine(name) else heldDots(name)
     val line = timeLeftLine(shown)
     val start = line.indexOf(shown)
-    Box(Modifier.clickable(role = Role.Button, onClick = onClick).padding(horizontal = 2.dp, vertical = 4.dp)) {
+    Box(modifier.clickable(role = Role.Button, onClick = onClick).padding(horizontal = 2.dp, vertical = 4.dp)) {
         Box(Modifier.clearAndSetSemantics { text = AnnotatedString(timeLeftLine(name)) }) {
             Text(
                 buildAnnotatedString {
@@ -952,6 +968,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             // Choosing it is keeping on, so the sitting doesn't end before its first card (#1412); with none due, it's the
             // reviews past today's limit (#1896).
             onKeep = if (d.pace.reviewsDue > 0) vm::startReview else vm::reviewPastLimit,
+            doneWay = doneWay(next),
         )
         // Nothing open, and a story waits on its next chapter: say why, and open its lock sheet (#800).
         is NextUp.Waiting -> {

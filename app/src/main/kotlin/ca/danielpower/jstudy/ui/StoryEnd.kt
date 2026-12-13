@@ -78,7 +78,7 @@ import ca.danielpower.jstudy.core.KanaOffer
 import ca.danielpower.jstudy.core.Library
 import ca.danielpower.jstudy.core.NextHeld
 import ca.danielpower.jstudy.core.MasteryRules
-import ca.danielpower.jstudy.core.NextAs
+import ca.danielpower.jstudy.core.StopButton
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.ReviewsAs
 import ca.danielpower.jstudy.core.StopLead
@@ -131,8 +131,10 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     // What the page says over its buttons about why the day stops: the limit's line, the warm-ups' (#1147).
     // Pinned beside the button only its first sentence, the reason itself, so the page keeps room at large text.
     val stopReasons = listOfNotNull(limitLine, go?.warmUpsDone?.let { warmUpStopLine(it.newKana, it.offer.kind) }).take(1).map(::firstSentence)
-    // At the stop the easy read, if there is one, takes the button under Good for today and says why it's fine (#1634).
-    val easy = nextStep?.easyRead?.takeIf { day?.easyRead == true }
+    // At the stop the easy read, if there is one, takes the button under Good for today and says why it's fine (#1634),
+    // else Next does; Home's Good for today leads with the line that opens the same, from the same rule (#1967).
+    val stopButton = day?.stopButton(easyReadOpen = nextStep?.easyRead != null)
+    val easy = nextStep?.easyRead?.takeIf { stopButton == StopButton.EASY_READ }
     // The page's one main button: reviews when they lead, else Home once the day's warm-ups or new words are done, else Next.
     @Composable fun Primary() {
         when (day?.lead) {
@@ -247,15 +249,15 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                     }
                 } else if (reviewFirst) {
                     SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { ButtonLine(go.label) }
-                } else if (day?.next == NextAs.OUTLINED) {
+                } else if (stopButton != null) {
                     // Today's new words are in (#1487): Home leads, and Next is still there, never locked.
                     if (easy == null) {
-                        SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { ButtonLine(go.label) }
+                        SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth().testTag(END_STOP_BUTTON)) { ButtonLine(go.label) }
                     } else {
                         // The why goes under its button, close, as the Review tab's "Optional. …" lines do: over it, the
                         // fold could cut between them and the page seemed to end on a line with no button (#1947).
                         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            SecondaryButton(onClick = { vm.openStory(easy.storyId) }, modifier = Modifier.fillMaxWidth()) {
+                            SecondaryButton(onClick = { vm.openStory(easy.storyId) }, modifier = Modifier.fillMaxWidth().testTag(END_STOP_BUTTON)) {
                                 ButtonLine(easy.label)
                             }
                             Text(EASY_READ_WHY, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
@@ -407,6 +409,9 @@ internal const val END_PINNED = "end-pinned"
 
 /** The end page's main button in place, and the page that scrolls it, for tests: IntroPathBundledTest measures where they fall (#1495). */
 internal const val END_MAIN = "end-main"
+
+/** The outlined button under Good for today ([DayStop.stopButton]): the easy read or Next, for tests (#1967). */
+internal const val END_STOP_BUTTON = "end-stop-button"
 internal const val END_PAGE = "end-page"
 
 /** The day's new-word meter in the end page's New list, for a test of the space around it (#1765). */
