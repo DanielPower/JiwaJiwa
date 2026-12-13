@@ -349,6 +349,15 @@ data class KanaState(
         return if (left.any { it.script == turn }) turn else left.first().script
     }
 
+    /**
+     * The script a kana chart opens on [today], the done page's and the Dictionary's alike (#1434, #1990): today's new
+     * kana's, else the one whose turn today is ([scriptOn]), else katakana for someone who reads hiragana, else hiragana.
+     */
+    fun chartScript(today: Long): Script =
+        newTodayRows(today).firstOrNull()?.let { KanaCourse.unit(it.first())?.script }
+            ?: scriptOn(today)
+            ?: if (toLearn.isNotEmpty() && toLearn.none { KanaCourse.unit(it)?.script == Script.HIRAGANA }) Script.KATAKANA else Script.HIRAGANA
+
     /** The sets with kana still to learn in [today]'s script, in chart order. */
     private fun setsLeft(today: Long): List<KanaSet> {
         val script = scriptOn(today)

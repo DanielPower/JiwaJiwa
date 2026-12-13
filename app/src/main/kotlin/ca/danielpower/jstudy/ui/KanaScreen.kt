@@ -819,8 +819,6 @@ internal fun KanaDonePage(step: KanaStep.Done, onSay: (String) -> Unit, onClose:
                 step.chart,
                 onSay,
                 legend = true,
-                // The script of today's new kana, so the chart has them too.
-                opensOn = kanaDoneScript(step.chart),
             )
         }
         Column(
@@ -860,9 +858,8 @@ internal fun kanaDoneLine(step: KanaStep.Done): String? = listOfNotNull(
     KanaCounts.CLEAR_HINT.takeIf { step.chart.state.toLearn.none { step.chart.state.stage(it) == KanaStage.CLEAR } },
 ).joinToString(" ").takeIf { it.isNotEmpty() }
 
-/** The script the done page's chart opens on: today's new kana's, else the one you're learning. */
-internal fun kanaDoneScript(chart: KanaChart): Script? =
-    chart.state.newTodayRows(chart.today).firstOrNull()?.let { KanaCourse.unit(it.first())?.script }
+/** The script a chart opens on, the done page's and the Dictionary's alike ([KanaState.chartScript], #1990). */
+internal fun kanaChartScript(chart: KanaChart): Script = chart.state.chartScript(chart.today)
 
 /** Today's new kana, a chart row each, as the chart draws them. */
 @Composable
@@ -930,17 +927,12 @@ fun KanaChartView(
     onSay: (String) -> Unit,
     modifier: Modifier = Modifier,
     legend: Boolean = false,
-    /** The script it opens on, when not the one you're learning. */
-    opensOn: Script? = null,
     /** Reopens a lesson; with it, the script's lessons are listed under a fold. */
     onLesson: ((KanaLesson) -> Unit)? = null,
 ) {
     val state = chart.state
-    // Opens on the script you're learning: katakana once you read hiragana.
-    var script by rememberSaveable {
-        val learning = if (state.toLearn.isNotEmpty() && state.toLearn.none { KanaCourse.unit(it)?.script == Script.HIRAGANA }) Script.KATAKANA else Script.HIRAGANA
-        mutableStateOf(opensOn ?: learning)
-    }
+    // Every chart opens on today's script, with no way to pass another, so the Dictionary's and the done page's can't drift (#1990).
+    var script by rememberSaveable { mutableStateOf(kanaChartScript(chart)) }
     fun spell(text: String) = if (script == Script.KATAKANA) Kana.toKatakana(text) else text
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val scripts: @Composable () -> Unit = {
