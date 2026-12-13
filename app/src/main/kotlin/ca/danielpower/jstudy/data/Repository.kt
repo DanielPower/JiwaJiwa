@@ -1688,8 +1688,7 @@ class Repository internal constructor(
         val readToday = path.sumOf { s -> s.chapters.count { it.warmUp && it.story.readAt?.let(clock::dayOf) == today } }
         val kana = kanaState()
         val newKana = kana.newOn(today)
-        // After a break, the next warm-up's row waits like practice's sets (#1247).
-        val warmUp = Suggest.warmUpsDone(next, { it.warmUp }, readToday, pastAllowance = newKana >= kana.allowance(today) || kana.away(today), pile = pace.backlog)
+        val warmUp = Suggest.warmUpsDone(next, { it.warmUp }, readToday, pastAllowance = kana.warmUpsStop(today), pile = pace.backlog)
             ?: return null
         // One more warm-up is an offer of its row's new kana, with "Learn 5 more"'s stop (#1198), cautioning only past the allowance.
         return WarmUpsDone(warmUp, newKana, kana.stopOffer(today, warmUpKana(warmUp.story)?.first?.size ?: 0))
