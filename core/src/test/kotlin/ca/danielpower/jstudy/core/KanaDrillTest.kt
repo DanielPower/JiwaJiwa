@@ -1601,4 +1601,56 @@ class KanaDrillTest {
         // じゃない after a noun is its own word.
         assertEquals("gakusei janai", romajiLine(listOf(word("学生" to "がくせい"), word("じゃない" to null, kind = WordKind.GRAMMAR)), setOf("じゃ")))
     }
+
+    @Test
+    fun `a Neither learner reads Neither, then Hiragana once those sets are clear, then Both (#2051)`() {
+        fun clearing(script: Script?) = none().copy(
+            progress = KanaCourse.sets.filter { script == null || it.script == script }.flatMap { it.kana }
+                .associateWith { KanaProgress(it, KanaStage.CLEAR, introducedDay = 1) },
+        )
+        assertEquals(KanaKnown.NONE, none().reads)
+        // Part way through hiragana.
+        val part = none().copy(progress = KanaCourse.sets.take(3).flatMap { it.kana }.associateWith { KanaProgress(it, KanaStage.CLEAR, introducedDay = 1) })
+        assertEquals(KanaKnown.NONE, part.reads)
+        assertEquals(KanaKnown.HIRAGANA, clearing(Script.HIRAGANA).reads)
+        assertEquals(KanaKnown.BOTH, clearing(null).reads)
+        // Setup's own answers hold: Hiragana only until katakana is clear, Both always.
+        assertEquals(KanaKnown.HIRAGANA, KanaState(KanaKnown.HIRAGANA, emptyMap()).reads)
+        assertEquals(KanaKnown.BOTH, KanaState(KanaKnown.BOTH, emptyMap()).reads)
+    }
+
+    @Test
+    fun `hiragana stays read once it was clear, though a missed check sends a kana back to learning (#2051)`() {
+        val missed = none().copy(
+            progress = KanaCourse.sets.filter { it.script == Script.HIRAGANA }.flatMap { it.kana }
+                .associateWith { KanaProgress(it, if (it == "あ") KanaStage.LEARNING else KanaStage.CLEAR, introducedDay = 1) },
+            hiraganaCleared = true,
+        )
+        assertEquals(KanaKnown.HIRAGANA, missed.reads)
+        assertEquals(KanaKnown.NONE, missed.copy(hiraganaCleared = false).reads)
+    }
+
+    @Test
+    fun `hiragana practised and hiragana clear are two points, with progress between them (#2051)`() {
+        val hiragana = KanaCourse.sets.filter { it.script == Script.HIRAGANA }.flatMap { it.kana }
+        fun with(stillLearning: Int) = none().copy(
+            progress = hiragana.withIndex().associate { (i, k) ->
+                k to KanaProgress(k, if (i >= hiragana.size - stillLearning) KanaStage.LEARNING else KanaStage.CLEAR, introducedDay = 1)
+            },
+        )
+        assertFalse(none().hiraganaPractised)
+        assertNull(none().hiraganaProgress)
+        // Every hiragana met, six still being checked: the romaji has gone (previewsShowRomaji) but it isn't clear.
+        val between = with(6)
+        assertTrue(between.hiraganaPractised)
+        assertFalse(between.hiraganaClear)
+        assertEquals(KanaKnown.NONE, between.reads)
+        assertEquals(hiragana.size - 6 to hiragana.size, between.hiraganaProgress)
+        assertFalse(previewsShowRomaji(between.unread))
+        // All clear: read, and no progress line.
+        assertTrue(with(0).hiraganaClear)
+        assertNull(with(0).hiraganaProgress)
+        // A hiragana kana never met: still to learn, no progress line.
+        assertFalse(with(0).copy(progress = with(0).progress - "あ").hiraganaPractised)
+    }
 }

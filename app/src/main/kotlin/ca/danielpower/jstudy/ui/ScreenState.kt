@@ -221,7 +221,14 @@ sealed interface Screen {
         val kana: KanaKnown = KanaKnown.BOTH,
         /** Whether every kana you learn has been clear, once: the kana course is done ([Repository.verticalAllowed]). */
         val kanaDone: Boolean = false,
+        /** What you read now, from your kana progress ([KanaState.reads], #2051): Hiragana once those are clear. */
+        val kanaReads: KanaKnown = kana,
+        /** Hiragana's clear count over its total while it's all practised but not all clear ([KanaState.hiraganaProgress], #2051). */
+        val hiraganaProgress: Pair<Int, Int>? = null,
     ) : Screen {
+        /** Whether the kana row shows: not once a course you took is done, as then you read both and it has nothing to change (#2051). */
+        val asksKana: Boolean get() = kana == KanaKnown.BOTH || !kanaDone
+
         /** Whether the level row shows: as setup asks it ([Setup.asksLevel], #1988). */
         val asksLevel: Boolean get() = Setup.asksLevel(kana, kanaDone)
     }

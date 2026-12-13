@@ -312,6 +312,8 @@ data class KanaState(
     val readOn: Long? = null,
     /** What the [dayBack] lets practice check, worked out where a sitting is counted or started; null on any other day. */
     val back: KanaDayBack? = null,
+    /** Every hiragana set was clear once, as [SavedKeys]' hiragana clear day records: a later missed check doesn't undo it (#2051). */
+    val hiraganaCleared: Boolean = false,
 ) {
     /** The course's sets for the kana you didn't read already. */
     val sets: List<KanaSet> by lazy { KanaCourse.sets.filter { !known.covers(it.script) } }
@@ -355,6 +357,40 @@ data class KanaState(
 
     /** Every kana is clear: nothing to practise, no romaji, and vertical text is back. */
     val done: Boolean get() = toLearn.all { stage(it) == KanaStage.CLEAR }
+
+    private val hiraganaToLearn: List<String> get() = sets.filter { it.script == Script.HIRAGANA }.flatMap { it.kana }
+
+    /**
+     * The two meanings of "hiragana is done", side by side (#2051, #1949): practised, when every one has been met and a
+     * preview stops drawing romaji over hiragana ([previewsShowRomaji]), and clear, when every one has been checked
+     * through and Settings says you read it ([reads]). Practised comes first, so between them a screen shows progress.
+     */
+    val hiraganaPractised: Boolean get() = !previewsShowRomaji(unread)
+
+    /** Every hiragana set you learn is clear right now (never so with none to learn). */
+    val hiraganaClear: Boolean get() = hiraganaToLearn.all { stage(it) == KanaStage.CLEAR }
+
+    /**
+     * Hiragana's clear count over its total for a learner of neither script while it's all practised but not all
+     * clear (never once [hiraganaCleared]): what Settings shows in place of the row, since the romaji has gone and
+     * "Neither" would say hiragana is still to learn.
+     */
+    val hiraganaProgress: Pair<Int, Int>? get() {
+        if (known != KanaKnown.NONE || hiraganaCleared || !hiraganaPractised || hiraganaClear) return null
+        return hiraganaToLearn.count { stage(it) == KanaStage.CLEAR } to hiraganaToLearn.size
+    }
+
+    /**
+     * What you read now (#2051): [known], then Hiragana once every hiragana set has been clear, Both once the course is done,
+     * so Settings says what's true after weeks of practice, not only what setup was told. Derived, never stored.
+     */
+    val reads: KanaKnown get() {
+        return when {
+            known == KanaKnown.BOTH || done -> KanaKnown.BOTH
+            known == KanaKnown.NONE && (hiraganaCleared || hiraganaClear) -> KanaKnown.HIRAGANA
+            else -> known
+        }
+    }
 
     /** Kana you've never practised, whose romaji stories show. */
     val unread: Set<String> by lazy { toLearn.filter { stage(it) == KanaStage.NEW }.toSet() }

@@ -106,6 +106,8 @@ internal object SavedKeys {
     const val KANA_KNOWN = "kana_known"
     const val KANA_SET_DAY = "kana_set_day"
     const val KANA_CLEAR_DAY = "kana_clear_day"
+    /** The study day every hiragana set was first clear, so Settings keeps saying Hiragana only after a missed check (#2051). */
+    const val HIRAGANA_CLEAR_DAY = "hiragana_clear_day"
     /** The kana lessons gone on from, as comma-separated `KanaLesson` names: each shows once (#1118). */
     const val KANA_LESSONS = "kana_lessons"
     /** The kana a break left overdue, saved before that day's first answer: `day:kana kana` (`KanaLapse`, #1247). */
