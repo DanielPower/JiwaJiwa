@@ -56,7 +56,7 @@ First-time screens in days 29 to 42:
 - **Settings**: gear (1), 2 scrolls. **Dark mode**: gear, Dark, Back (3). **Kana chart**: Dictionary, Kana (2), opens on
   the day's script (katakana on day 34), as PR 2004 meant. **Word pane**: 1 tap on a word.
 
-## Interface problems fixed (PR)
+## Interface problems fixed ([PR 2047](https://github.com/DanielPower/JiwaJiwa/pull/2047))
 
 1. **Review tab: the kana line ran into its legend**: "A quick kana check at 12:03 PM19 learning · 154 clear", no gap.
    Before: [d29](before-review-kana.png). After: a 12 dp gap ([after](after-review-kana.png)).
