@@ -104,7 +104,7 @@ class ReadRowsTest {
         assertEquals(
             listOf(
                 "title", "progress",
-                "label:Next on your path", "lead:ramen", "main:share",
+                "label:Next on your path", "lead:ramen", "label:Also open", "main:share",
                 "label:Library", "library:stalls",
                 "at-level",
                 "label:Optional", "optional-note", "optional:warm-ups",
@@ -262,7 +262,7 @@ class ReadRowsTest {
         val state = Screen.Stories(listOf(done, ramen, sora, share, stalls, job), next = ramen.chapters[1], genres = genres)
         assertEquals(
             listOf(
-                "label:Next on your path", "lead:ramen", "main:share", "main:job",
+                "label:Next on your path", "lead:ramen", "label:Also open", "main:share", "main:job",
                 // The newest first, when nothing else tells them apart.
                 "label:Library", "picks", "library:stalls", "library:sora",
                 // A finished path story is under the library's Read, with the finished library stories.
@@ -271,7 +271,7 @@ class ReadRowsTest {
             keys(state).drop(2),
         )
         val labels = readRows(state, false, false).filterIsInstance<ReadRow.Label>().map { it.text }
-        assertEquals(listOf("Next on your path", "Library"), labels)
+        assertEquals(listOf("Next on your path", "Also open", "Library"), labels)
     }
 
     @Test
@@ -667,6 +667,44 @@ class ReadRowsTest {
         // A chapter moved in behind you doesn't make a story you passed unread.
         val grown = series("first", read = 1).let { s -> s.copy(chapters = s.chapters.map { it.copy(movedIn = !it.read) }) }
         assertEquals(emptyMap<String, String>(), notes(grown, next))
+    }
+
+    @Test
+    fun `with two main-line stories open, the one Home leads with is the path and the other is set apart, quiet, with why (#2055)`() {
+        // On New Housemate, with Kenta's First Job and The Band (both after it) open too.
+        val housemate = series("housemate", chapters = 4, read = 3, learn = true)
+        val kenta = series("kenta", learn = true)
+        val bandOpen = series("band-open", learn = true)
+        val ramen = series("ramen", read = 2)
+        val state = Screen.Stories(
+            listOf(ramen, housemate, kenta, bandOpen), next = housemate.chapters[3],
+            follows = mapOf("kenta" to "Follows housemate · not finished yet", "band-open" to "Follows housemate · not finished yet"),
+        )
+        assertEquals(
+            listOf("label:Next on your path", "lead:housemate", "label:Also open", "main:kenta", "main:band-open"),
+            keys(state).filter { it.startsWith("label:Next") || it.startsWith("lead:") || it.startsWith("main:") || it == "label:Also open" },
+        )
+        val stories = readRows(state, false, false).filterIsInstance<ReadRow.Story>()
+        assertTrue(stories.single { it.lead }.entry.series.id == "housemate")
+        val apart = stories.filter { it.section == "main" }
+        assertTrue(apart.all { it.dimmed && !it.lead })
+        assertEquals(listOf("Follows housemate · not finished yet", "Follows housemate · not finished yet"), apart.map { it.origin })
+        // With what they follow read, the one later on the path says it's for after the one you're on.
+        val past = state.copy(path = listOf(ramen, series("housemate", chapters = 4, read = 4), kenta, bandOpen), next = kenta.chapters[0], follows = emptyMap())
+        val band = readRows(past, false, false).filterIsInstance<ReadRow.Story>().single { it.entry.series.id == "band-open" }
+        assertEquals("Read after kenta", band.origin)
+        assertTrue(band.dimmed)
+        // Home carrying on with The Band instead: Kenta's First Job comes earlier on the path, so it has no line.
+        val other = readRows(past.copy(next = bandOpen.chapters[0]), false, false).filterIsInstance<ReadRow.Story>()
+        assertEquals("band-open", other.single { it.lead }.entry.series.id)
+        assertNull(other.single { it.entry.series.id == "kenta" }.origin)
+    }
+
+    @Test
+    fun `under the warm-ups or a library story, the path's open stories aren't set apart (#2055)`() {
+        assertEquals(listOf("lead:warm-ups", "main:share"), keys(Screen.Stories(listOf(warmUps, share), next = warmUps.chapters[0])).filter { ":" in it && !it.startsWith("label") })
+        val stories = readRows(Screen.Stories(listOf(share, stalls), next = stalls.chapters[0]), false, false)
+        assertFalse(stories.any { it.key == "label:Also open" })
     }
 
     /** [base] with chapters 1 to [locked] waiting on grammar, and [newWord] (by number) bringing a word. */
