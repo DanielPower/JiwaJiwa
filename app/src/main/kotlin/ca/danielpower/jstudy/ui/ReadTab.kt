@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -183,6 +184,15 @@ internal sealed interface ReadRow {
     /** A locked story; with a [scene], one waiting on the chapter it carries on from, which says so and opens no sheet. */
     data class Locked(val entry: SeriesEntry, val first: ChapterEntry, override val key: String = "coming-up:${entry.series.id}", val scene: String? = null) : ReadRow
 }
+
+/** The gap between the Read tab's rows. */
+internal val READ_SPACING = 12.dp
+
+/** How far the Library's "Pick what you like" row rises into the list's spacing above it: all of it, so it touches neither neighbour. */
+internal val PICKS_PULL = READ_SPACING
+
+/** The library folds that hold unread stories open to read: one story in them shows as itself (#2052). */
+private val SINGLE_SHOWN = setOf(LibraryFold.ALL, LibraryFold.MORE, LibraryFold.SHORT)
 
 /** [latest], the first of [count] stories, named in a line: "Rush Hour", "Rush Hour and The Wait", "Rush Hour, The Wait and 29 more". */
 internal fun latestLine(latest: List<String>, count: Int): String {
@@ -393,6 +403,8 @@ private fun MutableList<ReadRow>.library(
     )
     fun fold(kind: LibraryFold, stories: List<SeriesEntry>) {
         if (stories.isEmpty()) return
+        // One story alone is shown, not folded behind a row for a tap that opens nothing more (#2052).
+        if (stories.size == 1 && kind in SINGLE_SHOWN) { add(story(stories.single())); return }
         add(ReadRow.Fold(kind, stories.size, kind in view.open))
         if (kind in view.open) stories.forEach { add(ReadRow.Folded(it, kind, if (it.library) origin(it) else state.follows[it.series.id])) }
     }
@@ -460,7 +472,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
         Modifier.fillMaxSize(),
         state = list,
         contentPadding = PaddingValues(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(READ_SPACING),
     ) {
         items(rows, key = { it.key }, contentType = { it::class }) { row ->
             when (row) {
@@ -530,7 +542,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
  * It lives here, where it's used, not in Settings (#684).
  */
 @Composable
-private fun PicksRow(liked: List<String>, onClick: () -> Unit) {
+internal fun PicksRow(liked: List<String>, onClick: () -> Unit) {
     val text = if (liked.isEmpty()) "Pick what you like ›" else "Your picks: ${liked.joinToString(", ")} · Change ›"
     Text(
         wholeWords(heldDots(text)),
@@ -538,6 +550,14 @@ private fun PicksRow(liked: List<String>, onClick: () -> Unit) {
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.secondary,
         modifier = Modifier
+            // The row's 48 dp touch target keeps its size but starts the list's 12 dp spacing above it, under the
+            // label, which takes nothing: it overlaps no row, so the link sits near its label and not alone in a
+            // gap (#2053).
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints)
+                val pull = PICKS_PULL.roundToPx()
+                layout(placeable.width, placeable.height - pull) { placeable.place(0, -pull) }
+            }
             .clip(WashiShape)
             .clickable(onClickLabel = "Pick what you like to read", role = Role.Button, onClick = onClick)
             .saidPlainly(text)

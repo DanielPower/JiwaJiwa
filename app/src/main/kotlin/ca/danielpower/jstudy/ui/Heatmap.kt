@@ -85,36 +85,42 @@ fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: S
                 )
                 selected = if (selected == day) null else day
             }
-            // Whole or not at all at a page's foot: at large text the Review tab's fold cut it to a row or two (#1732).
-            Column(Modifier.wholeAtFold(), verticalArrangement = Arrangement.spacedBy(GAP)) {
-                Box(Modifier.fillMaxWidth().padding(bottom = HEADING_GAP - GAP)) { heading() }
-                // The days' initials, which a screen reader isn't given: the chart says what it shows.
-                Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                    for (column in 0 until 7) {
-                        Text(
-                            DayOfWeek.MONDAY.plus(column.toLong()).getDisplayName(TextStyle.NARROW, Locale.ENGLISH),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            modifier = Modifier.width(width),
-                        )
+            // At a page's foot the calendar is cut between rows, never through one, so it starts above the fold with
+            // what fits and the rest waits below under "More below": waiting whole left a quarter of the Review tab
+            // blank over that line (#2050; #1732's half rows are still never shown). The heading, the days' initials
+            // and the first row go together, so the heading is never left alone over a gap.
+            val top = remember { FoldGroup() }
+            Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
+                Box(Modifier.fillMaxWidth().wholeAtFold(top).padding(bottom = HEADING_GAP - GAP)) { heading() }
+                Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
+                    // The days' initials, which a screen reader isn't given: the chart says what it shows.
+                    Row(Modifier.wholeAtFold(top).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(GAP)) {
+                        for (column in 0 until 7) {
+                            Text(
+                                DayOfWeek.MONDAY.plus(column.toLong()).getDisplayName(TextStyle.NARROW, Locale.ENGLISH),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                modifier = Modifier.width(width),
+                            )
+                        }
                     }
-                }
-                Column(chart, verticalArrangement = Arrangement.spacedBy(GAP)) {
-                    for (week in 0 until weeks) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                            for (column in 0 until 7) {
-                                val day = firstDay + week * 7L + column
-                                if (day > today || (first != null && day < first)) {
-                                    Spacer(Modifier.size(width, CELL_HEIGHT))
-                                } else {
-                                    Cell(
-                                        color = color(answersPerDay[day] ?: 0, day in readDays || day in kanaDays),
-                                        outlined = day == selected || (selected == null && day == today),
-                                        width = width,
-                                        height = CELL_HEIGHT,
-                                    )
+                    Column(chart, verticalArrangement = Arrangement.spacedBy(GAP)) {
+                        for (week in 0 until weeks) {
+                            Row(Modifier.wholeAtFold(top.takeIf { week == 0 }), horizontalArrangement = Arrangement.spacedBy(GAP)) {
+                                for (column in 0 until 7) {
+                                    val day = firstDay + week * 7L + column
+                                    if (day > today || (first != null && day < first)) {
+                                        Spacer(Modifier.size(width, CELL_HEIGHT))
+                                    } else {
+                                        Cell(
+                                            color = color(answersPerDay[day] ?: 0, day in readDays || day in kanaDays),
+                                            outlined = day == selected || (selected == null && day == today),
+                                            width = width,
+                                            height = CELL_HEIGHT,
+                                        )
+                                    }
                                 }
                             }
                         }

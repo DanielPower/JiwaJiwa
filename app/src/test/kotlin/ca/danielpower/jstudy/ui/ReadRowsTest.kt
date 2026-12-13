@@ -446,25 +446,38 @@ class ReadRowsTest {
         assertEquals(listOf("More · 2"), mystery.map { it.label })
         // Under All, every short read left is counted once.
         val all = readRows(many, false, false, LibraryView(LibraryView.ALL)).filterIsInstance<ReadRow.Fold>()
-        val left = 14 - 5
-        assertEquals(left, all.filter { it.kind == LibraryFold.MORE || it.kind == LibraryFold.SHORT }.sumOf { it.count })
+        // Folds hold what the cards don't, and a fold of one is its story shown, so the two together are all 14.
+        val shown = readRows(many, false, false, LibraryView(LibraryView.ALL)).count { it is ReadRow.Story && it.section == "library" }
+        assertEquals(14, shown + all.filter { it.kind == LibraryFold.MORE || it.kind == LibraryFold.SHORT }.sumOf { it.count })
     }
 
     @Test
     fun `before the foundation's end, short reads fold apart too, and the longer rest is More, not All stories (#1128)`() {
-        val state = shelf(8, short = { it <= 4 })
+        val state = shelf(11, short = { it <= 6 })
         val folds = readRows(state, false, false).filterIsInstance<ReadRow.Fold>()
         assertEquals(listOf(LibraryFold.MORE, LibraryFold.SHORT), folds.map { it.kind })
-        assertEquals(8 - Library.FIRST, folds.sumOf { it.count })
+        assertEquals(11 - Library.FIRST, folds.sumOf { it.count })
         // With no short reads it's All stories, as before.
         assertEquals(listOf(LibraryFold.ALL), readRows(shelf(8), false, false).filterIsInstance<ReadRow.Fold>().map { it.kind })
+    }
+
+    @Test
+    fun `a fold with one story shows the story, not a row for it (#2052)`() {
+        val rows = readRows(shelf(Library.FIRST + 1), false, false)
+        assertTrue(rows.none { it is ReadRow.Fold && it.kind != LibraryFold.READ })
+        assertEquals(Library.FIRST + 1, rows.count { it is ReadRow.Story && it.section == "library" })
+        // Two still fold.
+        assertEquals("All stories · 2", readRows(shelf(Library.FIRST + 2), false, false).filterIsInstance<ReadRow.Fold>().single().label)
+        // A lone short read shows too.
+        val short = readRows(shelf(Library.FIRST + 1, short = { it == Library.FIRST + 1 }), false, false)
+        assertTrue(short.none { it is ReadRow.Fold })
     }
 
     @Test
     fun `liked genres come first, and nothing is hidden`() {
         val state = shelf(4) { if (it == 1) "mystery" else "food" }.copy(liked = setOf("mystery"))
         val shown = keys(state, view = LibraryView(open = setOf(LibraryFold.ALL))).filter { it.startsWith("library:") || it.startsWith("ALL:") }
-        assertEquals(listOf("library:l01", "library:l04", "library:l03", "ALL:l02"), shown)
+        assertEquals(listOf("library:l01", "library:l04", "library:l03", "library:l02"), shown)
     }
 
     @Test
