@@ -193,6 +193,9 @@ object KanaCourse {
     /** Hiragana's plain rows and っ, all learned before katakana starts (#1279). */
     val plainHiragana: Set<String> = (basic.flatten().map { it.first } + "っ").toSet()
 
+    /** Every hiragana the course teaches: its plain rows, っ, ゛ and ゜ rows and combinations. */
+    val hiragana: Set<String> by lazy { sets.filter { it.script == Script.HIRAGANA }.flatMapTo(HashSet()) { it.kana } }
+
     /** Every unit: hiragana, then katakana, each in the chart's order (the course's, [sets], differs for katakana and for hiragana's combinations). */
     val units: List<KanaUnit> = buildList {
         for (script in Script.entries) {

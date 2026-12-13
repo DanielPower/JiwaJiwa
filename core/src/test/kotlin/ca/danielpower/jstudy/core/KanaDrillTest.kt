@@ -1464,15 +1464,27 @@ class KanaDrillTest {
     }
 
     @Test
-    fun `a preview line reads as romaji while it has a kana you haven't practised`() {
+    fun `a preview line reads as romaji while any hiragana is still to be practised, whatever its own kana`() {
         val line = listOf(
             word("成田" to "なりた", kind = WordKind.NAME), word("だ" to null, kind = WordKind.GRAMMAR), word("。" to null, kind = WordKind.PUNCTUATION),
             word("日本" to "にほん"), word("だ" to null, kind = WordKind.GRAMMAR), word("！" to null, kind = WordKind.PUNCTUATION),
         )
         assertEquals("narita da. nihon da!", romajiLine(line, setOf("だ")))
         assertEquals("narita da. nihon da!", romajiLine(line, setOf("ほ")))
-        assertNull(romajiLine(line, setOf("あ")))
+        // A hiragana the line doesn't use keeps it on too, so every card on a day is the same (#1949).
+        assertEquals("narita da. nihon da!", romajiLine(line, setOf("ぴゃ")))
+        // Katakana alone doesn't: the reader still puts romaji over it.
+        assertNull(romajiLine(line, setOf("ア", "ピャ")))
         assertNull(romajiLine(line, emptySet()))
+    }
+
+    @Test
+    fun `previews have romaji until the last hiragana is practised, whichever learner`() {
+        assertTrue(previewsShowRomaji(unread(KanaKnown.NONE)))
+        assertFalse(previewsShowRomaji(unread(KanaKnown.HIRAGANA)))
+        assertFalse(previewsShowRomaji(unread(KanaKnown.BOTH)))
+        // Every hiragana the course teaches counts, its combinations too; no katakana does.
+        assertEquals(KanaCourse.units.filter { it.script == Script.HIRAGANA }.map { it.text }.toSet(), KanaCourse.hiragana)
     }
 
     @Test
@@ -1484,8 +1496,8 @@ class KanaDrillTest {
             word("「" to null, kind = WordKind.PUNCTUATION), word("私" to "わたし"), word("は" to null, kind = WordKind.GRAMMAR, particles = listOf(0)),
             verb("行" to "い", "った", "past"), word("」" to null, kind = WordKind.PUNCTUATION),
         )
-        assertEquals("yuki: \"watashi wa itta\"", romajiLine(line, setOf("ユ"), speaker = Speech.plainLabel("ユキ")))
-        assertNull(romajiLine(line, setOf("ユ")))
+        assertEquals("yuki: \"watashi wa itta\"", romajiLine(line, setOf("ユ", "ぴゃ"), speaker = Speech.plainLabel("ユキ")))
+        assertNull(romajiLine(line, setOf("ユ"), speaker = Speech.plainLabel("ユキ")))
         val endings = listOf(
             verb("食" to "た", "べた", "past"),
             verb("分" to "わ", "からない", "negative"),

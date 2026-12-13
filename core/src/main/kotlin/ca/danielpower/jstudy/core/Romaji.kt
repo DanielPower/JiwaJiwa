@@ -269,12 +269,11 @@ fun cardRomaji(segments: List<Ruby>, unread: Set<String>): List<Pair<Ruby, Strin
  * a word the tokenizer cut after a small っ or before a contracted ちゃ joins
  * what follows: 言っちゃだめ is iccha dame, 行かなくちゃ ikanakucha. Particles
  * stay apart: watashi wa. [speaker] (its words, [Speech.labels]) goes
- * first, as a script prints it: otoko no hito: for 男の人. Null unless
- * something in it has a kana in [unread], so it drops away as the reader's
- * romaji does.
+ * first, as a script prints it: otoko no hito: for 男の人. Null once
+ * [previewsShowRomaji] says no preview has its romaji, whatever its own kana.
  */
 fun romajiLine(words: List<ReadingWord>, unread: Set<String>, speaker: List<ReadingWord>? = null): String? {
-    if (!needsRomaji(speaker.orEmpty(), unread) && !needsRomaji(words, unread)) return null
+    if (!previewsShowRomaji(unread)) return null
     val said = words.map(::said)
     val out = StringBuilder(speaker?.let { labelRomaji(it) + ": " }.orEmpty())
     // Words take a space before them, except straight after an opening quote or as part of the word before.
@@ -311,6 +310,16 @@ fun kanaLine(words: List<ReadingWord>, shows: (ReadingWord) -> Boolean, speaker:
     val line = speaker.orEmpty().joinToString("", transform = ::written) + words.joinToString("", transform = ::written)
     return line.takeIf { changed }
 }
+
+/**
+ * Whether a list's first-line previews have their romaji line ([romajiLine]), with [unread] the kana not practised
+ * yet: every one while any hiragana is, none once every hiragana has been (#1949, Lesson Planner). One rule for every
+ * card on a day, as each line's own kana had given Hokkaido Snow one (今日's ょ) and Konbini Run none on the same day,
+ * which read as random. Katakana doesn't keep it on: a katakana word is easy to glance past on one line, and the
+ * reader still puts romaji over it, as it does over every kana not practised; a line of romaji under every card for
+ * weeks would teach reading the romaji, not the kana.
+ */
+fun previewsShowRomaji(unread: Set<String>): Boolean = unread.any { it in KanaCourse.hiragana }
 
 /** Whether any of [words] has a kana in [unread], in its text or its kanji's reading, so it's shown in romaji. */
 fun needsRomaji(words: List<ReadingWord>, unread: Set<String>): Boolean =
