@@ -10,6 +10,15 @@ class SenseNotesTest {
     private val kimi = listOf(listOf("you", "buddy", "pal"), listOf("monarch", "ruler"))
 
     @Test
+    fun `ちゃんと's plain wording applies with its chapter pin in place, on the card and in the pane`() {
+        // The pin is the sense's number, not its gloss "properly", which would move that gloss first and the note
+        // would no longer match the sense's glosses (#2033).
+        val s = BundledStories.tools().cardGloss(1007720)
+        assertEquals("properly", s.brief())
+        assertEquals(listOf("properly"), s.paneGlosses(1))
+    }
+
+    @Test
     fun `a pronoun's card says who says it, both ways`() {
         val s = StoryGloss(ore, note = SenseNotes.byWord[1576870])
         assertEquals("I; me (male, casual)", s.brief())

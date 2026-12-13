@@ -2,7 +2,7 @@
   "title": "Getting ready",
   "plot": "The doctor says Kimura-san can walk again, and he wants to thank everyone in his garden; on Saturday they carry out chairs to set under the tree.",
   "paragraphs": [
-    [["風が、暖かくなった。", "The wind had turned warm."], ["木村さんは、もう一度、病院に行った。", "Kimura-san went back to the hospital."], ["今度は、ケンタとソラが、横を歩いた。", "This time, Kenta and Sora walked beside him."]],
+    [["風が、暖かくなった。", "The wind had turned warm."], ["木村さんは、もう一度、病院に行った。", "Kimura-san went back to the hospital."], ["今度は、ケンタとソラが、横を歩いた。", "This time, Kenta and Sora walked beside him.", {"senses": {"今度": 1}}]],
     [["医者は、木村さんの足を見た。", "The doctor looked at his foot."], ["医者|「もう、大丈夫ですね。たくさん歩いてもいいですよ。」", "\"It's fine now. You can walk as much as you like.\""], ["医者|「でも、階段は、ゆっくり歩いたほうがいいですよ。」", "\"But you'd better take the stairs slowly.\""], ["木村さん|「はい！」", "\"I will!\""]],
     [["医者|「よく、頑張りましたね。」", "\"You've done well.\""], ["木村さん|「隣のみんなが、頑張ってくれたんです。」", "\"It was everyone next door who did.\""]],
     [["帰るとき、木村さんは、一人で、前を歩いた。", "On the way back, Kimura-san walked out in front on his own.", {"senses": {"前": 4}}], ["ケンタ|「先生、待ってください！」", "\"Sensei, wait for us!\""]],
