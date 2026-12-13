@@ -616,9 +616,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** Which kana you read already, from Settings: ones you read are never practised, and the rest are. */
     fun setKanaKnown(known: KanaKnown) = launchIo {
         repo.setKanaKnown(known)
-        refreshBadge()
         val done = repo.verticalAllowed()
-        _screen.update { if (it is Screen.Settings) it.copy(kana = known, kanaDone = done) else it }
+        // Setup saves no level for someone it doesn't ask one (Setup.startLevel), so a switch away from Both clears it the same way.
+        if (!Screen.Setup.asksLevel(known, done)) repo.setReadLevel(ReadLevel.NONE, now())
+        refreshBadge()
+        val level = repo.readLevel()
+        _screen.update { if (it is Screen.Settings) it.copy(kana = known, kanaDone = done, readLevel = level) else it }
     }
 
     /** Read at [level] from now on; raising it fills in that level's words and the easier ones. */
