@@ -1,9 +1,17 @@
 {
   "title": "Students who don't sleep",
-  "plot": "Kimura-san thinks that, with them, it might just work: he was a teacher for forty years, and he can tell from a student's face. Yuki writes it down, the roof and Sensei not alone, and this time he finishes his tea.",
+  "plot": "Kimura-san looks at their faces for a while, then at the sky. With them, he thinks, it might just work: he was a teacher for forty years, and he can tell from a student's face. Yuki writes it down, the roof and Sensei not alone, and this time he finishes his tea.",
   "split_from": "if-its-money",
   "paragraphs": [
     [
+      [
+        "木村さんは、しばらく、みんなの顔を見ていた。",
+        "Kimura-san looked at their faces for a while."
+      ],
+      [
+        "それから、庭の木の上の、空を見た。",
+        "Then he looked up at the sky above the tree."
+      ],
       [
         "木村さん|「…でも、君たちなら、できるかもしれないね。」",
         "\"…But with all of you, it just might work.\""

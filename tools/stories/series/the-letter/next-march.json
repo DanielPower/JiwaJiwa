@@ -1,9 +1,13 @@
 {
   "title": "Next March",
-  "plot": "Kimura-san tells them the share house is to be sold. It goes to its new owner in March next year, and he and Maru are moving to Osaka, near Makoto.",
+  "plot": "Kimura-san looks at the letter, then at all of them, and tells them the share house is to be sold. It goes to its new owner in March next year, and he and Maru are moving to Osaka, near Makoto.",
   "split_from": "the-letter",
   "paragraphs": [
     [
+      [
+        "木村さんは、手紙を見て、それから、みんなを見た。",
+        "Kimura-san looked at the letter, and then at all of them."
+      ],
       [
         "木村さん|「この家を、売ることになった。」",
         "\"This house is going to be sold.\""
