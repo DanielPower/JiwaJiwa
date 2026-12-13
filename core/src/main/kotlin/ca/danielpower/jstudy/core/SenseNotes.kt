@@ -500,9 +500,11 @@ object SenseNotes {
         1589040L to Note(0, listOf("to be late"), null), // 遅れる
         1348910L to Note(0, listOf("few"), null), // 少ない
         2607690L to Note(0, listOf("alright", "all right", "right on", "looking good", "OK", "okay"), "said to get going", "okay"), // よし, apart from 大丈夫's "all right" (#2033)
+        1404630L to Note(0, listOf("foot", "paw", "arm (of an octopus, squid, etc.)"), null, "foot; paw", replaces = true), // 足, no octopus arm under Kimura-san's foot (#2033)
+        1007720L to Note(1, listOf("perfectly", "properly", "exactly", "orderly", "punctually", "regularly", "safely", "in good condition"), null, "properly; right", replaces = true), // ちゃんと, the pane too (#2033)
         1289590L to Note(0, listOf("to be troubled", "to have difficulty", "to be in a fix", "to be at a loss", "to be stumped", "to be embarrassed"), null, "to be in trouble; to be at a loss", replaces = true), // 困る, the pane too (#2023)
         1591420L to Note(0, listOf("to be decided"), null), // 決まる
-        1510640L to Note(0, listOf("strange"), null), // 変
+        1510640L to Note(0, listOf("strange", "odd", "peculiar", "weird", "curious", "eccentric", "funny", "suspicious", "fishy"), null, "strange; odd", replaces = true), // 変, the pane too (#2033)
         1327120L to Note(1, listOf("to keep (i.e. a promise)"), "a promise", "to keep"), // 守る
         1485470L to Note(0, listOf("airplane"), null), // 飛行機
         1467710L to Note(1, listOf("fever"), null), // 熱
@@ -535,10 +537,10 @@ object SenseNotes {
         1169250L to Note(0, listOf("to pull"), null), // 引く
         1335750L to Note(0, listOf("heavy"), null), // 重い
         1252560L to Note(0, listOf("light (i.e. not heavy)"), "not heavy", "light"), // 軽い
-        1265070L to Note(0, listOf("old"), null), // 古い
+        1265070L to Note(0, listOf("old", "aged", "ancient", "antiquated", "antique", "timeworn"), "of things", "old"), // 古い, the pane too (#2033)
         1327720L to Note(0, listOf("letter"), null), // 手紙
         1602710L to Note(0, listOf("parents"), null), // 両親
-        1334040L to Note(0, listOf("to live (of humans)"), "in a place", "to live"), // 住む
+        1334040L to Note(0, listOf("to live (of humans)", "to reside", "to inhabit", "to dwell", "to abide"), "in a place", "to live"), // 住む, the pane too (#2033)
         1387990L to Note(0, listOf("teacher"), null), // 先生
         1324300L to Note(0, listOf("young"), null), // 若い
         1436130L to Note(0, listOf("garden"), null), // 庭
@@ -572,13 +574,13 @@ object SenseNotes {
         1237150L to Note(0, listOf("classroom"), null), // 教室
         1379380L to Note(0, listOf("pupil", "student"), "at school", "student"), // 生徒
         1283500L to Note(0, listOf("senior high school", "high school"), null, "high school"), // 高校
-        1330290L to Note(0, listOf("lesson"), null), // 授業
+        1330290L to Note(0, listOf("lesson", "class"), "a lesson at school", "class"), // 授業: "lesson" alone read as the app's grammar lessons, "class" alone as クラス (#2033)
         1320760L to Note(0, listOf("question"), null), // 質問する
         1001710L to Note(0, listOf("confections", "sweets"), null, "sweets"), // お菓子
         1420010L to Note(0, listOf("boy"), null), // 男の子
         1477950L to Note(0, listOf("hair (on the head)"), null, "hair"), // 髪
         1254760L to Note(3, listOf("rather", "quite"), null, "quite"), // 結構
-        1551790L to Note(0, listOf("splendid"), null), // 立派
+        1551790L to Note(0, listOf("splendid", "fine", "handsome", "elegant", "imposing", "prominent", "impressive"), null, "fine; impressive", replaces = true), // 立派, the pane too (#2033)
         1376470L to Note(0, listOf("to clear up", "to clear away", "to be sunny"), null, "to be sunny"), // 晴れる
         1534520L to Note(0, listOf("tree"), null), // 木
         1194500L to Note(0, listOf("flower"), null), // 花
