@@ -279,7 +279,7 @@ object SenseNotes {
         1374550L to Note(1, listOf("amazing (e.g. of strength)"), null, "amazing"), // すごい
         1579110L to Note(0, listOf("today"), null), // 今日
         1369900L to Note(0, listOf("rubbish", "trash"), null, "trash"), // ゴミ
-        1463770L to Note(0, listOf("day"), null), // 日
+        1463770L to Note(0, listOf("day"), "as in 'that day'"), // 日 (ひ), apart from 日 (にち) and 一日: その日, 次の日, 雨の日
         1486650L to Note(0, listOf("good(-tasting)", "nice", "delicious"), null, "delicious", replaces = true), // おいしい
         1347750L to Note(0, listOf("small"), null), // 小さい
         1497980L to Note(0, listOf("to lose"), null), // 負ける
@@ -361,7 +361,7 @@ object SenseNotes {
         1241880L to Note(3, listOf("to get nervous"), null), // 緊張する
         1519210L to Note(0, listOf("to forget", "to leave carelessly", "to be forgetful of", "to forget about", "to forget (an article)"), null, "to forget"), // 忘れる
         1227370L to Note(0, listOf("a long time (since the last time)"), null, "it's been a while"), // 久しぶり
-        1338240L to Note(0, listOf("to leave"), null), // 出る
+        1338240L to Note(0, listOf("to leave", "to exit", "to go out", "to come out"), null, "to come out; to leave"), // 出る, first met in 声、出る？; 出かける is "to go out"
         1070320L to Note(0, listOf("stage (platform)"), null, "stage"), // ステージ
         1589600L to Note(0, listOf("to end"), null), // 終わる
         1381820L to Note(0, listOf("quiet"), null), // 静か
@@ -658,5 +658,14 @@ object SenseNotes {
         1512130L to Note(0, listOf("to return (something)"), null, "to give back"), // 返す
         1316140L to Note(0, listOf("clock", "watch"), null), // 時計
         1123880L to Note(1, listOf("push-button", "button"), null, "button"), // ボタン
+    )
+
+    /**
+     * Wordings for a sense other than the card's, which a line pins (#888) where the dictionary's English reads
+     * wrong in the pane and on the end page: 出る said of a voice (声が出ない) is its "to be produced", shown "to
+     * come out (a voice)". Cards never show them, as a card asks [byWord]'s sense.
+     */
+    val otherSenses: Map<Long, List<Note>> = mapOf(
+        1338240L to listOf(Note(12, listOf("to be produced"), "a voice", "to come out")), // 出る
     )
 }
