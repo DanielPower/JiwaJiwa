@@ -191,7 +191,7 @@ object SenseNotes {
         1457200L to Note(0, listOf("to reach", "to touch", "to get to"), "of a letter, or a hand", "to reach"), // 届く
         1516925L to Note(1, listOf("person", "lady", "gentleman"), "polite", "person"), // 方
         1416840L to Note(0, listOf("someone", "somebody"), null, "someone"), // 誰か
-        1397350L to Note(0, listOf("lovely", "wonderful", "charming"), null, "wonderful"), // 素敵
+        1397350L to Note(0, listOf("lovely", "wonderful", "charming", "enchanting", "nice", "great", "splendid", "marvellous (marvelous)", "fantastic", "superb"), null, "wonderful", replaces = true), // 素敵
         1591900L to Note(0, listOf("pretty", "lovely", "beautiful"), "also: clean", "pretty"), // きれい
         // うまい parts from おいしい "delicious" by its own word and its register (#1656).
         1310460L to Note(1, listOf("delicious", "tasty", "good"), "casual", "tasty"), // うまい
@@ -212,7 +212,7 @@ object SenseNotes {
         1605870L to Note(0, listOf("nicely", "properly", "well"), "also: often", "well"), // よく
         1006980L to Note(0, listOf("and then", "after that"), null, "after that"), // それから
         1006730L to Note(0, listOf("and", "and then", "thus"), null, "and"), // そして
-        1237180L to Note(0, listOf("training institute", "school"), null, "driving school"), // 教習所
+        1237180L to Note(0, listOf("training institute", "school"), null, "driving school", alone = true), // 教習所
         1382250L to Note(0, listOf("seat"), null), // 席
         1584800L to Note(0, listOf("gate"), null), // 門
         // Its first sense is "long (distance, length)", but the stories mean time as often ("長い時間").
@@ -357,6 +357,7 @@ object SenseNotes {
         1445690L to Note(0, listOf("to get angry"), null), // 怒る
         1601260L to Note(0, listOf("idiot"), null), // バカ
         1451290L to Note(0, listOf("video (esp. digital)"), null, "video"), // 動画
+        1451210L to Note(0, listOf("to move", "to stir", "to shift", "to shake", "to swing"), null, "to move", replaces = true), // 動く
         1402730L to Note(0, listOf("to send"), null), // 送る
         1241880L to Note(3, listOf("to get nervous"), null), // 緊張する
         1519210L to Note(0, listOf("to forget", "to leave carelessly", "to be forgetful of", "to forget about", "to forget (an article)"), null, "to forget"), // 忘れる
@@ -471,7 +472,7 @@ object SenseNotes {
         // The warm-ups' cat and dog (#1775), without the dictionary's "feline" and "canine". Their Latin names, and
         // すいか's, go by Gloss.tidy's rule for every word (#1785). すし's definition would stay by that rule, after
         // its own name in romaji, but every learner knows sushi.
-        1467640L to Note(0, listOf("cat (esp. the domestic cat, Felis catus)", "feline"), null, "cat", replaces = true), // 猫
+        1467640L to Note(0, listOf("cat (esp. the domestic cat, Felis catus)", "feline"), null, "cat", alone = true, replaces = true), // 猫
         1258330L to Note(0, listOf("dog (Canis (lupus) familiaris)", "canine"), null, "dog", replaces = true), // 犬
         1595650L to Note(0, listOf("sushi", "range of dishes made with vinegared rice combined with fish, vegetables, egg, etc."), null, "sushi", replaces = true), // 寿司
         1579840L to Note(0, listOf("ten"), null), // 十
