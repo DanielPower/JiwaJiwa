@@ -44,6 +44,8 @@ internal class KanaStore(
         store.kanaDays().toSet(),
         kanaLapse(),
         readOn = store.lastReadBetween(0, Long.MAX_VALUE)?.let(clock()::dayOf),
+        // Learners who finished the course before hiragana's own day was kept have only the course's.
+        hiraganaCleared = store.getValue(SavedKeys.HIRAGANA_CLEAR_DAY) != null || store.getValue(SavedKeys.KANA_CLEAR_DAY) != null,
     )
 
     /** The kana the last break left overdue, with the days each was answered right first time since (#1247). */
@@ -126,6 +128,10 @@ internal class KanaStore(
             // A day's first answer: what a break left overdue can't be told from the progress after it (#1247).
             before.lapsedOn(day).takeIf { it.isNotEmpty() }?.let { store.setValues(mapOf(SavedKeys.KANA_LAPSE to KanaLapse.format(day, it))) }
             store.saveKana(result.progress, now, day, result.correct, millis)
+            // Hiragana's own milestone, kept once reached (#2051).
+            if (store.getValue(SavedKeys.HIRAGANA_CLEAR_DAY) == null && before.known == KanaKnown.NONE && kanaState().hiraganaClear) {
+                store.setValues(mapOf(SavedKeys.HIRAGANA_CLEAR_DAY to day.toString()))
+            }
             if (!wasDone && kanaState().done) store.setValues(mapOf(SavedKeys.KANA_CLEAR_DAY to day.toString()))
         }
     }

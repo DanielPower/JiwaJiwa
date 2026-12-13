@@ -207,9 +207,9 @@ private fun ColumnScope.KanaQuestion(state: Screen.Setup, vm: AppViewModel) {
 /** Both, Hiragana only, Neither; in setup, none until one is tapped. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun KanaKnownChips(selected: KanaKnown?, onSelect: (KanaKnown) -> Unit) {
+internal fun KanaKnownChips(selected: KanaKnown?, hide: KanaKnown? = null, onSelect: (KanaKnown) -> Unit) {
     FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (known in KanaKnown.entries) WashiChip(selected = selected == known, onClick = { onSelect(known) }, label = known.label)
+        for (known in KanaKnown.entries.filter { it != hide }) WashiChip(selected = selected == known, onClick = { onSelect(known) }, label = known.label)
     }
 }
 

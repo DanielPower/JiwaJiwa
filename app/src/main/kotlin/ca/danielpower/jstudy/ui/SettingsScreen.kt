@@ -104,11 +104,24 @@ fun SettingsScreen(
 
             Section("Daily study")
             // Named for what it is, with its value, and what changing it does (UX's days 29-42 pass, W5).
-            val known = state.kana
-            Text("Kana you already read: ${known.label}", style = MaterialTheme.typography.bodyLarge)
-            // Both already skips every script's practice, so there's nothing to skip.
-            if (known != KanaKnown.BOTH) Text("Change it to skip practice for a script you already read.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            KanaKnownChips(state.kana, vm::setKanaKnown)
+            // What you read now (#2051); gone once the course you took is done, as then there's nothing to change.
+            val progress = state.hiraganaProgress
+            if (progress != null || state.asksKana) {
+                val known = state.kanaReads
+                if (progress != null) {
+                    // What the app has seen, above what you claim: all practiced, so its romaji has gone (#2051, #1949).
+                    Text("Hiragana: all practiced, ${progress.first} of ${progress.second} clear", style = MaterialTheme.typography.bodyLarge)
+                }
+                // The chips' heading, so the help under it has something to refer to (UX, #2051).
+                Text("Kana you already read: ${known.label}", style = MaterialTheme.typography.bodyLarge)
+                // Both already skips every script's practice, so there's nothing to skip.
+                if (known != KanaKnown.BOTH) {
+                    val help = if (known == KanaKnown.HIRAGANA) "If you already read katakana, change it to Both to skip its practice." else "Change it to skip practice for a script you already read."
+                    Text(help, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                // Hiragana is behind them, so Neither is no longer an answer to give; the chips stay in every other state, Both always.
+                KanaKnownChips(known, hide = KanaKnown.NONE.takeIf { state.kana == KanaKnown.NONE && known == KanaKnown.HIRAGANA }, onSelect = vm::setKanaKnown)
+            }
             // Only once you read both kana, as setup asks it (#1988).
             if (state.asksLevel) {
                 Text("Level you can already read", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))

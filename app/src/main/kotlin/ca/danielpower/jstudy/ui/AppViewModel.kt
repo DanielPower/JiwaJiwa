@@ -618,18 +618,22 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             lastBackup = repo.lastBackup(),
             kana = repo.kanaKnown(),
             kanaDone = repo.verticalAllowed(),
+            kanaReads = repo.kanaState().reads,
+            hiraganaProgress = repo.kanaState().hiraganaProgress,
         )
     }
 
     /** Which kana you read already, from Settings: ones you read are never practised, and the rest are. */
     fun setKanaKnown(known: KanaKnown) = launchIo {
+        // What the chips already show: stored Neither with hiragana done reads Hiragana only, and saving that would stop its checks (#2051).
+        if (known == repo.kanaState().reads) return@launchIo
         repo.setKanaKnown(known)
         val done = repo.verticalAllowed()
         // Setup saves no level for someone it doesn't ask one (Setup.startLevel), so a switch away from Both clears it the same way.
         if (!Screen.Setup.asksLevel(known, done)) repo.setReadLevel(ReadLevel.NONE, now())
         refreshBadge()
         val level = repo.readLevel()
-        _screen.update { if (it is Screen.Settings) it.copy(kana = known, kanaDone = done, readLevel = level) else it }
+        _screen.update { if (it is Screen.Settings) it.copy(kana = known, kanaDone = done, kanaReads = repo.kanaState().reads, hiraganaProgress = repo.kanaState().hiraganaProgress, readLevel = level) else it }
     }
 
     /** Read at [level] from now on; raising it fills in that level's words and the easier ones. */

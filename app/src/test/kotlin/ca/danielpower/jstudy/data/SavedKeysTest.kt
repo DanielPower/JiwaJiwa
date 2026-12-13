@@ -63,6 +63,7 @@ class SavedKeysTest {
         "KANA_KNOWN" to "kana_known",
         "KANA_SET_DAY" to "kana_set_day",
         "KANA_CLEAR_DAY" to "kana_clear_day",
+        "HIRAGANA_CLEAR_DAY" to "hiragana_clear_day",
         "KANA_LESSONS" to "kana_lessons",
         "KANA_LAPSE" to "kana_lapse",
         "REMINDER_ENABLED" to "reminder_enabled",
