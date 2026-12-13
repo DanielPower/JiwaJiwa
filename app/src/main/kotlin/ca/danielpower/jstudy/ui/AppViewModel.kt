@@ -609,6 +609,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             backupFailed = backupFailed,
             lastBackup = repo.lastBackup(),
             kana = repo.kanaKnown(),
+            kanaDone = repo.verticalAllowed(),
         )
     }
 
@@ -616,7 +617,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     fun setKanaKnown(known: KanaKnown) = launchIo {
         repo.setKanaKnown(known)
         refreshBadge()
-        _screen.update { if (it is Screen.Settings) it.copy(kana = known) else it }
+        val done = repo.verticalAllowed()
+        _screen.update { if (it is Screen.Settings) it.copy(kana = known, kanaDone = done) else it }
     }
 
     /** Read at [level] from now on; raising it fills in that level's words and the easier ones. */

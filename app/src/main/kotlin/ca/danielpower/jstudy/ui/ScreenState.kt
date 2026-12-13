@@ -203,7 +203,12 @@ sealed interface Screen {
         val lastBackup: Long? = null,
         /** Which kana you read already. */
         val kana: KanaKnown = KanaKnown.BOTH,
-    ) : Screen
+        /** Whether every kana you learn has been clear, once: the kana course is done ([Repository.verticalAllowed]). */
+        val kanaDone: Boolean = false,
+    ) : Screen {
+        /** Whether the level row shows: as setup asks it ([Setup.asksLevel], #1988). */
+        val asksLevel: Boolean get() = Setup.asksLevel(kana, kanaDone)
+    }
 
     /** First run, a page at a time: the kana and level you can already read, reading direction, and the reminder. */
     data class Setup(
@@ -236,7 +241,8 @@ sealed interface Screen {
          */
         val pages: List<SetupPage> get() = SetupPage.entries.filter {
             when (it) {
-                SetupPage.LEVEL, SetupPage.DIRECTION -> kana == KanaKnown.BOTH
+                SetupPage.LEVEL -> asksLevel(kana)
+                SetupPage.DIRECTION -> kana == KanaKnown.BOTH
                 SetupPage.GENRES -> asksGenres
                 else -> true
             }
@@ -260,7 +266,16 @@ sealed interface Screen {
         val canGoOn: Boolean get() = page != SetupPage.KANA || kana != null
 
         /** The level setup saves: none while kana are still to learn, even if one was picked before going back. */
-        val startLevel: Int get() = if (kana == KanaKnown.BOTH) readLevel else ReadLevel.NONE
+        val startLevel: Int get() = if (asksLevel(kana)) readLevel else ReadLevel.NONE
+
+        companion object {
+            /**
+             * Whether you're asked the level you can already read, in setup and in Settings alike (#1988): only once you read
+             * both kana, said so ([kana]) or by finishing the kana course ([kanaDone]). Anyone still learning kana starts from
+             * the first story, and a level would fill its words in while they're on Warm-up 2.
+             */
+            fun asksLevel(kana: KanaKnown?, kanaDone: Boolean = false): Boolean = kana == KanaKnown.BOTH || kanaDone
+        }
     }
 
     /** Kana practice: a new set's intro, its questions, then how you did. */

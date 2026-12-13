@@ -99,37 +99,40 @@ fun SettingsScreen(
             Section("Daily study")
             Text("Kana you can already read", style = MaterialTheme.typography.bodyLarge)
             KanaKnownChips(state.kana, vm::setKanaKnown)
-            Text("Level you can already read", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
-            // Raising the level fills in mastery, so it asks first; lowering it changes nothing.
-            var pendingLevel by remember { mutableStateOf<Int?>(null) }
-            ReadLevelChips(state.readLevel) { level ->
-                val raises = level != ReadLevel.NONE && (state.readLevel == ReadLevel.NONE || level < state.readLevel)
-                if (raises) pendingLevel = level else vm.setReadLevel(level)
-            }
-            pendingLevel?.let { level ->
-                AlertDialog(
-                    onDismissRequest = { pendingLevel = null },
-                    title = { Text("Read at N$level") },
-                    text = {
-                        Text(
-                            "N$level's ${state.levelCounts[level] ?: 0} words become known, and easier levels become mastered. " +
-                                "Words you've studied keep their progress when it's higher.",
-                        )
-                    },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            pendingLevel = null
-                            vm.setReadLevel(level)
-                        }) { Text("Fill in") }
-                    },
-                    dismissButton = { TextButton(onClick = { pendingLevel = null }) { Text("Cancel", color = MaterialTheme.colorScheme.onSurface) } },
+            // Only once you read both kana, as setup asks it (#1988).
+            if (state.asksLevel) {
+                Text("Level you can already read", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
+                // Raising the level fills in mastery, so it asks first; lowering it changes nothing.
+                var pendingLevel by remember { mutableStateOf<Int?>(null) }
+                ReadLevelChips(state.readLevel) { level ->
+                    val raises = level != ReadLevel.NONE && (state.readLevel == ReadLevel.NONE || level < state.readLevel)
+                    if (raises) pendingLevel = level else vm.setReadLevel(level)
+                }
+                pendingLevel?.let { level ->
+                    AlertDialog(
+                        onDismissRequest = { pendingLevel = null },
+                        title = { Text("Read at N$level") },
+                        text = {
+                            Text(
+                                "N$level's ${state.levelCounts[level] ?: 0} words become known, and easier levels become mastered. " +
+                                    "Words you've studied keep their progress when it's higher.",
+                            )
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                pendingLevel = null
+                                vm.setReadLevel(level)
+                            }) { Text("Fill in") }
+                        },
+                        dismissButton = { TextButton(onClick = { pendingLevel = null }) { Text("Cancel", color = MaterialTheme.colorScheme.onSurface) } },
+                    )
+                }
+                Text(
+                    "Raising it fills in the words of that level and the easier ones. Lowering it changes nothing else.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(
-                "Raising it fills in the words of that level and the easier ones. Lowering it changes nothing else.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             Stepper("About how many new words a day", "${s.newPerDay}", "Fewer new words per day", "More new words per day") { d ->
                 update { s.copy(newPerDay = (s.newPerDay + d * 5).coerceIn(5, 100)) }
             }
