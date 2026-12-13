@@ -86,17 +86,16 @@ class LapsedReadingTest {
         val missed = reviewer.answer(card("2026-10-14T04:00"), progress, correct = false, now = now)
         var card = missed.card
         var mastery = missed.progress.mastery
-        assertTrue(mastery < MasteryRules.HIDE_AT)
+        // A miss takes about a third off (#2048), leaving this word known, so its reading is held.
+        assertTrue(mastery >= MasteryRules.HIDE_AT)
         var at = now
-        // Rights with the reading shown, as a card below known always shows it, never let it go: crossing known holds it.
-        var answers = 0
-        while (mastery < MasteryRules.HIDE_AT) {
+        // Rights with the reading shown never let it go, however far they take the word.
+        repeat(4) {
             assertTrue(shows(card, mastery))
             at = maxOf(card.dueAt, at + 3_600_000L)
             val right = reviewer.answer(card, WordProgress(7, mastery), correct = true, now = at)
             card = right.card
             mastery = right.progress.mastery
-            assertTrue(++answers < 30)
         }
         assertTrue(card.readingHeld)
         assertTrue(shows(card, mastery))

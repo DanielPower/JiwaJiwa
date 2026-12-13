@@ -131,7 +131,8 @@ class ReadingHeldTest {
 
     @Test
     fun `after a bare wrong, reading the word back across known lets the story hide it again`() {
-        reviewCard(60.0, daysAgo = 1)
+        // Just known (43), so the miss takes it under (29; #2048 takes a third off, not all of it).
+        reviewCard(10.0, daysAgo = 1)
         repo.answer(card(), correct = false, now = now, bare = true)
         assertTrue(held())
         // Relearning ends with an answer; reads only count once it's a review card again.
@@ -305,7 +306,9 @@ class ReadingHeldTest {
 
         // Missed there the next morning, the reading comes back as with any miss.
         repo.answer(card(), correct = false, now = tomorrow + 5 * 3_600_000L, bare = true)
-        assertTrue(mastery() < MasteryRules.HIDE_AT)
+        // Mastered, it stays known after the miss (#2048), so the miss holds the reading.
+        assertTrue(mastery() >= MasteryRules.HIDE_AT)
+        assertTrue(held())
         assertTrue(storyShowsCat())
     }
 

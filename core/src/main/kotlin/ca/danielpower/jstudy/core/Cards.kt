@@ -225,7 +225,7 @@ class Reviewer(
         if (correct && card.direction == Direction.PRODUCTION && card.state == CardState.NEW && recognition != null && seeds(recognition)) {
             return seeded(card, progress, recognition, now, fuzz)
         }
-        val graded = grade(card, progress, if (correct) Rating.GOOD else Rating.AGAIN, now, fuzz, unlocks = !filled)
+        val graded = grade(card, progress, if (correct) Rating.GOOD else Rating.AGAIN, now, fuzz, unlocks = !filled, guessed = filled)
         val answer = if (correct && provesKnown(card, filled)) known(graded, now, fuzz) else graded
         if (card.direction != Direction.RECOGNITION) return answer
         // A bare Wrong holds it, and a Wrong with it shown that leaves the word known (below, its mastery shows the reading,
@@ -397,7 +397,7 @@ class Reviewer(
         if (answer.card.state == CardState.REVIEW && stability == answer.card.stability) return answer
         val days = fsrs.nextInterval(stability).let { if (fuzz != null) fuzz.nextInt(it, KNOWN_SPREAD * it + 1) else it }
         val dueAt = clock.startOf(clock.dayOf(now) + days)
-        val mastery = MasteryRules.fromStability(stability)
+        val mastery = maxOf(MasteryRules.fromStability(stability), answer.progress.mastery)
         return answer.copy(
             card = answer.card.copy(state = CardState.REVIEW, step = null, stability = stability, dueAt = dueAt),
             progress = answer.progress.copy(mastery = mastery),
@@ -483,7 +483,8 @@ class Reviewer(
 
     private fun lastSeenDay(card: Card): Long? = card.lastReviewAt?.let { clock.dayOf(it) } ?: card.introducedDay
 
-    private fun grade(card: Card, progress: WordProgress, rating: Rating, now: Long, fuzz: Random?, read: Boolean = false, unlocks: Boolean = true): Answer {
+    /** [guessed] says the word's mastery is the reading level's guess, not an answer's ([MasteryRules.afterMiss]). */
+    private fun grade(card: Card, progress: WordProgress, rating: Rating, now: Long, fuzz: Random?, read: Boolean = false, unlocks: Boolean = true, guessed: Boolean = false): Answer {
         require(card.wordId == progress.wordId)
         val correct = rating != Rating.AGAIN
         val today = clock.dayOf(now)
@@ -524,12 +525,12 @@ class Reviewer(
 
         // Mastery follows the card you see the word itself on. Production
         // reviews schedule their own card but leave it alone.
-        val newMastery = if (card.direction == Direction.PRODUCTION) {
-            progress.mastery
-        } else {
-            MasteryRules.fromStability(result.memory.stability)
+        val newMastery = when {
+            card.direction == Direction.PRODUCTION -> progress.mastery
+            !correct -> MasteryRules.afterMiss(progress.mastery, result.memory.stability, guessed)
+            else -> MasteryRules.afterRight(progress.mastery, result.memory.stability)
         }
-        val unlock = unlocks && unlocksProduction(card, progress, newMastery)
+        val unlock = correct && unlocks && unlocksProduction(card, progress, newMastery)
 
         val updated = card.copy(
             state = state,

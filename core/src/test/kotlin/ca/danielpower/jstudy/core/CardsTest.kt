@@ -77,6 +77,98 @@ class CardsTest {
         }
     }
 
+    /** A Japanese → English card in review at [mastery], last answered a stability ago so it's due today. */
+    private fun knownFor(mastery: Int, now: Long, startSource: StartSource = StartSource.STORY): Pair<Card, WordProgress> {
+        val stability = MasteryRules.stabilityFor(mastery)
+        val last = now - (stability * 86_400_000).toLong()
+        val card = Card(
+            id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = stability, difficulty = 5.0,
+            lastReviewAt = last, dueAt = clock.startOf(clock.dayOf(now)), reps = 6, startSource = startSource,
+        )
+        return card to WordProgress(7, mastery = mastery, productionUnlocked = mastery >= MasteryRules.PRODUCTION_AT)
+    }
+
+    @Test
+    fun `one wrong takes about a third off a word's mastery, not all of it`() {
+        // #2048: FSRS's post-lapse stability took a word at 63 to 6. The schedule still starts it over; the number doesn't.
+        val now = at("2026-10-14T12:00")
+        for ((before, after) in listOf(20 to 13, 40 to 27, 63 to 42, 90 to 60)) {
+            val (card, progress) = knownFor(before, now)
+            val missed = reviewer.answer(card, progress, correct = false, now = now)
+            assertEquals(after, missed.progress.mastery, "one Wrong at $before")
+            assertEquals(after, missed.log.masteryAfter)
+            assertEquals(CardState.RELEARNING, missed.card.state, "the card still comes back soon")
+            assertTrue(MasteryRules.fromStability(missed.card.stability) < after, "scheduling still takes FSRS's stability")
+        }
+    }
+
+    @Test
+    fun `two wrongs in a row fall further, and a right after a drop never lowers it`() {
+        val now = at("2026-10-14T12:00")
+        val (card, progress) = knownFor(63, now)
+        val first = reviewer.answer(card, progress, correct = false, now = now)
+        val second = reviewer.answer(first.card, first.progress, correct = false, now = now + 10 * 60_000)
+        assertEquals(42, first.progress.mastery)
+        assertEquals(28, second.progress.mastery)
+        // Its relearning step's Right leaves stability under what 42 means: the number waits for it to catch up.
+        val right = reviewer.answer(first.card, first.progress, correct = true, now = now + 10 * 60_000)
+        assertTrue(MasteryRules.fromStability(right.card.stability) < 42)
+        assertEquals(42, right.progress.mastery)
+        // So does a read.
+        val later = at("2026-10-16T12:00")
+        assertEquals(42, reviewer.read(right.card, right.progress, later).progress.mastery)
+        // Once stability passes it, mastery follows stability again.
+        var a = right
+        var t = later
+        while (MasteryRules.fromStability(a.card.stability) <= 42) {
+            t = maxOf(a.card.dueAt, t) + 3_600_000
+            a = reviewer.answer(a.card, a.progress, correct = true, now = t)
+            assertTrue(a.progress.mastery >= 42)
+        }
+        assertEquals(MasteryRules.fromStability(a.card.stability), a.progress.mastery)
+    }
+
+    @Test
+    fun `a wrong never unlocks the english to japanese card, which still needs 70`() {
+        val now = at("2026-10-14T12:00")
+        for (before in listOf(69, 70, 90, 100)) {
+            val (card, progress) = knownFor(before, now)
+            val locked = progress.copy(productionUnlocked = false)
+            val missed = reviewer.answer(card, locked, correct = false, now = now)
+            assertTrue(missed.progress.mastery < MasteryRules.PRODUCTION_AT, "a Wrong at $before")
+            assertFalse(missed.unlockedProduction)
+            assertFalse(missed.progress.productionUnlocked)
+        }
+        assertEquals(70, MasteryRules.PRODUCTION_AT)
+    }
+
+    @Test
+    fun `a wrong that leaves a word known holds its reading, and one that leaves it seen shows it by mastery`() {
+        // #2021: a Wrong brings furigana back, whatever the number.
+        val now = at("2026-10-14T12:00")
+        val (high, highProgress) = knownFor(63, now)
+        val held = reviewer.answer(high, highProgress, correct = false, now = now)
+        assertEquals(42, held.progress.mastery)
+        assertTrue(held.card.readingHeld)
+        val (low, lowProgress) = knownFor(50, now)
+        val seen = reviewer.answer(low, lowProgress, correct = false, now = now)
+        assertTrue(seen.progress.mastery < MasteryRules.HIDE_AT)
+        assertEquals(FuriganaMode.SHOWN, MasteryRules.furigana(seen.progress.mastery))
+    }
+
+    @Test
+    fun `a filled word's first wrong drops to what fsrs says, as the level only guessed it`() {
+        val now = at("2026-10-14T12:00")
+        val (card, progress) = knownFor(63, now, StartSource.LEVEL)
+        val filled = card.copy(reps = 0)
+        val missed = reviewer.answer(filled, progress, correct = false, now = now)
+        assertEquals(MasteryRules.fromStability(missed.card.stability), missed.progress.mastery)
+        assertTrue(missed.progress.mastery < 20)
+        // Once ordinary (answered), a Wrong is a setback like any other.
+        val ordinary = reviewer.answer(card, progress, correct = false, now = now, filled = false)
+        assertEquals(42, ordinary.progress.mastery)
+    }
+
     @Test
     fun `a bare right lets a story hide the reading, a bare wrong holds it, and a right with it shown changes nothing past known`() {
         val now = at("2026-10-14T12:00")
@@ -233,7 +325,9 @@ class CardsTest {
         val morning = at("2026-10-15T09:00")
         assertTrue(due.dueAt <= morning)
         val wrong = reviewer.answer(due, missed.progress, correct = false, now = morning, bare = true)
-        assertTrue(wrong.progress.mastery < MasteryRules.HIDE_AT)
+        // 77 falls to 51 (#2048), still known, so the miss holds the reading.
+        assertEquals(51, wrong.progress.mastery)
+        assertTrue(wrong.card.readingHeld)
         assertTrue(shows(wrong.progress, wrong.card))
         // A Right there is an ordinary review, with no penalty.
         val right = reviewer.answer(due, missed.progress, correct = true, now = morning, bare = true)
