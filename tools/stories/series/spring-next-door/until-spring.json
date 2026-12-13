@@ -4,7 +4,7 @@
   "split_from": "snow-on-the-steps",
   "senses": {"足": "foot"},
   "paragraphs": [
-    [["病院から帰る時、空は、もう白かった。", "By the time they left the hospital, the sky had gone pale."], ["家の前で、ソラとマルが待っていた。", "Sora and Maru were waiting outside the house.", {"senses": {"前": 1}}]],
+    [["病院から帰るとき、空は、もう白かった。", "By the time they left the hospital, the sky had gone pale."], ["家の前で、ソラとマルが待っていた。", "Sora and Maru were waiting outside the house.", {"senses": {"前": 1}}]],
     [["ソラ|「先生、足は大丈夫ですか？」", "\"Sensei, how's your foot?\""], ["ソラ|「マルは、僕がずっと見ていました。…ちょっと、怖かったです。」", "\"I looked after Maru. …It was a bit scary.\""]],
     [["マルは、木村さんを見て、また大きな声を出した。", "Maru saw Kimura-san and barked again.", {"senses": {"出す": 6}}], ["木村さん|「マル、ごめんね。今日は、散歩、だめなんだ。」", "\"Sorry, Maru. No walk today.\""]],
     [["ケンタ|「先生は、春まで、家にいなきゃだめなんだって。」", "\"The doctor says Sensei has to stay home until spring.\""]],

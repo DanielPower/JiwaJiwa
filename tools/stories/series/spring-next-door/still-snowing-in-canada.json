@@ -3,7 +3,7 @@
   "plot": "Sora, off to university, takes a photo of Sensei under the tree and sends it to Alex, where it's still snowing. Next, Kimura-san wants to walk to the river.",
   "split_from": "warmer",
   "paragraphs": [
-    [["ソラが、大学に出かける時、二人を見た。", "Sora, heading out to university, saw the two of them."], ["ソラ|「先生！外に出られたんですね！」", "\"Sensei! You made it outside!\""]],
+    [["ソラが、大学に出かけるとき、二人を見た。", "Sora, heading out to university, saw the two of them."], ["ソラ|「先生！外に出られたんですね！」", "\"Sensei! You made it outside!\""]],
     [["木村さん|「庭までだよ。」", "\"Only as far as the garden.\""], ["ソラ|「すごい！写真、撮ってもいいですか？」", "\"That's great! Can I take a picture?\""]],
     [["ソラは、木と、花と、先生の写真を撮った。", "Sora took a picture of the tree, the flowers and Sensei."], ["ソラ|「アレックスさんに、送ります。」", "\"I'll send it to Alex.\""]],
     [["木村さん|「カナダにも、こんな花がある？」", "\"Do they have flowers like these in Canada?\""], ["ソラ|「聞いてみます！」", "\"I'll ask him!\"", {"senses": {"聞く": 3}}]],

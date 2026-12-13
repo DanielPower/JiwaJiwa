@@ -11,6 +11,6 @@
     [["医者|「ここは、痛いですか？」", "\"Does this hurt?\""], ["木村さん|「痛い！痛いです！」", "\"Ow! Yes, it does!\""]],
     [["医者|「大きい問題は、ありません。」", "\"It's nothing serious.\""], ["医者|「でも、春まで、たくさん歩いてはいけません。」", "\"But you shouldn't walk much until spring.\""]],
     [["木村さん|「春まで！？」", "\"Until spring?!\""], ["木村さん|「でも、マルの散歩が…」", "\"But Maru's walks…\""]],
-    [["医者|「雪が多いので、外には、あまり出ないほうがいいですね。」", "\"There's a lot of snow, so you'd better not go out much.\""], ["医者|「無理しないでください。」", "\"Please don't push yourself.\"", {"senses": {"無理": 5}}], ["医者|「薬を出しましょう。痛い時に、飲んでください。」", "\"I'll give you some medicine. Take it when it hurts.\""]]
+    [["医者|「雪が多いので、外には、あまり出ないほうがいいですね。」", "\"There's a lot of snow, so you'd better not go out much.\""], ["医者|「無理しないでください。」", "\"Please don't push yourself.\"", {"senses": {"無理": 5}}], ["医者|「薬を出しましょう。痛いときに、飲んでください。」", "\"I'll give you some medicine. Take it when it hurts.\""]]
   ]
 }

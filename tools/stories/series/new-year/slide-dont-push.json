@@ -9,7 +9,7 @@
     [["ケンタの部屋から、また声がした。", "Kenta's voice came from his room again.", {"senses": {"する": 7}}], ["ケンタ|「寒い！早く窓、閉めて！」", "\"It's cold! Hurry, shut the window!\""]],
     [["アレックスは、窓を押した。", "Alex pushed the window."], ["ユキ|「押さないで！引くの！」", "\"Don't push! Slide it!\""]],
     [["アレックスは、窓を引いて、閉めた。", "Alex slid the window shut."], ["アレックス|「…今度は、覚えた。」", "\"…This time I've got it.\""], ["アレックス|「カナダの窓は、押す。日本の窓は、引く。」", "\"Canadian windows, you push. Japanese windows, you slide.\""], ["ユキ|「そう。上から下も、忘れないでね。」", "\"Right. And don't forget, top to bottom.\""]],
-    [["その時、ケンタの部屋から、大きい音がした。", "Just then, there was a loud noise from Kenta's room.", {"senses": {"する": 7}}], ["ケンタ|「ユキ、この箱、どうする！？すごく汚い！」", "\"Yuki, what do I do with this box?! It's really dirty!\""], ["ユキ|「…ケンタにも、掃除を教えなきゃ。」", "\"…I'll have to teach Kenta how to clean, too.\""]],
+    [["そのとき、ケンタの部屋から、大きい音がした。", "Just then, there was a loud noise from Kenta's room.", {"senses": {"する": 7}}], ["ケンタ|「ユキ、この箱、どうする！？すごく汚い！」", "\"Yuki, what do I do with this box?! It's really dirty!\""], ["ユキ|「…ケンタにも、掃除を教えなきゃ。」", "\"…I'll have to teach Kenta how to clean, too.\""]],
     [["アレックスとユキは、きれいな窓から、外のミホとソラを見た。", "Through the clean windows, Alex and Yuki looked out at Miho and Sora.", {"senses": {"きれい": 2}}]],
     [["アレックス|「じゃあ、次は？」", "\"What's next?\""], ["ユキ|「次は、机の下の掃除。」", "\"Next, under the table.\""], ["アレックス|「机も、洗う？」", "\"Do we wash the table too?\""], ["ユキ|「…机は、洗わない。」", "\"…You don't wash tables.\""]],
     [["アレックス|「ユキ、ありがとう。」", "\"Thanks, Yuki.\""], ["ユキ|「…来年は、ちゃんと上から洗ってね。」", "\"…Next year, start from the top, OK?\""]]
