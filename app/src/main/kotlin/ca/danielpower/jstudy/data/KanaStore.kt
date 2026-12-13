@@ -36,8 +36,15 @@ internal class KanaStore(
 
     fun setKanaKnown(known: KanaKnown) = store.setValues(mapOf(SavedKeys.KANA_KNOWN to known.value))
 
-    fun kanaState(): KanaState =
-        KanaState(kanaKnown(), store.kanaProgress(), store.getValue(SavedKeys.KANA_SET_DAY)?.toLongOrNull(), kanaLessonsSeen(), store.kanaDays().toSet(), kanaLapse())
+    fun kanaState(): KanaState = KanaState(
+        kanaKnown(),
+        store.kanaProgress(),
+        store.getValue(SavedKeys.KANA_SET_DAY)?.toLongOrNull(),
+        kanaLessonsSeen(),
+        store.kanaDays().toSet(),
+        kanaLapse(),
+        readOn = store.lastReadBetween(0, Long.MAX_VALUE)?.let(clock()::dayOf),
+    )
 
     /** The kana the last break left overdue, with the days each was answered right first time since (#1247). */
     private fun kanaLapse(): KanaLapse? {
@@ -74,13 +81,18 @@ internal class KanaStore(
     /**
      * A sitting of kana practice: today's checks, and the first of today's sets while the day has room
      * for it and it isn't waiting on the checks ([KanaState.setOpens]); the sitting goes on to the next
-     * one itself. With [more], the next set whatever the day; without [withSet], only the checks.
+     * one itself. With [more], the next set whatever the day; without [withSet], only the checks. Never a new set while
+     * new kana wait after a break ([KanaState.away]), whatever asks for one. [state] is the progress as practice asks it.
      */
-    fun kanaSession(now: Long, more: Boolean = false, withSet: Boolean = true, set: List<String>? = null): KanaSession {
-        val state = kanaState()
+    fun kanaSession(now: Long, more: Boolean = false, withSet: Boolean = true, set: List<String>? = null, state: KanaState = kanaState()): KanaSession {
         val clock = clock()
         val today = clock.dayOf(now)
-        val set = set ?: if (more || (withSet && state.setOpens(today, now))) state.nextSet(today).orEmpty() else emptyList()
+        val set = when {
+            state.away(today) -> emptyList()
+            set != null -> set
+            more || (withSet && state.setOpens(today, now)) -> state.nextSet(today).orEmpty()
+            else -> emptyList()
+        }
         return KanaSession(
             state,
             today,
@@ -134,9 +146,14 @@ internal class KanaStore(
 
     /**
      * The row of kana a warm-up teaches before its lines, as practice brings in a new set: its kana you
-     * haven't practised, with its lesson while none of them has been. Null once they all have been.
+     * haven't practised, with its lesson while none of them has been. Null once they all have been, and while new kana
+     * wait after a break ([KanaState.away]): it goes straight to its lines then, from the Read tab too (#1987).
      */
-    fun warmUpKana(story: StoryRef): Pair<List<String>, KanaLesson?>? {
+    fun warmUpKana(story: StoryRef, now: Long): Pair<List<String>, KanaLesson?>? =
+        warmUpRow(story)?.takeIf { !kanaState().away(clock().dayOf(now)) }
+
+    /** The row [warmUpKana] brings in when new kana don't wait: what one more warm-up offers. */
+    fun warmUpRow(story: StoryRef): Pair<List<String>, KanaLesson?>? {
         val chapter = catalog.chapter(story.pathId)?.takeIf { it.first.prologue }?.second ?: return null
         val state = kanaState()
         val set = state.warmUpSet(chapter.number) ?: return null

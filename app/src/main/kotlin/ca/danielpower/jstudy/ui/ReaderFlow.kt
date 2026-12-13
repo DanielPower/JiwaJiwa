@@ -181,7 +181,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
      * Kana you haven't reached in practice have romaji over them there (#1147).
      */
     fun continueChapter(story: SavedStory, learn: StepToLearn?) {
-        repo.warmUpKana(story)?.let { kana ->
+        repo.warmUpKana(story, now())?.let { kana ->
             this.kana.kanaThenStory = story.id
             return this.kana.beginKana(thenCards = false, warmUp = kana)
         }

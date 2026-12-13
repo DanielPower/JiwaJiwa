@@ -22,6 +22,7 @@ import ca.danielpower.jstudy.core.GrammarFirst
 import ca.danielpower.jstudy.core.ImportPlan
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaCounts
+import ca.danielpower.jstudy.core.KanaDayBack
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.KanaResult
@@ -1109,7 +1110,7 @@ class Repository internal constructor(
         if (productionIntroPending()) store.setValues(mapOf(SavedKeys.PRODUCTION_INTRO to "1"))
     }
     private fun hasKana(id: String, kana: Collection<String>): Boolean = reader.hasKana(id, kana)
-    fun warmUpKana(story: StoryRef): Pair<List<String>, KanaLesson?>? = kanaStore.warmUpKana(story)
+    fun warmUpKana(story: StoryRef, now: Long): Pair<List<String>, KanaLesson?>? = kanaStore.warmUpKana(story, now)
 
     fun firstLines(chapters: List<ChapterEntry>): Map<String, LinePreview> = reader.firstLines(chapters)
 
@@ -1423,9 +1424,23 @@ class Repository internal constructor(
             knownNew = queue.newCards,
         )
     }
-    fun kanaCounts(now: Long, state: KanaState = kanaState()): KanaCounts? = kanaStore.kanaCounts(now, state)
+    fun kanaCounts(now: Long, state: KanaState = kanaState()): KanaCounts? = kanaStore.kanaCounts(now, kanaAsked(now, state))
     fun kanaSession(now: Long, more: Boolean = false, withSet: Boolean = true, set: List<String>? = null): KanaSession =
-        kanaStore.kanaSession(now, more, withSet, set)
+        kanaStore.kanaSession(now, more, withSet, set, kanaAsked(now))
+
+    /**
+     * [state] as practice asks it at [now]: on the day back after a break ([KanaState.dayBack], #2001), with what it lets
+     * practice check, so Home, the Review tab and the sitting itself count the same kana. Before the day's first chapter,
+     * those of the chapter Home's card leads with, as the reader shows them; after it, as many as the day's time left takes.
+     */
+    private fun kanaAsked(now: Long, state: KanaState = kanaState()): KanaState {
+        if (!state.dayBack(clock().dayOf(now))) return state
+        val pace = pace(now)
+        val chapter = onePath { homeBasis().current }?.let { e ->
+            KanaDayBack.used(reader.paragraphs(e.story).flatten().flatMap { w -> w.ruby.map { it.ruby ?: it.base } })
+        }
+        return state.copy(back = KanaDayBack(chapter, pace.secondsLeft, sittingPace(now).kanaSeconds))
+    }
     fun kanaSetStarted(now: Long) = kanaStore.kanaSetStarted(now)
     fun kanaLessonSeen(lesson: KanaLesson) = kanaStore.kanaLessonSeen(lesson)
     /** Whether the phone has a Japanese voice to say a kana that has no recording; the view model says. */
@@ -1591,7 +1606,7 @@ class Repository internal constructor(
             foundationDone = foundationNote(path),
             unreadKana = if (recent.isNotEmpty() || next is NextUp.Read && next.kind == ReadKind.LESSON) kanaState().unread else emptySet(),
             warmUpsDone = warmUpsDone(next, path, today, pace),
-            warmUpRow = warmUpRow(next),
+            warmUpRow = warmUpRow(next, now),
             returning = if (away >= Suggest.AWAY_DAYS) returning(path, words.lastOrNull()?.seen ?: 0) else null,
         )
     }
@@ -1657,8 +1672,8 @@ class Repository internal constructor(
     }
 
     /** [Dashboard.warmUpRow] for Home's pick [next]. */
-    private fun warmUpRow(next: NextUp<ChapterEntry>): Int =
-        (next as? NextUp.Read)?.chapter?.item?.takeIf { it.warmUp && next.kind != ReadKind.CONTINUE }?.let { warmUpKana(it.story) }?.first?.size ?: 0
+    private fun warmUpRow(next: NextUp<ChapterEntry>, now: Long): Int =
+        (next as? NextUp.Read)?.chapter?.item?.takeIf { it.warmUp && next.kind != ReadKind.CONTINUE }?.let { warmUpKana(it.story, now) }?.first?.size ?: 0
 
     /** Home's pick and whether it's the warm-ups' stop, for the tabs that say what Home says (#1777, #1779). */
     private data class HomeWarmUps(val next: NextUp<ChapterEntry>, val done: WarmUpsDone?)
@@ -1691,7 +1706,7 @@ class Repository internal constructor(
         val warmUp = Suggest.warmUpsDone(next, { it.warmUp }, readToday, pastAllowance = kana.warmUpsStop(today), pile = pace.backlog)
             ?: return null
         // One more warm-up is an offer of its row's new kana, with "Learn 5 more"'s stop (#1198), cautioning only past the allowance.
-        return WarmUpsDone(warmUp, newKana, kana.stopOffer(today, warmUpKana(warmUp.story)?.first?.size ?: 0))
+        return WarmUpsDone(warmUp, newKana, kana.stopOffer(today, kanaStore.warmUpRow(warmUp.story)?.first?.size ?: 0))
     }
 
     /** The path story waiting on words while Home's card [next] offers another story to read ([pathWaitsOnWords], #946). */
@@ -2164,7 +2179,7 @@ class Repository internal constructor(
             nextWarmUp = nextWarmUp,
             warmUpsDone = home?.done,
             homeNext = home?.next,
-            warmUpRow = home?.next?.let(::warmUpRow) ?: 0,
+            warmUpRow = home?.next?.let { warmUpRow(it, now) } ?: 0,
             // Asked only with nothing left today, the one time the tab offers it (#1851).
             studyAhead = if (queue.total == 0) studyAheadQueue(now, settings, clock).let { StudyAheadOffer(it.total, it.newCards > 0 && hasMetProduction()) } else null,
         )

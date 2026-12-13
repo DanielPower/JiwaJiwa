@@ -38,7 +38,7 @@ class StoryPathSnapshotTest {
         }
         for (id in listOf("warm/one", "warm/two", "alpha/one", "alpha/two", "beta/one", "beta/two", "beta/three")) {
             val saved = fixture.saved(id)
-            appendLine("kana $id warmUp=${repo.isWarmUp(saved)} ${repo.warmUpKana(saved)}")
+            appendLine("kana $id warmUp=${repo.isWarmUp(saved)} ${repo.warmUpKana(saved, System.currentTimeMillis())}")
         }
         for (c in chapters) {
             val id = c.chapter.story.id
