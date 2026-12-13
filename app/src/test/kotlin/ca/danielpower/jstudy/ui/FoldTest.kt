@@ -8,6 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -99,5 +103,47 @@ class FoldTest {
         compose.waitForIdle()
         // Its days' initials and four weeks: a foot through its third week stops the page above it all.
         assertEquals(0, foldCut(lines.spans.values, (90 * px).toInt()))
+    }
+
+    @Test
+    fun `the study days' heading waits below the foot with its calendar, never alone over a gap`() {
+        val lines = FoldLines()
+        var px = 0f
+        compose.setContent {
+            px = LocalDensity.current.density
+            FoldColumn(ScrollState(0), Modifier.size(320.dp), lines = lines) {
+                Spacer(Modifier.height(100.dp))
+                StudyHeatmap(mapOf(100L to 5), emptySet(), emptySet(), today = 100L) {
+                    Spacer(Modifier.fillMaxWidth().height(30.dp))
+                }
+            }
+        }
+        compose.waitForIdle()
+        // A foot through the calendar, under the heading: the page stops above the heading too.
+        assertEquals((100 * px).toInt(), foldCut(lines.spans.values, (150 * px).toInt()))
+    }
+
+    @Test
+    fun `the study days' heading stays a heading for TalkBack inside the calendar's block`() {
+        compose.setContent {
+            StudyHeatmap(mapOf(100L to 5), emptySet(), emptySet(), today = 100L) { SectionLabel("Study days") }
+        }
+        compose.onNodeWithText("STUDY DAYS").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+    }
+
+    @Test
+    fun `the reviews coming up wait below the foot whole, never bars cut in half`() {
+        val lines = FoldLines()
+        var px = 0f
+        compose.setContent {
+            px = LocalDensity.current.density
+            FoldColumn(ScrollState(0), Modifier.size(320.dp), lines = lines) {
+                Spacer(Modifier.height(100.dp))
+                ComingUp(listOf(21, 9, 16, 5, 3, 6, 1), today = 100L)
+            }
+        }
+        compose.waitForIdle()
+        // A foot through the bars: the page stops above the heading.
+        assertEquals((100 * px).toInt(), foldCut(lines.spans.values, (140 * px).toInt()))
     }
 }

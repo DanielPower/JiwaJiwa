@@ -21,14 +21,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -295,6 +299,13 @@ private fun Words(words: List<Word>, vm: AppViewModel, top: Dp = 4.dp) {
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
             .padding(start = 16.dp, end = 12.dp, top = 2.dp, bottom = 2.dp),
     ) {
+        // The words take the widest one's room, so their romaji line up: ラーメン pushed its own over (newcomer pass 3).
+        val style = LocalTextStyle.current.merge(TextStyle(fontFamily = Gothic, fontSize = 22.sp, lineHeight = 30.sp))
+        val measurer = rememberTextMeasurer()
+        val density = LocalDensity.current
+        val widest = remember(words, style, density) {
+            with(density) { words.maxOf { measurer.measure(WordSpeech.marked(tightKana(it.text)), style, softWrap = false).size.width }.toDp() }
+        }
         words.forEachIndexed { i, word ->
             if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(
@@ -302,7 +313,8 @@ private fun Words(words: List<Word>, vm: AppViewModel, top: Dp = 4.dp) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(WordSpeech.marked(tightKana(word.text)), fontFamily = Gothic, fontSize = 22.sp, lineHeight = 30.sp)
+                // Still wraps if a narrow phone at large text can't give it that much, rather than clipping.
+                Text(WordSpeech.marked(tightKana(word.text)), style = style, modifier = Modifier.width(widest))
                 Column(Modifier.weight(1f)) {
                     Text(word.romaji, style = MaterialTheme.typography.titleSmall)
                     Text(word.meaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

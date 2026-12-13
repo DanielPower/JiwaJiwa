@@ -3,7 +3,9 @@ package ca.danielpower.jstudy.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,14 +42,17 @@ private val CELL_MIN_WIDTH = 13.dp
 // Wide enough to fill a phone's row, short of a stretched tile on a tablet.
 private val CELL_MAX_WIDTH = 48.dp
 private val GAP = 4.dp
+// Between a heading and the calendar, as the Review tab spaces its sections.
+private val HEADING_GAP = 10.dp
 
 /**
  * Word card answers each study day, as a calendar: a row a week, Monday to Sunday as Home's streak, the latest
  * [CALENDAR_WEEKS] of them (#1807). A day with only reading or kana shows lightest, so the map agrees with the streak
- * and Stats (#1250). Tap a day to see its count: the one nearest the tap.
+ * and Stats (#1250). Tap a day to see its count: the one nearest the tap. A [heading] goes with the calendar, so at a
+ * page's foot the two wait below it together, never the heading alone over a blank gap.
  */
 @Composable
-fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: Set<Long>, today: Long) {
+fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: Set<Long>, today: Long, heading: @Composable () -> Unit = {}) {
     var selected by remember(today) { mutableStateOf<Long?>(null) }
     val max = answersPerDay.values.maxOrNull() ?: 0
     val first = remember(answersPerDay, readDays, kanaDays) {
@@ -82,6 +87,7 @@ fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: S
             }
             // Whole or not at all at a page's foot: at large text the Review tab's fold cut it to a row or two (#1732).
             Column(Modifier.wholeAtFold(), verticalArrangement = Arrangement.spacedBy(GAP)) {
+                Box(Modifier.fillMaxWidth().padding(bottom = HEADING_GAP - GAP)) { heading() }
                 // The days' initials, which a screen reader isn't given: the chart says what it shows.
                 Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(GAP)) {
                     for (column in 0 until 7) {

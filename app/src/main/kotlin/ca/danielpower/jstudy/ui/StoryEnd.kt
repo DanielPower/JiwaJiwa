@@ -627,6 +627,9 @@ internal fun knownWordsLine(count: Int, allKnown: Boolean = true) =
  */
 @Composable
 private fun WordImpact(impact: ReadImpact, knownWords: Int, allKnown: Boolean, spellings: Map<Long, String>, senses: Map<Long, StorySenses.Use>, knewNew: Set<Long>, pace: Pace?, day: DayStop?, unclearKana: Set<String>, onWord: (Long) -> Unit, onKnewNew: (Long) -> Unit) {
+    // The day's meter is its own block above the list: between "New 3" and its words, under a heading of its own, it
+    // read as a second list, "Seen → known" under it (#1765, newcomer pass 3).
+    if (impact.seen.isNotEmpty() && pace != null) Box(Modifier.padding(top = 8.dp, bottom = 12.dp).testTag(END_METER)) { PaceMeter(pace, day) }
     SectionLabel("Your words", Modifier.padding(top = 8.dp))
     val known = impact.seen.filter { it.id in knewNew } + impact.known
     val groups = listOf(
@@ -653,8 +656,6 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, allKnown: Boolean, s
                 Text(label, style = MaterialTheme.typography.bodyLarge, color = color, modifier = Modifier.weight(1f))
                 Text(count.toString(), style = MaterialTheme.typography.titleMedium)
             }
-            // Space around the day's meter, so it reads as its own block, not a row of the list (#1765).
-            if (isNew && pace != null) Box(Modifier.padding(vertical = 12.dp).testTag(END_METER)) { PaceMeter(pace, day) }
             words.forEachIndexed { i, word ->
                 if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 ImpactWord(

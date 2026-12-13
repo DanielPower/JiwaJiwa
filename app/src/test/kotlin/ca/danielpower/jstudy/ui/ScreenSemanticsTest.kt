@@ -722,7 +722,7 @@ class ScreenSemanticsTest {
     }
 
     @Test
-    fun `the end page's new-word meter stands apart from the word list (#1765)`() {
+    fun `the end page's new-word meter stands apart, above the word list (#1765)`() {
         start()
         openAlphaOne()
         vm.finishStory()
@@ -731,10 +731,10 @@ class ScreenSemanticsTest {
             (composed as? Screen.StoryReader)?.impact != null
         }
         compose.waitForIdle()
-        val label = compose.onNodeWithText(wordGroupSaid("New", 3, true), useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val label = compose.onNodeWithText("Your words", substring = true, ignoreCase = true, useUnmergedTree = true).getUnclippedBoundsInRoot()
         val meter = compose.onNodeWithTag(END_METER, useUnmergedTree = true).getUnclippedBoundsInRoot()
-        // The meter's own box starts below its padding, so this is the space between the New row and its heading.
-        assertTrue("meter at ${meter.top}, New row ends at ${label.bottom}", meter.top - label.bottom >= 12.dp)
+        // Its own block above "Your words", never between the New row and its words, where it read as a second list.
+        assertTrue("meter ends at ${meter.bottom}, Your words starts at ${label.top}", label.top - meter.bottom >= 8.dp)
     }
 
     @Test
