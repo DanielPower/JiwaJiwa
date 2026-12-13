@@ -30,6 +30,27 @@ class FrontBareTest {
         assertTrue(review(30).copy(furiganaVisible = false).frontBare)
     }
 
+    /**
+     * A word with no kanji on its front has no reading to show or hide, so a Right there is bare: it holds nothing for a
+     * story, and brings no early test (#1142: only a Right with the reading shown waits for a bare test). Below known
+     * its front's furigana mode says shown, which made every kana word that crossed known held, its card pulled to
+     * within 3 days for a test of nothing.
+     */
+    @Test
+    fun `a word in kana has nothing over it to read it by, so its front is bare at any mastery`() {
+        val chotto = Word(2, null, "ちょっと", false, null, 5, emptyList())
+        for (mastery in listOf(10, 50)) {
+            val card = reviewCard(Card(1, 2, Direction.RECOGNITION), chotto, mastery, null, null)
+            assertTrue(Screen.Review(card, revealed = false, furiganaVisible = card.furigana == ca.danielpower.jstudy.core.FuriganaMode.SHOWN, counts = ReviewCounts(0, 0, 1), canUndo = false).frontBare)
+        }
+    }
+
+    @Test
+    fun `a word headed in kana as the stories write it is bare too`() {
+        val card = reviewCard(Card(1, 1, Direction.RECOGNITION), eki, 10, "えき", null)
+        assertTrue(Screen.Review(card, revealed = false, furiganaVisible = true, counts = ReviewCounts(0, 0, 1), canUndo = false).frontBare)
+    }
+
     @Test
     fun `romaji on the front reads the word for you`() {
         assertFalse(review(50, romajiOnFront = true).frontBare)

@@ -121,7 +121,9 @@ Study and scheduling:
   pushed the word over (#1117, #1142): a Right on a card with the reading
   shown that takes a word across 40 holds its reading in stories until the
   card shows it bare (no furigana or romaji on the front) and you answer
-  Right; a bare Wrong holds it too. An English → Japanese Right frees it
+  Right; a bare Wrong holds it too. A front with no kanji (a word asked in
+  kana, わかる) is always bare, as it has no reading to give away
+  (`ReviewCard.asksKanji`). An English → Japanese Right frees it
   as well (that card unlocks at 70 since #1820, so it rarely comes first).
   The answer that sets a hold brings the Japanese → English card due within
   3 days for that bare test, never later than FSRS has it (#1820, Lesson
