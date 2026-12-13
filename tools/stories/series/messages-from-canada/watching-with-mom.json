@@ -3,7 +3,7 @@
   "plot": "Alex watches the festival video again with his mom, tells Yuki what he likes best, and Daichi wants to know about his drums.",
   "split_from": "the-festival-video",
   "paragraphs": [
-    [["母が、コーヒーを入れて、部屋に来た。", "Mom made coffee and came into my room."]],
+    [["母が、コーヒーを入れて、部屋に来た。", "Mom made coffee and came into my room.", {"senses": {"入れる": 7}}]],
     [["母|「アレックス、何を見てるの？」", "\"Alex, what are you watching?\""], ["アレックス|「ユキのバンド！」", "\"Yuki's band!\""]],
     [["母と、もう一回、見た。", "I watched it again, with Mom."]],
     [["母|「ユキさん、歌うのが上手ね。」", "\"Yuki's a good singer.\""]],

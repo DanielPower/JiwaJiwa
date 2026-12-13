@@ -48,6 +48,29 @@ class SenseNotesTest {
         val hima = listOf(listOf("free", "not busy", "unoccupied"))
         val free = SenseNotes.Note(0, listOf("free"), "not busy")
         assertEquals(listOf("free (not busy)", "unoccupied"), StoryGloss(hima, note = free).paneGlosses(0))
+        // "a walk" says "walk" already, as "the" would (散歩する, #1983).
+        val sanpo = listOf(listOf("walk", "stroll"))
+        assertEquals(listOf("a walk", "stroll"), StoryGloss(sanpo, note = SenseNotes.byWord[1303620]).paneGlosses(0))
+    }
+
+    @Test
+    fun `a few and a little aren't taken for few and little`() {
+        // Some, not hardly any: a note that says "a few; a little" keeps "few" and "little" after it (#1983).
+        val sukoshi = listOf(listOf("a few", "a little", "few", "little", "some"))
+        val note = SenseNotes.Note(0, listOf("a few", "a little"), null)
+        assertEquals(listOf("a few; a little", "few", "little", "some"), StoryGloss(sukoshi, note = note).paneGlosses(0))
+    }
+
+    @Test
+    fun `お客さん and 佳作 read as the stories use them`() {
+        val okyaku = listOf(listOf("guest", "visitor"), listOf("customer", "client", "shopper", "spectator", "audience", "tourist", "sightseer", "passenger"))
+        val customer = StoryGloss(okyaku, pinnedSense = 1, note = SenseNotes.byWord[1001760])
+        assertEquals("customer; audience", customer.brief(keepNotes = true))
+        assertEquals(listOf("customer; audience"), customer.paneGlosses(1))
+        val kasaku = listOf(listOf("fine (piece of) work", "excellent work"), listOf("work that receives an honorable mention"))
+        val mention = StoryGloss(kasaku, pinnedSense = 1, note = SenseNotes.byWord[1189760])
+        assertEquals("honorable mention", mention.brief(keepNotes = true))
+        assertEquals(listOf("honorable mention"), mention.paneGlosses(1))
     }
 
     @Test

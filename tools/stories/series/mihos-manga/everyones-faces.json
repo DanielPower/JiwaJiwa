@@ -4,7 +4,7 @@
   "split_from": "the-ending",
   "paragraphs": [
     [["ユキは、ちょっと考えた。", "Yuki thought for a moment."]],
-    [["ユキ|「…私、初めてステージに出たとき、すごく緊張した。」", "\"…The first time I went on stage, I was so nervous.\"", {"senses": {"出る": 5}}], ["ユキ|「歌も、全部忘れちゃったと思った。」", "\"I thought I'd forgotten the whole song.\""]],
+    [["ユキ|「…私、初めてステージに出たとき、すごく緊張した。」", "\"…The first time I went on stage, I was so nervous.\"", {"senses": {"出る": "to perform"}}], ["ユキ|「歌も、全部忘れちゃったと思った。」", "\"I thought I'd forgotten the whole song.\""]],
     [["ユキ|「でも、歌ったとき、ミホとソラとケンタの顔があった。」", "\"But when I sang, there were your faces, you and Sora and Kenta.\""]],
     [["ユキ|「それが、本当にうれしかった。」", "\"That made me really happy.\""]],
     [["ユキ|「祭りのときも、そうだった。」", "\"It was the same at the festival.\""], ["ユキ|「勝つより、それが大事。」", "\"That matters more than winning.\""]],
