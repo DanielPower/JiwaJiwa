@@ -548,6 +548,9 @@ class Repository internal constructor(
 
     fun progress(wordId: Long): WordProgress = store.progress(wordId)
 
+    /** Holds the readings of words whose cards have lapsed by being overdue ([Reviewer.lapsed], #2021). */
+    internal fun holdLapsed(now: Long) = store.holdLapsed(Reviewer(Fsrs(), clock()).lapsedBefore(now), now)
+
     /** [bare]: the card's front showed no reading over the word ([Card.readingHeld]). */
     fun answer(card: Card, correct: Boolean, now: Long, bare: Boolean = false): Pair<Answer, Undo> = store.writing {
         val settings = settings()
@@ -1066,6 +1069,7 @@ class Repository internal constructor(
         kanaState = ::kanaState,
         verticalAllowed = ::verticalAllowed,
         readerStyle = ::readerStyle,
+        storySpelling = ::storySpelling,
     )
 
     /** How the stories first write each word, for a card or list to head it the same way ([Headword.shown]). */
@@ -1545,8 +1549,10 @@ class Repository internal constructor(
     fun fillSpellingsMet() = store.backfillSpellings(reader::spellingsIn)
 
     private fun home(now: Long): Dashboard {
-        // Readings held a week let go (#1415), so Recent and the next chapter show them as stories will.
+        // Readings held a week let go (#1415), and those of overdue cards come back (#2021), so Recent and the next
+        // chapter show them as stories will.
         store.releaseHolds(now)
+        holdLapsed(now)
         val clock = clock()
         val today = clock.dayOf(now)
         val active = activeDays(clock)

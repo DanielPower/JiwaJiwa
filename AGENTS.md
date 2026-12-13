@@ -141,6 +141,19 @@ Study and scheduling:
   loses furigana at 40 (`Card.readingHeld`, the card's `reading_held`,
   progress DB version 18, which held only words #1117's `bare_passed` held
   whose last crossing was an answer; `bare_passed` is left unused).
+  A word whose recognition lapses gets its reading back (#2021, Lesson
+  Planner): a card overdue by more than a day (due before yesterday, as
+  Home's catching up counts it, `Reviewer.lapsed`) is held when Home or a
+  chapter opens (`ProgressStore.holdLapsed`; not a suspended card, nor the
+  level fill's first reviews or words it confirmed known), and so is a
+  Wrong that leaves the word known (below 40 its mastery shows the reading,
+  and the Right back across holds it). Either holds until a bare Right, as
+  above; a Right with the reading shown or a read of an overdue card holds
+  it too (a read credit still counts, then brings the bare test within 3
+  days). A word whose card heads it in kana (わかる, `Headword.onCard`)
+  keeps its furigana wherever a story writes it in kanji (分かる, in one
+  library chapter; お休み likewise), as no card tests that kanji
+  (`ReadingsMet`'s `cardsInKana`).
 - Home's kana-checks card says "Quick kana check · 15 kana to check" for 16
   checks or fewer (`QUICK_CHECK_MAX`), and past that "Kana check · 58 kana ·
   About 6 minutes": a pile isn't quick, and "to check" under that title said

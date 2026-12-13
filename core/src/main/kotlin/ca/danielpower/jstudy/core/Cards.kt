@@ -206,9 +206,10 @@ class Reviewer(
      * A Wrong or Right answer. [filled] says [card] is a word the reading level filled in, still the
      * fill's: awaiting its first answer ([FillStatus]). Its card began that way, which the app knows
      * from the fill's status; the default goes by how the card began. [bare] says the front showed the
-     * word with no reading over its kanji: Right, a story may hide it ([Card.readingHeld] clears); Wrong,
-     * a story waits for the next bare Right. A Right with the reading shown that takes the word across
-     * [MasteryRules.HIDE_AT] holds it too: a story mustn't be the first to test it. [recognition] is the word's
+     * word with no reading over its kanji, as the stories write it: Right, a story may hide it ([Card.readingHeld]
+     * clears); Wrong, a story shows it until the next bare Right (#2021): held, or below known by its mastery. A Right with the reading
+     * shown that takes the word across [MasteryRules.HIDE_AT] holds it too: a story mustn't be the first to test
+     * it; and so does one to a card that had [lapsed], as its reading came back for it. [recognition] is the word's
      * Japanese → English card, for a new English → Japanese card's first answer ([seeded]).
      */
     fun answer(
@@ -227,10 +228,12 @@ class Reviewer(
         val graded = grade(card, progress, if (correct) Rating.GOOD else Rating.AGAIN, now, fuzz, unlocks = !filled)
         val answer = if (correct && provesKnown(card, filled)) known(graded, now, fuzz) else graded
         if (card.direction != Direction.RECOGNITION) return answer
-        val sets = bare && !correct || !bare && correct && crosses(progress, answer)
+        // A bare Wrong holds it, and a Wrong with it shown that leaves the word known (below, its mastery shows the reading,
+        // and the Right back across holds it); so does a Right with it shown to a card overdue or crossing known (#2021).
+        val sets = if (correct) !bare && (crosses(progress, answer) || lapsed(card, now)) else bare || answer.progress.mastery >= MasteryRules.HIDE_AT
         val held = when {
-            bare -> !correct
             sets -> true
+            bare -> false
             else -> card.readingHeld
         }
         val heldAt = if (sets) now else card.heldAt.takeIf { held }
@@ -255,6 +258,22 @@ class Reviewer(
         if (answer.card.dueAt <= by) return answer
         return answer.copy(card = answer.card.copy(dueAt = by), log = answer.log.copy(dueAt = by))
     }
+
+    /**
+     * Whether [card]'s recognition has lapsed at [now] by being overdue (#2021, Lesson Planner): a Japanese → English
+     * review card due before yesterday, so it slipped past a whole study day, as Home's catching up counts it (#1715).
+     * Its reading comes back in stories ([Card.readingHeld], set by [lapse]) until a bare Right; a card a day's time
+     * kept for tomorrow isn't. The app holds every such card's reading when the study day starts, from [lapsedBefore].
+     */
+    fun lapsed(card: Card, now: Long): Boolean =
+        card.direction == Direction.RECOGNITION && card.state == CardState.REVIEW && card.dueAt < lapsedBefore(now)
+
+    /** The due date before which a review card has [lapsed] at [now]: the start of yesterday. */
+    fun lapsedBefore(now: Long): Long = clock.startOf(clock.dayOf(now) - 1)
+
+    /** [card] with its reading held, as [lapsed] says, or null when it hasn't lapsed or is held already. */
+    fun lapse(card: Card, now: Long): Card? =
+        if (card.readingHeld || !lapsed(card, now)) null else card.copy(readingHeld = true, heldAt = now)
 
     /**
      * Whether a [correct] answer to [card] frees its word's reading for stories ([Card.readingHeld] on the Japanese →
@@ -409,8 +428,9 @@ class Reviewer(
      */
     fun readCredits(card: Card, now: Long, tapped: Boolean, filled: Boolean = false): Boolean {
         if (tapped || filled || card.direction != Direction.RECOGNITION || card.state != CardState.REVIEW) return false
-        // A held reading waits for its bare test, which falls inside the window: a read there would answer for it.
-        if (card.readingHeld) return false
+        // A held reading waits for its bare test, which falls inside the window: a read there would answer for it. Not an
+        // overdue card's: read with its reading shown again, the credit holds it and brings that test soon (#2021).
+        if (card.readingHeld && !lapsed(card, now)) return false
         val today = clock.dayOf(now)
         if (card.lastReviewAt?.let { clock.dayOf(it) >= today } == true) return false
         return card.dueAt < clock.startOf(today + READ_CREDIT_DAYS + 1) && card.dueAt >= clock.startOf(today - READ_CREDIT_DAYS)
@@ -447,8 +467,13 @@ class Reviewer(
     fun read(card: Card, progress: WordProgress, now: Long, fuzz: Random? = null, filled: Boolean = false): Answer {
         require(card.state == CardState.REVIEW || card.state == CardState.LEARNING)
         val graded = grade(card, progress, Rating.GOOD, now, fuzz, read = true, unlocks = !filled)
-        // Reading that takes the word across the line is reason enough to hide its reading (#1142).
-        val read = if (crosses(progress, graded)) graded.copy(card = graded.card.copy(readingHeld = false, heldAt = null)) else graded
+        // Reading that takes the word across the line is reason enough to hide its reading (#1142), but a lapsed
+        // card's read, with its reading shown again, holds it for a bare test (#2021).
+        val read = when {
+            lapsed(card, now) -> graded.copy(card = graded.card.copy(readingHeld = true, heldAt = card.heldAt ?: now))
+            crosses(progress, graded) -> graded.copy(card = graded.card.copy(readingHeld = false, heldAt = null))
+            else -> graded
+        }
         if (card.state != CardState.REVIEW || read.card.dueAt >= card.dueAt && !filled) return read
         return read.copy(card = read.card.copy(dueAt = card.dueAt), log = read.log.copy(dueAt = card.dueAt))
     }

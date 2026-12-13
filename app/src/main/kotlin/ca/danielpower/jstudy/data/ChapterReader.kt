@@ -13,6 +13,7 @@ import ca.danielpower.jstudy.core.KanaState
 import ca.danielpower.jstudy.core.LessonPiece
 import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.MetReading
+import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.MetWord
 import ca.danielpower.jstudy.core.Narration
 import ca.danielpower.jstudy.core.NarrationLine
@@ -54,6 +55,8 @@ internal class ChapterReader(
     private val kanaState: () -> KanaState,
     private val verticalAllowed: (KanaState) -> Boolean,
     private val readerStyle: () -> ReaderStyle,
+    /** How the stories first write each word ([Repository.storySpelling]), which a card heads it with before it's met. */
+    private val storySpelling: (Long) -> String? = { null },
 ) {
     private val catalog: StoryCatalog get() = catalogOf()
     private val needs: Map<String, StepNeeds> get() = needsOf()
@@ -99,6 +102,7 @@ internal class ChapterReader(
         val statuses = store.wordStatuses()
         val kana = kanaState()
         val warmUp = paths.isWarmUp(story)
+        val words = dictionary.words(ids).let { if (warmUp) warmUpWords(story, paragraphs, it) else it }
         val notes = notes(story, paragraphs, kana)
         val knewBefore = paths.grammarKnewBefore()
         return StoryReading(
@@ -106,7 +110,7 @@ internal class ChapterReader(
             paragraphs = paragraphs,
             speakers = Speech.speakers(story.body).let { if (lead == null) it else listOf(lead.line.speaker) + it.drop(1) },
             labels = labels(page.pathId, page.body).let { if (lead == null) it else listOf(lead.line.label) + it.drop(1) },
-            words = dictionary.words(ids).let { if (warmUp) warmUpWords(story, paragraphs, it) else it },
+            words = words,
             statuses = statuses,
             lesson = topic,
             notes = notes.first,
@@ -125,6 +129,7 @@ internal class ChapterReader(
             names = (paragraphs + extra).flatten().filter { it.kind == WordKind.NAME }.map { it.surface }.distinct()
                 .mapNotNull { name -> catalog.nameGloss(name)?.let { name to it } }.toMap(),
             metReadings = store.metReadings(ids),
+            cardsInKana = cardsInKana(statuses.keys.intersect(ids), words),
             grammarReadable = knewBefore + paths.grammarReadEnough(),
         ).let { r -> r.copy(clips = clips(story, r.narration).mapIndexed { i, clip -> if (lead != null && r.narration[i].p == 0) lead.line.clip else clip }) }
     }
@@ -239,12 +244,23 @@ internal class ChapterReader(
         val ids = words.mapNotNullTo(HashSet()) { it.wordId }
         if (ids.isEmpty()) return emptySet()
         val statuses = store.wordStatuses()
-        val furigana = dictionary.words(ids).mapValues { (_, w) -> w.furigana?.map { Ruby(it.base, it.ruby) }.orEmpty() }.filterValues { it.isNotEmpty() }
-        val readings = ReadingsMet(store.metReadings(ids), furigana)
+        val entries = dictionary.words(ids)
+        val furigana = entries.mapValues { (_, w) -> w.furigana?.map { Ruby(it.base, it.ruby) }.orEmpty() }.filterValues { it.isNotEmpty() }
+        val readings = ReadingsMet(store.metReadings(ids), furigana, cardsInKana(statuses.keys.intersect(ids), entries))
         return Furigana.aided(words) { w ->
             val status = statuses[w.wordId]
             Furigana.shows(w, status?.mastery ?: 0, status == null, readings, status?.readingHeld ?: false)
         }
+    }
+
+    /**
+     * The words of [ids] whose review card heads them in kana ([Headword.onCard]: わかる, as first met or as the stories
+     * first write it), so a story keeps the furigana over their kanji, which no card tests ([ReadingsMet], #2021).
+     */
+    private fun cardsInKana(ids: Set<Long>, words: Map<Long, Word>): Set<Long> {
+        if (ids.isEmpty()) return emptySet()
+        val met = store.metWords(ids)
+        return ids.filterTo(HashSet()) { id -> words[id]?.let { Headword.onCard(met[id]?.spelling ?: storySpelling(id), it.display) } != null }
     }
 
     /** [story]'s paragraphs of words. */
