@@ -5,7 +5,7 @@
     [["次の日の午後。", "The next afternoon."], ["ミホとソラは、木村さんの家にいる。", "Miho and Sora were at Kimura-san's."]],
     [["木村さん|「暇だから、昔の写真を見ていたんだ。」", "\"I was bored, so I've been looking at old photos.\""], ["机の上に、古い写真が、たくさんある。", "There were lots of old photos on the table."]],
     [["ミホは、写真を一つ取って、よく見た。", "Miho picked one up and looked closely."], ["教室の写真だ。", "It was a classroom."], ["生徒が、たくさん座っている。", "Lots of students were sitting there."], ["みんな、まだ子供の顔だ。", "They all still had children's faces."]],
-    [["ミホ|「これは、先生の教室ですか？」", "\"Is this your classroom, Sensei?\""], ["木村さん|「そう。高校の教室。」", "\"That's right. A high school classroom.\""], ["木村さん|「若い時から、ずっと、高校の先生だった。」", "\"I was a high school teacher from when I was young.\""], ["木村さん|「言葉と字を、教えていたんだ。」", "\"I taught reading and writing.\"", {"senses": {"言葉": 1}}]],
+    [["ミホ|「これは、先生の教室ですか？」", "\"Is this your classroom, Sensei?\""], ["木村さん|「そう。高校の教室。」", "\"That's right. A high school classroom.\""], ["木村さん|「若いときから、ずっと、高校の先生だった。」", "\"I was a high school teacher from when I was young.\""], ["木村さん|「言葉と字を、教えていたんだ。」", "\"I taught reading and writing.\"", {"senses": {"言葉": 1}}]],
     [["ソラ|「先生の高校は、どこですか？」", "\"Where was your high school?\""], ["木村さん|「この近くだよ。川の向こう。」", "\"Near here. Across the river.\""], ["ミホ|「ケンタが、朝、マルと行く川？」", "\"The river Kenta walks Maru to?\""], ["木村さん|「そう。」", "\"That's the one.\""]]
   ]
 }
