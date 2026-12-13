@@ -56,4 +56,17 @@ class LessonStripTest {
         assertEquals(352f, fadeTop(400f, 48f, 300f))
         assertEquals(352f, fadeTop(400f, 48f, 420f))
     }
+
+    @Test
+    fun `a Read button the foot cuts off ends the fade above it, so it stays solid`() {
+        // A 400px view; the button runs 350 to 420, past the foot.
+        assertEquals(350f, fadeEnd(400f, 350f, 420f))
+    }
+
+    @Test
+    fun `no fade end is moved for a button that fits or is out of sight`() {
+        assertEquals(null, fadeEnd(400f, 300f, 380f))
+        assertEquals(null, fadeEnd(400f, 450f, 500f))
+        assertEquals(null, fadeEnd(400f, null, null))
+    }
 }

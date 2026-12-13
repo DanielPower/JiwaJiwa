@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -25,6 +26,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -37,6 +39,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -364,17 +369,28 @@ internal fun ReminderSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
+/** The widest a stepper's values get (Settings' extremes), measured to size them all alike (#1997). */
+internal val STEP_VALUE_WIDEST = listOf("12:00 AM", "120 min", "2000", "Off")
+
 /** [less] and [more] name the − and + buttons for a screen reader, which hears [said] with them, the value unless that's only part of it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun Stepper(label: String, value: String, less: String, more: String, said: String = value, onStep: (Int) -> Unit) {
     val tight = tightRows()
+    // Every stepper's value is as wide as the widest, in the same type, so "4:00 AM" doesn't crowd its buttons while "5" has room (#1997).
+    val valueStyle = LocalTextStyle.current.merge(TextStyle(fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp))
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val valueWidth = remember(valueStyle, density) {
+        with(density) { STEP_VALUE_WIDEST.maxOf { measurer.measure(it, valueStyle, maxLines = 1).size.width }.toDp() }
+    }
     val buttons: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically) {
             StepButton("−", less, said) { onStep(-1) }
             Text(
                 value,
-                modifier = Modifier.widthIn(min = 64.dp).padding(horizontal = if (tight) 8.dp else 4.dp).clearAndSetSemantics {},
+                modifier = Modifier.width(valueWidth + (if (tight) 16.dp else 8.dp)).padding(horizontal = if (tight) 8.dp else 4.dp).clearAndSetSemantics {},
+                maxLines = 1,
                 textAlign = TextAlign.Center,
                 fontFamily = Gothic,
                 fontWeight = FontWeight.Bold,
