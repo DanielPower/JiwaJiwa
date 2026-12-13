@@ -363,8 +363,9 @@ internal class ChapterReader(
     /**
      * The first lines of [chapters] as a list previews them, by chapter id: in
      * kana where the reader would show furigana (core [kanaLine], #858), with
-     * romaji under them while they have a kana you haven't practised (core
-     * [romajiLine]), and said by their reading, as the reader says its words.
+     * romaji under every one while any hiragana is still to be practised (core
+     * [romajiLine], [previewsShowRomaji], #1949), and said by their reading, as
+     * the reader says its words.
      * Read from the one small file the build keeps every chapter's first
      * paragraph in ([StoryText.firstLines]).
      */

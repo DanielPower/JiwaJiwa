@@ -1266,7 +1266,8 @@ private fun NothingNewRow(entry: ChapterEntry, line: LinePreview?, follows: Stri
 /**
  * A chapter's first line, as a preview: as written, or in kana where the
  * reader would show furigana ([LinePreview.kana]), with romaji under it while
- * it has a kana you haven't practised, as the reader would show romaji over those.
+ * any hiragana is still to be practised, under every card alike (core
+ * [ca.danielpower.jstudy.core.previewsShowRomaji], #1949).
  */
 @Composable
 internal fun FirstLine(entry: ChapterEntry, line: LinePreview?, style: TextStyle, color: Color = Color.Unspecified) {

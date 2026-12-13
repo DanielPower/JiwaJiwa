@@ -670,7 +670,13 @@ version 9 deleted the old kana cards):
   "c" over っ. A combination (きゃ) is one sound, all romaji or none. A
   review card's front follows the same rule over the word itself, its
   kanji's romaji shown or hidden with their furigana, and the whole reading
-  ("kirei") is only on the answer side. The word pane and the review card's
+  ("kirei") is only on the answer side. A list's first-line previews (the
+  Read tab's cards and rows, a story page's chapters) go by one rule for
+  every card on a day, not by each line's kana (#1949, Lesson Planner): a
+  romaji line under every one while any hiragana is still to be practised,
+  none once every hiragana has been, katakana or not (core
+  `previewsShowRomaji`); the reader keeps its own romaji over each kana.
+  The word pane and the review card's
   answer show romaji while a kana isn't Clear; in the pane a changed form's follows its dictionary
   form's, "ku · ru → ki · ta" (one line or just "ki · ta"), and a grammar
   point's pattern has romaji over it (#244). So has the Japanese in
