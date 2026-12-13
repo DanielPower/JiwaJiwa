@@ -82,6 +82,9 @@ import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.FlowWord
 import ca.danielpower.jstudy.core.RubyBox
 import ca.danielpower.jstudy.core.SentenceLines
+import ca.danielpower.jstudy.core.SplitFlow
+import ca.danielpower.jstudy.core.WideWords
+import ca.danielpower.jstudy.core.wordParts
 import ca.danielpower.jstudy.core.GrammarPoint
 import ca.danielpower.jstudy.core.HorizontalText
 import ca.danielpower.jstudy.core.TextLine
@@ -787,7 +790,8 @@ internal fun HorizontalStory(
         val lineHeight = laid.lines.lineHeight
         val boxes = laid.lines.boxes
         val afters = laid.lines.afters
-        val scales = laid.lines.scales
+        val splits = laid.lines.splits
+        val partBoxes = laid.lines.partBoxes
         val flows = laid.lines.flows
         val nameColumns = laid.lines.nameColumns
         val blocks = laid.lines.blocks
@@ -799,13 +803,24 @@ internal fun HorizontalStory(
         val glossStart = { p: Int -> nameColumns[p]?.let { spoken[p].firstStart(it, charWidth) } ?: 0f }
         val nameColor = speakerColor()
         val lineDp = with(density) { lineHeight.toDp() }
-        val pageOf = { (p, i): Pair<Int, Int> -> pages.indexOfFirst { page -> page.any { it.paragraph == p && i in it.words } }.takeIf { it >= 0 } }
+        // Lines are ranges of their paragraph's items, which are its words but for a word too wide for a line, in pieces.
+        val pageOf = { (p, i): Pair<Int, Int> ->
+            val items = splits.getOrNull(p)?.items(i) ?: IntRange.EMPTY
+            pages.indexOfFirst { page -> page.any { it.paragraph == p && !items.isEmpty() && items.first in it.words } }.takeIf { it >= 0 }
+        }
         // The page with the word being read aloud, to turn to.
         val followPage = follow?.let(pageOf)
-        val firsts = remember(pages) { pages.map { page -> page.firstOrNull()?.let { it.paragraph to it.words.first } } }
+        val firsts = remember(pages) {
+            pages.map { page -> page.firstOrNull()?.let { line -> line.paragraph to if (line.words.isEmpty()) line.words.first else splits[line.paragraph].word(line.words.first) } }
+        }
         // Each page's Japanese characters, which cap the time it counts towards the day (#1694).
         val chars = remember(pages) {
-            pages.map { page -> page.sumOf { line -> line.words.sumOf { reading.paragraphs.getOrNull(line.paragraph)?.getOrNull(it)?.surface?.length ?: 0 } } }
+            pages.map { page ->
+                page.sumOf { line ->
+                    val words = reading.paragraphs.getOrNull(line.paragraph).orEmpty()
+                    line.words.sumOf { k -> if (splits[line.paragraph].word(k) < words.size) flows[line.paragraph][k].text.length else 0 }
+                }
+            }
         }
         val shown = { page: Int, at: Pair<Int, Int>? ->
             // The finish stamp has the last page to itself.
@@ -840,36 +855,49 @@ internal fun HorizontalStory(
                         }
                         // How each word is drawn beside its neighbours on the line (#1170, #1217), and which of its romaji
                         // are set tight. Lines are broken without it, so it moves no line or page.
+                        // The words the line draws, each whole or the pieces of it on the line, with their boxes.
+                        val segments = remember(splits, line) { if (line.words.isEmpty()) emptyList() else splits[line.paragraph].segments(line.words) }
+                        val segmentBoxes = { (i, part): Pair<Int, IntRange?> ->
+                            if (part == null) boxes[line.paragraph][i] else partBoxes[line.paragraph].getValue(i).slice(part)
+                        }
                         val drawn = remember(boxes, flows, line, column, quote, width) {
                             val p = line.paragraph
-                            val words = line.words.filter { it < boxes[p].size }
+                            val words = segments.filter { it.first < boxes[p].size }
                             // A name set above its quote has a line of its own, with no words.
                             if (words.isEmpty()) return@remember emptyList()
+                            // Whether the line ends with its paragraph's note marker, after its words.
+                            val marked = words.size < segments.size
                             // The room left past the line's last word, where its reading may move (never past a note's marker).
                             val start = when {
                                 column == null -> 0f
                                 line.words.first == 0 -> quote.firstStart(column, charWidth)
                                 else -> quote.wrapStart(column, charWidth)
                             }
-                            val room = if (words.last() < line.words.last) 0f else width - start - line.words.sumOf { flows[p][it].width.toDouble() }.toFloat() - flows[p][line.words.last].overhang
-                            val last = words.last()
+                            val room = if (marked) 0f else width - start - line.words.sumOf { flows[p][it].width.toDouble() }.toFloat() - flows[p][line.words.last].overhang
+                            val (last, lastPart) = words.last()
+                            // The bare kana after the line's last word, which its last reading may overhang: the next word's,
+                            // or the next piece's where the word carries on on the next line.
+                            val after = if (lastPart != null && lastPart.last < partBoxes[p].getValue(last).lastIndex) RubyFit.after(partBoxes[p].getValue(last)[lastPart.last + 1])
+                            else afters[p].getOrElse(last + 1) { 0f }
                             val padding = with(density) { PAGE_PADDING_H.toPx() }
                             // Romaji starting a line at the margin may hang into it as over a kana this wide (half of it
                             // less the gap), at most half the page's padding, clear of a phone's curved edge (#1310).
                             val lead = if (start == 0f) minOf(charWidth, padding + 2 * RubyFit.GAP * charWidth) else 0f
                             // Romaji ending one may run on into the room past it, and half the padding.
-                            val limit = if (words.last() < line.words.last) null else flows[p][last].let { it.width + it.overhang } + room.coerceAtLeast(0f) + padding / 2
-                            val sides = RubyFit.line(words.map { boxes[p][it] }, charWidth, afters[p].getOrElse(last + 1) { 0f }, room, lead, limit)
-                            words.mapIndexed { k, i ->
+                            val limit = if (marked) null else flows[p][line.words.last].let { it.width + it.overhang } + room.coerceAtLeast(0f) + padding / 2
+                            val sides = RubyFit.line(words.map(segmentBoxes), charWidth, after, room, lead, limit)
+                            words.mapIndexed { k, segment ->
                                 val side = sides[k]
+                                val pieces = segmentBoxes(segment)
                                 // Only romaji can be set tight, so a word with none (every word, for a kana reader) isn't fitted twice.
-                                if (boxes[p][i].none { it.romaji && it.tight > 0f }) return@mapIndexed side to emptySet<Int>()
-                                val fit = RubyFit.word(boxes[p][i], charWidth, side.after, side.before, side.push, side.pull, side.clear, side.limit)
+                                if (pieces.none { it.romaji && it.tight > 0f }) return@mapIndexed side to emptySet<Int>()
+                                val fit = RubyFit.word(pieces, charWidth, side.after, side.before, side.push, side.pull, side.clear, side.limit)
                                 side to fit.places.indices.filter { fit.places[it].tight }.toSet()
                             }
                         }
-                        for (i in line.words) {
+                        for ((k, segment) in segments.withIndex()) {
                             val p = line.paragraph
+                            val (i, part) = segment
                             val word = reading.paragraphs[p].getOrNull(i)
                             if (word == null) {
                                 // Past the paragraph's words: its note's marker.
@@ -881,13 +909,13 @@ internal fun HorizontalStory(
                                 )
                                 continue
                             }
-                            val (side, tight) = drawn[i - line.words.first]
-                            Shrunk(scales[p][i]) {
+                            val (side, tight) = drawn[k]
                             StoryWord(
                                 word = word,
                                 next = reading.paragraphs[p].getOrNull(i + 1),
                                 previous = reading.paragraphs[p].getOrNull(i - 1),
-                                heard = WordSpeech.label(reading.paragraphs[p], i),
+                                // A word broken across lines is said once, where it starts.
+                                heard = if (part != null && part.first > 0) null else WordSpeech.label(reading.paragraphs[p], i),
                                 reading = reading,
                                 selected = selected == (p to i),
                                 lit = (p to i) in lit,
@@ -906,8 +934,8 @@ internal fun HorizontalStory(
                                 clear = side.clear,
                                 limit = side.limit,
                                 tight = tight,
+                                part = part,
                             )
-                            }
                         }
                     }
                     // A warm-up sentence's English, read after its words, in the quiet colour.
@@ -935,7 +963,11 @@ private class Lines(
     val lineHeight: Float,
     val boxes: List<List<List<RubyBox>>>,
     val afters: List<List<Float>>,
-    val scales: List<List<Float>>,
+    /** Each paragraph's words as its lines were broken, a word too wide for a line in pieces ([WideWords]). */
+    val splits: List<SplitFlow>,
+    /** The boxes of each piece of those words, by paragraph and word. */
+    val partBoxes: List<Map<Int, List<RubyBox>>>,
+    /** [splits]' flows: each line is a range of their items. */
     val flows: List<List<FlowWord>>,
     val nameColumns: List<Float?>,
     val blocks: List<SentenceLines>?,
@@ -1039,20 +1071,37 @@ private fun lineUp(
     }
     // A warm-up's sentences each start a line, with their English under them (#843): each sentence's lines.
     val sentences = if (reading.glossed) reading.paragraphs.indices.map(reading::sentencesOf) else null
-    // A word too wide for a line of its own is drawn shrunk to fit one, rather than run off the screen (#1346).
-    val scales = measured.flows.mapIndexed { p, flow ->
-        HorizontalText.shrink(flow, HorizontalText.wordRoom(width, nameColumns[p] ?: 0f, charWidth, sentences != null))
-    }
-    val flows = measured.flows.mapIndexed { p, flow ->
-        flow.mapIndexed { i, word -> scales[p][i].let { s -> if (s < 1f) FlowWord(word.text, floor(word.width * s), word.glued, word.overhang * s) else word } }
-    }
-    val blocks = sentences?.let { all ->
-        flows.mapIndexed { p, flow -> HorizontalText.sentenceLines(flow, all[p].map { it.words }, width, nameColumns[p] ?: 0f, em = charWidth, margin = margin) }
-    }
+    // A word too wide for a line of its own breaks inside it, at the page's size, rather than run off the screen
+    // (#1346) or be drawn smaller than the lines round it (#2022): its pieces measured as StoryWord draws them.
     // A quote too narrow beside its name (large text, a narrow phone) has the name on a line above it.
-    val spoken = blocks?.map { SpokenLines(it.sentences.flatten(), it.above, it.level) } ?: flows.mapIndexed { p, flow ->
-        HorizontalText.spoken(flow, width, nameColumns[p] ?: 0f, em = charWidth, margin = margin)
+    val partBoxes = reading.paragraphs.map { HashMap<Int, List<RubyBox>>() }
+    val laidOut = measured.flows.mapIndexed { p, flow ->
+        val words = reading.paragraphs[p]
+        val parts = { i: Int ->
+            val showRuby = reading.showsRuby(words[i])
+            val parts = wordParts(reading.pieces(words, i), showRuby)
+            val pieces = parts.map { part ->
+                part.box(
+                    measurer.measure(part.base, storyText(size.sp, family), softWrap = false).size.width,
+                    measurer.measure(part.ruby ?: " ", storyText(rubySize.sp, family), softWrap = false).size.width,
+                    showRuby,
+                    if (part.romaji) measurer.measure(part.ruby ?: " ", tightText(rubySize.sp, family), softWrap = false).size.width else 0,
+                )
+            }
+            partBoxes[p][i] = pieces
+            val fit = RubyFit.word(pieces, charWidth, afters[p].getOrElse(i + 1) { 0f })
+            parts.mapIndexed { n, part -> FlowWord(part.base, fit.widths[n].toFloat(), overhang = if (n == parts.lastIndex) flow[i].overhang else 0f) }
+        }
+        val column = nameColumns[p] ?: 0f
+        if (sentences == null) WideWords.spoken(flow, width, column, charWidth, margin, parts).let { (split, lines) -> split to (lines to null) }
+        else WideWords.sentences(flow, sentences[p].map { it.words }, width, column, charWidth, margin, parts).let { (split, set) ->
+            split to (SpokenLines(set.sentences.flatten(), set.above, set.level) to set)
+        }
     }
+    val splits = laidOut.map { it.first }
+    val flows = splits.map { it.words }
+    val blocks = sentences?.let { laidOut.map { it.second.second!! } }
+    val spoken = laidOut.map { it.second.first }
     val glossStyle = glossStyle(body, size)
     val glossGap = with(density) { GLOSS_GAP.toPx() }
     val glosses = if (sentences == null || blocks == null) emptyMap() else buildMap {
@@ -1069,7 +1118,7 @@ private fun lineUp(
         }
     }
     return Lines(
-        size, rubySize, markerWidth, nameStyle, charWidth, lineHeight, boxes, afters, scales, flows, nameColumns, blocks, spoken,
+        size, rubySize, markerWidth, nameStyle, charWidth, lineHeight, boxes, afters, splits, partBoxes, flows, nameColumns, blocks, spoken,
         glossStyle, glosses,
     )
 }
@@ -1112,7 +1161,7 @@ private fun pageOfLine(pages: List<List<TextLine>>, p: Int, words: IntRange) =
 
 /**
  * [content] drawn [scale] times its size, taking that much room, from its bottom left so it sits on the line as the
- * words beside it do; taps land on it as drawn. A word too wide for a line is drawn this way ([HorizontalText.shrink]).
+ * words beside it do; taps land on it as drawn. A word too wide for a lesson's line is drawn this way ([HorizontalText.shrink]).
  */
 @Composable
 internal fun Shrunk(scale: Float, content: @Composable () -> Unit) {

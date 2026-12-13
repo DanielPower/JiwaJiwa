@@ -569,7 +569,7 @@ object HorizontalText {
      * than start a line with closing punctuation or end one with an opening
      * bracket, the words before the break move down too, as long as some of
      * the line stays behind and the next one still fits. A word wider than a
-     * line gets a line of its own; the reader shrinks it first ([shrink]).
+     * line gets a line of its own; the reader breaks it inside first ([WideWords]).
      * When no word can move down, closing punctuation hangs up to [hang]
      * past the end even beyond the margin, so 「いらっしゃいませ！」 never
      * leaves its 」 alone on the next line.
@@ -613,7 +613,8 @@ object HorizontalText {
     }
 
     /**
-     * How much each of [words] is drawn shrunk (1 for most) so that none runs off the screen (#1346). Lines break
+     * How much each of [words] is drawn shrunk (1 for most) so that none runs off a lesson's card (#1346; the story
+     * reader breaks such a word inside it instead, [WideWords], #2022). Lines break
      * only between words, so a word wider than a line (いらっしゃいませ at the largest text) used to get a line of
      * its own and run past the edge. Now it shrinks to fit a line [room] wide, together with what can't be parted
      * from it, an opening bracket before it and closing punctuation after it, all shrunk alike, so
@@ -743,12 +744,7 @@ object HorizontalText {
         val hang = em
         val under = lines(words, maxWidth, indent = em, wrapIndent = 2 * em, hang = hang, margin = margin)
         val underOk = !breaksBadly(words, under, maxWidth, em, 2 * em, hang)
-        // Where a character further in breaks badly, wrapped lines level with the 「 may not.
-        val above = if (underOk) SpokenLines(listOf(0 until 0) + under, above = true) else {
-            val level = lines(words, maxWidth, indent = em, wrapIndent = em, hang = hang, margin = margin)
-            if (breaksBadly(words, level, maxWidth, em, em, hang)) SpokenLines(listOf(0 until 0) + under, above = true)
-            else SpokenLines(listOf(0 until 0) + level, above = true, level = true)
-        }
+        val above = above(words, maxWidth, em, margin, under, underOk)
         val beside = scriptLines(words, maxWidth, column, em, margin)
         val besideOk = !breaksBadly(words, beside, maxWidth, column, column + em, hang)
         val room = maxWidth - column - em
@@ -760,6 +756,20 @@ object HorizontalText {
             underOk || above.level || room < SLIVER * char -> above
             else -> SpokenLines(beside, above = false)
         }
+    }
+
+    /** A quote set as [spoken] sets it with its speaker's name above it, whether or not [spoken] would. */
+    fun spokenAbove(words: List<FlowWord>, maxWidth: Float, em: Float, margin: Float = 0f): SpokenLines {
+        val under = lines(words, maxWidth, indent = em, wrapIndent = 2 * em, hang = em, margin = margin)
+        return above(words, maxWidth, em, margin, under, !breaksBadly(words, under, maxWidth, em, 2 * em, em))
+    }
+
+    // Where a character further in breaks badly, wrapped lines level with the 「 may not.
+    private fun above(words: List<FlowWord>, maxWidth: Float, em: Float, margin: Float, under: List<IntRange>, underOk: Boolean): SpokenLines {
+        if (underOk) return SpokenLines(listOf(0 until 0) + under, above = true)
+        val level = lines(words, maxWidth, indent = em, wrapIndent = em, hang = em, margin = margin)
+        return if (breaksBadly(words, level, maxWidth, em, em, em)) SpokenLines(listOf(0 until 0) + under, above = true)
+        else SpokenLines(listOf(0 until 0) + level, above = true, level = true)
     }
 
     /**

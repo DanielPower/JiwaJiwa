@@ -1201,6 +1201,14 @@ shows the page with that word too, and never the stamp unless you were on it
   (core `NoteFlow`, #1838). A mark a note is about ("。 ends a sentence") is
   drawn in its own square on a faint tile, as on manuscript paper, not as
   bare punctuation.
+  A story line never gets its own smaller type (#2022): a word too wide
+  for its line (Sora's あけましておめでとうございます！) breaks inside at
+  full size, between kana, never before a closing mark, a kanji with its
+  furigana kept whole, never leaving one of its kana alone at the break
+  (よろしくお願いし / ます), and only where no break between words would do
+  and the quote doesn't fit whole with the name above it (core `WideWords`;
+  pages and the last-page rule count the wrapped lines, `LineFitTest`).
+  Lessons still shrink such a word (`HorizontalText.shrink`).
 - The app's own text is English. (Labels that turned Japanese as you
   mastered their words were removed on 2026-10-18.)
 - Visual design is "Washi" (paper, ink, vermilion seal) with light, dark and

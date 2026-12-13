@@ -110,6 +110,43 @@ object ChapterTime {
         }
     }
 
+    /**
+     * [flows] with each word too wide for its line on a page [width] wide in pieces, as the reader breaks it ([WideWords]): each piece's box as [flows] estimates a word's, the furigana
+     * [rubyEm], with romaji over [unread] kana. [columns] are the paragraphs' speakers' names, as [Speech.columns] sets them. Each with its
+     * lines, as [WideWords.spoken] sets them (it may put a name above a word that fits whole only there).
+     */
+    fun wrap(
+        paragraphs: List<List<ReadingWord>>,
+        flows: List<List<FlowWord>>,
+        columns: List<Float?>,
+        em: Float,
+        ruby: Boolean,
+        rubyEm: Float = em * RUBY_RATIO,
+        unread: Set<String> = emptySet(),
+        width: Float = WIDTH,
+    ): List<Pair<SplitFlow, SpokenLines>> = flows.mapIndexed { p, flow ->
+        val words = paragraphs[p]
+        fun pieces(i: Int): List<RubyPiece> {
+            val word = words[i]
+            if (unread.isEmpty()) return word.ruby.map { RubyPiece(it.base, it.ruby) }
+            val next = words.getOrNull(i + 1)?.ruby?.firstOrNull()
+            val before = words.getOrNull(i - 1)?.ruby?.lastOrNull()?.takeIf { it.ruby == null }?.base
+            return romajiPieces(word, unread, next?.let { it.ruby ?: it.base }, before, next?.ruby != null) ?: word.ruby.map { RubyPiece(it.base, it.ruby) }
+        }
+        fun box(piece: RubyPiece): RubyBox {
+            val reading = piece.ruby.orEmpty()
+            val wide = if (piece.romaji) textWidth(reading, rubyEm) else reading.codePointCount(0, reading.length) * rubyEm
+            val tight = wide + reading.codePointCount(0, reading.length) * RubyFit.TIGHT_SPACING * rubyEm
+            return piece.box(textWidth(piece.base, em).roundToInt(), wide.roundToInt(), ruby, tight.roundToInt())
+        }
+        WideWords.spoken(flow, width, columns.getOrNull(p) ?: 0f, em, margin = 24f) { i ->
+            val parts = wordParts(pieces(i), ruby)
+            val after = words.getOrNull(i + 1)?.let { RubyFit.after(pieces(i + 1).firstOrNull()?.let(::box)) } ?: 0f
+            val fit = RubyFit.word(parts.map(::box), em, after)
+            parts.mapIndexed { n, part -> FlowWord(part.base, fit.places[n].width, overhang = if (n == parts.lastIndex) flow[i].overhang else 0f) }
+        }
+    }
+
     /** The height of a line of text with its furigana: RUBY_LINE and TEXT_LINE, the furigana [rubyEm] as in [boxes]. */
     fun lineHeight(em: Float, rubyEm: Float = em * RUBY_RATIO) = rubyEm * 1.2f + em * 1.5f
 
@@ -121,9 +158,10 @@ object ChapterTime {
      */
     fun pages(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float = DEFAULT_SIZE): List<Int> {
         if (paragraphs.isEmpty()) return emptyList()
-        val flows = flows(paragraphs, em, ruby = true)
         val columns = Speech.columns(speakers.take(paragraphs.size), Speech.longestName(WIDTH)) { textWidth(it, em * NAME_RATIO) + em * NAME_GAP }
-        val lines = flows.mapIndexed { p, flow -> HorizontalText.spoken(flow, WIDTH, columns.getOrNull(p) ?: 0f, em, margin = 24f).lines }
+        val wrapped = wrap(paragraphs, flows(paragraphs, em, ruby = true), columns, em, ruby = true)
+        val flows = wrapped.map { it.first.words }
+        val lines = wrapped.map { it.second.lines }
         val named = HashSet<Int>()
         return HorizontalText.pages(flows, lines, lineHeight(em), PARAGRAPH_GAP, PAGE_HEIGHT).map { page ->
             page.sumOf { line ->
