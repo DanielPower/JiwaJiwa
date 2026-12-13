@@ -558,7 +558,7 @@ object SenseNotes {
         1159980L to Note(0, listOf("doctor"), null), // 医者
         1598550L to Note(0, listOf("to go out (e.g. on an excursion or outing)"), null, "to go out"), // 出かける
         1577280L to Note(4, listOf("free"), "not busy"), // 暇
-        // "usually": 木村さん says 僕の奥さん of his own wife.
+        // "usually": 木村さん calls his own wife 妻, and others ask after her as 奥さん (#2033).
         1179330L to Note(0, listOf("wife"), "usually someone else's"), // 奥さん
         1218380L to Note(0, listOf("dangerous"), null), // 危ない
         1390020L to Note(0, listOf("river"), null), // 川

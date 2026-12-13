@@ -11,7 +11,7 @@
     [["ケンタ|「ユキ、顔が、ずっと笑ってるよ。」", "\"Yuki, you can't stop smiling.\"", {"senses": {"笑う": 2}}], ["ユキ|「うん。すごく、うれしいから。」", "\"Yeah. Because I'm so happy.\""]],
     [["隣から、木村さんとマルも来た。", "Kimura-san and Maru came over from next door too."], ["木村さん|「ユキちゃん、おめでとう。」", "\"Congratulations, Yuki-chan.\""]],
     [["ユキ|「先生、あとは、もう道の試験だけです。」", "\"Sensei, all that's left now is the road test.\""], ["木村さん|「じゃあ、次は、僕と、道で練習だね。」", "\"Then next, it's practice on the road, with me.\""]],
-    [["木村さん|「奥さんは、最初の試験で、失敗したからね。ユキちゃんのほうが、上手だよ。」", "\"My wife failed her first test, you know. You're better than she was.\""], ["ユキ|「先生…。」", "\"Sensei…\""], ["木村さん|「本当だよ。」", "\"It's true.\""]],
+    [["木村さん|「妻は、最初の試験で、失敗したからね。ユキちゃんのほうが、上手だよ。」", "\"My wife failed her first test, you know. You're better than she was.\""], ["ユキ|「先生…。」", "\"Sensei…\""], ["木村さん|「本当だよ。」", "\"It's true.\""]],
     [["木村さん|「明日の夕方、あの白い車で、行こう。」", "\"Tomorrow evening, let's go out in the white car.\""], ["ユキ|「はい！よろしくお願いします！」", "\"Yes! Please!\""]]
   ]
 }
