@@ -1649,11 +1649,14 @@ internal fun doneReadOn(done: NextUp.Done<ChapterEntry>): Candidate<ChapterEntry
 
 private fun orReadNowLine(c: Candidate<ChapterEntry>) = orReadLine(c) + " now"
 
-/** The next round number at or above [n]: 1, 2 or 5 times a power of ten, and even, so its half is whole. */
-private fun niceCeiling(n: Int): Int {
+/**
+ * The next round number at or above [n]: 1, 2, 3, 4, 5, 6 or 8 times a power of ten, and even, so its half is whole.
+ * Not just 1, 2 or 5: 204 words drew on a scale of 500, flat along the graph's foot (newcomer pass 4).
+ */
+internal fun niceCeiling(n: Int): Int {
     if (n <= 2) return 2
     val magnitude = 10.0.pow(ceil(log10(n.toDouble())) - 1)
-    val step = listOf(1.0, 2.0, 5.0, 10.0).first { it * magnitude >= n } * magnitude
+    val step = listOf(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0).first { it * magnitude >= n } * magnitude
     return ceil(step).toInt().let { if (it % 2 == 0) it else it + 1 }
 }
 

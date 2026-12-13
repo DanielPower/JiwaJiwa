@@ -729,7 +729,8 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
                 progress()
             }
         } else {
-            Row(verticalAlignment = Alignment.Bottom) {
+            // A gap, so "A quick kana check at 12:03 PM" never runs into "19 learning".
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 today(Modifier.weight(1f).wholeAtFold())
                 progress()
             }
