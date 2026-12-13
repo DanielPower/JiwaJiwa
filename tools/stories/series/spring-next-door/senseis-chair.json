@@ -12,7 +12,7 @@
     [["ミホ|「ソラ、野菜も買ってね。」", "\"Sora, get some vegetables too.\""], ["ソラ|「…野菜は、いいです。」", "\"…No vegetables, thanks.\""]],
     [["ユキ|「私は、テーブルの花を切る。」", "\"I'll cut flowers for the table.\""]],
     [["夜、木村さんは、石井さんに電話した。", "That night, Kimura-san called Ishii-san."], ["木村さん|「もしもし、ヒロシ？明日、庭に来られる？」", "\"Hello, Hiroshi? Can you come to the garden tomorrow?\""]],
-    [["石井さん|「今、仕事中で、遠い所にいるんです。」", "\"I'm away on work right now, a long way off.\""], ["石井さん|「でも、今夜、帰りますから、行きます！」", "\"But I'm flying back tonight, so I'll be there!\""]],
+    [["石井さん|「今、仕事中で、遠い所にいるんです。」", "\"I'm away on work right now, a long way off.\""], ["石井さん|「でも、今夜、帰りますから、行きます！」", "\"But I'll be back tonight, so I'll be there!\""]],
     [["木村さん|「忙しいのに、無理しないでね。」", "\"You're busy. Don't push yourself.\"", {"senses": {"無理": 5}}], ["石井さん|「大丈夫です！」", "\"It's no trouble!\""]]
   ]
 }
