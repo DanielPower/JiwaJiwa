@@ -612,6 +612,13 @@ data class KanaState(
     fun allowance(today: Long): Int = KanaRules.allowance(kanaDay(today))
 
     /**
+     * Whether [today]'s new kana stop the warm-ups for the day, however few were read (#1198): at the day's
+     * [allowance] or past it, or after a break, while the next warm-up's row would wait like practice's sets (#1247).
+     * Home's card, the Read tab's stop and a warm-up's end page all take it from here ([Suggest.warmUpsDone]).
+     */
+    fun warmUpsStop(today: Long): Boolean = newOn(today) >= allowance(today) || away(today)
+
+    /**
      * What an offer of [adding] more new kana on [today] says (#1198): "Learn 5 more kana" or one more
      * warm-up. At the day's [allowance] it says that's today's and that more add checks; past it, how many
      * came today and that each adds checks. One that would take the day past [KanaRules.OFFER_CEILING] allowances isn't made, and more come tomorrow.

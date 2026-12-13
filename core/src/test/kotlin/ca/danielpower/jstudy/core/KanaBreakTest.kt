@@ -102,6 +102,20 @@ class KanaBreakTest {
     }
 
     @Test
+    fun `warm-ups stop for the day at the day's allowance, and after a break, however few were read`() {
+        // Day 1: two warm-ups' rows are under the first day's 15; three reach it, and Home says Good for today.
+        assertFalse(state(learning(row("あ") + row("か"), introduced = day, last = day), setOf(day)).warmUpsStop(day))
+        assertTrue(state(learning(row("あ") + row("か") + row("さ"), introduced = day, last = day), setOf(day)).warmUpsStop(day))
+        // Back after a missed day with nothing new yet: the next warm-up's row waits as practice's sets do (#1247).
+        val today = day + 2
+        val s = state(metOnDayOne, setOf(day))
+        assertEquals(0, s.newOn(today))
+        assertTrue(s.warmUpsStop(today))
+        // An ordinary day 2 doesn't stop before its allowance.
+        assertFalse(s.warmUpsStop(day + 1))
+    }
+
+    @Test
     fun `after a break with no row left to add, the stop offers nothing and says nothing`() {
         // #1666: past the last warm-up the stop asks as if one more were on offer (#1638); after a break nothing new
         // comes anyway, so there's neither a caution nor the break's own line.
