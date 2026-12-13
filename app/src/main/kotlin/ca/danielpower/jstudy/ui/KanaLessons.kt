@@ -144,7 +144,8 @@ private fun Dakuten(vm: AppViewModel) {
     Title(KanaLesson.DAKUTEN.title)
     Para("Two small strokes, ゛, called dakuten, voice a kana’s consonant: your mouth does the same thing, but your throat buzzes. Feel it with a finger on your throat as you say “k”, then “g”.")
     // Only the k row: the other rows come on later days, so naming their sounds here muddled what today's were (#1689).
-    PairRow("か", "が", "k → g", "ka → ga", vm)
+    val (plain, voiced) = KanaLessonPages.dakuten
+    PairRow(plain, voiced, "k → g", "ka → ga", vm)
     Para("The whole row changes the same way: か き く け こ become が ぎ ぐ げ ご.", top = 8.dp)
     Para("Three more rows take ゛. They come later, each on a day of its own.", top = 8.dp, small = true)
 }
@@ -153,7 +154,7 @@ private fun Dakuten(vm: AppViewModel) {
 private fun Handakuten(vm: AppViewModel) {
     Title(KanaLesson.HANDAKUTEN.title)
     Para("A small circle, ゜, called handakuten, goes only on the は row, and turns h into p.")
-    for ((plain, marked) in listOf("は" to "ぱ", "ひ" to "ぴ", "ふ" to "ぷ", "へ" to "ぺ", "ほ" to "ぽ")) {
+    for ((plain, marked) in KanaLessonPages.handakuten) {
         PairRow(plain, marked, "${KanaCourse.unit(plain)!!.romaji} → ${KanaCourse.unit(marked)!!.romaji}", null, vm)
     }
     Para("ふ is fu, but ぷ is pu, just as ぶ is bu.", top = 8.dp, small = true)
@@ -164,10 +165,10 @@ private fun Handakuten(vm: AppViewModel) {
 private fun SmallYa(vm: AppViewModel) {
     Title(KanaLesson.SMALL_YA.title)
     Para("Written small after a kana that ends in i, ゃ ゅ ょ blend with it into one quick sound: き + ゃ is kya, not ki-ya.")
-    for (kana in listOf("きゃ", "きゅ", "きょ")) KanaRow(kana, KanaCourse.unit(kana)!!.romaji, listOf("き + small ${kana.substring(1)}"), onSay = { vm.sayKana(kana) })
+    for (kana in KanaLessonPages.smallYa) KanaRow(kana, KanaCourse.unit(kana)!!.romaji, listOf("き + small ${kana.substring(1)}"), onSay = { vm.sayKana(kana) })
     // The words and the rest use only き and し's, the day's two rows (#1689).
     Para("The size matters:", top = 8.dp)
-    Words(listOf(Word("きょう", "kyou", "today"), Word("きよう", "kiyou", "good with your hands")), vm)
+    Words(KanaLessonPages.smallYaWords, vm)
     Para("し loses the y: しゃ is sha, しゅ shu, しょ sho.", top = 12.dp)
     Para("Every kana that ends in i takes them. The rest come later, two rows at a time.", top = 8.dp, small = true)
 }
@@ -177,7 +178,7 @@ private fun SmallTsu(vm: AppViewModel) {
     Title(KanaLesson.SMALL_TSU.title)
     Para("A small っ doubles the consonant after it: you pause for a beat, then say it. It has no sound of its own.")
     Para("Hear the difference:", top = 8.dp)
-    Words(listOf(Word("おと", "oto", "sound"), Word("おっと", "otto", "husband")), vm)
+    Words(KanaLessonPages.smallTsuWords, vm)
 }
 
 @Composable
@@ -187,7 +188,7 @@ private fun Katakana(carryLine: String, rowsLine: String, vm: AppViewModel) {
     if (carryLine.isNotEmpty()) Para(carryLine, top = 8.dp)
     Heading("Some look like their hiragana")
     Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (row in listOf("か", "き", "へ", "り", "も", "や").chunked(3)) {
+        for (row in KanaLessonPages.katakanaPairs.chunked(3)) {
             Row(Modifier.wholeAtFold(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (hiragana in row) {
                     val katakana = Kana.toKatakana(hiragana)
@@ -214,9 +215,8 @@ private fun Katakana(carryLine: String, rowsLine: String, vm: AppViewModel) {
 @Composable
 private fun LongVowel(vm: AppViewModel) {
     Title(KanaLesson.LONG_VOWEL.title)
-    // It comes with the m row (#1374): its words use only the rows taught before it.
     Para("In katakana, a dash holds the vowel before it for an extra beat: ラーメン is raamen. Hiragana writes the same thing with a vowel, as in おかあさん.")
-    Words(listOf(Word("ラーメン", "raamen", "ramen"), Word("カレー", "karee", "curry"), Word("ケーキ", "keeki", "cake")), vm, top = 8.dp)
+    Words(KanaLessonPages.longVowelWords, vm, top = 8.dp)
 }
 
 @Composable
@@ -286,7 +286,33 @@ private fun PairRow(plain: String, marked: String, label: String, line: String?,
     }
 }
 
-private data class Word(val text: String, val romaji: String, val meaning: String)
+internal data class Word(val text: String, val romaji: String, val meaning: String)
+
+/**
+ * The kana the lesson pages show as their day's and the words they read, in one place so `KanaLessonPagesTest` holds
+ * them to the course ([KanaCourse.sets]): a page shows only what its own day brings in (#1689), and its words read with
+ * kana met by then. A change to the course's order (#1374's katakana rows, #1959's combinations) that leaves a page
+ * naming another day's kana fails there, not on a learner's screen.
+ */
+internal object KanaLessonPages {
+    /** ゛'s page: the k row only, the first voiced set. */
+    val dakuten = "か" to "が"
+
+    /** ゜'s page: the whole は row, its set. */
+    val handakuten = listOf("は" to "ぱ", "ひ" to "ぴ", "ふ" to "ぷ", "へ" to "ぺ", "ほ" to "ぽ")
+
+    /** Small ゃ ゅ ょ's page: き's, from the first set of combinations. */
+    val smallYa = listOf("きゃ", "きゅ", "きょ")
+    val smallYaWords = listOf(Word("きょう", "kyou", "today"), Word("きよう", "kiyou", "good with your hands"))
+
+    val smallTsuWords = listOf(Word("おと", "oto", "sound"), Word("おっと", "otto", "husband"))
+
+    /** The katakana page's pairs that look like their hiragana: hiragana met before katakana starts. */
+    val katakanaPairs = listOf("か", "き", "へ", "り", "も", "や")
+
+    /** It comes with the m row (#1374): its words use only the rows taught before it. */
+    val longVowelWords = listOf(Word("ラーメン", "raamen", "ramen"), Word("カレー", "karee", "curry"), Word("ケーキ", "keeki", "cake"))
+}
 
 /** Words to hear side by side, in the phone's voice, as a word card says them. */
 @Composable
