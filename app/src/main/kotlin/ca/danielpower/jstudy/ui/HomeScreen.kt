@@ -125,6 +125,7 @@ import ca.danielpower.jstudy.core.WordDay
 import ca.danielpower.jstudy.core.CardsDue
 import ca.danielpower.jstudy.core.reviewCards
 import ca.danielpower.jstudy.core.aboutMinutes
+import ca.danielpower.jstudy.core.kanaThenCards
 import ca.danielpower.jstudy.core.overLimitCount
 import ca.danielpower.jstudy.core.newWordCount
 import ca.danielpower.jstudy.core.ChapterEntry
@@ -408,7 +409,7 @@ internal fun kanaCard(
     /** The welcome back's line about the reviews that waited ([Suggest.welcomeBackLine]). */
     welcomeLine: String? = null,
 ): KanaCard {
-    val cards = first.reviews
+    val cards = first.cards
     val read = when (val then = first.then) {
         is NextUp.Read -> then.chapter
         is NextUp.Review -> then.offers
@@ -430,7 +431,7 @@ internal fun kanaCard(
             else -> "Kana practice"
         },
         when {
-            cards > 0 -> "Kana, then $cards " + (if (cards == 1) "word card" else "word cards")
+            cards > 0 -> kanaThenCards(cards)
             // One new set and no checks: name it, so a hiragana reader isn't left asking which kana (#1327).
             kana.check == 0 && kana.held == 0 -> kana.setName ?: "Kana"
             // Checks alone, named as the time line names them: "A quick kana check at 12:00 PM" (#1863).
@@ -438,7 +439,8 @@ internal fun kanaCard(
             else -> "Kana"
         },
         listOfNotNull(
-            kanaTimeLine(kana, pace, cards, due),
+            // Timed on the cards due: the ones ahead are timed from [due] ([SittingPace.seconds]).
+            kanaTimeLine(kana, pace, first.reviews, due),
             done?.offer?.line,
             // Back after a break, the kana then the chapter, and the reviews that waited after it (#1721).
             welcomeLine.takeIf { first.welcomeBack && cards == 0 && first.then is NextUp.Read },
@@ -504,7 +506,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         ?: nextContent(d.next, d, vm).naming(d.branch, d.branchGenre) { vm.openStory(it) }
     val kana = kanaLeading(d)
     val base = if (kana == null) story else {
-        val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone, Suggest.welcomeBackLine(d.pace))
+        val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway, d.pace), d.sittingPace, d.cardsDue, d.warmUpsDone, Suggest.welcomeBackLine(d.pace))
         NextContent(
             card.tag,
             // Ochre, the colour of what you're still learning, like the learning count.

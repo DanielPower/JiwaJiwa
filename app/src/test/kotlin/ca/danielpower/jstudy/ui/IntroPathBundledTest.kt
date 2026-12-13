@@ -736,7 +736,7 @@ class IntroPathBundledTest {
                     return@repeat
                 }
                 if (kana != null) {
-                    val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone)
+                    val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway, d.pace), d.sittingPace, d.cardsDue, d.warmUpsDone)
                     kanaThen(card.cards > 0, kana, d.sittingPace) { vm.startKana(thenCards = card.cards > 0) }
                     return@repeat
                 }
@@ -864,7 +864,7 @@ class IntroPathBundledTest {
             if (day == 1) return
             val next = d.next
             val sub = when {
-                kana != null -> kanaCard(kana, Suggest.kanaFirst(next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone).sub
+                kana != null -> kanaCard(kana, Suggest.kanaFirst(next, d.daysAway, d.pace), d.sittingPace, d.cardsDue, d.warmUpsDone).sub
                 next is NextUp.Review -> reviewCardLine(next, d.pace, d.sittingPace, d.cardsDue)
                 next is NextUp.Read -> d.kana?.takeIf { checksThenWarmUp(next.chapter.item, it, d.warmUpRow > 0) != null }?.let { checksThenWarmUpLine(it, d.warmUpRow, d.sittingPace) }
                     // A chapter leads with the reviews on its "or" line, which gives their time too (#1659).
@@ -1070,7 +1070,7 @@ class IntroPathBundledTest {
                     " (${w.newKana} new kana today)"
             }
             if (kana != null) {
-                val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue, w)
+                val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway, d.pace), d.sittingPace, d.cardsDue, w)
                 return "${card.tag} · ${card.title} · ${card.sub.replace("\n", " · ")}" + (card.alt?.let { " · or $it" } ?: "")
             }
             val waits = d.pathWaits?.let { " [${it.chapter.series.title} waits for ${it.words} words]" } ?: ""

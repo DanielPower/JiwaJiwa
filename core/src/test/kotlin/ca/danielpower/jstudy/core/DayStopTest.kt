@@ -323,7 +323,7 @@ class DayStopTest {
                 // Before the day's first chapter no backlog leads, and the kana card's sitting stops at the kana (#1412).
                 if (!read) {
                     assertFalse(pace.backlog, label)
-                    if (home is NextUp.Read) assertEquals(0, Suggest.kanaFirst(home, away).reviews, label)
+                    if (home is NextUp.Read) assertEquals(0, Suggest.kanaFirst(home, away, pace).reviews, label)
                 }
                 // Short of the stop, after a chapter, any reviews due lead both (#1714), Next under them on the finish page.
                 if (stop.homeLead == StopLead.NEXT && !stop.stopped && read && due > 0 && minutes < 20) {
@@ -485,6 +485,21 @@ class DayStopTest {
     }
 
     @Test
+    fun `a kana sitting's cards are the ones a review sitting would take, the cards coming due too (#1996)`() {
+        val next = Candidate("Kenta's Village 6", newWords = 3, teachesGrammar = false)
+        for (due in listOf(1, 22, 57)) for (ahead in listOf(0, 3)) for (read in listOf(false, true)) for (minutes in listOf(4.0, 30.0)) {
+            val pace = pace(3, minutes = minutes, due = due, read = read).copy(reviewsAhead = ahead)
+            val home = Suggest.next(pace, due, next, null, anyRead = true)
+            val first = Suggest.kanaFirst(home, daysAway = 0, pace = pace)
+            val label = "$due due, $ahead ahead, read $read, $minutes minutes"
+            // Going on to cards at all, it's the count the Review tab and its badge give ([Pace.sittingCards]); else none.
+            assertEquals(if (first.reviews > 0) pace.sittingCards else 0, first.cards, label)
+            // The cards due alone time them, as SittingPace adds the ones ahead itself.
+            assertEquals(if (first.reviews > 0) due else 0, first.reviews, label)
+        }
+    }
+
+    @Test
     fun `before the day's first chapter, word reviews wait for it however many are due (#1412)`() {
         // JWJ Student's Hiragana-only learner on day 15: 57 due every morning took the 20 minutes before any reading.
         val next = Candidate("Kenta's Village 6", newWords = 3, teachesGrammar = false)
@@ -495,14 +510,14 @@ class DayStopTest {
             // The chapter leads, the reviews its quieter way in ("or review 57 due"), and kana practice leading stops at the kana.
             val home = Suggest.next(morning, due, next, easy, anyRead = true)
             assertEquals(NextUp.Read(next, ReadKind.NEXT, due, afterKana = 0), home, "$due due")
-            assertEquals(KanaFirst(welcomeBack = false, then = home, reviews = 0), Suggest.kanaFirst(home, daysAway = 0))
+            assertEquals(KanaFirst(welcomeBack = false, then = home, reviews = 0), Suggest.kanaFirst(home, daysAway = 0, pace = morning))
             // A pile is said under the chapter in place of another story's chapter alongside it; a few due leave that line be.
             val other = Candidate("Rush Hour 1", newWords = 2, teachesGrammar = false)
             val aside = assertIs<NextUp.Read<String>>(Suggest.next(morning, due, next, easy, anyRead = true, alongside = other), "$due due")
             assertEquals(if (morning.pile) null else other, aside.orRead, "$due due")
             // So does an easy read, with no chapter you're on.
             val easyFirst = Suggest.next(morning, due, null, easy, anyRead = true)
-            assertEquals(0, Suggest.kanaFirst(easyFirst, daysAway = 0).reviews, "$due due")
+            assertEquals(0, Suggest.kanaFirst(easyFirst, daysAway = 0, pace = morning).reviews, "$due due")
             // The over-limit sheet and the finish page aren't moved: neither comes before a chapter is read.
             assertEquals(StopLead.NEXT, morning.today(next.newWords, due = due).homeLead)
 
@@ -510,7 +525,7 @@ class DayStopTest {
             val read = pace(3, minutes = 4.0, due = due)
             val after = Suggest.next(read, due, next, easy, anyRead = true)
             assertEquals(NextUp.Review(due, backlog = true, orRead = next), after, "$due due")
-            assertEquals(due, Suggest.kanaFirst(after, daysAway = 0).reviews)
+            assertEquals(due, Suggest.kanaFirst(after, daysAway = 0, pace = read).reviews)
         }
         // A return after days away reads first too (#1721): the chapter, welcomed back, the reviews after it.
         val back = Suggest.next(pace(0, due = 57, read = false), 57, next, easy, anyRead = true, daysAway = Suggest.AWAY_DAYS)

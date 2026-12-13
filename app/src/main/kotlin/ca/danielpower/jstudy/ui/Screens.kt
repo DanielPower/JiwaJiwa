@@ -100,6 +100,7 @@ import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.KEEP_REVIEWING
 import ca.danielpower.jstudy.core.cardCount
+import ca.danielpower.jstudy.core.kanaThenCards
 import ca.danielpower.jstudy.core.CardCount
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.FuriganaMode
@@ -306,7 +307,7 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
                         fontWeight = FontWeight.Bold,
                         fontSize = 44.sp,
                         lineHeight = 48.sp,
-                        modifier = Modifier.wholeAtFold(),
+                        modifier = Modifier.wholeAtFold().testTag(REVIEW_TAB_TODAY),
                     )
                     // "38 due now, plus 3 coming due in the next few minutes.", as the sitting's header says it.
                     StudySession.comingDueLine(due, summary.learningAhead)?.let {
@@ -377,7 +378,7 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(kanaButton(kanaFirst), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     // Past the day's time the cards keep for tomorrow: the kana sitting ends at the kana (#1412).
-                    if (due > 0 && keepReviewing == null) Text("Kana first, then ${cardCount(due)}", fontSize = 12.sp)
+                    if (due > 0 && keepReviewing == null) Text(kanaThenCards(due), fontSize = 12.sp)
                 }
             }
         } else if (beforeFirst && stop == null) {
@@ -472,6 +473,9 @@ internal fun reviewTabWayOn(pace: Pace, summary: Summary): WayOn = pace.wayOn(su
 
 /** The Review tab's filled button into kana or cards, for tests: past the day's time it isn't there for cards (#1761). */
 internal const val REVIEW_TAB_MAIN = "review-tab-main"
+
+/** The Review tab's count of today's cards, "25 cards", for tests (#1996). */
+internal const val REVIEW_TAB_TODAY = "review-tab-today"
 
 /** A sitting's done screen's filled button, Home or the chapter Home offers, for tests (#1883). */
 internal const val DONE_MAIN = "done-main"

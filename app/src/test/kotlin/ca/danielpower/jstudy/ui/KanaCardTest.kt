@@ -14,6 +14,7 @@ import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.SittingPace
+import ca.danielpower.jstudy.core.kanaThenCards
 import ca.danielpower.jstudy.core.StepGap
 import ca.danielpower.jstudy.core.StoryRow
 import ca.danielpower.jstudy.core.Suggest
@@ -34,9 +35,31 @@ class KanaCardTest {
 
     private val arrival9 = chapter("Arrival", 9)
     private val checks = KanaCounts(new = 0, check = 20, clear = 31, total = 105, learning = 40)
+    /** A day with no learning cards ahead of their time, so the card counts only the cards due. */
+    private val noAhead = Pace(newToday = 0, limit = 20, reviewsDue = 0, dayMinutes = 20)
 
     private fun card(next: NextUp<ChapterEntry>, daysAway: Int = 1, kana: KanaCounts = checks) =
-        kanaCard(kana, Suggest.kanaFirst(next, daysAway))
+        kanaCard(kana, Suggest.kanaFirst(next, daysAway, noAhead))
+
+    @Test
+    fun `the cards the sitting takes ahead are counted as the Review tab counts them, and timed once (#1996)`() {
+        // The newcomer pass's day 22: 22 due and 3 learning cards coming due in the next few minutes. The Review tab, its
+        // badge and the sitting's header say 25 ([Pace.sittingCards]); Home's card said 22.
+        val pace = Pace(newToday = 3, limit = 20, reviewsDue = 22, dayMinutes = 20, readToday = true, reviewsAhead = 3)
+        val next = NextUp.Read(arrival9, ReadKind.NEXT, orReview = 22)
+        val due = CardsDue(settled = 22, ahead = CardsDue(stepped = 3))
+        val c = kanaCard(checks, Suggest.kanaFirst(next, 0, pace), due = due)
+        assertEquals(pace.sittingCards, c.cards)
+        assertEquals(kanaThenCards(pace.sittingCards), c.title)
+        assertEquals("Kana, then 25 word cards", c.title)
+        // The time is the sitting's, the 3 ahead counted once: as for 22 due with the same 3 ahead.
+        val timed = Suggest.sittingMinutes(checks, 22, SittingPace.DEFAULT, due)
+        assertEquals("20 kana to check · About\u00A0$timed\u00A0minutes", c.sub)
+        // Before the day's first chapter the sitting stops at the kana, ahead or not.
+        val morning = pace.copy(readToday = false, newToday = 0)
+        val first = Suggest.next(morning, 22, arrival9, null, anyRead = true)
+        assertEquals(0, kanaCard(checks, Suggest.kanaFirst(first, 0, morning), due = due).cards)
+    }
 
     @Test
     fun `with reviews due, the card is one sitting of kana then the words, and the time counts both`() {
@@ -50,9 +73,9 @@ class KanaCardTest {
         assertEquals("read Arrival: Part 9 first", c.alt)
         assertEquals(arrival9.item, c.read)
         // At your own measured pace: quicker answers, fewer misses.
-        assertEquals("About\u00A05\u00A0minutes", kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), 1), SittingPace(3.0, 6.0, 0.05, 0.05)).sub.substringAfter(" · "))
+        assertEquals("About\u00A05\u00A0minutes", kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), 1, noAhead), SittingPace(3.0, 6.0, 0.05, 0.05)).sub.substringAfter(" · "))
         // Words started yesterday come back at each learning step, so 34 of them take longer (#1114).
-        val fresh = kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), 1), due = CardsDue(fresh = 34))
+        val fresh = kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), 1, noAhead), due = CardsDue(fresh = 34))
         assertEquals("Kana, then 34 word cards", fresh.title)
         assertEquals("20 kana to check · About\u00A017\u00A0minutes", fresh.sub)
     }
@@ -332,14 +355,14 @@ class KanaCardTest {
     fun `back after a break it says welcome back, the chapter after the kana and the reviews after that (#1721)`() {
         val back = NextUp.Read(arrival9, ReadKind.NEXT, orReview = 41, afterKana = 0, welcomeBack = true)
         val line = Suggest.welcomeBackLine(Pace(0, 20, 41, 20, dueMinutes = 10.0))
-        val c = kanaCard(checks, Suggest.kanaFirst(back, 4), welcomeLine = line)
+        val c = kanaCard(checks, Suggest.kanaFirst(back, 4, noAhead), welcomeLine = line)
         assertEquals("Welcome back", c.tag)
         assertEquals("Quick kana check", c.title)
         assertEquals(0, c.cards)
         assertEquals("read Arrival: Part 9 first", c.alt)
         assertEquals("About 41 reviews come after, later today.", c.sub.lines().last())
         // With nothing to read, the kana go on to the reviews, as before.
-        val nothing = kanaCard(checks, Suggest.kanaFirst(NextUp.Review(41, backlog = true, orRead = null, welcomeBack = true), 4), welcomeLine = line)
+        val nothing = kanaCard(checks, Suggest.kanaFirst(NextUp.Review(41, backlog = true, orRead = null, welcomeBack = true), 4, noAhead), welcomeLine = line)
         assertEquals("Welcome back", nothing.tag)
         assertEquals("Kana, then 41 word cards", nothing.title)
         assertEquals(1, nothing.sub.lines().size)
@@ -395,7 +418,7 @@ class KanaCardTest {
         // m and y rows wait until 23 of the 30 are right first time.
         val back = KanaCounts(new = 0, check = 30, clear = 0, total = 105, learning = 30, awayHeld = 8, awaySets = 2, awayChecks = 30, awaySlack = 7)
         val due = CardsDue(fresh = 5, settled = 12)
-        val first = Suggest.kanaFirst(NextUp.Review<ChapterEntry>(17, backlog = true, orRead = null, welcomeBack = true), 6)
+        val first = Suggest.kanaFirst(NextUp.Review<ChapterEntry>(17, backlog = true, orRead = null, welcomeBack = true), 6, noAhead)
         val c = kanaCard(back, first, due = due)
         assertEquals("Welcome back", c.tag)
         assertEquals("30 kana to check · About\u00A012\u00A0minutes", c.sub)
@@ -413,12 +436,12 @@ class KanaCardTest {
         val next = NextUp.Read(warm4, ReadKind.NEXT, orReview = 0)
         val evening = KanaCounts(new = 0, check = 15, clear = 0, total = 105, learning = 15)
         fun card(kind: KanaOffer.Kind, learned: Int = 15) =
-            kanaCard(evening, Suggest.kanaFirst(next, 0), done = WarmUpsDone(warm4.item, learned, KanaOffer(learned, kind)))
+            kanaCard(evening, Suggest.kanaFirst(next, 0, noAhead), done = WarmUpsDone(warm4.item, learned, KanaOffer(learned, kind)))
 
         val open = card(KanaOffer.Kind.OPEN)
         assertEquals("or one more warm-up", "or ${open.alt}")
         assertEquals(warm4.item, open.read)
-        assertEquals(kanaCard(evening, Suggest.kanaFirst(next, 0)).sub, open.sub)
+        assertEquals(kanaCard(evening, Suggest.kanaFirst(next, 0, noAhead)).sub, open.sub)
         // Past the day's allowance it carries the extra-checks line, as "Learn 5 more" does (#1198).
         val caution = card(KanaOffer.Kind.CAUTION)
         assertEquals("one more warm-up", caution.alt)
@@ -458,7 +481,7 @@ class KanaCardTest {
         assertEquals("one more warm-up", warmUpsDoneContent(WarmUpsDone(warm5.item, 20), null, Color.Black) {}.alt)
         assertNull(stopWayOn(WarmUpsDone(warm5.item, 30, KanaOffer(30, KanaOffer.Kind.STOPPED))))
         // An evening's check leads the card then, its "or" line the same as the stop's (#1225).
-        val c = kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival1, ReadKind.NEXT, orReview = 0), 0), done = done)
+        val c = kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival1, ReadKind.NEXT, orReview = 0), 0, noAhead), done = done)
         assertEquals("read Arrival: Part 1 now", c.alt)
     }
 }

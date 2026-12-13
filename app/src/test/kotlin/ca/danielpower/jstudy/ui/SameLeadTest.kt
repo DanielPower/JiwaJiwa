@@ -21,6 +21,10 @@ import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.KanaProgress
+import ca.danielpower.jstudy.core.KanaStage
+import ca.danielpower.jstudy.core.cardCount
+import ca.danielpower.jstudy.core.kanaThenCards
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.PageTime
 import ca.danielpower.jstudy.core.Pace
@@ -428,6 +432,40 @@ class SameLeadTest {
             assertEquals("the badge and Home's card disagree (read today: $readToday)", reads != null, vm.due.value.waits)
             assertEquals(!readToday, vm.due.value.waits)
         }
+    }
+
+    @Test
+    fun `with kana leading, Home's card, the Review tab and its badge count the same cards in the same words (#1996)`() {
+        start()
+        // A hiragana reader with yesterday's katakana to check today, so kana lead Home's card and the Review tab.
+        fixture.repo.setKanaKnown(KanaKnown.HIRAGANA)
+        val now = System.currentTimeMillis()
+        val yesterday = fixture.repo.clock().dayOf(now) - 1
+        for (k in "ア イ ウ エ オ".split(' ')) {
+            fixture.store.saveKana(KanaProgress(k, KanaStage.LEARNING, introducedDay = yesterday, lastDay = yesterday), now - day, yesterday, true, 900)
+        }
+        // Yesterday's words due now, and today's chapter's words coming due in the next few minutes: the sitting takes both.
+        read("alpha/one", now - day)
+        read("alpha/two")
+        // The Review tab first: Home is already showing, so waiting for it wouldn't wait for the new state.
+        vm.openReviewTab()
+        await<Screen.ReviewTab>()
+        val pace = (composed as Screen.ReviewTab).pace
+        assertTrue("no cards ahead, so nothing to tell the counts apart", pace.reviewsAhead > 0)
+        val cards = pace.sittingCards
+        val said = kanaThenCards(cards)
+        // Its Today and Start studying, and its badge, give the sitting's count in the same words.
+        assertEquals(listOf(cardCount(cards)), texts(REVIEW_TAB_TODAY))
+        assertTrue("the Review tab says ${texts(REVIEW_TAB_MAIN)}, not \"$said\"", said in texts(REVIEW_TAB_MAIN))
+        assertEquals(cards, vm.due.value.cards)
+        vm.goHome()
+        await<Screen.Home>()
+        val d = (composed as Screen.Home).dashboard
+        assertTrue("no kana due, so no kana card", (d.kana?.due ?: 0) > 0)
+        assertEquals(cards, d.pace.sittingCards)
+        // Home's card heads the sitting with the same; it had counted only the cards due now.
+        val home = texts(HOME_CARD).map { it.replace('\u00a0', ' ') }
+        assertTrue("Home's card says $home, not \"$said\"", said in home)
     }
 
     // ------------------------------------------------------------------ the two screens

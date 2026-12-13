@@ -413,6 +413,13 @@ fun reviewCards(due: Int, ahead: Int): String = if (due > 0 && ahead > 0) "${sit
 /** "1 card", "6 cards": every count of word cards a day-flow line gives, in one wording. */
 fun cardCount(n: Int): String = if (n == 1) "1 card" else "$n cards"
 
+/**
+ * A sitting of kana that goes on to [n] word cards ([sittingCards]), as Home's kana card heads it and the Review tab's
+ * Start studying says under it: "Kana, then 25 word cards", one wording and one count, as the two had said "Kana, then 22
+ * word cards" and "Kana first, then 25 cards" at once (#1996). "word cards", as beside kana a bare count reads as kana (#1219).
+ */
+fun kanaThenCards(n: Int): String = "Kana, then $n word ${if (n == 1) "card" else "cards"}"
+
 /** "1 new word", "17 new words": today's new words as the day's stop, Home and the meter name them. */
 fun newWordCount(n: Int): String = "$n new ${if (n == 1) "word" else "words"}"
 
