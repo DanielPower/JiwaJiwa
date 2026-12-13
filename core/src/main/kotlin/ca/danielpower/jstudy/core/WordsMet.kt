@@ -39,14 +39,23 @@ data class MetWord(
 
     companion object {
         /**
+         * The meeting a learner's word is asked and headed by: the one a chapter kept ([met]), else, with none kept (a
+         * word your level filled in, or imported), how the stories first write it ([written]). Its card then asks 家,
+         * not the dictionary's うち, and ご飯, not 御飯, as the reader fades that kanji's furigana as if the card had
+         * tested it (#2021); its page and the Dictionary's rows head it the same way (Lesson Planner on PR 2030).
+         */
+        fun asked(met: MetWord?, written: String?): MetWord? = met ?: written?.let { MetWord(it) }
+
+        /**
          * What heads a learner's word anywhere outside the reader (#1076): Home's Recent, the Dictionary's rows,
          * the word's page, a kanji page's own words, as the card does. Another kanji spelling of the entry they
-         * met it in ([kanjiOnCard]: ご飯, not the dictionary's 御飯), else [Headword.shown] from the spelling met,
-         * or [written] (how the stories first write it) before a chapter has kept one, else [display].
+         * met it in ([kanjiOnCard]: ご飯, not the dictionary's 御飯), else [Headword.shown], both from the spelling
+         * met, or [written] (how the stories first write it) before a chapter has kept one ([asked]), else [display].
          */
         fun heading(met: MetWord?, written: String?, display: String, kana: String, metAsVerb: Boolean = false): String {
-            val kanji = met?.spelling?.takeIf { kanjiOnCard(it, display, kana) != null }
-                ?: return Headword.shown(met?.spelling ?: written, display, metAsVerb)
+            val spelling = asked(met, written)?.spelling
+            val kanji = spelling?.takeIf { kanjiOnCard(it, display, kana) != null }
+                ?: return Headword.shown(spelling, display, metAsVerb)
             return if (metAsVerb) Headword.asVerb(kanji) else kanji
         }
 

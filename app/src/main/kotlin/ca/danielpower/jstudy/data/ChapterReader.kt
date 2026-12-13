@@ -260,7 +260,7 @@ internal class ChapterReader(
     private fun cardsInKana(ids: Set<Long>, words: Map<Long, Word>): Set<Long> {
         if (ids.isEmpty()) return emptySet()
         val met = store.metWords(ids)
-        return ids.filterTo(HashSet()) { id -> words[id]?.let { Headword.onCard(met[id]?.spelling ?: storySpelling(id), it.display) } != null }
+        return ids.filterTo(HashSet()) { id -> words[id]?.let { Headword.onCard(MetWord.asked(met[id], storySpelling(id))?.spelling, it.display) } != null }
     }
 
     /** [story]'s paragraphs of words. */
