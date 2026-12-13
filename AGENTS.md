@@ -570,8 +570,12 @@ version 9 deleted the old kana cards):
   first, up to 10 for the day: one check, then the chapter, as its done
   page says, not a second check of the chapter's other kana (#2034);
   after it the rest come, those too, as many as the day's time
-  left takes, the others carrying over, and new kana follow the rule
-  above, so a learner who comes every third day still moves on.
+  left takes (`Pace.secondsLeft`, a check's retries counted), the others
+  carrying over, and new kana follow the rule above, so a learner who
+  comes every third day still moves on, but only when the set fits the
+  time left after those checks: at 16 minutes of 20, Home had offered 30
+  checks and 6 new kana, about 7 minutes (#2072; "There isn't time left
+  today for new kana. They come tomorrow.", `KanaDayBack.setFits`).
 - A set's intro has "I know these" beside Practice: each kana is asked once, a
   quick right one is clear and a slow or missed one goes back to ordinary
   practice (`KanaSession.checkKnown`). Under it, small, "One quick check each. Slow or

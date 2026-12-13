@@ -83,6 +83,37 @@ class DayBackKanaTest {
     }
 
     @Test
+    fun `read, with little of the day's time left, Home's kana offer fits it and the rest carry over`() {
+        // #2072: at 16.2 minutes of 20, Home offered 30 kana checks, about 7 minutes, and the day ended at 24.4.
+        val fixture = RepositoryFixture()
+        val repo = fixture.repo
+        repo.setKanaKnown(KanaKnown.NONE)
+        practise(repo, hiragana, first)
+        val now = first + 6 * day
+        repo.finishChapter(fixture.saved("alpha/one"), now - 60_000, emptySet(), emptySet())
+        // A day's time that leaves two or three minutes after the reading.
+        repo.saveSettings(repo.settings().copy(dayMinutes = kotlin.math.ceil(repo.pace(now).minutesToday).toInt() + 2))
+        val left = repo.pace(now).secondsLeft!!
+        assertTrue("$left s left", left in 120.0..180.0)
+        val kana = repo.dashboard(now).kana!!
+        val takes = repo.sittingPace(now).seconds(kana, 0)
+        assertTrue("${kana.check} checks and ${kana.awayHeld} held take $takes s of $left", takes <= left)
+        assertTrue(kana.check in 1 until hiragana.size)
+        assertEquals(0, kana.new + kana.held + kana.awayHeld)
+        // The sitting asks what Home said, and brings nothing new.
+        val session = repo.kanaSession(now)
+        assertEquals(kana.check, session.checkRemaining)
+        assertEquals(0, session.newSet.size)
+        // The rest carry over: tomorrow is an ordinary day, and they're due with it.
+        val today = repo.clock().dayOf(now)
+        val asked = repo.kanaAsked(now).due(today, now)
+        val met = repo.clock().dayOf(first)
+        for (k in asked) repo.store.saveKana(KanaProgress(k, KanaStage.LEARNING, introducedDay = met, lastDay = today, lastMillis = 900), now, today, true, 900)
+        val tomorrow = repo.kanaState().due(today + 1, now + day)
+        assertTrue(hiragana.filter { it !in asked }.all { it in tomorrow })
+    }
+
+    @Test
     fun `an ordinary day still checks every kana due and brings the next set`() {
         val repo = RepositoryFixture().repo
         repo.setKanaKnown(KanaKnown.NONE)

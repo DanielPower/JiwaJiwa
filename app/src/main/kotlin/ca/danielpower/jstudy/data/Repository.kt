@@ -1461,13 +1461,13 @@ class Repository internal constructor(
      * practice check, so Home, the Review tab and the sitting itself count the same kana. Before the day's first chapter,
      * those of the chapter Home's card leads with, as the reader shows them; after it, as many as the day's time left takes.
      */
-    private fun kanaAsked(now: Long, state: KanaState = kanaState()): KanaState {
+    fun kanaAsked(now: Long, state: KanaState = kanaState()): KanaState {
         if (!state.dayBack(clock().dayOf(now))) return state
         val pace = pace(now)
         val chapter = onePath { homeBasis().current }?.let { e ->
             KanaDayBack.used(reader.paragraphs(e.story).flatten().flatMap { w -> w.ruby.map { it.ruby ?: it.base } })
         }
-        return state.copy(back = KanaDayBack(chapter, pace.secondsLeft, sittingPace(now).kanaSeconds))
+        return state.copy(back = KanaDayBack(chapter, pace.secondsLeft, sittingPace(now)))
     }
     fun kanaSetStarted(now: Long) = kanaStore.kanaSetStarted(now)
     fun kanaLessonSeen(lesson: KanaLesson) = kanaStore.kanaLessonSeen(lesson)

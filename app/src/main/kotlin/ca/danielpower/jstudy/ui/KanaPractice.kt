@@ -112,8 +112,8 @@ internal class KanaPractice(private val host: FlowHost) {
         startKanaSitting()
         val s = repo.kanaSession(at, more, withSet, warmUp?.first)
         kanaSession = s
-        // Nothing's answered yet, so this is the progress the session starts from.
-        val state = repo.kanaState()
+        // Nothing's answered yet, so this is the progress the session starts from, as practice asks it (the day back, #2072).
+        val state = repo.kanaAsked(at)
         plan = state.sittingPlan(repo.clock().dayOf(at), at, more, withSet, warmUp = warmUp != null, goingOn = goingOn, opensSet = s.newSet.isNotEmpty())
         kanaIntro = null
         if (s.newSet.isEmpty()) return askKana()
@@ -246,7 +246,8 @@ internal class KanaPractice(private val host: FlowHost) {
             return repo.onePath { reader.showStory(id) }
         }
         val at = now()
-        val state = repo.kanaState()
+        // As practice asks it: on the day back, a set the day's time left won't take doesn't open (#2072).
+        val state = repo.kanaAsked(at)
         val clock = repo.clock()
         val today = clock.dayOf(at)
         val counts = state.counts(today, at, clock.startOf(today + 1))
