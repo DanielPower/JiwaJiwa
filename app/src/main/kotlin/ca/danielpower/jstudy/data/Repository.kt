@@ -1759,9 +1759,18 @@ class Repository internal constructor(
      * time, so Home's pick is only worked out when it can matter.
      */
     fun readsBeforeReviews(now: Long, pace: Pace = pace(now)): ChapterEntry? {
-        if (!pace.readFirst || pace.sittingEnds || pace.sittingCards == 0) return null
-        return onePath { Suggest.readsBeforeReviews(nextUp(now, daysAway = 0), pace)?.item }
+        if (!waitsOnReading(pace)) return null
+        return onePath { readsBeforeReviews(nextUp(now, daysAway = 0), pace) }
     }
+
+    /**
+     * The same, from Home's card [next] already worked out ([dashboard]), so Home's Review badge doesn't build the path
+     * and Home's pick a second time (#1973). A day back after a break picks the same chapter, only welcomed back.
+     */
+    fun readsBeforeReviews(next: NextUp<ChapterEntry>, pace: Pace): ChapterEntry? =
+        if (waitsOnReading(pace)) Suggest.readsBeforeReviews(next, pace)?.item else null
+
+    private fun waitsOnReading(pace: Pace) = pace.readFirst && !pace.sittingEnds && pace.sittingCards > 0
 
     /** The end page's Next ([nextAfter]) and, at the day's stop, Home's pick with nothing new. */
     fun endNext(now: Long): EndNext = onePath {
@@ -1841,11 +1850,16 @@ class Repository internal constructor(
     /** What Home suggests: see [Suggest.next]. */
     private fun nextUp(now: Long, daysAway: Int): NextUp<ChapterEntry> = homePicks(now, daysAway).first
 
+    /** How many times Home's pick has been worked out ([homePicks]), for a test that a screen works it out once (#1973). */
+    internal var homePicksMade = 0
+        private set
+
     /**
      * Home's card ([nextUp]), the chapter it would lead with within today's limit ([Suggest.current]) and the
      * best other chapter with nothing new.
      */
     private fun homePicks(now: Long, daysAway: Int): Triple<NextUp<ChapterEntry>, Candidate<ChapterEntry>?, Candidate<ChapterEntry>?> {
+        homePicksMade++
         val (path, chapters, place, current, left, resumed, lastSeries, unread, liked, order, onPath) = homeBasis()
         val bySeries = path.associateBy { it.series.id }
         // A story waiting on the scene it carries on from is never suggested ([SeriesEntry.waitsOnScene]).
