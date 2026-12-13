@@ -104,6 +104,7 @@ import ca.danielpower.jstudy.core.RubyPlace
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.box
 import ca.danielpower.jstudy.core.drawsRuby
+import ca.danielpower.jstudy.core.shownLabel
 import ca.danielpower.jstudy.core.unexplainedConjugation
 import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.levelLabel
@@ -582,7 +583,7 @@ internal fun WordCard(
                     GrammarLinks(word, title, points, onOpen = onFollow)
                 } else if (word.conjugated) {
                     Text(
-                        (if (word.surface != title) "${word.surface}: " else "") + word.conjugation.joinToString(", "),
+                        (if (word.surface != title) "${word.surface}: " else "") + word.shownConjugation.joinToString(", "),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.secondary,
                     )
@@ -776,7 +777,7 @@ internal fun GrammarLinks(word: ReadingWord, title: String, points: List<Grammar
         if (rest.isNotEmpty()) {
             append(heldDots("  ·  "))
             val start = length
-            append(rest.joinToString(", "))
+            append(rest.joinToString(", ", transform = ::shownLabel))
             parts += start until length to null
         }
     }

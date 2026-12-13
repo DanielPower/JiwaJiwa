@@ -21,8 +21,7 @@
       "Verbs like 食べる just swap る for た: 食べた. 来る and する (do) change their own way: 来た, した.",
       "Other verbs change their last sound before た: すく, すいた; 買う, 買った; 飲む, 飲んだ.",
       "The polite past is ～ました: 着きました.",
-      "A verb's last sound decides between た and だ. Verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べた. They're called る verbs. For the rest, う, つ and る become ～った (買った, 待った, わかった); む, ぶ and ぬ become ～んだ (飲んだ, 呼んだ); く becomes ～いた (書いた, 着いた), ぐ becomes ～いだ; す becomes ～した (話した). 行く is the odd one: 行った. する is した, and 来る is 来た, with 来 read き.",
-      "The rest, apart from する and 来る, are called う verbs.",
+      "A verb's last sound decides between た and だ. Verbs like 食べる and いる just drop る: 食べた. For the rest, う, つ and る become ～った (買った, 待った, わかった); む, ぶ and ぬ become ～んだ (飲んだ, 呼んだ); く becomes ～いた (書いた, 着いた), ぐ becomes ～いだ; す becomes ～した (話した). 行く is the odd one: 行った. する is した, and 来る is 来た, with 来 read き.",
       "An い word like 大きい changes too: 大きい, 大きかった. いい becomes よかった."
     ]
   },
@@ -78,7 +77,7 @@
     "summary": "～ない on a verb says you don't do it, in the plain form friends use: わかる, understand; わからない, don't understand.",
     "parts": [
       ["わからない。", "I don't know."],
-      "Before ～ない, most verbs change their last sound from u to a: る to ら in わかる, く to か in 着く."
+      "Before ～ない, most verbs change their last sound to an a sound: る to ら in わかる, く to か in 着く."
     ],
     "forms": {
       "head": ["Verb", "Not"],
@@ -88,12 +87,12 @@
       ]
     },
     "more": [
-      "Verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べない. A verb ending in う takes わ, not あ: 買う, 買わない.",
+      "Verbs like 食べる and いる just drop る: 食べない. A verb ending in う takes わ, not あ: 買う, 買わない.",
       "する and 来る change their own way: しない, and 来ない, said with こ, not く.",
       "ある has no ない form of its own: its negative is just ない.",
       ["人は多くない。", "It's not crowded."],
       "An い word swaps its い for ～くない: 多い, 多くない; 高い, 高くない. いい becomes よくない.",
-      "A few verbs that end -eru or -iru change their last sound as わかる does: 帰る, 帰らない; 知る, 知らない; 入る, 入らない.",
+      "A few verbs with an e or i sound before る change their last sound as わかる does: 帰る, 帰らない; 知る, 知らない; 入る, 入らない.",
       "～ない changes like an い word: わからなかった, didn't understand; 多くなかった, wasn't many."
     ]
   },
@@ -126,12 +125,12 @@
   },
   {
     "id": "tai", "title": "～たい", "title_en": "Want to", "points": ["tai"],
-    "unmet": ["いる", "帰る", "帰りたい", "行く", "行きたい"],
-    "unmet_why": "Class examples: いる drops る as 食べる does; 帰る, which ends -eru, changes its last sound as 行く does; and 行きたい is the most common \"want to\".",
-    "summary": "～たい on a verb's stem says you want to do it: 食べる, 食べたい, want to eat.",
+    "unmet": ["いる", "帰る", "帰りたい", "行く", "行きたい", "飲む", "飲みたい"],
+    "unmet_why": "Class examples: いる drops る as 食べる does; 帰る, which has an e sound before る, changes its last sound as 行く does; 行きたい is the most common \"want to\"; and 飲みたい shows a second verb that ends on an i sound, as ～た already shows 飲む.",
+    "summary": "～たい on a verb says you want to do it: 食べる, 食べたい, want to eat.",
     "parts": [
       ["ラーメン、食べたい？", "Want some ramen?"],
-      "For the stem, verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べ. Most others change their last sound from u to i: 行く, 行きたい."
+      "Verbs like 食べる and いる drop る: 食べたい. Most others change their last sound to an i sound: 行く, 行きたい; 飲む, 飲みたい."
     ],
     "forms": {
       "head": ["Verb", "Want to"],
@@ -141,7 +140,7 @@
       ]
     },
     "more": [
-      "A few verbs that end -eru or -iru change their last sound as 行く does: 帰る, 帰りたい.",
+      "A few verbs with an e or i sound before る change their last sound as 行く does: 帰る, 帰りたい.",
       "It changes like an い word: 食べたくない is \"don't want to eat\"."
     ]
   },
@@ -167,12 +166,12 @@
   {
     "id": "masu", "title": "です / ます / か", "title_en": "Polite speech and questions", "forms_en": ["polite \"is\"", "polite verb ending", "question"], "points": ["masu", "ka"],
     "run_senses": {"お願いする": {"sense": 1, "en": "to ask (a favor)"}},
-    "unmet": ["お願いする", "ある", "ありません"],
-    "unmet_why": "A set phrase, お願いします, taken apart, and ある's polite negative, which Tanaka-san's 問題ありません needs before the stories bring in ある.",
+    "unmet": ["お願いする", "ある", "ありません", "行きます"],
+    "unmet_why": "A set phrase, お願いします, taken apart, and ある's polite negative, which Tanaka-san's 問題ありません needs before the stories bring in ある; and 行きます, as ～たい showed 行きたい, so ます is seen on the same form.",
     "summary": "Staff, strangers and bosses speak politely. A verb ends in ます, and か on the end makes it a question: やりますか, will you?",
     "parts": [
       ["バイト、やりますか？", "Would you like the job?"],
-      "ます goes on a verb's stem, as ～たい does: やる, やります. After a noun or an adjective, the polite \"is\" is です: バイトです, 大きいです.",
+      "ます goes on the same form as ～たい: 食べます, 行きます; やる, やります. After a noun or an adjective, the polite \"is\" is です: バイトです, 大きいです.",
       "Friends use the plain verb, and a rising voice asks: やる？"
     ],
     "forms": {
@@ -226,7 +225,7 @@
       "て changes a verb just as た does: 待つ, 待った, 待って; 飲む, 飲んだ, 飲んで.",
       ["ラーメンを食べて、ビールを飲む。", "I eat ramen and drink a beer."],
       "In the middle of a sentence, the て form isn't asking: it links one action to the next.",
-      "How the て form is made depends on the verb's last sound. Verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べて. For the rest, う, つ and る become ～って (買って, 待って, わかって); む, ぶ and ぬ become ～んで (飲んで); く becomes ～いて (すいて), ぐ becomes ～いで; す becomes ～して (出して). 行く is the odd one: 行って. する is して, 来る is 来て, with 来 read き.",
+      "How the て form is made depends on the verb's last sound. Verbs like 食べる and いる just drop る: 食べて. For the rest, う, つ and る become ～って (買って, 待って, わかって); む, ぶ and ぬ become ～んで (飲んで); く becomes ～いて (すいて), ぐ becomes ～いで; す becomes ～して (出して). 行く is the odd one: 行って. する is して, 来る is 来て, with 来 read き.",
       "Adjectives link the same way. An い word swaps its い for くて: 熱くて、うまい, hot and good. Words like きれい take で: きれいで、おいしい, pretty and tasty."
     ]
   },
@@ -385,7 +384,7 @@
     "summary": "～おう / ～よう on a verb is a casual \"let's\": 行こう, let's go. Said about yourself, it's what you've decided: 歌おう, I'll sing.",
     "parts": [
       ["あ…ゲーム、しよう！", "Oh… let's play!"],
-      "Verbs like 食べる (most that end -eru or -iru) swap る for ～よう. Other verbs change their last sound to an o sound and add う.",
+      "Verbs like 食べる swap る for ～よう. Other verbs change their last sound to an o sound and add う.",
       "Among friends it's how you suggest anything; ～ましょう is the polite version."
     ],
     "forms": {"head": ["Verb", "Let's"], "rows": [["行く", "行こう", "go"], ["歌う", "歌おう", "sing"], ["食べる", "食べよう", "eat"], ["する", "しよう", "do"], ["来る", "来よう", "come"]]},
@@ -463,7 +462,7 @@
     "summary": "～ましょう is the polite \"let's\": 行きましょう, let's go. ～ませんか invites: 飲みませんか, won't you have some? Add か to ～ましょう for \"shall we?\" or \"shall I?\": 帰りましょうか, shall we head home?",
     "parts": [
       ["じゃあ、一緒に聞きましょう！", "Then let's listen together!"],
-      "ましょう goes on the same stem as ます. It's how polite speakers, staff and strangers suggest doing something together."
+      "ましょう goes on the same form as ます. It's how polite speakers, staff and strangers suggest doing something together."
     ],
     "forms": {"head": ["ます", "Let's"], "rows": [["行きます", "行きましょう", "go"]]},
     "more": [
@@ -508,7 +507,7 @@
     "summary": "～える / ～られる on a verb says you can: 歌える, can sing; 出られる, can take part.",
     "parts": [
       ["「ベースを弾いて、歌も歌える！最高！」", "You play bass and you can sing! Amazing!"],
-      "Verbs like 出る and 食べる (most that end -eru or -iru) take ～られる: 出られる, often just 出れる in speech. Other verbs change their last sound to an e sound and add る: 行く, 行ける."
+      "Verbs like 出る and 食べる take ～られる: 出られる, often just 出れる in speech. Other verbs change their last sound to an e sound and add る: 行く, 行ける."
     ],
     "forms": {
       "head": ["Verb", "Can"],
@@ -599,7 +598,7 @@
   },
   {
     "id": "mitai", "title": "～みたい / ～そう", "title_en": "Seems, looks", "forms_en": ["seems", "looks"], "points": ["you", "sou-looks"], "early": true,
-    "summary": "In conversation, みたい after a noun or a plain verb says it seems so: 雨みたい, sounds like rain. ～そう on an adjective's or a verb's stem says how it looks: 怖そう, she looks scary.",
+    "summary": "In conversation, みたい after a noun or a plain verb says it seems so: 雨みたい, sounds like rain. ～そう on an adjective or a verb says how it looks: 怖そう, she looks scary.",
     "parts": [
       ["雨みたい。", "Sounds like rain."],
       "みたい is a guess from what you see or hear. It goes straight after a noun, or after the plain form of a verb or adjective: 怒ってるみたい, she seems angry."
@@ -607,7 +606,7 @@
     "more": [
       ["ユキ、リン、怒ってるみたい…", "Yuki, Rin seems angry…"],
       ["リンさん、ちょっと怖そう。", "Rin looks a bit scary."],
-      "～そう goes on an adjective with its い dropped (怖い, 怖そう; 楽しい, 楽しそう), or on a verb's stem, for what looks about to happen: いい曲になりそう, it looks like it'll be a good song; 負けそう, about to lose.",
+      "～そう goes on an adjective with its い dropped (怖い, 怖そう; 楽しい, 楽しそう), and a word like 元気 takes it directly: 元気そう. On a verb as it is before ます (なります, なりそう), it's what looks about to happen: いい曲になりそう, it looks like it'll be a good song; 負けそう, about to lose.",
       "いい becomes よさそう: it looks good.",
       "Before a noun it's みたいな: 雨みたいな曲, a song like rain. In writing and formal talk it's ～ようだ."
     ]
@@ -736,10 +735,10 @@
   },
   {
     "id": "ni-iku", "title": "～に行く / へ", "title_en": "Go to do; toward", "forms_en": ["go to do", "toward"], "points": ["ni-iku", "e"],
-    "summary": "に after a verb's stem says what you're going or coming for: 見に行く, go to see; 見せに来た, came to show. へ after a place says where you're headed: 駅へ行く.",
+    "summary": "に after a verb as it is before ます says what you're going or coming for: 見に行く, go to see; 見せに来た, came to show. へ after a place says where you're headed: 駅へ行く.",
     "parts": [
       ["見に来る？", "Want to come and see?"],
-      "Take a verb's ます stem (食べます, 食べ), add に, then a verb of going: 行く, 来る or 帰る. The に says what the trip is for.",
+      "Take the verb as it is before ます (食べます, 食べ), add に, then a verb of going: 行く, 来る or 帰る. The に says what the trip is for.",
       ["ケンタ、ラーメン、食べに行く？", "Kenta, want to go get ramen?"]
     ],
     "more": [
@@ -880,17 +879,17 @@
   },
   {
     "id": "hou-ga-ii", "title": "～ほうがいい / ～すぎる", "title_en": "Had better; too much", "forms_en": ["had better", "too much"], "points": ["hou-ga-ii", "sugiru"], "early": true,
-    "summary": "～ほうがいい gives advice: 寝たほうがいい, you'd better get some sleep. ～すぎる after a stem says too much: 飲みすぎた, I drank too much.",
+    "summary": "～ほうがいい gives advice: 寝たほうがいい, you'd better get some sleep. ～すぎる says too much: 飲みすぎた, I drank too much.",
     "parts": [
       ["病院に、行ったほうがいいよ。", "You should go to the doctor."],
       "For doing something, the verb before ～ほうがいい is usually past: 行ったほうがいい, you should go. For not doing it, use ～ない: 行かないほうがいい, better not go."
     ],
     "more": [
       ["夜、ビールを飲みすぎた。", "I drank too much beer last night."],
-      "～すぎる goes on a verb's stem (飲みすぎ, 食べすぎ) or an adjective without its い (高い, 高すぎる; 静か, 静かすぎる), and changes like 食べる: ～すぎた, ～すぎない.",
+      "～すぎる goes on a verb as it is before ます (飲みすぎ, from 飲みます) or an adjective without its い (高い, 高すぎる; 静か, 静かすぎる), and changes like 食べる: ～すぎた, ～すぎない.",
       ["このラーメン、熱すぎる。", "This ramen's too hot."],
       "It's the ～ほう of のほうが: of the two ways, this one's better.",
-      "Its stem works as a noun on its own: 飲みすぎ, too much drinking; 練習しすぎ, too much practice."
+      "Without its る, it works as a noun on its own: 飲みすぎ, too much drinking; 練習しすぎ, too much practice."
     ]
   },
   {
@@ -910,7 +909,7 @@
   },
   {
     "id": "kata", "title": "～方", "title_en": "How to", "points": ["kata"],
-    "summary": "～方 after a verb's stem, the form before ます, means the way to do it: 使い方, how to use it.",
+    "summary": "～方 after a verb as it is before ます means the way to do it: 使い方, how to use it.",
     "parts": [
       ["でも、洗濯機の使い方がわからないです。", "But I don't know how to work the machine."],
       "Take the verb as it is before ます (使います, 出します) and add ～方, said ～かた. Now it's a word for a thing, so it takes の and を like one: ゴミの出し方, how to put out the trash."
@@ -922,7 +921,7 @@
   },
   {
     "id": "nagara", "title": "～ながら", "title_en": "While", "points": ["nagara"], "early": true,
-    "summary": "ながら after a verb's stem says you do two things at once: 料理をしながら, while cooking.",
+    "summary": "ながら after a verb says you do two things at once: 料理をしながら, while cooking.",
     "parts": [
       ["私は、料理をしながら、ソウタと話した。", "I talked with Sota while I cooked."],
       "Take the verb as it is before ます (します → しながら, 聞きます → 聞きながら) and add ～ながら. The verb at the end of the sentence is the main thing you're doing, and the ながら verb goes along with it.",
@@ -1141,7 +1140,7 @@
       ["去年から来ているそうだよ。", "Apparently it's been coming in since last year."],
       "Put そうだ after any plain form, just as it is: 来る, 来た, 来ない, 高い, or a noun with だ (雨だ). Nothing in the verb changes, whatever its ending. What comes before it is news from someone else: a friend, the TV, a sign.",
       ["明日は、雨らしい。", "It's supposed to rain tomorrow."],
-      "らしい goes after the same forms, but a noun, or a word like 静か, takes it without だ: 雨らしい. It's what you've heard or worked out. Don't mix up そうだ with ～そう on a stem, as in 降りそう, it looks like rain: that's what you see yourself."
+      "らしい goes after the same forms, but a noun, or a word like 静か, takes it without だ: 雨らしい. It's what you've heard or worked out. Don't mix up そうだ with the ～そう of 降りそう, it looks like rain: that's what you see yourself."
     ],
     "forms": {
       "head": ["Plain form", "I hear", "Apparently"],
@@ -1295,7 +1294,7 @@
   },
   {
     "id": "yasui", "title": "～やすい / ～にくい", "title_en": "Easy to, hard to", "forms_en": ["easy to", "hard to"], "points": ["yasui"],
-    "summary": "～やすい after a verb's stem says something is easy to do, and ～にくい says it's hard: 食べやすい, easy to eat; 食べにくい, hard to eat.",
+    "summary": "～やすい after a verb says something is easy to do, and ～にくい says it's hard: 食べやすい, easy to eat; 食べにくい, hard to eat.",
     "parts": [
       ["肉が大きくて、食べにくいんだ。", "The meat's big, and it's hard to eat."],
       "Take the verb as it is before ます and add ～やすい or ～にくい: 食べます, 食べやすい; 読みます, 読みにくい; します, しやすい. The new word changes like an adjective: 食べやすくない, 読みにくかった.",
@@ -1314,7 +1313,7 @@
       ]
     },
     "more": [
-      "The やすい here isn't 安い, cheap, though it sounds the same: 安い is a word of its own, and ～やすい only comes after a verb's stem.",
+      "The やすい here isn't 安い, cheap, though it sounds the same: 安い is a word of its own, and ～やすい only comes after a verb.",
       ["この靴は、歩きやすい。", "These shoes are easy to walk in."],
       "Politely, add です: 食べやすいです. On some verbs, ～やすい means something happens easily: 忘れやすい, easy to forget."
     ]
@@ -2083,7 +2082,7 @@
         "早く寝なさい。",
         "Go to bed now."
       ],
-      "The plain command is blunter. A る verb swaps る for ろ: 起きる, 起きろ. Other verbs end on the え sound: 待つ, 待て; 行く, 行け. する is しろ, and 来る is 来い. Men say it to close friends, softened with よ: 食べろよ. To anyone else it's rude; ask with ～てください."
+      "The plain command is blunter. Verbs like 食べる swap る for ろ: 起きろ. Other verbs change their last sound to an e sound: 待つ, 待て; 行く, 行け. する is しろ, and 来る is 来い. Men say it to close friends, softened with よ: 食べろよ. To anyone else it's rude; ask with ～てください."
     ],
     "forms": {
       "head": [
