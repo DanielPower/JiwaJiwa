@@ -1054,10 +1054,13 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
     }
 }
 
-/** The first card ever's line under the header (#1863). */
-/** Faint, under a Japanese → English front in the first study days (W4). */
-internal const val ASK_MEANING_LINE = "What does it mean? Tap to see."
+/**
+ * Faint, under a Japanese → English front in the first study days (W4). It names the button, as tapping the word
+ * toggles its reading. No-break spaces keep "Then tap Show answer." whole, so a wrap at large text leaves no word alone.
+ */
+internal const val ASK_MEANING_LINE = "What does it mean? Then\u00A0tap\u00A0Show\u00A0answer."
 
+/** The first card ever's line under the header (#1863). */
 internal const val REVIEW_INTRO_FRONT = "Think of the meaning, then tap Show answer."
 
 /** The same card's line once the answer shows. */

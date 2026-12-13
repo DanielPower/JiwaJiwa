@@ -468,6 +468,24 @@ class SameLeadTest {
         assertTrue("Home's card says $home, not \"$said\"", said in home)
     }
 
+    @Test
+    fun `with Practice kana showing before the day's reading, the Review tab says kana and reading come first (W2)`() {
+        start()
+        fixture.repo.setKanaKnown(KanaKnown.HIRAGANA)
+        val now = System.currentTimeMillis()
+        val yesterday = fixture.repo.clock().dayOf(now) - 1
+        for (k in "ア イ ウ エ オ".split(' ')) {
+            fixture.store.saveKana(KanaProgress(k, KanaStage.LEARNING, introducedDay = yesterday, lastDay = yesterday), now - day, yesterday, true, 900)
+        }
+        // Yesterday's words are due this morning and nothing is read today, so the cards wait for the chapter.
+        read("alpha/one", now - day)
+        vm.openReviewTab()
+        await<Screen.ReviewTab>()
+        compose.onNodeWithText("Practice kana").assertExists()
+        compose.onNodeWithText(readsFirstLine(kanaButtonShows = true)).assertExists()
+        compose.onNodeWithText(readsFirstLine(kanaButtonShows = false)).assertDoesNotExist()
+    }
+
     // ------------------------------------------------------------------ the two screens
 
     @Test

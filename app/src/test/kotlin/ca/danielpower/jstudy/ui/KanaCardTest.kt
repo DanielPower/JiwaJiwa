@@ -323,7 +323,7 @@ class KanaCardTest {
     }
 
     @Test
-    fun `with only kana checks due, the title is Quick kana check and the tag stays Kana practice (#1863)`() {
+    fun `with only a pile of kana checks due, the title is Kana check and the tag stays Kana practice (#1863)`() {
         val c = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0))
         assertEquals("Kana practice", c.tag)
         assertEquals("Kana check", c.title)

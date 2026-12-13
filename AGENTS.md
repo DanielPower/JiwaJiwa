@@ -94,15 +94,6 @@ keys, passwords or API keys in the repo. Daniel may open-source it later.
 
 Study and scheduling:
 
-- Home's kana-checks card says "Quick kana check · 15 kana to check" for 16
-  checks or fewer (`QUICK_CHECK_MAX`), and past that "Kana check · 58 kana ·
-  About 6 minutes": a pile isn't quick, and "to check" under that title said
-  it twice (W1). A Japanese → English card's front carries a faint "What does
-  it mean? Tap to see." during the learner's first 3 study days only (today
-  counted, `Repository.inFirstStudyDays`), never on kana or English →
-  Japanese cards, nor over the first card ever's own line (W4). Read's path
-  heading stays the whole path's count, "48 of 413 chapters", on purpose
-  (#49; the story's own count is on its cards, W5 left as is).
 - Two grade buttons only: **Wrong** (crimson) and **Right** (pine green), mapped to
   FSRS Again and Good. FSRS-6, 90% target retention.
 - Study days roll over at 4am local time (`StudyClock`). One definition of
@@ -150,6 +141,17 @@ Study and scheduling:
   loses furigana at 40 (`Card.readingHeld`, the card's `reading_held`,
   progress DB version 18, which held only words #1117's `bare_passed` held
   whose last crossing was an answer; `bare_passed` is left unused).
+- Home's kana-checks card says "Quick kana check · 15 kana to check" for 16
+  checks or fewer (`QUICK_CHECK_MAX`), and past that "Kana check · 58 kana ·
+  About 6 minutes": a pile isn't quick, and "to check" under that title said
+  it twice (#2002). A Japanese → English card's front carries a faint "What does
+  it mean? Then tap Show answer." during the learner's first 3 study days
+  only (today counted, calendar days skipped not, `Repository.inFirstStudyDays`),
+  never on kana or English → Japanese cards, nor over the first card ever's
+  own line; it names the button because tapping the word toggles its reading
+  (`ASK_MEANING_LINE`, no-break spaces so no word wraps alone). Read's path
+  heading stays the whole path's count, "48 of 413 chapters", on purpose
+  (#49; the story's own count is on its cards, left as is).
 - Recognition (Japanese → English) comes first. The production card
   (English → Japanese) unlocks when mastery reaches 70, about a month's
   stability, not known's 40 (#1820, pa70, Lesson Planner: production once a
