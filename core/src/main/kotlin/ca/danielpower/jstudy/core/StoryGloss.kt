@@ -27,6 +27,8 @@ class StoryGloss(
     val reading: String? = null,
     /** Each sense's dictionary info, in [senses]' order, for the pane's [Gloss.negativeInfo]; empty for none. */
     val infos: List<String?> = emptyList(),
+    /** Wordings for senses a line pins, not the card's ([SenseNotes.otherSenses]): 出る of a voice. */
+    val others: List<SenseNotes.Note> = emptyList(),
 ) {
     /** The sense the stories teach, from 0: the pinned one, else the first. Null only for a word with no senses. */
     val sense: Int? = pinnedSense?.takeIf { it in senses.indices } ?: 0.takeIf { senses.isNotEmpty() }
@@ -43,7 +45,7 @@ class StoryGloss(
         pin?.let(::shown) ?: shownNote?.text ?: sense?.let { Gloss.brief(Gloss.tidy(senses[it], reading), keepNotes) }.orEmpty()
 
     /** A pronoun's [note] when [brief] shows it: a card's back puts it on a quiet line under the meaning. */
-    val shownNote: SenseNotes.Note? get() = note?.takeIf { pin == null && it.sense == sense }
+    val shownNote: SenseNotes.Note? get() = (listOfNotNull(note) + others).firstOrNull { pin == null && it.sense == sense }
 
     /** What [brief] cuts short: the pinned gloss alone, else the story's sense. */
     fun toBrief(): List<String> = pin?.let { listOf(shown(it)) } ?: sense?.let { Gloss.tidy(senses[it], reading) }.orEmpty()
@@ -82,7 +84,7 @@ class StoryGloss(
 
     private fun noted(index: Int): List<String> {
         val all = glosses(index)
-        val n = note?.takeIf { it.sense == index && all.take(it.glosses.size) == it.glosses } ?: return all
+        val n = (listOfNotNull(note) + others).firstOrNull { it.sense == index && all.take(it.glosses.size) == it.glosses } ?: return all
         // A plain wording with no note (#1656) keeps every other gloss after it, unless it [replaces] them, as a
         // note's own wording does; neither repeats what its first line already says (帰る's "to go home").
         val said = (n.shown.split("; ") + listOfNotNull(n.note)).map(::same).toSet()
@@ -130,7 +132,7 @@ class StoryGloss(
         val story = sense ?: return emptyList()
         val own = pin?.takeIf { alone }?.let { p -> shown(pinAt?.let { senses[story][it] } ?: p) }
             ?: return pane(limit).map { (number, i) -> number to paneGlosses(i) }
-        val plain = StoryGloss(senses, note = note, reading = reading, infos = infos)
+        val plain = StoryGloss(senses, note = note, reading = reading, infos = infos, others = others)
         val order = listOf(story) + senses.indices.filter { it != story }
         return listOf(null to listOf(own)) + order.take(limit - 1).map { i -> i.takeIf { senses.size > 1 } to plain.paneGlosses(i) }
     }

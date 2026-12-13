@@ -221,10 +221,24 @@ class SenseNotesTest {
     }
 
     @Test
+    fun `a voice that comes out reads so where a line pins it, and the card asks its own sense`() {
+        val deru = listOf(
+            listOf("to leave", "to exit", "to go out", "to come out", "to get out"),
+        ) + List(11) { listOf("other $it") } + listOf(listOf("to be produced"))
+        val notes = SenseNotes.otherSenses.getValue(1338240)
+        val card = StoryGloss(deru, note = SenseNotes.byWord[1338240], others = notes)
+        assertEquals("to come out; to leave", card.brief())
+        assertEquals(0, card.shownNote?.sense)
+        val voice = StoryGloss(deru, pinnedSense = 12, note = SenseNotes.byWord[1338240], others = notes)
+        assertEquals("to come out (a voice)", voice.brief())
+        assertEquals(listOf("to come out (a voice)"), voice.paneGlosses(12))
+    }
+
+    @Test
     fun `each note leads with its sense's glosses in the dictionary`() {
         // Skipped without the built dictionary, as StoryPathTest is.
         BundledStories.tools().let { tools ->
-            for ((id, note) in SenseNotes.byWord) {
+            for ((id, note) in SenseNotes.byWord.toList() + SenseNotes.otherSenses.flatMap { (id, notes) -> notes.map { id to it } }) {
                 val glosses = tools.lexicon.senseGlosses(id).getOrNull(note.sense).orEmpty()
                 assertEquals(note.glosses, glosses.take(note.glosses.size), "word $id sense ${note.sense + 1}: $glosses")
             }
