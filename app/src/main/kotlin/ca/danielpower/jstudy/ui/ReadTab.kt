@@ -240,12 +240,12 @@ internal fun libraryLine(series: PathSeries, genres: List<Genre>, showLevel: Boo
 
 /**
  * The line under a main-line story shown under "Also open" (#2055): what it follows while that's unread, else that it's
- * for after [lead] when it comes later on the path, else nothing.
+ * where it sits on the path after [lead] when it comes later, else nothing. It never says to wait: an open story is fine to read now.
  */
 internal fun alsoOpenLine(entry: SeriesEntry, lead: SeriesEntry, state: Screen.Stories): String? {
     state.follows[entry.series.id]?.let { return it }
     val order = state.path.map { it.series.id }
-    return if (order.indexOf(entry.series.id) > order.indexOf(lead.series.id)) "Read after ${lead.series.title}" else null
+    return if (order.indexOf(entry.series.id) > order.indexOf(lead.series.id)) "On your path after ${lead.series.title}" else null
 }
 
 /** A story on the path, not the library, with a chapter open to read. */

@@ -689,10 +689,10 @@ class ReadRowsTest {
         val apart = stories.filter { it.section == "main" }
         assertTrue(apart.all { it.dimmed && !it.lead })
         assertEquals(listOf("Follows housemate · not finished yet", "Follows housemate · not finished yet"), apart.map { it.origin })
-        // With what they follow read, the one later on the path says it's for after the one you're on.
+        // With what they follow read, the one later on the path says where it sits, after the one you're on.
         val past = state.copy(path = listOf(ramen, series("housemate", chapters = 4, read = 4), kenta, bandOpen), next = kenta.chapters[0], follows = emptyMap())
         val band = readRows(past, false, false).filterIsInstance<ReadRow.Story>().single { it.entry.series.id == "band-open" }
-        assertEquals("Read after kenta", band.origin)
+        assertEquals("On your path after kenta", band.origin)
         assertTrue(band.dimmed)
         // Home carrying on with The Band instead: Kenta's First Job comes earlier on the path, so it has no line.
         val other = readRows(past.copy(next = bandOpen.chapters[0]), false, false).filterIsInstance<ReadRow.Story>()
