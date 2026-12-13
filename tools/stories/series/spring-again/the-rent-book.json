@@ -187,7 +187,8 @@
       ],
       [
         "ケンタ|「ユキ一人の責任じゃないよ。みんなのだよ。」",
-        "\"It's not just your responsibility. It's everyone's.\""
+        "\"It's not just your responsibility. It's everyone's.\"",
+        {"senses": {"一人": 5}}
       ],
       [
         "ケンタ|「…そこに、次の人の名前が入るんだな。」",

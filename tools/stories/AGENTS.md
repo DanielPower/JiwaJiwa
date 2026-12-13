@@ -175,7 +175,8 @@ only reports).
   otherwise take its first use, The Band's 三時間くらい; #1970).
   一人 after もう (もう一人) or before だけ (一人だけ) is "one person", though
   its card asks "alone" (#2023; read by `Reader.onePerson`, as 一 and 人 are
-  two tokens); もう一人じゃない stays "alone", and other counted uses
+  two tokens); もう一人じゃない, もう一人で and a sentence ending もう一人だ
+  stay "alone", and other counted uses
   (一人、取ってくれた) take a line's pin.
   The word stays one word, so nothing new is counted; only that use
   means the other sense, in the pane, and on the end page of a chapter

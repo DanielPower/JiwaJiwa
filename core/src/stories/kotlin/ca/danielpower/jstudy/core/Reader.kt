@@ -320,12 +320,16 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
     /**
      * The gloss of 一人's "one person" where it counts people: after もう (もう一人, one more person) or before だけ (一人だけ,
      * only one person). Its card asks "alone", as 一人で is learned as 一人 (#1362), which every other 一人 shows unless a
-     * line pins it (#2023). もう一人じゃない is "not alone any more". Read here, as [dayWord] is, since the tokenizer gives
-     * 一 and 人 apart and a token repair marks one token.
+     * line pins it (#2023). After もう it can still be alone: もう一人じゃない is "not alone any more", もう一人で行ける "can go
+     * alone now" and 僕は、もう一人だ。 "I'm alone now". Read here, as [dayWord] is, since the tokenizer gives 一 and 人 apart
+     * and a token repair marks one token.
      */
     private fun onePerson(words: List<ReadingWord>, w: Int, next: Morpheme?): String? {
         if (words[w].surface !in setOf("一人", "ひとり") || words[w].wordId == null) return null
-        val more = words.getOrNull(w - 1)?.lemma == "もう" && next?.surface !in setOf("じゃ", "では")
+        val after = words.getOrNull(w + 1)
+        val endsOnDa = next?.surface == "だ" && words.getOrNull(w + 2)?.kind.let { it == null || it == WordKind.PUNCTUATION }
+        val alone = next?.surface in setOf("じゃ", "では", "で") || after?.surface?.startsWith("で") == true || endsOnDa
+        val more = words.getOrNull(w - 1)?.lemma == "もう" && !alone
         return "one person".takeIf { more || next?.base == "だけ" }
     }
 
