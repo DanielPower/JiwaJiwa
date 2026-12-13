@@ -974,7 +974,12 @@ fun KanaChartView(
         }
         if (others.isNotEmpty()) {
             SectionLabel(if (script == Script.KATAKANA) "Marks and borrowed sounds" else "Marks", Modifier.padding(top = 6.dp))
-            ChartGrid(others.map { it.text }.chunked(5), chart, onSay)
+            // Two kana a tile (ファ) take three to a row, as the combinations do, so they stay on one line at large text (#2071).
+            val (pairs, singles) = others.map { it.text }.partition { it.length == 2 }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (singles.isNotEmpty()) ChartGrid(singles.chunked(5), chart, onSay)
+                if (pairs.isNotEmpty()) ChartGrid(pairs.chunked(3), chart, onSay, columns = 3)
+            }
         }
     }
 }
