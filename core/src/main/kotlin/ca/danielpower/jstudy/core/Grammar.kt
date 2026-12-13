@@ -1087,7 +1087,7 @@ internal object Grammar {
         )
         point(
             "sou-looks", "～そう", 4, "looks like, seems about to",
-            "After an adjective without its い: how something looks to you (おいしそう, looks tasty); after a verb as it is before ます (負けます, 負けそう): that it's about to happen, about to lose.",
+            "After an adjective without its い, or a word like 元気 as it is: how something looks to you (おいしそう, looks tasty; 元気そう, looks well); after a verb as it is before ます (負けます, 負けそう): that it's about to happen, about to lose.",
             "みんな、楽しそうだ。", "Everyone looks happy.",
             listOf(Step(false) { it.pos == "名詞" && it.base == "そう" && it.pos2 == "接尾" }),
         )

@@ -92,7 +92,7 @@
       "ある has no ない form of its own: its negative is just ない.",
       ["人は多くない。", "It's not crowded."],
       "An い word swaps its い for ～くない: 多い, 多くない; 高い, 高くない. いい becomes よくない.",
-      "A few verbs that look like 食べる change their last sound as わかる does: 帰る, 帰らない; 知る, 知らない; 入る, 入らない.",
+      "A few verbs with an e or i sound before る change their last sound as わかる does: 帰る, 帰らない; 知る, 知らない; 入る, 入らない.",
       "～ない changes like an い word: わからなかった, didn't understand; 多くなかった, wasn't many."
     ]
   },
@@ -126,7 +126,7 @@
   {
     "id": "tai", "title": "～たい", "title_en": "Want to", "points": ["tai"],
     "unmet": ["いる", "帰る", "帰りたい", "行く", "行きたい", "飲む", "飲みたい"],
-    "unmet_why": "Class examples: いる drops る as 食べる does; 帰る, which looks like 食べる, changes its last sound as 行く does; 行きたい is the most common \"want to\"; and 飲みたい shows a second verb that ends on an i sound, as ～た already shows 飲む.",
+    "unmet_why": "Class examples: いる drops る as 食べる does; 帰る, which has an e sound before る, changes its last sound as 行く does; 行きたい is the most common \"want to\"; and 飲みたい shows a second verb that ends on an i sound, as ～た already shows 飲む.",
     "summary": "～たい on a verb says you want to do it: 食べる, 食べたい, want to eat.",
     "parts": [
       ["ラーメン、食べたい？", "Want some ramen?"],
@@ -140,7 +140,7 @@
       ]
     },
     "more": [
-      "A few verbs that look like 食べる change their last sound as 行く does: 帰る, 帰りたい.",
+      "A few verbs with an e or i sound before る change their last sound as 行く does: 帰る, 帰りたい.",
       "It changes like an い word: 食べたくない is \"don't want to eat\"."
     ]
   },
@@ -606,7 +606,7 @@
     "more": [
       ["ユキ、リン、怒ってるみたい…", "Yuki, Rin seems angry…"],
       ["リンさん、ちょっと怖そう。", "Rin looks a bit scary."],
-      "～そう goes on an adjective with its い dropped (怖い, 怖そう; 楽しい, 楽しそう), or on a verb as it is before ます (なります, なりそう), for what looks about to happen: いい曲になりそう, it looks like it'll be a good song; 負けそう, about to lose.",
+      "～そう goes on an adjective with its い dropped (怖い, 怖そう; 楽しい, 楽しそう), and a word like 元気 takes it directly: 元気そう. On a verb as it is before ます (なります, なりそう), it's what looks about to happen: いい曲になりそう, it looks like it'll be a good song; 負けそう, about to lose.",
       "いい becomes よさそう: it looks good.",
       "Before a noun it's みたいな: 雨みたいな曲, a song like rain. In writing and formal talk it's ～ようだ."
     ]

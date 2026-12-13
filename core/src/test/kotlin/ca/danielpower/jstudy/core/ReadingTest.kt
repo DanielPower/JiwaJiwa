@@ -144,6 +144,7 @@ class ReadingTest {
     fun `a stem is shown in the lessons' words, never as "stem"`() {
         assertEquals("form before ます", shownLabel("stem (continuing)"))
         assertEquals("without its い", shownLabel("stem"))
+        assertEquals("て form", shownLabel("te-form"))
         assertEquals("past", shownLabel("past"))
         // Inside, the names are unchanged, so a stem still joins the point after it.
         assertTrue(reader.words("見に行く").first().stem)

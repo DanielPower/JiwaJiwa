@@ -106,13 +106,14 @@ data class ReadingWord(
 }
 
 /**
- * A conjugation label as the learner sees it. The lessons never say "stem" (#1981), so a verb's continuing form is
- * "form before ます" (起き in 朝起き、) and an adjective's stem "without its い" (高 in 高そう); the other labels are
- * shown as they are. The names stay as they were inside, where [ReadingWord.stem] and the grammar points match on them.
+ * A conjugation label as the learner sees it, in the lessons' words (#1981): a verb's continuing form is "form before
+ * ます" (起き in 朝起き、), an adjective's stem "without its い" (高 in 高そう) and a te-form "て form"; the other labels
+ * are shown as they are. The names stay as they were inside, where [ReadingWord.stem] and the grammar points match on them.
  */
 fun shownLabel(label: String): String = when (label) {
     "stem (continuing)" -> "form before ます"
     "stem" -> "without its い"
+    "te-form" -> "て form"
     else -> label
 }
 
