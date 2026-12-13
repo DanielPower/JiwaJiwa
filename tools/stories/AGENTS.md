@@ -206,7 +206,10 @@ only reports).
   The check fails if no word on the line is written that way, if it's
   more than one word, if the sense or gloss isn't the word's, or if the
   line already shows that sense and gloss (the stories' pin, a repair, or
-  the first sense).
+  the first sense). Where no gloss of the pinned sense reads right in the
+  pane and on the end page (出る of a voice, 声が出ない, is pinned to sense
+  13, the dictionary's "to be produced"), give the sense a wording in
+  `SenseNotes.otherSenses` ("to come out (a voice)"); cards never use it.
 - Notes are rare: an aid for the odd spot where the reader needs cultural
   context the dialogue doesn't make clear, or an exception in the language
   explained. Most chapters have none. A note goes after the paragraph it's
