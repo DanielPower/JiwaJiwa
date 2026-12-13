@@ -21,9 +21,10 @@ enum class WordStage(val label: String) {
 
 /**
  * Mastery is a 0-100 view of a word's FSRS stability: about how many days
- * you can go before your chance of recalling it drops to 90%. It isn't
- * scored separately, so a miss on a word you've known for months costs less
- * than a miss on a new one, just as it does in the scheduler.
+ * you can go before your chance of recalling it drops to 90%. A miss on a word
+ * you've known for months costs less than a miss on a new one, as in the
+ * scheduler, but never more than [afterMiss] takes: the scheduler starts the
+ * card over, and the number keeps most of what was earned (#2048).
  */
 object MasteryRules {
     const val MAX = 100
@@ -86,6 +87,25 @@ object MasteryRules {
         val t = (m - lo.first).toDouble() / (hi.first - lo.first)
         return lo.second + t * (hi.second - lo.second)
     }
+
+    /**
+     * Mastery after a Wrong on the Japanese → English card, from [before] and the card's new FSRS [stability]: a setback
+     * of about a third, never a reset (#2048, Lesson Planner). FSRS's post-lapse stability took a word at 63 to 6; it
+     * still schedules the card that way, so it comes back soon, but the number falls only to 42, then 28 on a second
+     * miss; a Wrong never unlocks the English → Japanese card, which takes a Right at [PRODUCTION_AT]. A word the reading
+     * level filled in, missed at its first answer ([guessed]), falls to what stability says: the level's guess was
+     * wrong, not the learner's memory.
+     */
+    fun afterMiss(before: Int, stability: Double?, guessed: Boolean = false): Int {
+        val fresh = fromStability(stability)
+        return if (guessed) fresh else maxOf(fresh, kotlin.math.round(before * MISS_KEEPS).toInt())
+    }
+
+    /** Mastery after a Right, read or credit: what [stability] says, never lower than [before], so it waits after a miss. */
+    fun afterRight(before: Int, stability: Double?): Int = maxOf(fromStability(stability), before)
+
+    /** Share of mastery a Wrong keeps ([afterMiss]). */
+    const val MISS_KEEPS = 2.0 / 3.0
 
     /** Stability in whole days that gives about this [mastery]. */
     fun stabilityDays(mastery: Int): Int = kotlin.math.round(stabilityFor(mastery)).toInt().coerceAtLeast(1)

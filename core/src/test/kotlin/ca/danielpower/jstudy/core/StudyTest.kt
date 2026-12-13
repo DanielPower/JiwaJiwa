@@ -62,20 +62,21 @@ class StudyTest {
     }
 
     @Test
-    fun `a miss drops mastery with stability`() {
+    fun `a miss takes about a third off mastery, and the relearning Right never lowers it`() {
         val card = Card(
             id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW,
             stability = 10.0, difficulty = 5.0, dueAt = at("2026-10-10T04:00"), lastReviewAt = at("2026-10-01T09:00"),
         )
         val miss = reviewer.answer(card, WordProgress(7, mastery = 50), correct = false, now = at("2026-10-10T09:00"))
         assertEquals(CardState.RELEARNING, miss.card.state)
-        assertEquals(MasteryRules.fromStability(miss.card.stability), miss.progress.mastery)
-        assertTrue(miss.progress.mastery < MasteryRules.fromStability(10.0))
+        // About a third off, not FSRS's post-lapse stability, which still schedules the card (#2048).
+        assertEquals(33, miss.progress.mastery)
+        assertTrue(MasteryRules.fromStability(miss.card.stability) < miss.progress.mastery)
         assertEquals(1, miss.card.lapses)
         assertEquals(9, miss.log.elapsedDays)
         val relearned = reviewer.answer(miss.card, miss.progress, correct = true, now = at("2026-10-10T09:11"))
         assertEquals(CardState.REVIEW, relearned.card.state)
-        assertEquals(MasteryRules.fromStability(relearned.card.stability), relearned.progress.mastery)
+        assertEquals(maxOf(MasteryRules.fromStability(relearned.card.stability), 33), relearned.progress.mastery)
     }
 
     @Test
