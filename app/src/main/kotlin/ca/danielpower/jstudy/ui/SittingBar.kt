@@ -23,10 +23,11 @@ import ca.danielpower.jstudy.core.SittingCue
 /**
  * How far through the sitting, kana and the word cards after them as one (#1118): a thin line and
  * "12 of about 50". TalkBack reads the count when it's focused, and says each quarter passed once
- * ([SittingCue.say]), never every answer.
+ * ([SittingCue.say]), never every answer. Without [count], the line alone: a review card's header has its own one count,
+ * the cards left, and answers beside it were a second number that didn't add up (#1995).
  */
 @Composable
-internal fun SittingBar(cue: SittingCue, modifier: Modifier = Modifier) {
+internal fun SittingBar(cue: SittingCue, modifier: Modifier = Modifier, count: Boolean = true) {
     val view = LocalView.current
     LaunchedEffect(cue.say, cue.done) {
         // Compose has no announcement of its own; a live region here would speak at every answer.
@@ -35,7 +36,7 @@ internal fun SittingBar(cue: SittingCue, modifier: Modifier = Modifier) {
     }
     Row(
         modifier.fillMaxWidth().clearAndSetSemantics {
-            contentDescription = "${cue.line} answered"
+            if (count) contentDescription = "${cue.line} answered"
             progressBarRangeInfo = ProgressBarRangeInfo(cue.fraction, 0f..1f)
         },
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -44,7 +45,7 @@ internal fun SittingBar(cue: SittingCue, modifier: Modifier = Modifier) {
         Box(Modifier.weight(1f).height(3.dp).background(MaterialTheme.colorScheme.surfaceVariant)) {
             Box(Modifier.fillMaxWidth(cue.fraction.coerceIn(0f, 1f)).height(3.dp).background(MaterialTheme.colorScheme.onSurface))
         }
-        if (cue.total > 0) {
+        if (count && cue.total > 0) {
             Text(cue.line, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
