@@ -238,6 +238,16 @@ internal fun libraryLine(series: PathSeries, genres: List<Genre>, showLevel: Boo
         (if (series.single) "1 chapter" else "${series.chapters.size} chapters") +
         listOfNotNull(series.level?.takeIf { showLevel })).joinToString(" · ")
 
+/**
+ * The line under a main-line story shown under "Also open" (#2055): what it follows while that's unread, else that it's
+ * where it sits on the path after [lead] when it comes later, else nothing. It never says to wait: an open story is fine to read now.
+ */
+internal fun alsoOpenLine(entry: SeriesEntry, lead: SeriesEntry, state: Screen.Stories): String? {
+    state.follows[entry.series.id]?.let { return it }
+    val order = state.path.map { it.series.id }
+    return if (order.indexOf(entry.series.id) > order.indexOf(lead.series.id)) "On your path after ${lead.series.title}" else null
+}
+
 /** A story on the path, not the library, with a chapter open to read. */
 private fun openOnPath(entry: SeriesEntry) = !entry.library && entry.next != null
 
@@ -325,7 +335,16 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
         val pathDone = main.isNotEmpty() && main.all { it.finished }
         if (lead != null || upNext.isNotEmpty() || waiting.isNotEmpty()) add(ReadRow.Label(if (pathDone) "Next to read" else "Next on your path", gap = false))
         if (lead != null) leadStory(lead)
-        (upNext + waiting).forEach { add(ReadRow.Story(it, "main", origin = state.follows[it.series.id], dimmed = state.warmUpStop != null)) }
+        // Under a main-line lead, another open main-line story is a choice, not the next step: it's set apart and quiet,
+        // with why, so a newcomer can tell which to read (#2055). Waiting ones have nothing open, so they stay with the lead.
+        val apart = lead != null && !lead.library && lead.series.kind != StoryKind.PROLOGUE && upNext.isNotEmpty()
+        if (apart) {
+            waiting.forEach { add(ReadRow.Story(it, "main", origin = state.follows[it.series.id], dimmed = state.warmUpStop != null)) }
+            add(ReadRow.Label("Also open", gap = true))
+            upNext.forEach { add(ReadRow.Story(it, "main", origin = alsoOpenLine(it, lead!!, state), dimmed = true)) }
+        } else {
+            (upNext + waiting).forEach { add(ReadRow.Story(it, "main", origin = state.follows[it.series.id], dimmed = state.warmUpStop != null)) }
+        }
         val (above, open) = shown.filter { it.library }.partition { it.series.id == lead?.series?.id }
         library(state, view, open, above, finishedPath, dimmed = false)
         // After them, so the stories above are the ones to read next.
