@@ -308,7 +308,7 @@ internal fun checksThenWarmUp(e: ChapterEntry, kana: KanaCounts?, warmUpPractice
 
 /**
  * Under [checksThenWarmUp]'s title: the kana its sitting asks and how long they take, as on the other kana
- * cards (#1226): "15 kana to check, 5 new · About 4 minutes". The new ones are the warm-up's own [row], which
+ * cards (#1226): "15 kana, 5 new · About 4 minutes". The new ones are the warm-up's own [row], which
  * is all the sitting brings in. It takes the story's line's place, so the card is no taller at large text.
  */
 internal fun checksThenWarmUpLine(kana: KanaCounts, row: Int, pace: SittingPace = SittingPace.DEFAULT): String =

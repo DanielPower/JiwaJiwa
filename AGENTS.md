@@ -1877,8 +1877,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   A library story the chapter opened isn't Next: under it, "Now open in
   your Library: Rush hour", the name a link to the story's page (#904); the first time, a line under it says the Library holds more stories, optional ones, and the main story carries on either way (#1358, the `library_intro` value). Not on the page that's both the day's stop and the foundation's end, which keeps to the link; the line comes the next time (#1531).
   Read for the first time, a story's last chapter heads its end page
-  "Finished: Saving the House" in place of "Chapter 14 done", the last chapter's
-  title under it, smaller (W6; the name leads so a title ending in ? or ! reads well); when it
+  "Finished: Saving the House" in place of "Chapter 14 done", with no chapter
+  title under it, as the reader's top bar has it (W6; the name leads so a title ending in ? or ! reads well); when it
   leaves every foundation and core chapter read (or at your level), the
   page also says "That's every story on the path. From here, read what
   you like from the Library." (core `Finished`, #951). The chapter that

@@ -104,7 +104,7 @@ fun SettingsScreen(
 
             Section("Daily study")
             // Named for what it is, with its value, and what changing it does (UX's days 29-42 pass, W5).
-            val known = state.kana ?: KanaKnown.BOTH
+            val known = state.kana
             Text("Kana you already read: ${known.label}", style = MaterialTheme.typography.bodyLarge)
             // Both already skips every script's practice, so there's nothing to skip.
             if (known != KanaKnown.BOTH) Text("Change it to skip practice for a script you already read.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

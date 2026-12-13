@@ -163,10 +163,9 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             else Column(Modifier.takesFocus(after = END_SETTLE_MS).semantics { heading() }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // A warm-up is named as Home names it, so it isn't taken for the stories' own Chapter 1.
                 // The story's last chapter says the story is finished, not just the chapter (#951).
-                // A finished story heads the page and the last chapter's title sits under it, smaller (UX's days 29-42 pass, W6).
+                // A finished story heads the page by its name; the reader's top bar already gives the chapter's title (UX's days 29-42 pass, W6).
                 if (chapter != null && state.finished != null) {
                     Text(endLabel(chapter.series.title), style = MaterialTheme.typography.headlineSmall)
-                    if (!chapter.series.single) Text(chapter.chapter.story.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     if (chapter != null && !chapter.series.single) SectionLabel("${if (chapter.warmUp) "Warm-up" else "Chapter"} ${chapter.chapter.number} done")
                     Text(if (chapter != null && !chapter.series.single) chapter.chapter.story.title else "The end", style = MaterialTheme.typography.headlineSmall)

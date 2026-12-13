@@ -79,13 +79,14 @@ class EndStopLinksTest {
     private fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
 
     @Test
-    fun `a finished story heads its end page with its name and the last chapter's title under it (W6)`() {
+    fun `a finished story heads its end page with its name alone (W6)`() {
         val page = stopPage()
         val series = page.chapter!!.series
         show(page.copy(finished = Finished.STORY))
         compose.onNodeWithText("Finished: ${series.title}").assertExists()
         compose.onNodeWithText("Chapter ${page.chapter!!.chapter.number} done").assertDoesNotExist()
-        if (!series.single) assertTrue(compose.onAllNodesWithText(page.chapter!!.chapter.story.title).fetchSemanticsNodes().isNotEmpty())
+        // The chapter's title is the reader's top bar's, so the page doesn't repeat it.
+        if (!series.single) compose.onAllNodesWithText(page.chapter!!.chapter.story.title).assertCountEquals(0)
         // The name leads for every story, so one ending in ? or ! still reads well.
         assertEquals("Finished: Where's Yuki?", endLabel("Where's Yuki?"))
     }
