@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.StudySettings
 import ca.danielpower.jstudy.data.Reminder
@@ -102,7 +103,11 @@ fun SettingsScreen(
             }
 
             Section("Daily study")
-            Text("Kana you can already read", style = MaterialTheme.typography.bodyLarge)
+            // Named for what it is, with its value, and what changing it does (UX's days 29-42 pass, W5).
+            val known = state.kana
+            Text("Kana you already read: ${known.label}", style = MaterialTheme.typography.bodyLarge)
+            // Both already skips every script's practice, so there's nothing to skip.
+            if (known != KanaKnown.BOTH) Text("Change it to skip practice for a script you already read.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             KanaKnownChips(state.kana, vm::setKanaKnown)
             // Only once you read both kana, as setup asks it (#1988).
             if (state.asksLevel) {

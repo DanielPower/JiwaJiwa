@@ -163,9 +163,13 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             else Column(Modifier.takesFocus(after = END_SETTLE_MS).semantics { heading() }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // A warm-up is named as Home names it, so it isn't taken for the stories' own Chapter 1.
                 // The story's last chapter says the story is finished, not just the chapter (#951).
-                if (chapter != null && state.finished != null) SectionLabel(endLabel(chapter.series.title))
-                else if (chapter != null && !chapter.series.single) SectionLabel("${if (chapter.warmUp) "Warm-up" else "Chapter"} ${chapter.chapter.number} done")
-                Text(if (chapter != null && !chapter.series.single) chapter.chapter.story.title else "The end", style = MaterialTheme.typography.headlineSmall)
+                // A finished story heads the page by its name; the reader's top bar already gives the chapter's title (UX's days 29-42 pass, W6).
+                if (chapter != null && state.finished != null) {
+                    Text(endLabel(chapter.series.title), style = MaterialTheme.typography.headlineSmall)
+                } else {
+                    if (chapter != null && !chapter.series.single) SectionLabel("${if (chapter.warmUp) "Warm-up" else "Chapter"} ${chapter.chapter.number} done")
+                    Text(if (chapter != null && !chapter.series.single) chapter.chapter.story.title else "The end", style = MaterialTheme.typography.headlineSmall)
+                }
                 if (state.finished != null) state.totals?.line()?.let { line ->
                     HeldLine(line) { shown, _ -> Text(shown, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
@@ -608,8 +612,8 @@ internal const val ONE_MORE_WARM_UP = "One more warm-up"
 /** How long TalkBack takes to give up on the stamp it was on, once the end page has taken its place. */
 internal const val END_SETTLE_MS = 500L
 
-/** The end page's heading when a chapter finished its story: "Saving the House · finished" (#951). */
-internal fun endLabel(story: String) = "$story · finished"
+/** The end page's heading when a chapter finished its story: "Finished: Saving the House" (#951, UX's days 29-42 pass, W6). */
+internal fun endLabel(story: String) = "Finished: $story"
 
 /** The end page's line once every story on the path is read (#951). */
 internal const val PATH_DONE = "That's every story on the path. From here, read what you like from the Library."

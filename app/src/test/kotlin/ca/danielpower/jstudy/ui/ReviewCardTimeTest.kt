@@ -5,6 +5,7 @@ import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.SittingPace
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Home's review card says about how long the reviews take, not only how many there are (#1547). */
@@ -26,6 +27,16 @@ class ReviewCardTimeTest {
     @Test
     fun `the time stays together when the line wraps`() {
         assertEquals("52 due today · About\u00A013\u00A0minutes", reviewCardLine(backlog, paceFor(backlog, due), SittingPace.DEFAULT, due))
+    }
+
+    @Test
+    fun `a pile that waited past yesterday says so, not that it's due today (W4)`() {
+        val late = NextUp.Review<Unit>(52, backlog = true, orRead = null, catchUp = true)
+        assertEquals("52 due, some from earlier · About 13 minutes", line(late, due))
+        assertEquals("52 due, some from earlier · About 13 minutes\n512 more past today's limit", line(late, due, later = 512))
+        // One card is "from earlier", not "some".
+        val one = NextUp.Review<Unit>(1, backlog = true, orRead = null, catchUp = true)
+        assertTrue(line(one, CardsDue(settled = 1)).startsWith("1 due, from earlier · About"))
     }
 
     @Test

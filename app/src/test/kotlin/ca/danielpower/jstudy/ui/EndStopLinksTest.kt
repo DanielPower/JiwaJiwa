@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
+import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.FoundationDone
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KEEP_REVIEWING
@@ -21,6 +22,7 @@ import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.data.RepositoryFixture
 import ca.danielpower.jstudy.data.WarmUpsDone
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -75,6 +77,19 @@ class EndStopLinksTest {
     private fun width(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().size.width
 
     private fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
+
+    @Test
+    fun `a finished story heads its end page with its name alone (W6)`() {
+        val page = stopPage()
+        val series = page.chapter!!.series
+        show(page.copy(finished = Finished.STORY))
+        compose.onNodeWithText("Finished: ${series.title}").assertExists()
+        compose.onNodeWithText("Chapter ${page.chapter!!.chapter.number} done").assertDoesNotExist()
+        // The chapter's title is the reader's top bar's, so the page doesn't repeat it.
+        if (!series.single) compose.onAllNodesWithText(page.chapter!!.chapter.story.title).assertCountEquals(0)
+        // The name leads for every story, so one ending in ? or ! still reads well.
+        assertEquals("Finished: Where's Yuki?", endLabel("Where's Yuki?"))
+    }
 
     @Test
     fun `at the stop with reviews due and time left they lead, sized in minutes, and Next is the button under them (#1852)`() {

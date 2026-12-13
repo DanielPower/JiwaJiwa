@@ -67,7 +67,7 @@ class N5DoneEndPageBundledTest {
         compose.onAllNodesWithText(done.title).assertCountEquals(1)
         compose.onAllNodesWithText(done.line).assertCountEquals(1)
         compose.onAllNodesWithText(done.nextLine).assertCountEquals(1)
-        compose.onAllNodesWithText(endLabel(end.chapter!!.series.title).uppercase()).assertCountEquals(0)
+        compose.onAllNodesWithText(endLabel(end.chapter!!.series.title)).assertCountEquals(0)
 
         // Said that once: the chapter read and finished again has an ordinary end page.
         vm.readAgain()

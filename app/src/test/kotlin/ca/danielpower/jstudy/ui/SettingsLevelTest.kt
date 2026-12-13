@@ -65,7 +65,15 @@ class SettingsLevelTest {
     fun `a Neither learner sees no level to pick`() {
         settings(KanaKnown.NONE)
         compose.onNodeWithText("Level you can already read").assertDoesNotExist()
-        compose.onNodeWithText("Kana you can already read").assertExists()
+        compose.onNodeWithText("Kana you already read: Neither").assertExists()
+        compose.onNodeWithText("Change it to skip practice for a script you already read.").assertExists()
+    }
+
+    @Test
+    fun `a Both learner is given no hint to skip practice (W5)`() {
+        settings(KanaKnown.BOTH)
+        compose.onNodeWithText("Kana you already read: Both").assertExists()
+        compose.onNodeWithText("Change it to skip practice for a script you already read.").assertDoesNotExist()
     }
 
     @Test

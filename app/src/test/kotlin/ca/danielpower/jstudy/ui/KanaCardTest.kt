@@ -84,7 +84,9 @@ class KanaCardTest {
     fun `a set held back for the checks still counts in the time, and the Review tab says it comes after them`() {
         val held = checks.copy(held = 5)
         // 20 checks and 5 new kana asked 3 times at 4 s, with 1 in 8 missed and asked again, plus the set's pages: 249 s.
-        assertEquals("20 kana to check, then 5\u00A0new · About\u00A05\u00A0minutes", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0), kana = held).sub)
+        // The title says what follows the checks, so the line counts them alone (W3).
+        assertEquals("Kana check, then 5 new", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0), kana = held).title)
+        assertEquals("20 kana · About\u00A05\u00A0minutes", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0), kana = held).sub)
         assertEquals("20 kana to check, then 5\u00A0new", kanaTodayLine(held))
     }
 
@@ -301,7 +303,7 @@ class KanaCardTest {
         assertEquals("Katakana · the vowels", card(next, kana = fresh).title)
         assertEquals("Kana", card(next, kana = fresh.copy(setName = null)).title)
         // With checks to do first, or reviews after, the title says what the sitting is.
-        assertEquals("Kana", card(next, kana = fresh.copy(check = 3)).title)
+        assertEquals("Kana check, then 5 new", card(next, kana = fresh.copy(check = 3)).title)
         assertEquals("Kana, then 34 word cards", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), kana = fresh).title)
     }
 
@@ -416,8 +418,12 @@ class KanaCardTest {
     @Test
     fun `the checks-then-warm-up card counts the kana and the time as the other kana cards do (#1226)`() {
         val yesterday = KanaCounts(new = 5, check = 15, clear = 0, total = 105, learning = 15, sets = 1)
-        assertEquals("15 kana to check, 5\u00A0new · About\u00A04\u00A0minutes", checksThenWarmUpLine(yesterday, row = 5))
-        assertEquals(card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0), kana = yesterday).sub, checksThenWarmUpLine(yesterday, row = 5))
+        assertEquals("15 kana, 5\u00A0new · About\u00A04\u00A0minutes", checksThenWarmUpLine(yesterday, row = 5))
+        // The plain card for the same kana is titled "Kana check, then 5 new", so its line counts the checks alone (W3).
+        // The warm-up card counts the same kana and time, but its title doesn't name the new ones, so its line does.
+        val plain = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0), kana = yesterday).sub
+        assertEquals("15 kana · About\u00A04\u00A0minutes", plain)
+        assertEquals(plain.replaceFirst("15 kana", "15 kana, 5\u00A0new"), checksThenWarmUpLine(yesterday, row = 5))
         // The sitting brings in the warm-up's own row and no other: not today's other sets, held or not.
         assertEquals(checksThenWarmUpLine(yesterday, row = 5), checksThenWarmUpLine(yesterday.copy(new = 0, held = 8, sets = 2), row = 5))
     }
