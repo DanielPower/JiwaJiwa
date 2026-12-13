@@ -50,6 +50,7 @@ class CardFrontsTest {
     private val alike: Set<Set<Long>> = setOf(
         setOf(1407460L, 1415870L), // 多い / たくさん: an adjective and an adverb
         setOf(1293990L, 1342540L), // 最初 / 初め: both right in most lines
+        setOf(1343100L, 1355850L), // 所 / 場所: both right for "place" (#2033)
         setOf(1330290L, 1044070L), // 授業 / クラス
         // #1580: the second leads with a clear meaning of its own.
         setOf(1577100L, 1009330L), // 何 / どんな

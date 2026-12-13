@@ -13,6 +13,6 @@
     [["ユキ|「…大丈夫。行けます。」", "\"…It's fine. We can make it.\""], ["ユキは、車に戻って、ゆっくり橋を渡った。", "Yuki got back in and slowly crossed the bridge."]],
     [["それから、川の近くの公園に着いた。", "Then they reached the park by the river."], ["木村さん|「着いたね。」", "\"Here we are.\""]],
     [["二人は、車を降りて、少し歩いた。", "The two of them got out and walked a little."], ["マルも、うれしそうに走った。", "Maru ran around happily too."], ["夕方の川が、きれいだ。", "The river was lovely in the evening light."]],
-    [["木村さん|「奥さんと、よく、ここに来たよ。」", "\"My wife and I used to come here a lot.\"", {"senses": {"よく": 2}}], ["ユキ|「奥さんは、この川が好きだったんですね。」", "\"She must have loved this river.\""], ["木村さん|「うん。」", "\"Yes.\""], ["木村さんは、川を見て、笑った。", "Kimura-san looked at the river and smiled.", {"senses": {"笑う": 2}}]]
+    [["木村さん|「妻と、よく、ここに来たよ。」", "\"My wife and I used to come here a lot.\"", {"senses": {"よく": 2}}], ["ユキ|「奥さんは、この川が好きだったんですね。」", "\"She must have loved this river.\""], ["木村さん|「うん。」", "\"Yes.\""], ["木村さんは、川を見て、笑った。", "Kimura-san looked at the river and smiled.", {"senses": {"笑う": 2}}]]
   ]
 }

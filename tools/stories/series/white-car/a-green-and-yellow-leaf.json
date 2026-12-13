@@ -9,7 +9,7 @@
     [["ユキは、白い車の後ろに、若葉マークを貼った。", "Yuki put the beginner's mark on the back of the white car."], ["次は、前にも貼った。", "Then on the front too.", {"senses": {"前": 3}}]],
     [["ソラ|「白い車に、緑と黄色。素敵です。」", "\"Green and yellow on a white car. It looks great.\""], ["リン|「…かわいい。」", "\"…Cute.\""], ["ケンタ|「俺も、貼りたい！」", "\"I want to put one on too!\""]],
     [["マルが、車の横に来て、若葉マークを見た。", "Maru came over beside the car and looked at the mark."], ["木村さん|「マルも、いいねって。」", "\"Maru says she likes it too.\""]],
-    [["木村さん|「奥さんも、初めは、若葉マークだったよ。」", "\"My wife had a beginner's mark too, at first.\""], ["木村さん|「奥さんは、この緑と黄色が、好きだったよ。」", "\"She loved this green and yellow.\""]],
+    [["木村さん|「妻も、初めは、若葉マークだったよ。」", "\"My wife had a beginner's mark too, at first.\""], ["木村さん|「妻は、この緑と黄色が、好きだったよ。」", "\"She loved this green and yellow.\""]],
     [["ユキは、車の鍵を、手に持った。", "Yuki held the car key in her hand."], ["夏の海まで、あと少しだ。", "The summer sea wasn't far off now.", {"senses": {"少し": 2}}]],
     [["その夜、ユキは、窓から、白い車を見た。", "That night, Yuki looked out the window at the white car."], ["後ろの若葉マークが、小さく見えた。", "The beginner's mark on the back looked very small.", {"senses": {"見える": 2}}]]
   ]
