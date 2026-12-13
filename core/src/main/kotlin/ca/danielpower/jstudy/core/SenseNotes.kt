@@ -125,7 +125,8 @@ object SenseNotes {
         1227500L to Note(1, listOf("vacation", "holiday", "absence"), "from work or school", "day off; holiday; break"), // 休み
         // The library's family pairs (#1738). The plain words are said of others too (先生の息子), but 息子さん and 娘さん
         // only of someone else's.
-        1404390L to Note(0, listOf("son"), "usually my own"), // 息子
+        1404390L to Note(0, listOf("son"), "usually my own", alone = true), // 息子, not its second sense in the pane (#2078)
+        2261490L to Note(0, listOf("uncle"), null, alone = true), // 叔父さん, not "manybar goatfish" (#2078)
         1404400L to Note(0, listOf("son"), "someone else's"), // 息子さん
         1531190L to Note(0, listOf("daughter"), "usually my own"), // 娘
         1531200L to Note(0, listOf("daughter"), "someone else's"), // 娘さん
@@ -183,7 +184,7 @@ object SenseNotes {
         1589350L to Note(0, listOf("to think", "to consider", "to believe"), "have an opinion", "to think"), // 思う
         1587610L to Note(0, listOf("disliking", "not wanting"), null, "I don't want to"), // 嫌
         1001140L to Note(0, listOf("yes"), "softer"), // ええ
-        1263400L to Note(0, listOf("entrance", "front door", "entryway"), null, "front door"), // 玄関
+        1263400L to Note(0, listOf("entrance", "front door", "entryway", "entranceway", "entry hall", "vestibule", "porch", "foyer", "mud room"), null, "entryway", replaces = true), // 玄関, where shoes come off (#2078)
         1192280L to Note(0, listOf("home", "household", "family"), null, "household"), // 家庭
         1001540L to Note(0, listOf("congratulations"), "polite"), // おめでとうございます
         // Foundation cards whose questions lead with a gloss another asks (#1580), worded by Lesson Planner, some plainer since #1656.
@@ -191,6 +192,15 @@ object SenseNotes {
         1457200L to Note(0, listOf("to reach", "to touch", "to get to"), "of a letter, or a hand", "to reach"), // 届く
         1516925L to Note(1, listOf("person", "lady", "gentleman"), "polite", "person"), // 方
         1416840L to Note(0, listOf("someone", "somebody"), null, "someone"), // 誰か
+        // Plain wordings for long gloss lists (#2078)
+        1599390L to Note(0, listOf("to repair", "to mend", "to fix", "to correct (a mistake, bad habit, etc.)", "to put right", "to restore", "to straighten (e.g. a tie)", "to tidy up (one's hair, make-up, etc.)", "to revive (one's spirits)"), null, "to fix", replaces = true), // 直す
+        1429060L to Note(0, listOf("to examine", "to look up", "to investigate", "to check up", "to sense", "to study", "to inquire", "to search"), null, "to look into", replaces = true), // 調べる
+        1205900L to Note(0, listOf("confirmation", "verification", "validation", "review", "check", "affirmation", "identification"), null, "check", replaces = true), // 確認
+        1386460L to Note(0, listOf("explanation", "exposition", "description", "account", "caption", "legend"), null, "explanation", replaces = true), // 説明
+        1130040L to Note(0, listOf("condominium (usu. mid or high-rise)", "apartment building", "apartment house", "block of flats", "apartment", "flat"), null, "apartment building", replaces = true), // マンション
+        1172590L to Note(0, listOf("rumor", "report", "hearsay", "gossip", "common talk"), null, "rumor", replaces = true), // 噂
+        1153890L to Note(0, listOf("peace of mind", "relief", "(sense of) security", "safety", "assurance", "confidence"), null, "relief", replaces = true), // 安心
+        1004890L to Note(0, listOf("so", "like this", "in this way", "this much", "to this extent"), null, "this much", replaces = true), // こんなに
         1397350L to Note(0, listOf("lovely", "wonderful", "charming", "enchanting", "nice", "great", "splendid", "marvellous (marvelous)", "fantastic", "superb"), null, "wonderful", replaces = true), // 素敵
         1591900L to Note(0, listOf("pretty", "lovely", "beautiful"), "also: clean", "pretty"), // きれい
         // うまい parts from おいしい "delicious" by its own word and its register (#1656).
@@ -214,7 +224,7 @@ object SenseNotes {
         1006730L to Note(0, listOf("and", "and then", "thus"), null, "and"), // そして
         1237180L to Note(0, listOf("training institute", "school"), null, "driving school", alone = true), // 教習所
         1382250L to Note(0, listOf("seat"), null), // 席
-        1584800L to Note(0, listOf("gate"), null), // 門
+        1584800L to Note(0, listOf("gate"), null, alone = true), // 門, without "school" and "phylum" (#2078)
         // Its first sense is "long (distance, length)", but the stories mean time as often ("長い時間").
         1429750L to Note(0, listOf("long (distance, length)"), "in space or time", "long"), // 長い
         // The foundation pane audit: each card asks one sense the stories use often (前's and だめ's are met
@@ -642,7 +652,7 @@ object SenseNotes {
         1269350L to Note(0, listOf("later (on)"), null, "later"), // 後で
         2147990L to Note(2, listOf("height"), null), // 背
         1352570L to Note(0, listOf("to ascend", "to go up", "to climb"), null, "to climb"), // 登る
-        1579080L to Note(0, listOf("(approximate) time", "around"), "a time", "around"), // 頃
+        1579080L to Note(0, listOf("(approximate) time", "around", "about", "toward"), "as in 子供の頃, childhood", "days"), // 頃: every story use written in kanji is a time in one's life (子供の頃, あの頃, 先生だった頃, ここに来た頃); "around" a time is ごろ, in kana, read as grammar (#2078)
         1249960L to Note(0, listOf("brothers and sisters", "siblings"), null, "siblings"), // 兄弟
         1008190L to Note(0, listOf("dull", "uninteresting", "boring"), null, "boring"), // つまらない
         1597150L to Note(0, listOf("tobacco", "cigarette"), null, "cigarette"), // たばこ
