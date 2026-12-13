@@ -57,7 +57,7 @@ First-time screens in days 43 to 56:
 - **Stats**: Review, Stats (2). **Settings**: gear (1), 2 scrolls. **Dark mode**: gear, Dark, Back (3). **Grammar list**:
   Dictionary, Grammar (2). **Word pane**: 1 tap.
 
-## Interface problems fixed (PR linked in the report)
+## Interface problems fixed ([PR 2097](https://github.com/DanielPower/JiwaJiwa/pull/2097))
 
 1. **Finish page: two new stories look equally right.** "Next story: Kenta's First Job" and "New story open: The Band"
    were the same underlined ink, so a newcomer couldn't tell which to read. Before: [stop](before-finish-stop.png).
