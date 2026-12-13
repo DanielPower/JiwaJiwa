@@ -525,7 +525,7 @@ data class KanaState(
      * are learning, and each gets its turn.
      */
     fun due(today: Long, now: Long): List<String> =
-        scheduled(today, now).let { all -> back?.takeIf { dayBack(today) }?.checks(all, read = readOn == today) ?: all }
+        scheduled(today, now).let { all -> back?.takeIf { dayBack(today) }?.checks(all, read = readOn == today, checked = checkedOn(today)) ?: all }
 
     /** [due] as the schedule has it, before the [dayBack] picks from it. */
     private fun scheduled(today: Long, now: Long): List<String> {
@@ -812,19 +812,21 @@ data class KanaLapse(val day: Long, val kana: Set<String>, val firstRight: Map<S
 /**
  * What practice checks on the day back after a break ([KanaState.dayBack], #2001), where reading comes first: 58 kana led
  * the welcome back after two missed days, 130 after five. Before the day's first chapter, only the kana [chapter] (that
- * chapter's, the most used first) has, up to [BEFORE_READING]; with nothing to read, there's no chapter to wait for. After
+ * chapter's, the most used first) has, up to [BEFORE_READING] for the day, counting those [checked] already: one check, then
+ * reading, as its done page says, not a second sitting of the chapter's other kana (#2034); with nothing to read, there's no
+ * chapter to wait for. After
  * it, the rest, as many as the day's time left ([secondsLeft], null with no day's time) takes at [secondsPerKana] a
  * check, so they end at the day's time. The others carry over, due as before.
  */
 data class KanaDayBack(val chapter: List<String>?, val secondsLeft: Double? = null, val secondsPerKana: Double = SittingPace.DEFAULT.kanaSeconds) {
-    fun checks(due: List<String>, read: Boolean): List<String> = when {
-        !read && chapter != null -> chapter.filter { it in due }.take(BEFORE_READING)
+    fun checks(due: List<String>, read: Boolean, checked: Int = 0): List<String> = when {
+        !read && chapter != null -> chapter.filter { it in due }.take((BEFORE_READING - checked).coerceAtLeast(0))
         secondsLeft != null -> due.take((secondsLeft / secondsPerKana).toInt())
         else -> due
     }
 
     companion object {
-        /** The most kana checked before the day's first chapter. */
+        /** The most kana checked before the day's first chapter, in one sitting or several. */
         const val BEFORE_READING = 10
 
         /** The kana [texts] put in front of the reader, the most used first: a chapter's words, read as the reader shows them. */

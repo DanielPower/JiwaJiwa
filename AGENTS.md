@@ -543,7 +543,9 @@ version 9 deleted the old kana cards):
   `KanaState.dayBack`, `KanaDayBack`): until the day's first chapter is
   read, nothing new comes from any way in, and Home, the Review tab and
   the sitting check only the kana that chapter shows, the most used
-  first, up to 10; after it the rest come, as many as the day's time
+  first, up to 10 for the day: one check, then the chapter, as its done
+  page says, not a second check of the chapter's other kana (#2034);
+  after it the rest come, those too, as many as the day's time
   left takes, the others carrying over, and new kana follow the rule
   above, so a learner who comes every third day still moves on.
 - A set's intro has "I know these" beside Practice: each kana is asked once, a
