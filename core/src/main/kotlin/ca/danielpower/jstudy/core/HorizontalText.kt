@@ -983,11 +983,12 @@ object HorizontalText {
             before, last,
             text = { line -> line.words.joinToString("") { words[line.paragraph][it].text } },
             paragraph = { it.paragraph },
-            tail = { tail(it, words, longest) },
+            tail = { tail(it, words, longest, perPage) },
             folds = { fits(it, minOf(least, gap / 2)) },
             fits = { fits(it, least) },
             kept = Widows.kept(perPage),
             namesKept = true,
+            half = perPage / 2,
         ) ?: return pages
         val start = pages.dropLast(2)
         if (take == 0) return start + listOf(before + last)
@@ -996,10 +997,10 @@ object HorizontalText {
 
     private fun width(line: TextLine, words: List<List<FlowWord>>) = line.words.sumOf { words[line.paragraph][it].width.toDouble() }
 
-    /** Whether [page] is a short tail: one line of text, or two that together are shorter than the [longest] line. */
-    private fun tail(page: List<TextLine>, words: List<List<FlowWord>>, longest: Double): Boolean {
+    /** Whether [page] is a short tail on pages of [perPage] lines ([Widows.tail]), the chapter's [longest] line that wide. */
+    private fun tail(page: List<TextLine>, words: List<List<FlowWord>>, longest: Double, perPage: Int): Boolean {
         val text = page.filter { !it.words.isEmpty() }
-        return text.size <= 1 || (text.size == 2 && text.sumOf { width(it, words) } < longest)
+        return Widows.tail(text.size, text.sumOf { width(it, words) }, longest, perPage)
     }
 }
 

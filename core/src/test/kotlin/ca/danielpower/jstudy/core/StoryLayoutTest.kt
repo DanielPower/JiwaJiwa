@@ -197,7 +197,7 @@ class StoryLayoutTest {
         val least = if (perPage <= HorizontalText.LARGE_TEXT_LINES) 0f else paragraphGap
         fun texts(page: List<TextLine>) = page.filter { !it.words.isEmpty() }
         fun short(page: List<TextLine>) = texts(page).let { tail ->
-            tail.size <= 1 || tail.size == 2 &&
+            tail.size < Widows.least(perPage) || tail.size == 2 &&
                 tail.sumOf { line -> line.words.sumOf { flows[line.paragraph][it].width.toDouble() } } < width - (columns.getOrNull(tail.first().paragraph) ?: 0f)
         }
         fun fits(page: List<TextLine>, gap: Float) = page.size * lineHeight + page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } * gap <= height
@@ -208,17 +208,17 @@ class StoryLayoutTest {
             if (fits(before + last, minOf(least, paragraphGap / 2))) return "it ends on a page of ${show(last)}, which fits on the page before"
             val gives = (1 until before.size).firstOrNull { i ->
                 val moved = before.drop(i) + last
-                before[i].paragraph != before[i - 1].paragraph && i >= floor && i >= before.size - i && fits(moved, least) && !short(moved)
+                before[i].paragraph != before[i - 1].paragraph && (i >= floor && i >= before.size - i || texts(last).size <= 1 && texts(before.take(i)).size >= maxOf(2, perPage / 2)) && fits(moved, least) && !short(moved)
             }
             if (gives != null) return "it ends on a page of ${show(last)}, though the page before could give it ${show(before.drop(gives))}"
         }
-        // Nor does the page before it give the last its lines and keep fewer than that: the short page would only move
-        // back one. A short page is fine where the paragraph after it was too tall to join it, as pages always broke.
+        // Nor does the page before it give the last its lines and keep fewer than that, or than half a page where the last
+        // was a line alone (#2067): the short page would only move back one. A short page is fine where the paragraph after it was too tall to join it, as pages always broke.
         if (pages.size > 2) {
             val before = pages[pages.size - 2]
             val next = pages.last().first()
             val opens = lines[next.paragraph].first() == next.words
-            if (before.size < floor && opens) {
+            if (before.size < minOf(floor, maxOf(2, perPage / 2)) && opens) {
                 val gaps = before.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } + 1
                 if ((before.size + lines[next.paragraph].size) * lineHeight + gaps * paragraphGap <= height) {
                     return "the page before its last keeps only ${show(before)}"
@@ -392,7 +392,7 @@ class StoryLayoutTest {
         val longest = text.values.maxOf { it.codePointCount(0, it.length) }
         fun page(n: Int) = paragraph.keys.filter { it / perPage == n }.sorted()
         fun words(cols: List<Int>) = cols.mapNotNull { text[it] }
-        fun tail(cols: List<Int>) = words(cols).let { it.size <= 1 || (it.size == 2 && it.sumOf { t -> t.codePointCount(0, t.length) } < longest) }
+        fun tail(cols: List<Int>) = words(cols).let { Widows.tail(it.size, it.sumOf { t -> t.codePointCount(0, t.length) }.toDouble(), longest.toDouble(), perPage) }
         val before = page(pages - 2)
         val last = page(pages - 1)
         val floor = VerticalText.kept(perPage)
@@ -405,11 +405,11 @@ class StoryLayoutTest {
             val gives = (1 until before.size).firstOrNull { i ->
                 val kept = words(before.take(i)).size
                 val moved = before.drop(i) + last
-                paragraph[before[i]] != paragraph[before[i - 1]] && kept >= floor && kept >= before.size - i && moved.size <= perPage && !tail(moved)
+                paragraph[before[i]] != paragraph[before[i - 1]] && (kept >= floor && kept >= before.size - i || words(last).size <= 1 && kept >= maxOf(2, perPage / 2)) && moved.size <= perPage && !tail(moved)
             }
             if (gives != null) return "it ends on a page of ${words(last).joinToString(" / ")}, though the page before could give it ${words(before.drop(gives)).joinToString(" / ")}"
         }
-        if (pages > 2 && words(before).size < floor) {
+        if (pages > 2 && words(before).size < minOf(floor, maxOf(2, perPage / 2))) {
             // A short page is fine where the paragraph after it was too long to join it, as pages always broke.
             val first = paragraph.filter { it.value == opens }.keys
             if (first.min() == last.first() && before.size + first.size <= perPage) {
