@@ -15,7 +15,7 @@
     [["ユキ|「でも、ミホの絵のほうが、好き。」", "\"But I like yours better.\""], ["ミホ|「なんで？」", "\"Why?\""]],
     [["ユキ|「ミホの絵は、音が聞こえる。」", "\"With yours, you can hear the music.\""], ["ユキ|「すごく、うるさい。」", "\"It's really loud.\""]],
     [["ミホ|「うるさい…それ、いいの？」", "\"Loud… Is that good?\""], ["ユキ|「いい。ダイチのドラムより、うるさい。」", "\"It's good. It's louder than Daichi's drums.\""]],
-    [["ミホ|「ダイチさんより！？」", "\"Louder than Daichi!?\""]],
+    [["ミホ|「ダイチさんより！？」", "\"Louder than Daichi?!\""]],
     [["ユキ|「線は、練習したら、きれいになるよ。」", "\"The lines will get cleaner if you practice.\"", {"senses": {"きれい": 2}}]],
     [["ユキ|「春の私の歌、下手だったでしょ？」", "\"My singing back in spring was bad, right?\""]],
     [["ミホ|「…うん、ちょっと。」", "\"…Yeah, a little.\""]],
