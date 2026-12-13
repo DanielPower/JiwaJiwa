@@ -3,7 +3,7 @@
   "plot": "Canada's clocks go back, and Alex calls Yuki at nine as they planned, an hour late in Tokyo; the whole group chat tells him the time, and Yuki falls asleep on the phone.",
   "paragraphs": [
     [["週末の朝。", "A weekend morning."], ["午前九時に、ユキに電話した。", "At nine a.m., I called Yuki."]],
-    [["ユキは、出ない。", "Yuki didn't answer."], ["もう一回、電話した。", "I called again."]],
+    [["ユキは、出ない。", "Yuki didn't answer.", {"senses": {"出る": "to answer (phone, door, etc.)"}}], ["もう一回、電話した。", "I called again."]],
     [["ユキ|「…アレックス？」", "\"…Alex?\""]],
     [["声が、眠い。", "She sounded sleepy."]],
     [["アレックス|「ユキ、寝てたの？」", "\"Yuki, were you asleep?\""]],
@@ -24,7 +24,7 @@
     [["アレックス|「…何時に？」", "\"…At what time?\""], ["ユキ|「自分で考えて。」", "\"Work it out yourself.\""]],
     [["一時間くらい、話した。", "We talked for an hour or so."]],
     [["カナダの雪と、ソラの大学と、ユキの新しい曲。", "Snow in Canada, Sora's university, Yuki's new song."]],
-    [["アレックス|「曲は、もうできた？」", "\"Is the song finished yet?\""]],
+    [["アレックス|「曲は、もうできた？」", "\"Is the song finished yet?\"", {"senses": {"できる": "to be finished"}}]],
     [["ユキの声が、聞こえない。", "I couldn't hear Yuki."]],
     [["アレックス|「…ユキ？」", "\"…Yuki?\""]],
     [["寝てる音だけ、聞こえる。", "All I could hear was her sleeping."], ["寝ちゃったみたい。", "Looks like she fell asleep."]],

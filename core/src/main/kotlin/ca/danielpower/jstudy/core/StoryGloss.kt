@@ -90,10 +90,13 @@ class StoryGloss(
         return listOf(n.text) + rest.filter { same(it) !in said && spelledOut(it) !in said }
     }
 
-    private fun same(gloss: String) = Gloss.plain(gloss).lowercase().removePrefix("the ").trim()
+    /** A gloss as words to compare: "a walk" says what "walk" does (散歩する, #1983), as "the" did. */
+    private fun same(gloss: String) = bare(Gloss.plain(gloss).lowercase())
 
     /** A gloss with its brackets read as words: 上手's "good (at)" says what its "good at" does (#1970). */
-    private fun spelledOut(gloss: String) = gloss.replace("(", "").replace(")", "").lowercase().removePrefix("the ").trim()
+    private fun spelledOut(gloss: String) = bare(gloss.replace("(", "").replace(")", "").lowercase())
+
+    private fun bare(gloss: String) = gloss.removePrefix("the ").removePrefix("a ").removePrefix("an ").trim()
 
     /**
      * The reader pane's senses, at most [limit], the story's first: each with its number on the word's

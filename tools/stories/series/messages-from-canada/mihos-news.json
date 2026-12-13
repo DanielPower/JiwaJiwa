@@ -9,7 +9,7 @@
     [["アレックス|「ミホさん！佳作！？すごい！」", "\"Miho! An honorable mention?! Amazing!\""]],
     [["アレックス|「おめでとう！」", "\"Congratulations!\""]],
     [["ミホ|「ありがとう！一番じゃないけど。」", "\"Thanks! It's not first place, though.\""]],
-    [["ユキ|「でも、雑誌に名前が出たよ。」", "\"But your name's in a magazine.\""]],
+    [["ユキ|「でも、雑誌に名前が出たよ。」", "\"But your name's in a magazine.\"", {"senses": {"出る": "to appear (in print)"}}]],
     [["ソラ|「編集者の人も、泣いたんだよ！」", "\"The editor even cried!\""]],
     [["ケンタ|「…すごいじゃん。」", "\"…That's huge.\""]],
     [["アレックス|「その雑誌、欲しい！カナダで買える？」", "\"I want that magazine! Can I buy it in Canada?\""]],

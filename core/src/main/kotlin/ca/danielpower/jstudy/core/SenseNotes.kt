@@ -453,7 +453,10 @@ object SenseNotes {
         1522150L to Note(0, listOf("book"), null), // 本
         1512010L to Note(0, listOf("editor (in publishing, etc.)"), null, "editor"), // 編集者
         1012810L to Note(0, listOf("as expected"), null), // やっぱり
-        1001760L to Note(1, listOf("customer"), null), // お客さん
+        // Yuki's Song's live-house crowd is お客さん too (#1983): the two the stories use, not the dictionary's eight.
+        1001760L to Note(1, listOf("customer", "client", "shopper", "spectator", "audience", "tourist", "sightseer", "passenger"), null, "customer; audience", replaces = true), // お客さん
+        // The story's own English, not the dictionary's description (#1983).
+        1189760L to Note(1, listOf("work that receives an honorable mention"), null, "honorable mention", replaces = true), // 佳作
         1451150L to Note(0, listOf("to work"), null), // 働く
         1236900L to Note(0, listOf("to teach"), null), // 教える
         1303620L to Note(0, listOf("walk"), null, "a walk"), // 散歩する
