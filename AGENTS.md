@@ -709,7 +709,9 @@ version 9 deleted the old kana cards):
   the close button leaves early (#927). Today's
   new kana are at its top, under "New today", a chart row each, as their
   rows are often far down the chart (katakana comes in the stories' order),
-  and the chart below opens on their script (#1434). That link is only on the done page
+  and the chart below opens on their script (#1434); it and the
+  Dictionary's open on the same one (core `KanaState.chartScript`, #1990):
+  today's new kana's, else the script whose turn today is. That link is only on the done page
   of the sitting that brought in the day's new kana, once no more of
   today's sets are left, drawn as small underlined text, not a button;
   a later check's done page and the extra set's own don't offer it (#1173,

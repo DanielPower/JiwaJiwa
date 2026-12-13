@@ -78,10 +78,11 @@ class KanaDonePageTest {
 
     @Test
     fun `the chart opens on the script of today's new kana`() {
-        assertEquals(Script.KATAKANA, kanaDoneScript(katakanaDay))
+        assertEquals(Script.KATAKANA, kanaChartScript(katakanaDay))
         val hiraganaDay = KanaChart(KanaState(KanaKnown.NONE, met("あ い う え お", on = today)), today)
-        assertEquals(Script.HIRAGANA, kanaDoneScript(hiraganaDay))
-        assertNull(kanaDoneScript(KanaChart(KanaState(KanaKnown.NONE, met("あ", on = today - 3)), today)))
+        assertEquals(Script.HIRAGANA, kanaChartScript(hiraganaDay))
+        // With none new today, the script whose turn it is: here hiragana, as plain hiragana isn't all met (#1990).
+        assertEquals(Script.HIRAGANA, kanaChartScript(KanaChart(KanaState(KanaKnown.NONE, met("あ", on = today - 3)), today)))
     }
 
     private fun leadsWithDone(scale: Float) {
