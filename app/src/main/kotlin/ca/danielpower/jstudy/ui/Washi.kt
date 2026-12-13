@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -201,12 +202,16 @@ fun LevelSeal(label: String, modifier: Modifier = Modifier, tilted: Boolean = fa
     Box(
         modifier = modifier
             .then(if (tilted) Modifier.rotate(-6f) else Modifier)
-            .size(40.dp)
-            .border(2.dp, color, WashiShape),
+            // Sized to its label at the card's text size, never a fixed 40 dp that cut "Other" to "Oth" (#2014).
+            .defaultMinSize(minWidth = 40.dp, minHeight = 40.dp)
+            .border(2.dp, color, WashiShape)
+            .padding(horizontal = 6.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             label,
+            maxLines = 1,
+            softWrap = false,
             fontFamily = Gothic,
             fontWeight = FontWeight.Bold,
             fontSize = if (label.length > 2) 11.sp else 14.sp,
