@@ -194,12 +194,21 @@ fun DictionaryScreen(state: Screen.Dictionary, vm: AppViewModel, listState: Lazy
                                 }
                             }
                         }
-                        Text(
-                            if (state.rows.size == 1) "1 word" else "${state.rows.size} words",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
-                        )
+                        // The rows' bars and numbers are mastery, as a card's back names it; without a heading the
+                        // numbers were unexplained (newcomer pass 4).
+                        Row(Modifier.padding(horizontal = 24.dp, vertical = 4.dp), verticalAlignment = Alignment.Bottom) {
+                            Text(
+                                if (state.rows.size == 1) "1 word" else "${state.rows.size} words",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (state.rows.any { it.showsMastery }) Text(
+                                "Mastery",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         HorizontalDivider(color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 24.dp))
                     }
                 }
@@ -339,12 +348,8 @@ internal fun DictionaryRowItem(row: DictionaryRow, onClick: () -> Unit) {
             if (LocalShowLevels.current) Text(levelLabel(e.jlpt), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             val status = row.status
             when {
-                status == null -> {}
-                status.suspended -> Text("Suspended", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                status.state == CardState.NEW -> {}
-                // A started word at mastery 0 would show an empty bar and a bare 0, as no card back does.
-                status.mastery == 0 -> {}
-                else -> MasteryMeter(status.mastery, Modifier.padding(top = 4.dp))
+                status?.suspended == true -> Text("Suspended", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                row.showsMastery -> MasteryMeter(status!!.mastery, Modifier.padding(top = 4.dp))
             }
         }
     }

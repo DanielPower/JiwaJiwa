@@ -119,6 +119,9 @@ enum class StatusFilter(val label: String) {
 data class DictionaryRow(val entry: Entry, val status: WordStatus?, val met: Boolean = false) {
     /** The meaning the row leads with, and the first sense after it when that's another one (#363). */
     val glosses: Pair<String, String?> get() = entry.meanings.row(met)
+
+    /** Whether the row draws a mastery bar: a started word past 0, not suspended (a bare 0 is on no card back). */
+    val showsMastery: Boolean get() = status != null && !status.suspended && status.state != CardState.NEW && status.mastery > 0
 }
 
 sealed interface Screen {
