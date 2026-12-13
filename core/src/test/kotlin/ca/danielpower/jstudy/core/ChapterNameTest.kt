@@ -32,9 +32,9 @@ class ChapterNameTest {
     }
 
     @Test
-    fun `a title with a colon of its own is set off from its story by a dot`() {
+    fun `a title naming its narrator reads after its story with the same colon as any other`() {
         val flyer = story("Yuki's Song", "The live house", "Kenta: Every last flyer")[1]
-        assertEquals("Yuki's Song · Kenta: Every last flyer", chapterName(flyer))
+        assertEquals("Yuki's Song: Kenta: Every last flyer", chapterName(flyer))
         assertEquals("Kenta: Every last flyer", flyer.tag)
     }
 
