@@ -10,7 +10,7 @@
     [["店長|「今日は、人が多いですよ。」", "\"It'll be busy today.\""], ["店長|「アレックスさん、いらっしゃいませは？」", "\"Alex, let's hear your 'Welcome.'\""]],
     [["アレックス|「…いらっしゃいませ。」", "\"…Welcome.\""], ["店長|「小さい！」", "\"Too quiet!\""]],
     {"note": "小さい, small, is also how you say a voice is too quiet."},
-    [["アレックス|「いらっしゃいませ！」", "\"Welcome!\""], ["店長|「それ！いいですね！」", "\"That's it!\""]],
+    [["アレックス|「いらっしゃいませ！」", "\"Welcome!\""], ["店長|「それ！いいですね！」", "\"That's it! Good!\""]],
     [["店長|「アレックスさん、今日から、お願いします。」", "\"Glad to have you, Alex.\""], ["アレックス|「はい！お願いします！」", "\"Yes! Thank you!\""]]
   ]
 }

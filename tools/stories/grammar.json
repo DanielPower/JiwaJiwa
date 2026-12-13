@@ -38,7 +38,7 @@
     "more": [
       "Friends often drop だ, and a question usually leaves it off: 成田？, Narita?",
       "です is polite だ: strangers and staff say it.",
-      "Words like 高い that end in い are い words. A word like きれい takes な before a noun instead: きれいな部屋, a beautiful room. It ends in い too, but works like a noun: きれいだ.",
+      "Words like 高い that end in い are い words. A word like きれい takes な before a noun: きれいな部屋, a beautiful room. It ends in い too, but works like a noun: きれいだ.",
       "だ never follows an い word (高い, 多い): say 高い。 or 高いよ, not 高いだ.",
       "Past: 成田だった, it was Narita."
     ]
@@ -464,7 +464,7 @@
       ["じゃあ、一緒に聞きましょう！", "Then let's listen together!"],
       "ましょう goes on the same form as ます. It's how polite speakers, staff and strangers suggest doing something together."
     ],
-    "forms": {"head": ["Polite", "Let's"], "rows": [["行きます", "行きましょう", "go"]]},
+    "forms": {"head": ["ます", "Let's"], "rows": [["行きます", "行きましょう", "go"]]},
     "more": [
       "More forms: 食べます → 食べましょう (eat).",
       ["ソラさんも、一緒に行きませんか？", "Sora, why don't you come too?"],
