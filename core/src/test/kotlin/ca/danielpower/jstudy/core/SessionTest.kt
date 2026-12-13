@@ -419,9 +419,11 @@ class SessionTest {
     }
 
     @Test
-    fun `the meter reads as a guide and never shows a count past it as of the limit`() {
-        assertEquals("5 of about 20 words today", Pace(5, 20, 0, 20).todayLine)
-        assertEquals("20 of about 20 words today", Pace(20, 20, 0, 20).todayLine)
+    fun `the meter gives only the count, never against the limit, which is a bound and not a target (#1993)`() {
+        assertEquals("No new words today", Pace(0, 20, 0, 20).todayLine)
+        assertEquals("1 new word today", Pace(1, 20, 0, 20).todayLine)
+        assertEquals("5 new words today", Pace(5, 20, 0, 20).todayLine)
+        assertEquals("20 new words today", Pace(20, 20, 0, 20).todayLine)
         assertEquals("40 new words today", Pace(40, 20, 0, 20).todayLine)
     }
 

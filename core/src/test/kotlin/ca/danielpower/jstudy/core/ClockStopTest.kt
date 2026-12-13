@@ -73,7 +73,7 @@ class ClockStopTest {
         val pace = Pace(2, 20, 80 - answered, 20, minutesToday = app, readToday = true)
         assertFalse(pace.reviewsTookDay)
         assertFalse(pace.today(3).stopped)
-        assertEquals("2 of about 20 words today", pace.meterLine(pace.today(3)))
+        assertEquals("2 new words today", pace.todayLine)
     }
 
     @Test
@@ -90,10 +90,8 @@ class ClockStopTest {
         // The cards are still there, as keeping on.
         assertTrue(stop.keepReviewing)
         assertEquals("Keep reviewing · 58 cards", pace.keepReviewingLabel)
-        // The Read tab's meter says what the day gave, not 2 of about 20 (#1753).
-        assertEquals("2 new words today", pace.meterLine(stop))
-        // A minute short, it's the day as it was.
-        val short = pace.copy(minutesToday = 19.0)
-        assertEquals("2 of about 20 words today", short.meterLine(short.today(3)))
+        // The Read tab's meter says what the day gave, as it does a minute short (#1753, #1993).
+        assertEquals("2 new words today", pace.todayLine)
+        assertEquals("2 new words today", pace.copy(minutesToday = 19.0).todayLine)
     }
 }

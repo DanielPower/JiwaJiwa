@@ -179,7 +179,7 @@ class KanaCardTest {
         val wordStop = Suggest.next(words, 4, arrival9, null, anyRead = true) as NextUp.Done
         assertEquals("19 new words is enough for one day. 4 cards keep for tomorrow.", doneSub(wordStop, words, null))
         // The Read tab's meter, from the same stop, says what the day gave (#1753).
-        assertEquals("2 new words today", pace.meterLine(pace.today(arrival9.newWords)))
+        assertEquals("2 new words today", pace.todayLine)
     }
 
     private fun reviewCardWhy(next: NextUp<ChapterEntry>, pace: Pace) =

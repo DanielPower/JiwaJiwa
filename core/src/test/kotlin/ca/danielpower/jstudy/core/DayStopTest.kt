@@ -180,8 +180,8 @@ class DayStopTest {
     }
 
     @Test
-    fun `once the day's stop has come, the meter says only what the day gave (#1753)`() {
-        fun meter(pace: Pace, adding: Int) = pace.meterLine(pace.today(adding))
+    fun `the meter says only what the day gave, before the day's stop and after it (#1753, #1993)`() {
+        fun meter(pace: Pace, adding: Int) = pace.todayLine.also { assertEquals(it, pace.copy(stopShown = !pace.stopShown).todayLine) }
         // By new words, short of the guide, at it, past it, and held from earlier.
         assertEquals("17 new words today", meter(pace(17), 4))
         assertEquals("20 new words today", meter(pace(20), 4))
@@ -191,20 +191,20 @@ class DayStopTest {
         assertEquals("2 new words today", meter(pace(2, minutes = 21.0), 3))
         assertEquals("1 new word today", meter(pace(1, minutes = 21.0), 3))
         assertEquals("No new words today", meter(pace(0, minutes = 21.0), 3))
-        // Before the stop it's the meter as it was.
-        assertEquals("2 of about 20 words today", meter(pace(2, minutes = 19.0), 3))
-        assertEquals("17 of about 20 words today", meter(pace(17), 3))
-        assertEquals("20 of about 20 words today", meter(pace(20), 0))
-        assertEquals("2 of about 20 words today", pace(2).meterLine(null))
-        // The warm-ups' stop is about kana, not the day's words or time.
-        assertEquals("0 of about 20 words today", pace(0).meterLine(pace(0).today(0, warmUps = true)))
+        // Before the stop too: the limit is an upper bound, not a target, so never "2 of about 20" (#1993).
+        assertEquals("2 new words today", meter(pace(2, minutes = 19.0), 3))
+        assertEquals("17 new words today", meter(pace(17), 3))
+        assertEquals("1 new word today", meter(pace(1), 3))
+        assertEquals("No new words today", meter(pace(0), 0))
+        assertTrue(listOf(0, 1, 2, 17, 20, 23).none { "about" in pace(it).todayLine })
     }
 
     @Test
     fun `the over-limit sheet asks before any chapter the day's stop comes before, saying the meter's count until the limit`() {
-        // 18 of about 20 and a chapter with 5: it would pass the limit, but 18 isn't more than a day needs (#1527).
-        assertEquals("You've started 18 of about 20 new words today. This one adds 5, past today's new words.", pace(18).today(5).sheet)
-        assertEquals("You've started 19 of about 20 new words today. This one adds 2, past today's new words.", pace(19).today(2).sheet)
+        // 18 started and a chapter with 5: it would pass the limit, but 18 isn't more than a day needs (#1527). The count
+        // isn't set against the limit as a target; the limit is only what the chapter would pass (#1993).
+        assertEquals("You've started 18 new words today. This one adds 5, which would take you past about 20 today.", pace(18).today(5).sheet)
+        assertEquals("You've started 1 new word today. This one adds 20, which would take you past about 20 today.", pace(1).today(20).sheet)
         assertEquals("You've started 20 new words today, more than a day usually needs. This adds 5 more.", pace(20).today(5).sheet)
         assertEquals("You've started 23 new words today, more than a day usually needs. This adds 5 more.", pace(23).today(5).sheet)
         // Nothing started yet, and a chapter bigger than the whole day's limit: no "You've started 0".
