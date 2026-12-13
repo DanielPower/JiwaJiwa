@@ -809,8 +809,10 @@ class HomeTest {
         // #1611: today's kana, word cards and reading took the day's 20 minutes, with a chapter read (#1655).
         val reviewed = Pace(4, 20, 0, 20, minutesToday = 20.0, readToday = true)
         // With the day's time used, no easy read is offered: "Time left?" under "A full day's study." contradicted it (#1882).
-        val done = NextUp.Done(ch5, orRead = easy)
+        // A short one leads tomorrow's chapter once the day's time is used (#1967); a long one doesn't.
+        val done = NextUp.Done(ch5, orRead = easy, button = StopButton.SHORT_READ)
         assertEquals(done, Suggest.next(reviewed, 0, ch5, easy, anyRead = true))
+        assertEquals(NextUp.Done(ch5, orRead = easy.copy(short = false)), Suggest.next(reviewed, 0, ch5, easy.copy(short = false), anyRead = true))
         assertEquals(null, done.easyRead)
         // It's still offered, as a plain line, when it's a short read (#1882, Lesson Planner); a long one isn't.
         assertEquals(easy, done.shortRead)

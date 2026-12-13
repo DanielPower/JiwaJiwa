@@ -180,23 +180,50 @@ class SameLeadTest {
     fun `at the new-word stop with no easy read, Home's line opens the finish page's button (#1967)`() {
         start(newPerDay = 5)
         read("alpha/one")
-        assertSameStopWay("at the new-word stop, no easy read", finishing = "alpha/two") {
+        assertSameStopWay("at the new-word stop, no easy read", finishing = "alpha/two", leads = "Beta: Until") {
             assertTrue("not the new-word stop with nothing due: $it", it.today(3).reason == StopReason.NEW_WORDS && it.reviewsDue == 0)
         }
     }
 
     @Test
-    fun `past the day's time with a short easy read open, Home's line opens the finish page's button (#1967)`() {
+    fun `past the day's time with a short easy read in another story, it leads Next on both screens (#1967)`() {
         start(RepositoryFixture(easy = true), dayMinutes = 1)
+        useUpTheDay()
+        // Next is Beta with its new words; Easy 1 adds none, so past the day's time it leads, Next the quieter choice.
+        assertSameStopWay("past the day's time, a short easy read in another story", finishing = "alpha/two", leads = "Easy: Easy 1") {
+            assertTrue("the day's time isn't used: $it", it.reviewsTookDay && it.reviewsDue == 0)
+        }
+        // Next is still there under it, a quiet link.
+        compose.onNodeWithText("Beta: Until now", substring = true).assertExists()
+    }
+
+    @Test
+    fun `past the day's time with a short easy read in the same story, it leads on both screens (#1967)`() {
+        start(RepositoryFixture(easy = true), dayMinutes = 1)
+        useUpTheDay()
+        // Easy 1 is read; the story's next, Easy 2, brings no new words and is both Next and the easy read.
+        read("easy/1")
+        assertSameStopWay("past the day's time, a short easy read in the same story", finishing = "easy/2", leads = "Easy: Easy 3") {
+            assertTrue("the day's time isn't used: $it", it.reviewsTookDay && it.reviewsDue == 0)
+        }
+    }
+
+    @Test
+    fun `before the day's time with a short easy read open, Next keeps leading (#1967)`() {
+        start(RepositoryFixture(easy = true), dayMinutes = 50, newPerDay = 3)
+        // At the new-word stop with time left the easy read is the button, as before; Next is the quiet link.
+        assertSameStopWay("short of the day's time, a short easy read open", finishing = "alpha/one", leads = "Easy: Easy 1") {
+            assertTrue("the day's time is used: $it", !it.reviewsTookDay)
+        }
+    }
+
+    /** Yesterday's words read and answered today, so the day's one minute is used (#1611, #1655). */
+    private fun useUpTheDay() {
         val now = System.currentTimeMillis()
         read("alpha/one", now - day)
         val cards = { fixture.store.cards("direction = ?", arrayOf(Direction.RECOGNITION.value.toString()), "id") }
         val due = cards().filter { it.dueAt <= now }.map { it.id }.toSet()
         for (ok in listOf(false, false, true)) for (card in cards().filter { it.id in due }) fixture.repo.answer(card, ok, now)
-        // The finish page keeps Next on its button, the easy read a quiet link (#1882); Home offers it as a short read too.
-        assertSameStopWay("past the day's time, a short easy read open", finishing = "alpha/two") {
-            assertTrue("the day's time isn't used: $it", it.reviewsTookDay && it.reviewsDue == 0)
-        }
     }
 
     @Test
@@ -204,7 +231,7 @@ class SameLeadTest {
         start(dayMinutes = 1)
         read("alpha/one", System.currentTimeMillis() - day)
         fixture.repo.addReadTime(PageTime("alpha/two", 150, 2 * 60_000L), System.currentTimeMillis())
-        assertSameStopWay("past the day's time, reviews kept", finishing = "alpha/two") {
+        assertSameStopWay("past the day's time, reviews kept", finishing = "alpha/two", leads = "Beta: Until") {
             assertTrue("not past the day's time with reviews due: $it", it.sittingEnds && it.reviewsDue > 0)
         }
     }
@@ -463,15 +490,17 @@ class SameLeadTest {
      * Finishes [finishing] and fails unless the finish page's outlined button under Good for today and the line on Home's
      * Good for today that leads with it open the same chapter (#1967). [check] runs on the finish page.
      */
-    private fun assertSameStopWay(state: String, finishing: String, check: (Pace) -> Unit) {
+    private fun assertSameStopWay(state: String, finishing: String, leads: String? = null, check: (Pace) -> Unit) {
         val end = finish(finishing)
         check(end.pace!!)
         assertEquals("$state: the finish page doesn't lead with Good for today", listOf(GOOD_FOR_TODAY), texts(END_MAIN))
         val button = texts(END_STOP_BUTTON).map { it.replace('\u00a0', ' ') }.distinct().joinToString(" ")
         val go = end.next ?: end.rest
         val easy = end.next?.easyRead
+        val short = end.next?.shortRead
         val finishPage = when (button) {
             easy?.label -> "Read ${name(easy.storyId)}"
+            short?.label -> "Read ${name(short.storyId)}"
             go?.label -> "Read ${name(go.storyId)}"
             else -> "".also { fail("$state: the finish page's button under Good for today is one this test doesn't know: \"$button\"") }
         }
@@ -486,6 +515,8 @@ class SameLeadTest {
             ?: return fail("$state: Home's line under Good for today is one this test doesn't know: \"$said\"")
         val home = "Read " + named[1].ifEmpty { named[2] }
         assertEquals("$state: the finish page's button opens \"$finishPage\", Home's leading line \"$home\"", finishPage, home)
+        // The chapter that leads, where the case says which (#1967).
+        if (leads != null) assertEquals("$state: the chapter that leads", "Read $leads", home)
     }
 
     /** Finishes [finishing] through the view model, and gives the finish page once its summary shows. */

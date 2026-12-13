@@ -543,6 +543,8 @@ data class NextStep(
     val continues: String? = null,
     /** A library story's first link: a line says what the Library is and that its stories are optional (#1358). */
     val libraryIntro: Boolean = false,
+    /** Home's short easy read, which past the day's time leads Next ([DayStop.stopButton], #1967). */
+    val shortRead: NextStep? = null,
 )
 
 /** A chapter or grammar page ([id]) to reopen, and the chapter a grammar page leads into ([then]). */
