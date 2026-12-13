@@ -152,8 +152,8 @@ data class StoryReading(
     val names: Map<String, String> = emptyMap(),
     /** Readings of your words you've met in stories, beyond their dictionary forms ([ReadingsMet]). */
     val metReadings: Set<MetReading> = emptySet(),
-    /** Your words whose card heads them in kana, whose kanji a story keeps furigana over ([ReadingsMet], #2021). */
-    val cardsInKana: Set<Long> = emptySet(),
+    /** Your words as their cards head them, so a story keeps furigana over kanji no card has shown ([ReadingsMet], #2031). */
+    val cards: Map<Long, String> = emptyMap(),
     /** Each of [speakers] as words, read as the text is ([Speech.labels]), so a label shows furigana or romaji as the text does. */
     val labels: List<List<ReadingWord>?> = speakers.map { it?.let(Speech::plainLabel) },
     /**
@@ -166,7 +166,7 @@ data class StoryReading(
 
     /** Which of the text's readings you've met, so furigana fades a reading at a time ([Furigana.shows]). */
     val readings: ReadingsMet by lazy {
-        ReadingsMet(metReadings, words.mapValues { (_, w) -> w.furigana?.map { Ruby(it.base, it.ruby) }.orEmpty() }.filterValues { it.isNotEmpty() }, cardsInKana)
+        ReadingsMet(metReadings, words.mapValues { (_, w) -> w.furigana?.map { Ruby(it.base, it.ruby) }.orEmpty() }.filterValues { it.isNotEmpty() }, cards, fadedWords(statuses))
     }
 
     /**

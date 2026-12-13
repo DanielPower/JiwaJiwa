@@ -154,8 +154,11 @@ Study and scheduling:
   it too (a read credit still counts, then brings the bare test within 3
   days). A word whose card heads it in kana (わかる, `Headword.onCard`)
   keeps its furigana wherever a story writes it in kanji (分かる, in one
-  library chapter; お休み likewise), as no card tests that kanji
-  (`ReadingsMet`'s `cardsInKana`).
+  library chapter; お休み likewise), as no card tests that kanji, and so
+  does any kanji spelling its card doesn't show (#2031): 早い's card keeps
+  速い's furigana (Mountain Inn 8), 開く's keeps 空く's (Kenta's Village
+  21), unless the card was met in that spelling (`ReadingsMet`'s `cards`,
+  each card's heading).
 - Home's kana-checks card says "Quick kana check · 15 kana to check" for 16
   checks or fewer (`QUICK_CHECK_MAX`), and past that "Kana check · 58 kana ·
   About 6 minutes": a pile isn't quick, and "to check" under that title said
