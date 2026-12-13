@@ -483,8 +483,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val pace = repo.pace(at)
         refreshBadge(at, pace)
         val counts = ReviewCounts(s.newRemaining, s.learningRemaining, s.reviewRemaining)
-        // The day's time used, the sitting ends after the card just answered, or before its first (#1412).
-        if (pace.sittingEnds && !undone && !s.isEmpty()) {
+        // The day's time used, the sitting ends after the card just answered, or before its first (#1412): on Good for
+        // today, the stop kept, also when that card was its last, which had ended on the plain done screen.
+        if (pace.sittingEnds && !undone && (!s.isEmpty() || undo != null)) {
             endKeptStop = repo.sittingEnded(now())
             // The answer that crossed the day's time can still be taken back, as on the wait screen (#1295).
             _screen.value = Screen.DayEnd(
