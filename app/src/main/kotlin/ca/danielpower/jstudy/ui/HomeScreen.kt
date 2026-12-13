@@ -430,7 +430,7 @@ internal fun kanaCard(
     val verb = if ((first.then as? NextUp.Read)?.kind == ReadKind.CONTINUE) "finish" else "read"
     // A pile of checks isn't quick, and "to check" under a title that says so is said twice (UX's days 15-28 pass, W1).
     // The title says "Kana check, then 3 new" when new kana follow, so the line counts the checks alone (W3).
-    val bigCheck = cards == 0 && kana.check > 0 && (kana.new > 0 || kana.held > 0 || kana.check > QUICK_CHECK_MAX)
+    val bigCheck = cards == 0 && kana.check > 0 && (kana.new > 0 || kana.thenNew > 0 || kana.check > QUICK_CHECK_MAX)
     return KanaCard(
         when {
             first.welcomeBack -> WELCOME_BACK
@@ -440,11 +440,11 @@ internal fun kanaCard(
         when {
             cards > 0 -> kanaThenCards(cards)
             // One new set and no checks: name it, so a hiragana reader isn't left asking which kana (#1327).
-            kana.check == 0 && kana.held == 0 -> kana.setName ?: "Kana"
+            kana.check == 0 && kana.thenNew == 0 -> kana.setName ?: "Kana"
             // Checks alone, named as the time line names them: "A quick kana check at 12:00 PM" (#1863).
-            kana.new == 0 && kana.held == 0 -> if (kana.check > QUICK_CHECK_MAX) KANA_CHECK else QUICK_KANA_CHECK
+            kana.new == 0 && kana.thenNew == 0 -> if (kana.check > QUICK_CHECK_MAX) KANA_CHECK else QUICK_KANA_CHECK
             // Checks, then new kana: "Kana" alone says nothing a newcomer can act on (UX's days 29-42 pass, W3).
-            else -> "$KANA_CHECK, then ${kana.new + kana.held} new"
+            else -> "$KANA_CHECK, then ${kana.new + kana.thenNew} new"
         },
         listOfNotNull(
             // Timed on the cards due: the ones ahead are timed from [due] ([SittingPace.seconds]).
@@ -480,8 +480,8 @@ internal fun kanaCardCount(kana: KanaCounts, titled: Boolean = false, newNamed: 
     kana.check.takeIf { it > 0 }?.let { if (titled) "$it kana" else "$it kana to check" },
     // Titled, the title names the new kana ("Kana check, then 3 new"), so the line doesn't (W3).
     kana.new.takeIf { it > 0 && !newNamed }?.let { if (kana.check > 0) "$it\u00A0new" else "$it new kana" },
-    // Sets are only held back behind checks, so "kana" has been said.
-    kana.held.takeIf { it > 0 && !newNamed }?.let { "then $it\u00A0new" },
+    // Sets are only held back behind checks, so "kana" has been said: today's slow pool's, or a break's (#2088).
+    kana.thenNew.takeIf { it > 0 && !newNamed }?.let { "then $it\u00A0new" },
 ).joinToString(", ").ifEmpty { null }
 
 /** A chapter with its story, for a line that names it out of context: "Arrival: Narita", or a one-chapter story's title ([chapterName], #1923). */
