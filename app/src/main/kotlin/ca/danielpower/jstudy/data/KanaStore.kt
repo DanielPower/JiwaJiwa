@@ -109,6 +109,13 @@ internal class KanaStore(
     /** Whether the phone has a Japanese voice to say a kana that has no recording; the view model says. */
     @Volatile var hasJapaneseVoice = true
 
+    /** MODEL ONLY (#2049): [texts] read in a chapter at [now]; the ones a read counts for. */
+    fun readKana(texts: Collection<String>, now: Long): List<String> {
+        val state = kanaState()
+        val day = clock().dayOf(now)
+        return texts.mapNotNull { t -> state.progress[t]?.let { ca.danielpower.jstudy.core.KanaSpacing.read(it, day) }?.also { store.putKana(it) }?.text }
+    }
+
     fun saveKana(result: KanaResult, now: Long, millis: Long) {
         store.writing {
             val before = kanaState()

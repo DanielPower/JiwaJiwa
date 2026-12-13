@@ -1180,6 +1180,22 @@ class ProgressStore(
     }
 
     /** Save [progress] and log the answer that led to it. */
+    /** MODEL ONLY (#2049): a kana's progress after a read, with no answer logged. */
+    fun putKana(progress: KanaProgress) = transaction { db ->
+        val values = ContentValues().apply {
+            put("text", progress.text)
+            put("stage", progress.stage.value)
+            putNullable("introduced_day", progress.introducedDay)
+            put("pass_days", progress.passDays)
+            putNullable("last_day", progress.lastDay)
+            putNullable("late_check_at", progress.lateCheckAt)
+            putNullable("check_due", progress.checkDue)
+            put("checks", progress.checks)
+            put("confusions", progress.confusions.joinToString(" "))
+        }
+        db.insertWithOnConflict("kana", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
     fun saveKana(progress: KanaProgress, answeredAt: Long, day: Long, correct: Boolean, millis: Long) = transaction { db ->
         val values = ContentValues().apply {
             put("text", progress.text)

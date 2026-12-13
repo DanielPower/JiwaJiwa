@@ -161,6 +161,41 @@ object KanaRules {
     }
 }
 
+/**
+ * MODEL ONLY (#2049): spacing options, by -Djstudy.kanaSpacing. base: as main. a: growing gaps (learning 1, 2 days;
+ * clear 7 x 2.5^n, never ending). b: a, plus a clear kana read in a chapter counts as its check when due within 3 days.
+ * c: b, and learning kana read past their first quick day count as a quick day.
+ */
+object KanaSpacing {
+    val option: String get() = System.getProperty("jstudy.kanaSpacing") ?: "base"
+    val growing: Boolean get() = option != "base"
+    val creditsClear: Boolean get() = option == "b" || option == "c" || option == "d"
+    /** d and e: clear after quick days 1 and then 3 days apart, two in place of three. */
+    val clearDays: Int get() = if (option == "d" || option == "e") 2 else KanaRules.CLEAR_DAYS
+    val creditsLearning: Boolean get() = option == "c"
+    val factor: Double get() = System.getProperty("jstudy.kanaFactor")?.toDoubleOrNull() ?: 2.5
+    val firstClear: Int get() = System.getProperty("jstudy.kanaFirstClear")?.toIntOrNull() ?: KanaRules.CHECK_DAYS
+    fun clearGap(checks: Int): Int = if (!growing) KanaRules.CHECK_DAYS else Math.round(firstClear * Math.pow(factor, checks.toDouble())).toInt()
+    fun learningGap(passDays: Int): Int? = if (!growing) null else if (option == "d" || option == "e") 3 else if (passDays <= 1) 1 else 2
+
+    /** A read of [p] on [today]: its progress after, or null when the read doesn't count. */
+    fun read(p: KanaProgress, today: Long): KanaProgress? {
+        if (p.introducedDay == null || p.introducedDay >= today || p.lastDay == today) return null
+        return when (p.stage) {
+            KanaStage.CLEAR -> if (creditsClear && p.checkDue != null && p.checkDue <= today + 3) {
+                (p.checks + 1).let { n -> p.copy(checks = n, checkDue = today + clearGap(n)) }
+            } else null
+            KanaStage.LEARNING -> if (creditsLearning && p.passDays >= 1 && p.lastMillis != null && p.lastMillis < KanaRules.QUICK_MILLIS &&
+                (p.checkDue ?: ((p.lastDay ?: p.introducedDay) + 1)) <= today) {
+                val days = p.passDays + 1
+                if (days >= clearDays) p.copy(stage = KanaStage.CLEAR, passDays = days, checkDue = today + clearGap(p.checks))
+                else p.copy(passDays = days, checkDue = learningGap(days)?.let { today + it })
+            } else null
+            KanaStage.NEW -> null
+        }
+    }
+}
+
 /** How many kana a session would ask, for Home, the Review tab and the badge. */
 /**
  * An offer of more new kana than the day's own (#1198), with the [learned] today it's made on: [Kind.OPEN]
@@ -1040,7 +1075,7 @@ class KanaSession(
         when (item.kind) {
             Kind.KNOW_CHECK -> {
                 if (quick) {
-                    p = p.copy(stage = KanaStage.CLEAR, introducedDay = today, lastDay = today, checkDue = today + KanaRules.CHECK_DAYS, checks = 0, lateCheckAt = null)
+                    p = p.copy(stage = KanaStage.CLEAR, introducedDay = today, lastDay = today, checkDue = today + KanaSpacing.clearGap(0), checks = 0, lateCheckAt = null)
                     item.needed = 0
                 } else {
                     if (correct) p = p.copy(stage = KanaStage.LEARNING, introducedDay = today, lastDay = today)
@@ -1064,10 +1099,10 @@ class KanaSession(
                         quick -> {
                             val days = p.passDays + 1
                             // Clear again after a missed check, its weekly checks carry on where they were.
-                            if (days >= KanaRules.CLEAR_DAYS) {
-                                p.copy(stage = KanaStage.CLEAR, passDays = days, checkDue = today + KanaRules.CHECK_DAYS)
+                            if (days >= KanaSpacing.clearDays) {
+                                p.copy(stage = KanaStage.CLEAR, passDays = days, checkDue = today + KanaSpacing.clearGap(p.checks))
                             } else {
-                                p.copy(passDays = days, checkDue = null)
+                                p.copy(passDays = days, checkDue = KanaSpacing.learningGap(days)?.let { today + it })
                             }
                         }
                         // Right but slow: no step towards clear, but its next check is further off (#927).
@@ -1084,10 +1119,10 @@ class KanaSession(
             Kind.CHECK -> {
                 if (firstAsk) {
                     p = when {
-                        quick -> (p.checks + 1).let { n -> p.copy(checks = n, checkDue = if (n >= KanaRules.CHECKS) null else today + KanaRules.CHECK_DAYS) }
+                        quick -> (p.checks + 1).let { n -> p.copy(checks = n, checkDue = if (KanaSpacing.growing) today + KanaSpacing.clearGap(n) else if (n >= KanaRules.CHECKS) null else today + KanaRules.CHECK_DAYS) }
                         correct -> p.copy(checkDue = today + 3)
                         // A slip costs a day, not the lot: one quick day makes it clear again.
-                        else -> p.copy(stage = KanaStage.LEARNING, passDays = KanaRules.CLEAR_DAYS - 1, checkDue = null)
+                        else -> p.copy(stage = KanaStage.LEARNING, passDays = KanaSpacing.clearDays - 1, checkDue = null, checks = if (KanaSpacing.growing) maxOf(0, p.checks - 1) else p.checks)
                     }.copy(lastDay = today)
                 }
                 item.needed = if (correct) item.needed - 1 else maxOf(item.needed, 1)

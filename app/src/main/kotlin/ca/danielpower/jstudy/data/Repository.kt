@@ -1464,6 +1464,7 @@ class Repository internal constructor(
         get() = kanaStore.hasJapaneseVoice
         set(value) { kanaStore.hasJapaneseVoice = value }
     fun saveKana(result: KanaResult, now: Long, millis: Long) = kanaStore.saveKana(result, now, millis)
+    fun readKana(texts: Collection<String>, now: Long): List<String> = kanaStore.readKana(texts, now)
     fun verticalAllowed(kana: KanaState = kanaState()): Boolean = kanaStore.verticalAllowed(kana)
     fun verticalNew(): Boolean = kanaStore.verticalNew()
     fun markVerticalSeen() = kanaStore.markVerticalSeen()

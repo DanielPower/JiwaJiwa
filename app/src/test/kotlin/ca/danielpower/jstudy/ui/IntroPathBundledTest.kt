@@ -107,6 +107,68 @@ private data class MorningCount(val day: Int, val home: Int, val read: Int, val 
 
 private data class WalkSitting(val day: Int, val shown: Double, val blended: Double, val cards: Int, val spent: Double, val answers: Int, val wrong: Int, val cardSeconds: Double, val misses: Double, val due: String, val ended: String)
 
+/**
+ * MODEL ONLY (#2049): a learner's own memory of each kana, FSRS-6's default parameters at real elapsed time, kept apart
+ * from the app's schedule. A check is answered right with probability R(t, [k]·S); a read that's recalled adds [g] of a
+ * right answer's stability gain. Memory starts at the first right answer.
+ */
+class KanaMemory(seed: Long, private val k: Double = 1.0, private val g: Double = 0.5) {
+    private val random = kotlin.random.Random(seed)
+    private class M(var s: Double, var d: Double, var last: Long)
+    private val m = HashMap<String, M>()
+    private val w = doubleArrayOf(0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542)
+    private val decay = -w[20]
+    private val factor = Math.pow(0.9, 1 / decay) - 1
+
+    private fun days(from: Long, to: Long) = (to - from) / 86_400_000.0
+    private fun r(t: Double, s: Double) = Math.pow(1 + factor * t / (k * s), decay)
+    private fun d0(g: Int) = (w[4] - Math.exp(w[5] * (g - 1)) + 1).coerceIn(1.0, 10.0)
+
+    fun recalls(text: String, now: Long): Boolean {
+        val x = m[text] ?: return true
+        return random.nextDouble() < r(days(x.last, now), x.s)
+    }
+
+    private fun good(x: M, t: Double): Double {
+        if (t < 1) return x.s * Math.exp(w[17] * w[18]) * Math.pow(x.s, -w[19])
+        val rr = r(t, x.s)
+        return x.s * (1 + Math.exp(w[8]) * (11 - x.d) * Math.pow(x.s, -w[9]) * (Math.exp(w[10] * (1 - rr)) - 1))
+    }
+
+    fun answer(text: String, now: Long, right: Boolean) {
+        val x = m[text]
+        if (x == null) {
+            if (right) m[text] = M(w[2], d0(3), now)
+            return
+        }
+        val t = days(x.last, now)
+        if (right) {
+            x.s = maxOf(x.s, good(x, t))
+        } else {
+            val rr = r(t, x.s)
+            val forget = w[11] * Math.pow(x.d, -w[12]) * (Math.pow(x.s + 1, w[13]) - 1) * Math.exp(w[14] * (1 - rr))
+            x.s = if (t < 1) x.s * Math.exp(w[17] * (1 - 3 + w[18])) * Math.pow(x.s, -w[19]) else minOf(x.s, forget)
+            val dd = -w[6] * (1 - 3) * (10 - x.d) / 9
+            x.d = (w[7] * d0(4) + (1 - w[7]) * (x.d + dd)).coerceIn(1.0, 10.0)
+        }
+        x.last = now
+    }
+
+    /** How many kana memory holds at [now] with recall under 0.8 and under 0.9, and the mean recall. */
+    fun summary(now: Long): String {
+        val rs = m.values.map { r(days(it.last, now), it.s) }
+        return "memory at end: ${rs.size} kana, ${rs.count { it < 0.8 }} under 0.8, ${rs.count { it < 0.9 }} under 0.9, mean %.3f".format(rs.average())
+    }
+
+    fun read(text: String, now: Long) {
+        val x = m[text] ?: return
+        val t = days(x.last, now)
+        if (t < 1) return
+        x.s += g * (good(x, t) - x.s)
+        x.last = now
+    }
+}
+
 @RunWith(RobolectricTestRunner::class)
 // For the end pages (Setup.endPages): a small phone, and real text sizes to measure.
 @Config(qualifiers = END_PHONE)
@@ -147,6 +209,8 @@ class IntroPathBundledTest {
         val known: Map<String, String> = emptyMap(),
         /** How fast this learner reads and answers, on the walk's clock, which the app times (#1694). */
         val pace: WalkPace = WalkPace.BEGINNER,
+        /** MODEL ONLY (#2049): the learner's own memory of each kana, which answers its checks. */
+        val kanaMemory: KanaMemory? = null,
     ) {
         /**
          * The day katakana's first set comes for a daily learner who stops at each day's stop ([KanaState.scriptOn],
@@ -286,6 +350,80 @@ class IntroPathBundledTest {
      * walk's own minutes of study when the stop came against the 20 the day is for. Nothing in it fails, but the walks'
      * checks do.
      */
+    /**
+     * MODEL ONLY (#2049): -Djstudy.kanaModel=learner:seed[:k[:g]] (neither or hiragana) walks that learner to day
+     * [loadDays], to each day's stop, its kana answered by [KanaMemory], and writes a row a day to app/build/kana-model.
+     */
+    @Test fun `kana model 00`() = model(0)
+    @Test fun `kana model 01`() = model(1)
+    @Test fun `kana model 02`() = model(2)
+    @Test fun `kana model 03`() = model(3)
+    @Test fun `kana model 04`() = model(4)
+    @Test fun `kana model 05`() = model(5)
+    @Test fun `kana model 06`() = model(6)
+    @Test fun `kana model 07`() = model(7)
+    @Test fun `kana model 08`() = model(8)
+    @Test fun `kana model 09`() = model(9)
+    @Test fun `kana model 10`() = model(10)
+    @Test fun `kana model 11`() = model(11)
+    @Test fun `kana model 12`() = model(12)
+    @Test fun `kana model 13`() = model(13)
+    @Test fun `kana model 14`() = model(14)
+    @Test fun `kana model 15`() = model(15)
+    @Test fun `kana model 16`() = model(16)
+    @Test fun `kana model 17`() = model(17)
+    @Test fun `kana model 18`() = model(18)
+    @Test fun `kana model 19`() = model(19)
+    @Test fun `kana model 20`() = model(20)
+    @Test fun `kana model 21`() = model(21)
+    @Test fun `kana model 22`() = model(22)
+    @Test fun `kana model 23`() = model(23)
+    @Test fun `kana model 24`() = model(24)
+    @Test fun `kana model 25`() = model(25)
+    @Test fun `kana model 26`() = model(26)
+    @Test fun `kana model 27`() = model(27)
+    @Test fun `kana model 28`() = model(28)
+    @Test fun `kana model 29`() = model(29)
+    @Test fun `kana model 30`() = model(30)
+    @Test fun `kana model 31`() = model(31)
+    @Test fun `kana model 32`() = model(32)
+    @Test fun `kana model 33`() = model(33)
+    @Test fun `kana model 34`() = model(34)
+    @Test fun `kana model 35`() = model(35)
+    @Test fun `kana model 36`() = model(36)
+    @Test fun `kana model 37`() = model(37)
+    @Test fun `kana model 38`() = model(38)
+    @Test fun `kana model 39`() = model(39)
+
+    private fun model(n: Int) {
+        val specs = System.getProperty("jstudy.kanaModel")?.split(";")
+        assumeTrue("the kana spacing model runs by hand", specs != null && n < specs.size)
+        BundledAssets.assume()
+        for (one in listOf(specs!![n])) {
+            val spec = one.split(":")
+            val (who, seed, option) = spec
+            System.setProperty("jstudy.kanaSpacing", option)
+            val k = spec.getOrNull(3)?.toDouble() ?: 1.0
+            val g = spec.getOrNull(4)?.toDouble() ?: 0.5
+            spec.getOrNull(5)?.let { System.setProperty("jstudy.kanaFactor", it) } ?: System.clearProperty("jstudy.kanaFactor")
+            spec.getOrNull(6)?.let { System.setProperty("jstudy.kanaFirstClear", it) } ?: System.clearProperty("jstudy.kanaFirstClear")
+            val kana = if (who == "hiragana") KanaKnown.HIRAGANA else KanaKnown.NONE
+            val pace = if (who == "hiragana") WalkPace.STUDENT else WalkPace.BEGINNER
+            val name = one.replace(":", "-")
+            forget()
+            val setup = Setup(name, kana, missEachSet = true, fadesBy = null, firstDays = loadDays, gauge = true, pace = pace, kanaMemory = KanaMemory(seed.toLong(), k, g))
+            val walk = Walk(setup)
+            val began = System.nanoTime()
+            val broke = runCatching { walk.run() }.exceptionOrNull()
+            val dir = File("build/kana-model").apply { mkdirs() }
+            val rows = walk.loads.joinToString("\n") { l ->
+                listOf(l.day, l.kanaAnswers, l.kanaNew, l.kanaLearning, l.kanaClear, l.kanaWrong, l.kanaSets, l.kanaCredited, l.kanaLapses, l.kanaBack, l.kanaMetAtEnd, l.kanaLearningAtEnd, l.kanaClearAtEnd, l.cardAnswers, l.chapters, l.newWords, "%.1f".format(l.minutes), "%.1f".format(l.appMinutes)).joinToString(",")
+            }
+            File(dir, "$name.csv").writeText("day,kana,new,learning,clear,wrong,sets,credited,lapses,back,met,learningEnd,clearEnd,cards,chapters,newWords,studyMin,appMin\n$rows\n")
+            File(dir, "$name.txt").writeText(walk.out.toString() + "\n" + setup.kanaMemory!!.summary(walk.now) + "\nstill lapsed: ${walk.lapsedAt}\nback after days: ${walk.backAfter}\nbroke: $broke\nseconds: ${(System.nanoTime() - began) / 1e9}\n" + walk.problems.joinToString("\n"))
+        }
+    }
+
     @Test
     fun `the day's time at JWJ Returning Student's pace`() =
         testerPace(Setup("returning-student", KanaKnown.BOTH, fadesBy = null, firstDays = 21, gauge = true, pace = WalkPace.RETURNING))
@@ -593,6 +731,17 @@ class IntroPathBundledTest {
             var newWords = 0
             var chapters = 0
             var characters = 0
+            // MODEL ONLY (#2049): kana answers by what the kana was when asked, misses, read credits and lapses.
+            var kanaNew = 0
+            var kanaLearning = 0
+            var kanaClear = 0
+            var kanaWrong = 0
+            var kanaCredited = 0
+            var kanaLapses = 0
+            var kanaBack = 0
+            var kanaClearAtEnd = 0
+            var kanaLearningAtEnd = 0
+            var kanaMetAtEnd = 0
             /** Why the day's stop came ([stopWhy]), and the minutes today's practice took as the app counts them (#1655). */
             var stop: StopReason? = null
             var appMinutes = 0.0
@@ -781,6 +930,16 @@ class IntroPathBundledTest {
 
         private fun endOfDay() {
             val kana = repo.kanaState()
+            load?.let { l ->
+                l.kanaClearAtEnd = kana.toLearn.count { kana.stage(it) == KanaStage.CLEAR }
+                l.kanaLearningAtEnd = kana.toLearn.count { kana.stage(it) == KanaStage.LEARNING }
+                l.kanaMetAtEnd = kana.toLearn.count { kana.stage(it) != KanaStage.NEW }
+                for ((k, d) in lapsedAt.toMap()) if (kana.stage(k) == KanaStage.CLEAR) {
+                    l.kanaBack++
+                    backAfter += day - d
+                    lapsedAt.remove(k)
+                }
+            }
             val learning = kana.toLearn.count { kana.stage(it) == KanaStage.LEARNING }
             val clear = kana.toLearn.count { kana.stage(it) == KanaStage.CLEAR }
             val words = repo.wordStatuses().values.count { it.state != CardState.NEW }
@@ -1195,6 +1354,7 @@ class IntroPathBundledTest {
             if (setup.firstDays != null) firstDaysEnd(id)
             chaptersToday++
             val made = started() - before
+            setup.kanaMemory?.let { mem -> readKana(mem, reader.reading) }
             load?.let { l ->
                 l.chapters++
                 if (!entry.warmUp) l.newWords += made.size
@@ -1213,6 +1373,36 @@ class IntroPathBundledTest {
             )
             line("    Read $name ($id): ${parts.joinToString("; ")}")
             t += MINUTE
+        }
+
+        // MODEL ONLY (#2049): the day each kana last lapsed (a clear kana's check missed), until it's clear again.
+        val lapsedAt = HashMap<String, Int>()
+        val now: Long get() = t
+        val backAfter = mutableListOf<Int>()
+        private val readToday = HashMap<String, Int>()
+
+        /**
+         * MODEL ONLY (#2049): the kana a chapter shows without romaji, each once a day. Each is recalled as memory says: if so
+         * it's read on, a share of a right answer to memory, and the app is told (a read credit, where the option has one);
+         * if not, the word is tapped, which memory takes as a miss, and nothing is credited.
+         */
+        private fun readKana(mem: KanaMemory, reading: ca.danielpower.jstudy.data.StoryReading) {
+            val state = repo.kanaState()
+            val surfaces = reading.paragraphs.flatten().map { it.surface }
+            val seen = state.progress.keys.filter { k -> state.stage(k) != KanaStage.NEW && k !in reading.unreadKana && surfaces.any { k in it } }
+            val recalled = mutableListOf<String>()
+            for (k in seen) {
+                if (readToday[k] == day) continue
+                readToday[k] = day
+                if (mem.recalls(k, t)) {
+                    mem.read(k, t)
+                    recalled += k
+                } else {
+                    mem.answer(k, t, false)
+                }
+            }
+            val credited = repo.readKana(recalled, t)
+            load?.let { it.kanaCredited += credited.size }
         }
 
         /**
@@ -1470,8 +1660,27 @@ class IntroPathBundledTest {
                     }
                     is KanaStep.Ask -> {
                         val q = step.question
-                        val wrong = miss && step.fresh
-                        if (wrong) miss = false
+                        val mem = setup.kanaMemory
+                        val today = repo.clock().dayOf(t)
+                        val before = repo.kanaState().progress[q.unit.text]
+                        val newToday = before == null || before.introducedDay == null || before.introducedDay == today
+                        val scripted = miss && step.fresh
+                        val wrong = if (mem == null || newToday) scripted else !mem.recalls(q.unit.text, t)
+                        if (scripted) miss = false
+                        load?.let { l ->
+                            when {
+                                newToday -> l.kanaNew++
+                                before!!.stage == KanaStage.CLEAR -> l.kanaClear++
+                                else -> l.kanaLearning++
+                            }
+                            if (wrong) l.kanaWrong++
+                            if (wrong && !newToday && before!!.stage == KanaStage.CLEAR) {
+                                l.kanaLapses++
+                                lapsedAt[q.unit.text] = day
+                            }
+                        }
+                        // The first-sight miss isn't a memory event: memory starts at the first right answer.
+                        if (mem != null && !(scripted && newToday)) mem.answer(q.unit.text, t, !wrong)
                         spend(1_500)
                         vm.answerKana(if (wrong) q.options.first { it != q.answer } else q.answer)
                         settle()
