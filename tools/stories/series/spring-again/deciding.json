@@ -42,7 +42,8 @@
       ],
       [
         "木村さんは、机の前に座って、みんなの顔を、一人ずつ見た。",
-        "Kimura-san sat down at the table and looked at each of their faces in turn."
+        "Kimura-san sat down at the table and looked at each of their faces in turn.",
+        {"senses": {"一人": 1}}
       ],
       [
         "木村さん|「九月に、マコトの手紙が来たね。」",

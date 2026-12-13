@@ -7,7 +7,7 @@
   ],
   "paragraphs": [
     [["雨の多い季節になった。", "The rainy season had come."], ["毎日、雨が降っている。", "It rained every day."], ["でも、雨の京都も、きれいだ。", "But Kyoto was beautiful in the rain, too."]],
-    [["その夜、若いお客さんが一人、フロントに来た。", "That night a young guest came to the desk on his own."], ["瀬川さんだ。", "It was Segawa-san."], ["彼女と二人で、三日前から泊まっている。", "He'd been staying with his girlfriend for three days."]],
+    [["その夜、若いお客さんが一人、フロントに来た。", "That night a young guest came to the desk on his own.", {"senses": {"一人": 1}}], ["瀬川さんだ。", "It was Segawa-san."], ["彼女と二人で、三日前から泊まっている。", "He'd been staying with his girlfriend for three days."]],
     [["瀬川さん|「あの、お願いがあるんです。」", "\"Um, I have a favor to ask.\"", {"senses": {"お願い": "favor (to ask)"}}], ["瀬川さんは、ポケットから、小さい箱を出した。", "He took a small box out of his pocket."], ["中には、指輪が入っていた。", "Inside was a ring."]],
     [["瀬川さん|「明日の朝ご飯の時に、彼女に、結婚してくださいって言いたいんです。」", "\"Tomorrow at breakfast, I want to ask her to marry me.\""], ["瀬川さん|「彼女のコーヒーと一緒に、この箱を持ってきてくれませんか。」", "\"Could you bring this box out with her coffee?\""], ["瀬川さん|「彼女は、今、部屋で寝ています。だから、今しかないと思って。」", "\"She's asleep in our room right now. So I thought, it's now or never.\""]],
     [["チサト|「かしこまりました。」", "\"Certainly.\""], ["声が、少し震えた。", "My voice shook a little."], ["お客様の、人生で一番大事な朝だ。", "It was the most important morning of a guest's life."]],

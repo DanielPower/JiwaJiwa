@@ -392,7 +392,7 @@ object SenseNotes {
         1012500L to Note(0, listOf("if"), null), // もし
         1346150L to Note(0, listOf("to win"), null), // 勝つ
         1158880L to Note(0, listOf("to differ (from)", "to be different"), null, "to be different"), // 違う
-        1254180L to Note(0, listOf("to decide"), null), // 決める
+        1254180L to Note(0, listOf("to decide", "to choose", "to determine", "to make up one's mind", "to resolve", "to set one's heart on", "to settle", "to arrange", "to set", "to appoint", "to fix"), null, "to decide; to choose", replaces = true), // 決める, the pane too (#2023)
         1541620L to Note(0, listOf("famous"), null), // 有名
         1562350L to Note(0, listOf("to talk"), null), // 話す
         1395620L to Note(0, listOf("(not) at all"), null), // 全然
@@ -478,7 +478,7 @@ object SenseNotes {
         1160790L to Note(0, listOf("one"), null), // 一
         1268990L to Note(0, listOf("afternoon", "p.m."), "after noon", "p.m."), // 午後
         1259140L to Note(0, listOf("to be seen", "to be visible"), null, "to be visible"), // 見える
-        1465610L to Note(0, listOf("to put in"), null), // 入れる
+        1465610L to Note(0, listOf("to put in", "to let in", "to take in", "to bring in", "to insert", "to install (e.g. software)", "to set (a jewel, etc.)", "to ink in (e.g. tattoo)"), null, "to put in; to let in", replaces = true), // 入れる, the pane too (#2023)
         1421630L to Note(0, listOf("embarrassing", "embarrassed"), null, "embarrassed"), // 恥ずかしい
         1153670L to Note(0, listOf("cheap"), null), // 安い
         1484150L to Note(0, listOf("secret"), null), // 秘密
@@ -499,7 +499,7 @@ object SenseNotes {
         1582670L to Note(0, listOf("two persons", "two people"), null, "two people"), // 二人
         1589040L to Note(0, listOf("to be late"), null), // 遅れる
         1348910L to Note(0, listOf("few"), null), // 少ない
-        1289590L to Note(0, listOf("to be troubled"), null), // 困る
+        1289590L to Note(0, listOf("to be troubled", "to have difficulty", "to be in a fix", "to be at a loss", "to be stumped", "to be embarrassed"), null, "to be in trouble; to be at a loss", replaces = true), // 困る, the pane too (#2023)
         1591420L to Note(0, listOf("to be decided"), null), // 決まる
         1510640L to Note(0, listOf("strange"), null), // 変
         1327120L to Note(1, listOf("to keep (i.e. a promise)"), "a promise", "to keep"), // 守る

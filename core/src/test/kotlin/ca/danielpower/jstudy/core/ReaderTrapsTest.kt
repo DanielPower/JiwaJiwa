@@ -664,6 +664,18 @@ class ReaderTrapsTest {
     }
 
     @Test
+    fun `一人 after もう or before だけ is "one person", and "alone" elsewhere`() {
+        BundledStories.tools().let { tools ->
+            fun hitori(text: String) = tools.reader.words(text).first { it.surface.startsWith("一人") }
+            val counted = listOf("もう一人。", "そして、ソラの後ろに、もう一人。", "でも、もう一人は、四月に、カナダに行きます。", "僕は、一人だけだった…", "店の人は、一人だけだった。")
+            // 一人で and 一人じゃない are alone, as are もう一人じゃない, もう一人で and a sentence ending もう一人だ, and a bare 一人 keeps the card's sense.
+            val other = listOf("一人で行った。", "僕は、もう一人じゃない。", "もう一人で行ける。", "僕は、もう一人だ。", "今は、一人じゃない。", "僕は一人だ。", "一人の夜じゃない。")
+            val wanted = counted.associateWith { 0 to "one person" } + other.associateWith { null to null }
+            assertEquals(wanted, wanted.mapValues { (text, _) -> hitori(text).let { it.sense to it.gloss } })
+        }
+    }
+
+    @Test
     fun `全然 before 違う is "completely", and "(not) at all" elsewhere`() {
         BundledStories.tools().let { tools ->
             fun zenzen(text: String) = tools.reader.words(text).first { it.surface == "全然" }

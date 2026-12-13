@@ -9,7 +9,7 @@
     [["ダイチ|「やった！ユキ、聞いて！田中さんに教えてもらったドラム！」", "\"Great! Yuki, listen! The drumming Tanaka-san taught me!\""]],
     [["リンと二人で、ダイチのドラムを聞いた。", "Rin and I listened to Daichi drum."], ["リン|「…ちょっと、うまくなった。」", "\"…He's gotten a bit better.\"", {"senses": {"うまい": 1}}]],
     [["ダイチ|「ちょっと！？」", "\"A bit?!\""], ["リン|「…悪くない。」", "\"…Not bad.\""]],
-    [["ユキ|「最後の言葉、できた。新しい曲、歌いたい。」", "\"I've got the last words. I want to sing the new song.\""], ["ダイチ|「本当に！？」", "\"Really?!\""]],
+    [["ユキ|「最後の言葉、できた。新しい曲、歌いたい。」", "\"I've got the last words. I want to sing the new song.\"", {"senses": {"できる": "to be finished"}}], ["ダイチ|「本当に！？」", "\"Really?!\""]],
     [["リンが、ギターを持った。", "Rin picked up her guitar."], ["でも、まだ弾かない。", "But she didn't play yet."], ["リン|「…最初は、ユキだけで歌ってみて。」", "\"…First, try it on your own.\""]],
     [["私は、ベースを弾いて、小さい声で歌った。", "I played my bass and sang quietly."], ["最初から、最後の言葉まで。", "From the start, right through to the last words."]],
     [["『また、来年』", "'Until next year.'"]],
@@ -21,6 +21,6 @@
     [["リン|「…曲の名前は？」", "\"…What's it called?\""], ["ユキ|「『来年』。」", "\"'Next Year'.\""], ["リン|「…いい名前。」", "\"…Good name.\""]],
     [["もう一回、最初から歌った。", "I sang it again, from the start."]],
     [["今度は、リンのギターが入った。", "This time, Rin's guitar came in."], ["ダイチのドラムも、小さい音で入った。", "Then Daichi's drums, softly."]],
-    [["一人の曲が、三人の曲になった。", "My song became a song for three."]]
+    [["一人の曲が、三人の曲になった。", "My song became a song for three.", {"senses": {"一人": 1}}]]
   ]
 }

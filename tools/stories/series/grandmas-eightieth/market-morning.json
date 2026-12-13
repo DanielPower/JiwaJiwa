@@ -206,7 +206,8 @@
     [
       [
         "おばあちゃん|「一人一人、好きな料理があるの。それが、うちの家庭の料理。」",
-        "\"Everyone has a dish they love. That's our family's home cooking.\""
+        "\"Everyone has a dish they love. That's our family's home cooking.\"",
+        {"senses": {"一人": 1}}
       ]
     ],
     [

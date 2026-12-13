@@ -63,7 +63,8 @@
     [
       [
         "僕は、一人一人の前に、ナイフとフォークを並べた。",
-        "I set a knife and a fork at each place."
+        "I set a knife and a fork at each place.",
+        {"senses": {"一人": 1}}
       ],
       [
         "二十人、全部だ。",

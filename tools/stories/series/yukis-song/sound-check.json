@@ -4,7 +4,7 @@
   "split_from": "shimokitazawa",
   "paragraphs": [
     [["店の人|「じゃあ、ステージで、練習しましょう。」", "\"Right, let's have you practice on the stage.\""], ["三人で、ステージに立った。", "The three of us stood on the stage."]],
-    [["私の声も、ちゃんと出た。", "My voice came out properly, too."]],
+    [["私の声も、ちゃんと出た。", "My voice came out properly, too.", {"senses": {"出る": 13}}]],
     [["最後に、『来年』を歌った。", "Last, I sang 'Next Year'."], ["店の人は、何も言わないで、聞いていた。", "The man from the live house listened without a word."]],
     [["店の人|「…いい曲ですね。新しい曲ですか？」", "\"…That's a good song. Is it new?\""]],
     [["ユキ|「はい。この曲を人の前で歌うのは、今日が初めてです。」", "\"Yes. Today's the first time I'll sing this one for people.\"", {"senses": {"前": 5}}]],

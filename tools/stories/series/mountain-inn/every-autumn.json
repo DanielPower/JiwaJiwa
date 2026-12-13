@@ -17,7 +17,7 @@
     [["古い村の絵を置いた。", "I set out an old picture of the village."], ["サエさんが、花を置いた。", "Sae set down some flowers."]],
     [["布団は、一つ。", "One futon."]],
     [["午後、門の前で、待った。", "In the afternoon, I waited at the gate."]],
-    [["門の前に、おじいさんが一人、立っていた。", "An old man was standing at the gate."], ["小さい荷物を、一つ持っている。", "He had one small bag."]],
+    [["門の前に、おじいさんが一人、立っていた。", "An old man was standing at the gate.", {"senses": {"一人": 1}}], ["小さい荷物を、一つ持っている。", "He had one small bag."]],
     [["ハヤト|「原田さん！」", "\"Harada-san!\""], ["原田さん|「ハヤト。大きくなったね。」", "\"Hayato. Look how big you've gotten.\""]],
     [["ハヤト|「フミさんは？」", "\"Where's Fumi-san?\""]],
     [["原田さんは、少し笑った。", "Harada-san smiled a little."], ["原田さん|「フミは、今年は、来られないんだ。」", "\"Fumi can't come this year.\""]],

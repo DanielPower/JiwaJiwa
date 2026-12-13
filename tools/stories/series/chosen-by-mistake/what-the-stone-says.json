@@ -5,7 +5,7 @@
     {"name": "セラ", "about": "The king's wizard, who reads the old stone; has the face and voice of Koji's coworker Mika", "voice": "woman", "pitch": 1.0}
   ],
   "paragraphs": [
-    [["次の朝、一人の女の人が、コウジの部屋に来た。", "The next morning, a woman came to Koji's room."], ["コウジは、驚いた。", "Koji was startled."], ["ミカと、同じ顔だ。", "She had Mika's face."]],
+    [["次の朝、一人の女の人が、コウジの部屋に来た。", "The next morning, a woman came to Koji's room.", {"senses": {"一人": 1}}], ["コウジは、驚いた。", "Koji was startled."], ["ミカと、同じ顔だ。", "She had Mika's face."]],
     [["セラ|「おはようございます、勇者様。魔法使いのセラです。」", "\"Good morning, hero. I'm Sera, the wizard.\""], ["セラは、黒くて長い服を着ている。", "She wore a long black robe."], ["コウジ|「ミカさん？」", "\"Mika?\""], ["セラ|「ミカ？誰ですか？」", "\"Mika? Who's that?\""], ["コウジ|「いえ、すみません。知っている人と、同じ顔なので。」", "\"No, sorry. You have the same face as someone I know.\""], ["セラ|「そうですか。では、来てください。」", "\"I see. Well then, come with me.\""]],
     [["コウジは、セラと、暗くて静かな部屋に行った。", "Koji went with Sera to a dark, quiet room."], ["部屋の中に、大きな石があった。", "In the room was a big stone."], ["石は、少し青く見える。", "It looked a little blue."], ["石には、古い字が書かれている。", "There was old writing carved on it."], ["コウジには、一つも読めない。", "Koji couldn't read a single word."]],
     [["セラ|「勇者様は、この石に呼ばれました。」", "\"This stone is what called you, hero.\""], ["セラ|「とても古い字です。でも、私は読めます。」", "\"It's very old writing. But I can read it.\""], ["セラは、ゆっくり読んだ。", "Sera read it slowly."], ["セラ|「世界が困ったとき、一番頑張っている人が、ここに呼ばれる。」", "\"When the world is in trouble, the one working hardest will be called here.\""]],

@@ -18,7 +18,7 @@
     [["でも、リクは、もう店の前にいる。", "But Riku was already out front."], ["リク|「お菓子！飲み物！おいしいよ！」", "\"Treats! Drinks! They're yummy!\""]],
     [["今日は、お客さんが、たくさん来た。", "Lots of customers came today."], ["エミちゃんの姉が、店の写真を、友達に送ったみたい。", "Emi's sister seems to have sent photos of the shop to her friends."], ["東京の人も、山の人も、パンを買った。", "People from Tokyo and people from the hills all bought bread."]],
     [["でも、リクの店には、誰も来ない。", "But nobody came to Riku's shop."]],
-    [["お客さんが、一人来た。", "One customer came."], ["エミちゃんだった。", "It was Emi."]],
+    [["お客さんが、一人来た。", "One customer came.", {"senses": {"一人": 1}}], ["エミちゃんだった。", "It was Emi."]],
     [["エミ|「リク、お菓子、一つ！」", "\"Riku, one treat, please!\""], ["リク|「はい！」", "\"Here!\""]],
     [["エミちゃんが、食べた。", "Emi took a bite."], ["でも、何も言わない。", "But she didn't say anything."]],
     [["エミちゃんの姉も、飲み物を飲んだ。", "Emi's sister tried a drink."], ["お姉さん|「…これ、水？」", "\"…Is this water?\""], ["リク|「飲み物！」", "\"It's a drink!\""]],

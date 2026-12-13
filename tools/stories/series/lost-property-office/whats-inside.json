@@ -18,7 +18,7 @@
     [["マイ|「これ…私たちのノートと、同じですね。」", "\"This… it's just like our notebook.\""]],
     [["岡田さんは、何も言わない。", "Okada-san said nothing."]],
     [["最後に、写真を出した。", "Last of all, I took out the photo."], ["古い写真だ。", "It was an old one."]],
-    [["窓の前に、男の人が二人いる。", "Two men were standing in front of a window."], ["一人は、背が低くて、怖い顔。", "One is short, with a stern face."], ["もう一人は、背が高くて、若い。", "The other is tall, and young."]],
+    [["窓の前に、男の人が二人いる。", "Two men were standing in front of a window."], ["一人は、背が低くて、怖い顔。", "One is short, with a stern face.", {"senses": {"一人": 1}}], ["もう一人は、背が高くて、若い。", "The other is tall, and young."]],
     [["この窓は…この部屋の窓だ。", "This window… it's the window of this room."]],
     [["私は、岡田さんの机を見た。", "I looked at Okada-san's desk."], ["机の上の写真と、同じ写真だ。", "It was the same photo as the one on his desk."]],
     [["マイ|「岡田さん、この写真…」", "\"Okada-san, this photo…\""]],

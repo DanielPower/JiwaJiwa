@@ -216,7 +216,8 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         val meant = read.mapIndexed { w, word ->
             val marked = spans[w].singleOrNull() ?: spans[w].firstOrNull()?.takeIf { tokens[it].isInflectingHead }
             marked?.let(tokens::get)?.let { t -> t.sense?.let { sense(word, it, t.gloss) } } ?: handwriting(read, w)?.let { sense(word, it, null) }
-                ?: dayWord(read, w, tokens.getOrNull(spans[w].last + 1))?.let { sense(word, it, null) } ?: word
+                ?: dayWord(read, w, tokens.getOrNull(spans[w].last + 1))?.let { sense(word, it, null) }
+                ?: onePerson(read, w, tokens.getOrNull(spans[w].last + 1))?.let { sense(word, it, null) } ?: word
         }
         return stutters(joinGrammar(withGrammar(meant, spans, tokens))).map(::learnedAs)
     }
@@ -314,6 +315,22 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         val counts = before?.lemma in setOf("あと", "もう") || next?.base in AFTER_COUNT ||
             (next?.pos == "動詞" && next.pos2 == "自立")
         return count.takeIf { counts }
+    }
+
+    /**
+     * The gloss of 一人's "one person" where it counts people: after もう (もう一人, one more person) or before だけ (一人だけ,
+     * only one person). Its card asks "alone", as 一人で is learned as 一人 (#1362), which every other 一人 shows unless a
+     * line pins it (#2023). After もう it can still be alone: もう一人じゃない is "not alone any more", もう一人で行ける "can go
+     * alone now" and 僕は、もう一人だ。 "I'm alone now". Read here, as [dayWord] is, since the tokenizer gives 一 and 人 apart
+     * and a token repair marks one token.
+     */
+    private fun onePerson(words: List<ReadingWord>, w: Int, next: Morpheme?): String? {
+        if (words[w].surface !in setOf("一人", "ひとり") || words[w].wordId == null) return null
+        val after = words.getOrNull(w + 1)
+        val endsOnDa = next?.surface == "だ" && words.getOrNull(w + 2)?.kind.let { it == null || it == WordKind.PUNCTUATION }
+        val alone = next?.surface in setOf("じゃ", "では", "で") || after?.surface?.startsWith("で") == true || endsOnDa
+        val more = words.getOrNull(w - 1)?.lemma == "もう" && !alone
+        return "one person".takeIf { more || next?.base == "だけ" }
     }
 
     /**
