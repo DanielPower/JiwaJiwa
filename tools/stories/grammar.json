@@ -1062,7 +1062,7 @@
     "more": [
       "～てくる is toward you, or toward here and now: 走ってきた, came running. It can also mean going to do something and coming back: ちょっと、行ってくる, I'll be right back. ～ていく is away from you, or on from now: 持っていく, take it along. It can mean doing something before you go: 買っていこう, let's buy some on the way.",
       ["スマホ、持っていきます！", "I'm bringing my phone!"],
-      "～てくる can also say something starts, or reaches you: 雨が降ってきた, it started raining; 見えてきた, it came into view. With a change, it's been happening up to now: 暑くなってきた, it's been getting hot.",
+      "～てくる can also say something starts, or reaches you: 雨が降ってきた, it started raining; 見えてきた, it came into view. With a change, ～てくる has been happening up to now: 暑くなってきた, it's been getting hot. ～ていく goes on from here: 高くなっていく, it keeps getting higher.",
       "More forms: 行く → 行ってくる (go and come back); 降る → 降ってきた (started falling); 見える → 見えてきた (came into view); なる → なってきた (has been getting).",
       "After a て form, くる and いく are usually written in kana, as here.",
       "Politely, they're 帰ってきます and 持っていきます. In a request: 持っていってください, please take it."
@@ -1124,27 +1124,15 @@
   },
   {
     "id": "souda-rashii", "title": "～そうだ / ～らしい", "title_en": "I hear, apparently", "forms_en": ["I hear", "apparently"], "points": ["sou-hearsay", "rashii"],
-    "summary": "そうだ after a plain form passes on what you heard: 来るそうだ, I hear it's coming. らしい does the same, a little less sure: 雨らしい, apparently it's raining.",
+    "summary": "そうだ after a plain form passes on what you heard: 来るそうだ, I hear it's coming. らしい does the same, less sure: 雨らしい, apparently it's raining. Among friends, ～って often does the same; politely, it's そうです.",
     "parts": [
       ["去年から来ているそうだよ。", "Apparently it's been coming in since last year."],
-      "Put そうだ after any plain form, just as it is: 来る, 来た, 来ない, 高い, or a noun with だ (雨だ). Nothing in the verb changes, whatever its ending. What comes before it is news from someone else: a friend, the TV, a sign.",
-      ["明日は、雨らしい。", "It's supposed to rain tomorrow."],
-      "らしい goes after the same forms, but a noun, or a word like 静か, takes it without だ: 雨らしい. It's what you've heard or worked out. Don't mix up そうだ with the ～そう of 降りそう, it looks like rain: that's what you see yourself."
+      "Nothing in the word before そうだ changes, and a noun keeps its だ: 雨だそうだ. らしい drops that だ: 雨らしい. Don't mix up そうだ with the ～そう of 降りそう, it looks like rain: that's what you see yourself."
     ],
-    "forms": {
-      "head": ["Plain form", "I hear", "Apparently"],
-      "rows": [
-        ["来る", "来るそうだ", "来るらしい", "comes"],
-        ["来た", "来たそうだ", "来たらしい", "came"],
-        ["来ない", "来ないそうだ", "来ないらしい", "isn't coming"],
-        ["高い", "高いそうだ", "高いらしい", "is expensive"],
-        ["雨だ", "雨だそうだ", "雨らしい", "it's raining"]
-      ]
-    },
     "more": [
+      ["明日は、雨らしい。", "It's supposed to rain tomorrow."],
       "Politely, they're そうです and らしいです: 来るそうです.",
       "～みたい is your own guess from what you see: 洗ったみたいだ, it looks washed. らしい leans on what you've heard.",
-      "In casual talk, ～って often does the same job: 来るって, he says he's coming.",
       "After a noun, らしい can also mean \"just like one should be\": 春らしい, very spring-like."
     ]
   },
@@ -1155,64 +1143,24 @@
     "points": [
       "koto-ni-naru"
     ],
-    "summary": "～ことになる after a plain verb says something has been decided for you, by someone else or by how things turned out: 売ることになった, it's going to be sold.",
+    "summary": "～ことになる after a plain verb says something has been decided for you, by someone else or by how things turned out: 売ることになった, it's going to be sold. Politely, it's ～ことになりました.",
     "parts": [
       [
         "この家を、売ることになった。",
         "This house is going to be sold."
       ],
-      "Put ～ことになった straight after the verb as you'd say it plainly: 住むことになった, 行くことになった. It's news you pass on, not a choice of your own. With ない, it's been decided not to: 行かないことになった, it's off.",
+      "Nothing in the verb changes. It's news you pass on, not a choice of your own. With ない, it's been decided not to: 行かないことになった, it's off.",
       [
         "店で働くことになりました。",
         "I'm going to be working at a shop."
-      ],
+      ]
+    ],
+    "more": [
       "In the present, ～ことになる says what something settled will mean for later:",
       [
         "来年、東京に住むことになる。",
         "So I'll be living in Tokyo next year."
       ]
-    ],
-    "forms": {
-      "head": [
-        "Verb",
-        "Will end up",
-        "It's been decided"
-      ],
-      "rows": [
-        [
-          "売る",
-          "売ることになる",
-          "売ることになった",
-          "sell"
-        ],
-        [
-          "住む",
-          "住むことになる",
-          "住むことになった",
-          "live"
-        ],
-        [
-          "行く",
-          "行くことになる",
-          "行くことになった",
-          "go"
-        ],
-        [
-          "働く",
-          "働くことになる",
-          "働くことになった",
-          "work"
-        ],
-        [
-          "行かない",
-          "行かないことになる",
-          "行かないことになった",
-          "not go"
-        ]
-      ]
-    },
-    "more": [
-      "Politely, it's ～ことになりました, as in the second line: a common way to tell news at work or in a letter."
     ]
   },
   {
