@@ -188,7 +188,7 @@ class StoryGlossTest {
         assertEquals(listOf("good at", "skillful", "skilled", "proficient", "adept", "clever"), jouzu.paneGlosses(0))
         val tonari = StoryGloss(listOf(listOf("next (to)", "adjoining", "adjacent")), note = SenseNotes.Note(0, listOf("next (to)"), null, "next to"))
         assertEquals(listOf("next to", "adjoining", "adjacent"), tonari.paneGlosses(0))
-        // A gloss that only shares a word with it stays.
+        // さあ: "come (on)" goes, as it says "come on" again; "come now" and "come along" share only "come" with it and stay.
         val come = StoryGloss(listOf(listOf("come (on)", "come now", "come along")), note = SenseNotes.Note(0, listOf("come (on)"), null, "come on"))
         assertEquals(listOf("come on", "come now", "come along"), come.paneGlosses(0))
     }

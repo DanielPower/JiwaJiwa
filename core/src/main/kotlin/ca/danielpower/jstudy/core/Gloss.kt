@@ -125,12 +125,14 @@ object Gloss {
      *   positions, etc." is a second meaning, not a definition.
      * - A verb's meaning, a gloss opening "to ", is never long: 机に向かう keeps "to set to work on revision,
      *   homework, etc.", 募る "to solicit help, participation, etc.".
+     * - A gloss that is only "et al." goes: it's Latin a learner can't use, and the gloss before it says it
+     *   (ほか's "the rest; et al.", #1970).
      *
      * A sense is never left empty: one whose every gloss would go keeps them as the dictionary writes them.
      * Pins still match the dictionary's own glosses ([pinned]); this is only for showing them.
      */
     fun tidy(glosses: List<String>, reading: String? = null): List<String> {
-        val named = glosses.map(::withoutLatin).filter { it.isNotEmpty() }
+        val named = glosses.map(::withoutLatin).filter { it.isNotEmpty() && it != "et al." }
         val name = reading?.let { sameName(Romaji.of(it)) }
         val kept = named.filterIndexed { i, g ->
             !longDefinition(g) || named.take(i).all { longDefinition(it) || (name != null && isName(plain(it), name)) }

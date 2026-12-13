@@ -251,4 +251,14 @@ class GlossTest {
         assertEquals(listOf("(Felis catus)"), Gloss.tidy(listOf("(Felis catus)")))
         assertEquals(listOf("cat", "feline"), Gloss.tidy(listOf("cat (esp. the domestic cat, Felis catus)", "feline")))
     }
+
+    @Test
+    fun `tidy drops a gloss that is only et al`() {
+        // ほか's second sense (#1970): "the rest" already says it.
+        val hoka = listOf("other", "another (person or thing)", "different", "something else", "someone else", "the rest", "et al.")
+        assertEquals(hoka.dropLast(1), Gloss.tidy(hoka))
+        // Never leaving a sense empty, nor touching "et al." inside a longer gloss.
+        assertEquals(listOf("et al."), Gloss.tidy(listOf("et al.")))
+        assertEquals(listOf("Smith et al."), Gloss.tidy(listOf("Smith et al.")))
+    }
 }
