@@ -254,6 +254,9 @@ private val CAST_RUBY = 10.sp
 /** A chapter row's "what's new" short enough to trail it even on a narrow phone: "Easy read", "3 new". */
 private const val SHORT_NEWS = 12
 
+/** What's new that fits beside the title on a wider phone in two lines at most, as "3 new · ～たら (if, when)" does. */
+private const val LONG_NEWS = 28
+
 /** A read chapter's tick, read as "Read" rather than "check mark". */
 @Composable
 internal fun ReadTick() {
@@ -280,7 +283,9 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
             grammar = MaterialTheme.colorScheme.secondary,
         )
     }
-    val stacked = largeText() || (tightRows() && (news?.length ?: 0) > SHORT_NEWS)
+    // A long one goes under on any phone: beside the title, "3 new · ～なきゃ / ～なくてもいい (have to, don't have to)"
+    // wrapped to three lines in its 150 dp and squeezed the chapter's first line.
+    val stacked = largeText() || (news?.length ?: 0) > (if (tightRows()) SHORT_NEWS else LONG_NEWS)
     // A chapter waiting for an earlier one always says which (#800); other locks say why on the first only.
     val reason = if (locked && (why || entry.waitsFor != 0)) lockReason(entry, story) else null
     Column {
