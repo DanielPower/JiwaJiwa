@@ -520,9 +520,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             s.drop(card.id)
             return advance()
         }
-        // As first met in a story (#1035): 空く "to be vacant", where the entry's own heading is 開く "to open".
-        val met = repo.metWord(word.id)
-        val current = reviewCard(card, word.asMet(met), repo.progress(card.wordId).mastery, met?.spelling ?: repo.storySpelling(word.id), reviewKana, asVerb = word.id in reviewVerbs)
+        // As first met in a story (#1035): 空く "to be vacant", where the entry's own heading is 開く "to open". Before
+        // a meeting is kept, as the stories first write it: 家, not the dictionary's うち (#2021).
+        val met = MetWord.asked(repo.metWord(word.id), repo.storySpelling(word.id))
+        val current = reviewCard(card, word.asMet(met), repo.progress(card.wordId).mastery, met?.spelling, reviewKana, asVerb = word.id in reviewVerbs)
         val reviewIntro = card.direction != Direction.PRODUCTION && repo.reviewIntroPending()
         if (reviewIntro) introSession = s
         // The first card ever has its own line under the header; the sitting's lines come on the card after.
@@ -1180,8 +1181,13 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
         // Entries are in study order, and the sort is stable.
         val sorted = if (ranks == null) matching else matching.sortedBy { ranks.getValue(it.id) }
-        // Your words headed and meant as you first met them, as their cards are (#1076).
-        return repo.dictionary.asMet(sorted, metWords).map { DictionaryRow(it, statuses[it.id], it.id in met || it.id in metWords) }
+        // Your words headed and meant as you first met them, as their cards are (#1076); one with no meeting kept as the
+        // stories first write it, as its card asks it (#2021).
+        val asked = sorted.mapNotNull { e ->
+            if (statuses[e.id] == null) return@mapNotNull null
+            MetWord.asked(metWords[e.id], repo.storySpelling(e.id))?.let { e.id to it }
+        }.toMap()
+        return repo.dictionary.asMet(sorted, asked).map { DictionaryRow(it, statuses[it.id], it.id in met || it.id in metWords) }
     }
 
     private fun filterDictionary(debounce: Long, change: (Screen.Dictionary) -> Screen.Dictionary) {

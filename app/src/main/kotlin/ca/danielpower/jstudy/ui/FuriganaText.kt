@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -53,12 +54,13 @@ fun FuriganaText(
 ) {
     val rubySize = fontSize * RUBY_SCALE
     val spoken = furiganaSpoken(segments, showFurigana, suffix)
+    val drawn = segments.mapIndexed { i, seg -> seg.base to drawnOver(seg, romaji?.getOrNull(i), showFurigana) }
     if (suffix == null) {
-        FuriganaWord(segments, romaji, showFurigana, fontSize, null, modifier.japaneseSpeech(spoken))
+        FuriganaWord(segments, romaji, showFurigana, fontSize, null, modifier.japaneseSpeech(spoken, drawn))
         return
     }
     // Measured only for a word with an ending: whether the two fit the line decides where the ending goes.
-    BoxWithConstraints(modifier.japaneseSpeech(spoken), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier.japaneseSpeech(spoken, drawn), contentAlignment = Alignment.Center) {
         val measurer = rememberTextMeasurer()
         val bold = TextStyle(fontSize = fontSize, fontFamily = Gothic, fontWeight = FontWeight.Bold)
         val ruby = TextStyle(fontSize = rubySize, fontFamily = Gothic)
@@ -87,7 +89,7 @@ private fun FuriganaWord(segments: List<FuriganaSegment>, romaji: List<String?>?
             // Romaji over kana you haven't practised always shows; over a kanji it's its reading, shown or hidden with it.
             val sound = romaji?.getOrNull(i)
             val over = sound ?: segment.ruby
-            val shows = over != null && (showFurigana || (sound != null && segment.ruby == null))
+            val shows = drawnOver(segment, sound, showFurigana) != null
             val column: @Composable (Modifier) -> Unit = { m ->
                 Column(m, horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -152,9 +154,23 @@ internal fun SuffixText(suffix: WordSuffix, fontSize: TextUnit, modifier: Modifi
 internal fun furiganaSpoken(segments: List<FuriganaSegment>, showFurigana: Boolean, suffix: WordSuffix? = null): String =
     segments.joinToString("") { if (showFurigana) it.ruby ?: it.base else it.base } + suffix?.spoken.orEmpty()
 
-/** Has a screen reader say [spoken] in a Japanese voice, in place of whatever's drawn inside. */
-internal fun Modifier.japaneseSpeech(spoken: String): Modifier =
-    clearAndSetSemantics { text = AnnotatedString(spoken, SpanStyle(localeList = WordSpeech.JAPANESE)) }
+/** Has a screen reader say [spoken] in a Japanese voice, in place of whatever's drawn inside; [drawn] is [DrawnRuby]. */
+internal fun Modifier.japaneseSpeech(spoken: String, drawn: List<Pair<String, String?>>? = null): Modifier =
+    clearAndSetSemantics {
+        text = AnnotatedString(spoken, SpanStyle(localeList = WordSpeech.JAPANESE))
+        if (drawn != null) set(DrawnRuby, drawn)
+    }
+
+/**
+ * What a [FuriganaText] draws, for tests and the scenario tester: each piece and the reading over it, null where
+ * none shows (痛 to いた, い to null). A screen reader gets only the word's reading while it shows, so it can't tell
+ * a kanji card with furigana from a kana one (#2021). TalkBack doesn't read it.
+ */
+val DrawnRuby = SemanticsPropertyKey<List<Pair<String, String?>>>("DrawnRuby")
+
+/** The reading drawn over [segment]: romaji over kana not practised ([sound]) always, else its furigana while shown. */
+private fun drawnOver(segment: FuriganaSegment, sound: String?, showFurigana: Boolean): String? =
+    (sound ?: segment.ruby)?.takeIf { showFurigana || (sound != null && segment.ruby == null) }
 
 /** Furigana size, as a share of the word's size. */
 const val RUBY_SCALE = 0.36f

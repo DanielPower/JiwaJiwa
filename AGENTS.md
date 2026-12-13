@@ -428,7 +428,7 @@ Study and scheduling:
   it. The kana prologue doesn't count: it writes 高い as たかい
   only because its reader knows no kanji. The reader's pane and a
   chapter's end page head a word as that chapter wrote it; the word's
-  page keeps the dictionary's spelling until a chapter is met (#1035
+  page of a word not started keeps the dictionary's spelling (#1035
   below). A word the stories read as
   another of its entry's readings is read their way on cards, the end page
   and the word page (描く かく, not the entry's えがく; core `StoryReadings`,
@@ -463,8 +463,14 @@ Study and scheduling:
   leads with the sense met (空く "to be vacant"), found by its gloss, as
   a dictionary update can move it. The other senses stay on the word's
   page. A later meeting in another spelling or sense changes nothing.
-  There's no migration: a card with nothing kept shows as before, and its
-  next chapter fills it in. The reader's pane heads the sense a use
+  There's no migration: a card with nothing kept (a word your level filled
+  in, or imported) is asked in the stories' first spelling, 家 not the
+  dictionary's うち, ご飯 not 御飯, as the reader fades that kanji as if
+  the card had tested it (#2021, core `MetWord.asked`;
+  `KanjiCardsBundledTest` checks every foundation and N5 word written in
+  kanji), and its page and Dictionary row are headed the same way, the
+  dictionary's spelling among its other spellings (Lesson Planner on PR
+  2030); its next chapter fills it in. The reader's pane heads the sense a use
   means, when it isn't the first, "Here:" (core `StoryGloss.paneMark`),
   over the numbered senses.
   Everywhere else a learner sees one of their own words, it's headed and

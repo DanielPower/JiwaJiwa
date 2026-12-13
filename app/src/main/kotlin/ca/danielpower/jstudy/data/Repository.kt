@@ -697,7 +697,9 @@ class Repository internal constructor(
         val entry = dictionary.word(wordId) ?: return null
         // Headed as first met in a story, as its card is (#1076): ご飯, with 御飯 under "Also written", and わかる,
         // with 分かる there. The dictionary's reading isn't another spelling: あちら is a politer word than あっち.
-        val met = store.metWord(wordId)
+        // A word of yours with no meeting kept, as the stories first write it, as its card asks it (#2021).
+        val cards = store.cards("word_id = ?", arrayOf(wordId.toString()), "direction")
+        val met = store.metWord(wordId).let { if (cards.isEmpty()) it else MetWord.asked(it, storySpelling(wordId)) }
         val word = entry.shownAsMet(met)
         val names = dictionary.partOfSpeechNames()
         val uses = storyUses(wordId)
@@ -705,7 +707,7 @@ class Repository internal constructor(
             word = word,
             forms = dictionary.forms(wordId).filter { it != entry.kana || it == word.kana },
             partsOfSpeech = word.senses.map { sense -> sense.partsOfSpeech.joinToString(", ") { PartOfSpeech.plain(it, names[it]) } },
-            cards = store.cards("word_id = ?", arrayOf(wordId.toString()), "direction"),
+            cards = cards,
             mastery = store.progress(wordId).mastery,
             suspended = store.isSuspended(wordId),
             history = store.logs(wordId),
