@@ -20,7 +20,7 @@
     [["リンのギターが、入った。", "Rin's guitar came in."], ["ダイチのドラムも、小さい音で入った。", "Then Daichi's drums, softly."]],
     [["『春の桜、夏の花火』", "'Spring cherry blossoms, summer fireworks.'"]],
     [["『秋のラーメン、冬の駅』", "'Autumn ramen, the station in winter.'"]],
-    [["声が、出る。", "My voice is there."], ["高い音も、出た。", "I hit the high notes, too."]],
+    [["声が、出る。", "My voice is there.", {"senses": {"出る": 13}}], ["高い音も、出た。", "I hit the high notes, too.", {"senses": {"出る": 13}}]],
     [["アレックスが、泣いている。", "Alex was crying."], ["アレックスが泣くのは、見たことがない。", "I've never seen Alex cry."]],
     [["ソラも、泣いている。", "Sora was crying too."], ["でも、動画は撮っている。", "But he was still filming."]],
     [["『また、来年』", "'Until next year.'"]],

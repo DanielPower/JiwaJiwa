@@ -8,7 +8,7 @@
     [["一番前に、ミホと佐藤さん。", "Miho and Sato at the very front.", {"senses": {"前": 3}}], ["チラシを持っている、知らない人もいる。", "Some strangers, holding flyers."]],
     [["でも、ケンタも、田中さんも、ソラも、いない。", "But no Kenta, no Tanaka-san, no Sora."], ["もう、来ないだろう。", "They probably aren't coming now."]],
     [["ユキ|「…『夏の雪』です。よろしくお願いします。」", "\"…We're Summer Snow. Thanks for having us.\""]],
-    [["最初の曲は、『雪』。", "First song, 'Snow'."], ["声は、出た。", "My voice came."]],
+    [["最初の曲は、『雪』。", "First song, 'Snow'."], ["声は、出た。", "My voice came.", {"senses": {"出る": 13}}]],
     [["次は、『桜』。", "Next, 'Cherry Blossoms'."]],
     [["『桜』を歌っているとき、マイクの音が、止まった。", "In the middle of 'Cherry Blossoms', the mic cut out."]],
     [["私の声が、聞こえない。", "No one can hear me."], ["お客さんが、私を見ている。", "The audience is staring at me."]],
