@@ -19,16 +19,17 @@ object PartOfSpeech {
         "vk" to "irregular verb",
         "vi" to "intransitive verb",
         "vt" to "transitive verb",
-        "v5r-i" to "う verb (irregular)",
+        "v5r-i" to "verb (irregular)",
     )
 
     // One lowercase word in brackets after a description: "(common)", "(keiyoushi)".
     private val BRACKETED_WORD = Regex("""\s*\([a-z]+\)""")
 
-    // Ichidan and Godan verbs, named as the lessons name them (る verb, う verb).
+    // Ichidan and Godan verbs, named by a verb that changes the same way, as the lessons show them (#1981):
+    // 帰る and 知る change like 行く, though they look like 食べる.
     private fun verbClass(code: String): String? = when {
-        code == "v1" || code == "v1-s" -> "る verb"
-        code.startsWith("v5") -> "う verb"
+        code == "v1" || code == "v1-s" -> "verb (like 食べる)"
+        code.startsWith("v5") -> "verb (like 行く)"
         else -> null
     }
 

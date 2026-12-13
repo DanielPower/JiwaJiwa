@@ -464,7 +464,7 @@ internal object Grammar {
         )
         point(
             "nagara", "～ながら", 4, "while",
-            "After a verb stem: doing two things at once by the same person. The main action is the second verb.",
+            "After a verb as it is before ます (聞きます, 聞きながら): doing two things at once by the same person. The main action is the second verb.",
             "音楽を聞きながら勉強します。", "I study while listening to music.",
             listOf(particle("ながら")),
         )
@@ -553,7 +553,7 @@ internal object Grammar {
         )
         point(
             "nai", "～ない", 5, "not (plain)",
-            "The plain negative, as friends say it: わかる, わからない. Most verbs change their last sound from u to a first (an う becomes わ), but verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べない. 来る and する have their own: こない, しない. An い word swaps its い for く: 多い, 多くない.",
+            "The plain negative, as friends say it: わかる, わからない. Most verbs change their last sound to an a sound first (an う becomes わ), but verbs like 食べる and いる just drop る: 食べない. 来る and する have their own: こない, しない. An い word swaps its い for く: 多い, 多くない.",
             "わからない。", "I don't know.",
             // Not なきゃ, which is ～なければ.
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・ナイ" && !it.form.startsWith("仮定縮約") }),
@@ -567,13 +567,13 @@ internal object Grammar {
         )
         point(
             "tai", "～たい", 5, "want to",
-            "On a verb's stem: you want to do it. For the stem, verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べ, 食べたい. Most others change their last sound from u to i: わかる, わかりたい. 来る becomes きたい. It changes like an い word: 食べたくない, 食べたかった.",
+            "On a verb: you want to do it. Verbs like 食べる and いる drop る: 食べたい. Most others change their last sound to an i sound: わかる, わかりたい; 着く, 着きたい. 来る becomes きたい. It changes like an い word: 食べたくない, 食べたかった.",
             "ラーメン食べたい。", "I want ramen.",
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・タイ" }),
         )
         point(
             "masu", "～ます", 5, "polite verb ending",
-            "The polite form of a verb, used with strangers, staff and at work: 食べます, 食べません, 食べました. On the stem, as with ～たい: verbs like 食べる just drop る, and most others change their last sound from u to i (買う, 買います; 出す, 出します). 来る and する become きます and します.",
+            "The polite form of a verb, used with strangers, staff and at work: 食べます, 食べません, 食べました. On the same form as ～たい: verbs like 食べる just drop る, and most others change their last sound to an i sound (買う, 買います; 出す, 出します). 来る and する become きます and します.",
             "これ、買います。", "I'll take this one.",
             // Not set phrases learned whole: いらっしゃいませ, ありがとうございます, お願いします.
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・マス" && !it.form.startsWith("命令") }),
@@ -833,7 +833,7 @@ internal object Grammar {
 
         point(
             "ni-iku", "～に行く / ～に来る", 5, "go to do, come to do",
-            "After a verb stem: the purpose of going or coming (見に行く, go to see).",
+            "After a verb as it is before ます (見ます, 見に行く): the purpose of going or coming, go to see.",
             "公園に桜を見に行きます。", "I'm going to the park to see the cherry blossoms.",
             listOf(particle("に", pos2 = "格助詞"), base("行く", "いく", "来る", "くる", "帰る", "かえる", "出かける", "でかける")),
             before = { it.pos == "動詞" && it.form == "連用形" },
@@ -849,31 +849,31 @@ internal object Grammar {
         // Verb stem patterns.
         point(
             "sugiru", "～すぎる", 4, "too much",
-            "After a verb stem or adjective stem: more than is good.",
+            "After a verb as it is before ます (飲みすぎ, from 飲みます) or an adjective without its い (高すぎる): more than is good.",
             "昨日は食べすぎました。", "I ate too much yesterday.",
             listOf(Step(false) { it.pos == "動詞" && it.pos2 in setOf("非自立", "接尾") && it.base in setOf("すぎる", "過ぎる") }),
         )
         point(
             "hajimeru", "～始める / ～出す", 4, "start to",
-            "After a verb stem: the action begins. ～出す suggests it starts suddenly.",
+            "After a verb as it is before ます (降ります, 降り始める): the action begins. ～出す suggests it starts suddenly.",
             "雨が降り始めました。", "It started to rain.",
             listOf(dependentVerb("始める", "はじめる", "出す", "だす")),
         )
         point(
             "owaru", "～終わる", 4, "finish doing",
-            "After a verb stem: the action is finished.",
+            "After a verb as it is before ます (読みます, 読み終わる): the action is finished.",
             "この本はもう読み終わりました。", "I've finished reading this book.",
             listOf(dependentVerb("終わる", "おわる", "終える")),
         )
         point(
             "tsuzukeru", "～続ける", 4, "keep doing",
-            "After a verb stem: the action carries on.",
+            "After a verb as it is before ます (歩きます, 歩き続ける): the action carries on.",
             "三時間歩き続けました。", "I kept walking for three hours.",
             listOf(dependentVerb("続ける", "つづける")),
         )
         point(
             "yasui", "～やすい / ～にくい", 4, "easy to / hard to",
-            "After a verb stem they make an adjective: 読みやすい, easy to read; 読みにくい, hard to read.",
+            "After a verb as it is before ます (読みます) they make an adjective: 読みやすい, easy to read; 読みにくい, hard to read.",
             "このペンは書きやすいです。", "This pen is easy to write with.",
             listOf(Step(false) { it.pos == "形容詞" && it.pos2 == "非自立" && it.base in setOf("やすい", "にくい", "づらい") }),
         )
@@ -962,7 +962,7 @@ internal object Grammar {
         )
         point(
             "kata", "～方", 5, "how to, the way of",
-            "After a verb stem (the form before ます): the way to do it (使い方, how to use; やり方, how to do it). Read かた.",
+            "After a verb as it is before ます: the way to do it (使い方, how to use; やり方, how to do it). Read かた.",
             "洗濯機の使い方が、わからない。", "I don't know how to use the washing machine.",
             listOf(Step(false) { it.pos == "名詞" && it.pos2 == "接尾" && it.base == "方" && Kana.toHiragana(it.readingOrSurface) == "かた" }),
             before = { it.pos == "動詞" && it.form == "連用形" },
@@ -1087,7 +1087,7 @@ internal object Grammar {
         )
         point(
             "sou-looks", "～そう", 4, "looks like, seems about to",
-            "After a verb stem or adjective stem: how something looks to you (おいしそう, looks tasty), or that it's about to happen (負けそう, about to lose).",
+            "After an adjective without its い: how something looks to you (おいしそう, looks tasty); after a verb as it is before ます (負けます, 負けそう): that it's about to happen, about to lose.",
             "みんな、楽しそうだ。", "Everyone looks happy.",
             listOf(Step(false) { it.pos == "名詞" && it.base == "そう" && it.pos2 == "接尾" }),
         )

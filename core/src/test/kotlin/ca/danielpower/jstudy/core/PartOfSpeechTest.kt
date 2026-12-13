@@ -12,10 +12,10 @@ class PartOfSpeechTest {
     }
 
     @Test
-    fun `verbs use the lessons' terms`() {
-        assertEquals("る verb", PartOfSpeech.plain("v1", "Ichidan verb"))
-        assertEquals("う verb", PartOfSpeech.plain("v5k", "Godan verb with 'ku' ending"))
-        assertEquals("う verb (irregular)", PartOfSpeech.plain("v5r-i", "Godan verb with 'ru' ending (irregular verb)"))
+    fun `a verb is named by a verb that changes as it does, as the lessons show them`() {
+        assertEquals("verb (like 食べる)", PartOfSpeech.plain("v1", "Ichidan verb"))
+        assertEquals("verb (like 行く)", PartOfSpeech.plain("v5k", "Godan verb with 'ku' ending"))
+        assertEquals("verb (irregular)", PartOfSpeech.plain("v5r-i", "Godan verb with 'ru' ending (irregular verb)"))
         assertEquals("する verb", PartOfSpeech.plain("vs-i", "suru verb - included"))
         assertEquals("irregular verb", PartOfSpeech.plain("vk", "Kuru verb - special class"))
         assertEquals("transitive verb", PartOfSpeech.plain("vt", "transitive verb"))
