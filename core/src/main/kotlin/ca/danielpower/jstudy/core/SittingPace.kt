@@ -101,6 +101,12 @@ data class SittingPace(
         return sum.coerceAtMost(1.0)
     }
 
+    /** Seconds a kana check takes with your misses: asked again until it's right. */
+    val checkSeconds: Double get() = settled(kanaMisses) * kanaSeconds
+
+    /** Seconds [kana] new kana in [sets] sets take: their pages, then each kana's rights with your misses. */
+    fun newKanaSeconds(kana: Int, sets: Int): Double = sets * SET_PAGES_SECONDS + kana * newKana(kanaMisses) * kanaSeconds
+
     /**
      * About how many questions [kana] takes with your misses: a check is asked again until it's right, and a
      * new kana needs [KanaRules.FIRST_RIGHTS] rights, a miss putting it back to at least [KanaRules.AFTER_MISS]

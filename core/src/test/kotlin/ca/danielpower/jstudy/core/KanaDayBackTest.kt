@@ -83,8 +83,9 @@ class KanaDayBackTest {
         val today = day + 3
         val all = state().due(today, noon(today))
         assertEquals(all, state(KanaDayBack(chapter), readOn = today).due(today, noon(today)))
-        // Two minutes left at 4 s a check: 30 of them.
-        assertEquals(30, state(KanaDayBack(chapter, secondsLeft = 120.0, secondsPerKana = 4.0), readOn = today).due(today, noon(today)).size)
+        // Two minutes left at 4 s a check, none missed: 30 of them.
+        val quick = SittingPace.DEFAULT.copy(kanaSeconds = 4.0, kanaMisses = 0.0)
+        assertEquals(30, state(KanaDayBack(chapter, secondsLeft = 120.0, pace = quick), readOn = today).due(today, noon(today)).size)
         // The day's time used: none, and Home's kana card gives way.
         assertEquals(0, state(KanaDayBack(chapter, secondsLeft = 0.0), readOn = today).counts(today, noon(today)).check)
         // Tomorrow, after kana practised today, is an ordinary day: every one is due as the schedule has it.
@@ -105,6 +106,44 @@ class KanaDayBackTest {
         assertTrue(settled.todaysSets(today).isNotEmpty())
         // The same, before reading: it waits.
         assertTrue(settled.copy(readOn = day).away(today))
+    }
+
+    @Test
+    fun `after reading, with little of the day's time left, the kana offered fit it and the rest wait for tomorrow`() {
+        // #2072: the break's kana back, so only the day's time could hold the set. At 16.2 minutes of 20 Home offered
+        // 30 checks and 6 new kana, about 7 minutes.
+        val today = day + 3
+        val back = KanaLapse(today, met.toSet(), met.associateWith { setOf(today) })
+        fun s(left: Double?) = state(KanaDayBack(chapter, secondsLeft = left), readOn = today).copy(lapse = back, kanaDays = setOf(day, today))
+        val all = s(null).due(today, noon(today))
+        assertTrue(s(null).todaysSets(today).isNotEmpty(), "with no day's time, the set opens")
+        val pace = SittingPace.DEFAULT
+        for (left in listOf(60.0, 120.0, 228.0)) {
+            val counts = s(left).counts(today, noon(today))
+            val takes = pace.seconds(counts, 0)
+            assertTrue(takes <= left, "$left s left: the offer takes $takes s")
+            assertTrue(counts.check in 1 until all.size, "$left s left: ${counts.check} of ${all.size} checked")
+            assertEquals(0, counts.new + counts.held + counts.awayHeld, "$left s left: no set")
+            assertTrue(s(left).todaysSets(today).isEmpty())
+            assertEquals(0, s(left).extraNew(today))
+            assertEquals(KanaOffer.Kind.LATER, s(left).offer(today, 5).kind)
+            assertEquals(KanaOffer.LATER_LINE, s(left).offer(today, 5).line)
+        }
+        // Time for every check but not the set: the checks, and the set another day, not on from them in the same sitting.
+        val checksOnly = all.size * pace.checkSeconds + 30
+        assertEquals(all, s(checksOnly).due(today, noon(today)))
+        assertTrue(s(checksOnly).todaysSets(today).isEmpty())
+        // Once they're answered the time left is what they've left: 30 s.
+        val done = s(30.0).copy(progress = progress + all.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day, lastDay = today, lastMillis = 1000) })
+        val plan = done.sittingPlan(today, noon(today), more = false, withSet = true, warmUp = false, goingOn = false, opensSet = false)
+        assertTrue(done.afterSitting(plan, today, noon(today), all) is AfterSitting.Done)
+        // Time for the set too: it opens.
+        val set = s(null).todaysSets(today)
+        val both = checksOnly + pace.newKanaSeconds(set.sumOf { it.kana.size }, set.size)
+        assertEquals(set, s(both).todaysSets(today))
+        // Tomorrow is an ordinary day: every check the schedule has is due, the ones left today among them.
+        val practised = s(60.0).copy(kanaDays = setOf(day, today))
+        assertEquals(state().due(today + 1, noon(today + 1)), practised.due(today + 1, noon(today + 1)))
     }
 
     @Test
