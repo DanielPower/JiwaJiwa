@@ -25,6 +25,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -301,8 +302,9 @@ private fun Words(words: List<Word>, vm: AppViewModel, top: Dp = 4.dp) {
         // The words take the widest one's room, so their romaji line up: ラーメン pushed its own over (newcomer pass 3).
         val style = LocalTextStyle.current.merge(TextStyle(fontFamily = Gothic, fontSize = 22.sp, lineHeight = 30.sp))
         val measurer = rememberTextMeasurer()
-        val widest = with(LocalDensity.current) {
-            words.maxOf { measurer.measure(WordSpeech.marked(tightKana(it.text)), style, softWrap = false).size.width }.toDp()
+        val density = LocalDensity.current
+        val widest = remember(words, style, density) {
+            with(density) { words.maxOf { measurer.measure(WordSpeech.marked(tightKana(it.text)), style, softWrap = false).size.width }.toDp() }
         }
         words.forEachIndexed { i, word ->
             if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -311,7 +313,8 @@ private fun Words(words: List<Word>, vm: AppViewModel, top: Dp = 4.dp) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(WordSpeech.marked(tightKana(word.text)), style = style, softWrap = false, modifier = Modifier.width(widest))
+                // Still wraps if a narrow phone at large text can't give it that much, rather than clipping.
+                Text(WordSpeech.marked(tightKana(word.text)), style = style, modifier = Modifier.width(widest))
                 Column(Modifier.weight(1f)) {
                     Text(word.romaji, style = MaterialTheme.typography.titleSmall)
                     Text(word.meaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -8,6 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -117,6 +121,14 @@ class FoldTest {
         compose.waitForIdle()
         // A foot through the calendar, under the heading: the page stops above the heading too.
         assertEquals((100 * px).toInt(), foldCut(lines.spans.values, (150 * px).toInt()))
+    }
+
+    @Test
+    fun `the study days' heading stays a heading for TalkBack inside the calendar's block`() {
+        compose.setContent {
+            StudyHeatmap(mapOf(100L to 5), emptySet(), emptySet(), today = 100L) { SectionLabel("Study days") }
+        }
+        compose.onNodeWithText("STUDY DAYS").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
     }
 
     @Test
