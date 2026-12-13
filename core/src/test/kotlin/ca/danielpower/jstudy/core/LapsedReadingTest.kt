@@ -123,4 +123,23 @@ class LapsedReadingTest {
         val kana = wakaru.copy(surface = "わかる", lemma = "わかる", ruby = listOf(Ruby("わかる", null)))
         assertFalse(Furigana.shows(kana, 100, isNew = false, readings = inKana))
     }
+
+    @Test
+    fun `a word the reading level confirmed known isn't held by a read once its old due date has passed`() {
+        // Its first Right confirmed it known and it left reviews; the due date that answer gave it only counts if a story
+        // makes it an ordinary card again (#545, #793). Reading keeps that day, so it falls behind and stays there.
+        val known = card("2026-09-20T04:00").copy(startSource = StartSource.LEVEL, reps = 1)
+        val read = reviewer.read(known, progress, now, filled = true)
+        assertFalse(read.card.readingHeld, "a word that's left reviews has no bare test to let it go")
+        assertFalse(shows(read.card))
+    }
+
+    @Test
+    fun `a filled word's first answer isn't held for being overdue`() {
+        // Waiting on the daily budget, its first review can fall due days before it's asked (#751); a Right settles it
+        // known and it leaves reviews, so a hold could only end at the backstop.
+        val waiting = card("2026-10-01T04:00").copy(startSource = StartSource.LEVEL)
+        val answer = reviewer.answer(waiting, progress, correct = true, now = now, filled = true, bare = false)
+        assertFalse(answer.card.readingHeld)
+    }
 }
