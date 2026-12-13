@@ -127,7 +127,7 @@ The real problem was never the roof: it's a son far away who's afraid for his fa
 
 | When | What |
 | --- | --- |
-| Early September | The letter (The Letter 1): the handover is at the end of March. |
+| Early September | The letter and Next March (The Letter 1 and 2): the handover is at the end of March. |
 | October and November | Four Saturdays. |
 | Mid-December | The storm and the leak (Kenta's Team). |
 | Mid-February | Two letters on one day (The Interview 14): Sora's acceptance, and Makoto's. The buyer needs a yes or no by **March 15** to sign for the end-of-March handover. |
@@ -243,10 +243,10 @@ After Kenta's Village (～てくる / ～ていく and ～と), 26 N4 topics are
 
 | # | Topic (id) | Points | Story · chapter | The scene that brings it in |
 | --- | --- | --- | --- | --- |
-| 1 | ～ことになる (`koto-ni-naru`, new) | koto-ni-naru | The Letter 1 | The letter: この家を売ることになりました。 |
-| 2 | ～そうだ / ～らしい (`souda-rashii`, from The Lost Property Office) | sou-hearsay, rashii | The Letter 4 | Rumors: マンションになるらしい. The manager: 会社が買うそうだ. |
-| 3 | くらい / ごろ (`kurai-goro`) | kurai, goro | The Letter 7 | The roof's price (どのくらい？) and Makoto's call around nine (九時ごろ). |
-| 4 | ～なら (`nara`, new) | nara | The Letter 10 | The plan's first night: お金なら… 自分たちで直すなら… And Kimura-san: 君たちなら. |
+| 1 | ～ことになる (`koto-ni-naru`, new) | koto-ni-naru | The Letter 2 | Next March: この家を売ることになりました。 |
+| 2 | ～そうだ / ～らしい (`souda-rashii`, from The Lost Property Office) | sou-hearsay, rashii | The Letter 10 | Rumors: マンションになるらしい. The manager: 会社が買うそうだ. |
+| 3 | くらい / ごろ (`kurai-goro`) | kurai, goro | The Letter 18 | The roof's price (どのくらい？) and Makoto's call around nine (九時ごろ). |
+| 4 | ～なら (`nara`, new) | nara | The Letter 25 | The plan's first night: お金なら… 自分たちで直すなら… And Kimura-san: 君たちなら. |
 | 5 | ～つもり / ～ようと思う (`tsumori`) | tsumori, you-to-omou | Four Saturdays 1 | Planning the tour: 家に、全部、渡すつもり. |
 | 6 | ～はず (`hazu`, new) | hazu | Four Saturdays 4 | Lost on the way to Nagoya: ここのはずなんだけど. |
 | 7 | ～れる / ～られる, passive (`passive`, new) | passive | Four Saturdays 7 | Osaka: 父に頼まれた. Makoto: 家は、壊されるかもしれない. |

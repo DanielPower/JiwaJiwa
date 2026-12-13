@@ -1168,7 +1168,7 @@ class StoryPathTest {
         // 人 にん, 年 ねん, 分 ふん, 一回, 九月 and 十月, ない (無い), each where the stories bring it in.
         val cases = listOf(
             Triple("the-band", "the-band/the-guitarist", 2149890L),
-            Triple("the-letter", "the-letter/old-photos", 2084840L),
+            Triple("the-letter", "the-letter/were-you-scared", 2084840L),
             Triple("the-first-bus", "the-first-bus/the-four-fifty", 1502840L),
             Triple("share-house", "share-house/game-night", 1161310L),
             Triple("dads-first-race", "dads-first-race/the-poster", 1243660L),

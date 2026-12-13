@@ -1,0 +1,122 @@
+{
+  "title": "Nothing we can do",
+  "plot": "Yuki says it's been decided and there's nothing they can do, and won't say what the house means to her, though she's lived there longest. Sora is awake too, photographing his room, and one window is lit next door at Kimura-san's.",
+  "split_from": "two-in-the-morning",
+  "paragraphs": [
+    [
+      [
+        "ユキは、ケンタの前に座った。",
+        "Yuki sat down across from him."
+      ],
+      [
+        "ユキ|「でも、もう、売ることになった。」",
+        "\"But it's been decided. It's being sold.\""
+      ],
+      [
+        "ユキ|「先生の家だし、先生の息子が決めたんだし。」",
+        "\"It's Sensei's house, and his son decided.\""
+      ],
+      [
+        "ユキ|「私たちには、何もできないよ。」",
+        "\"There's nothing we can do.\""
+      ]
+    ],
+    [
+      [
+        "ケンタ|「ユキは、いいの？」",
+        "\"And you're fine with that?\""
+      ],
+      [
+        "ユキ|「…私は、大丈夫。」",
+        "\"…I'm fine.\""
+      ]
+    ],
+    [
+      [
+        "ケンタ|「ユキは、この家に、一番長く住んでるでしょ。」",
+        "\"You've lived in this house the longest.\""
+      ],
+      [
+        "ケンタ|「アレックスも、ソラも、ここで、ユキに会ったんだよ。」",
+        "\"Alex and Sora both met you here.\""
+      ]
+    ],
+    [
+      [
+        "ユキは、何も言わなかった。",
+        "Yuki didn't say anything."
+      ],
+      [
+        "机の上の自分の手を、見ている。",
+        "She looked at her hands on the table."
+      ],
+      [
+        "この机で、アレックスに、初めてコーヒーを入れた。",
+        "It was at this table that she'd first made Alex coffee.",
+        {"senses": {"入れる": 7}}
+      ],
+      [
+        "ユキ|「…もう寝る。ケンタも、寝て。明日、仕事でしょ。」",
+        "\"…I'm going to bed. You too. You've got work tomorrow.\""
+      ]
+    ],
+    [
+      [
+        "部屋に戻るとき、ユキは、ソラの部屋の前で止まった。",
+        "On the way back to her room, Yuki stopped at Sora's door."
+      ],
+      [
+        "ドアの下が、明るい。",
+        "There was light under it."
+      ],
+      [
+        "中から、カメラの小さい音が聞こえた。",
+        "From inside came the small click of a camera."
+      ],
+      [
+        "ソラも、まだ起きている。",
+        "Sora was still up too."
+      ]
+    ],
+    [
+      [
+        "ソラは、カメラで、自分の部屋の写真を撮っていた。",
+        "Sora was taking pictures of his room with his camera."
+      ],
+      [
+        "窓。",
+        "The window."
+      ],
+      [
+        "机。",
+        "The desk."
+      ],
+      [
+        "古いドア。",
+        "The old door."
+      ],
+      [
+        "前は、アレックスの部屋。",
+        "Once, Alex's room."
+      ],
+      [
+        "今は、ソラの部屋だ。",
+        "Now, Sora's."
+      ]
+    ],
+    [
+      [
+        "ユキは、自分の部屋の窓から、外を見た。",
+        "From her room's window, Yuki looked outside."
+      ],
+      [
+        "隣の木村さんの家も、一つの窓だけ、明るい。",
+        "Next door at Kimura-san's, one window was lit too."
+      ],
+      [
+        "その夜、この家では、誰も、よく眠れなかった。",
+        "No one in the house slept well that night."
+      ]
+    ]
+  ]
+}

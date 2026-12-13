@@ -1,0 +1,101 @@
+{
+  "title": "Yuki's \"I'm fine\"",
+  "plot": "Yuki says she didn't tell Alex because he'd worry from so far away. She tells him the house is to be sold, that a company is buying it, they say, and that Kimura-san doesn't smile much. She's fine, she says, and Alex knows that voice.",
+  "split_from": "the-group-chat",
+  "paragraphs": [
+    [
+      [
+        "ユキ|「…もしもし。」",
+        "\"…Hello.\""
+      ],
+      [
+        "アレックス|「ユキ。家の話、聞いた。」",
+        "\"Yuki. I heard about the house.\""
+      ],
+      [
+        "ユキ|「…うん。」",
+        "\"…Yeah.\""
+      ]
+    ],
+    [
+      [
+        "アレックス|「どうして、言わなかったの？」",
+        "\"Why didn't you tell me?\""
+      ],
+      [
+        "ユキ|「アレックスは、遠いから。心配するでしょ。」",
+        "\"You're so far away. You'd worry.\""
+      ],
+      [
+        "アレックス|「するよ。でも、言って。」",
+        "\"I would. But tell me anyway.\""
+      ]
+    ],
+    [
+      [
+        "ユキは、少し静かになった。",
+        "Yuki went quiet for a moment."
+      ],
+      [
+        "ユキ|「先生の息子が、先生を心配してるの。冬に、足を悪くしたから。」",
+        "\"Sensei's son is worried about him. Since he hurt his foot last winter.\""
+      ],
+      [
+        "ユキ|「だから、売ることになったんだって。先生も、大阪に行く。」",
+        "\"So it's going to be sold, he says. And Sensei's going to Osaka.\""
+      ]
+    ],
+    [
+      [
+        "アレックス|「マンションは？」",
+        "\"And the apartments?\""
+      ],
+      [
+        "ユキ|「店長が、近所の人から聞いたって。会社が買うそうだよ。」",
+        "\"The manager heard it from people in the neighborhood. A company's buying it, they say.\""
+      ],
+      [
+        "ユキ|「でも、先生は、何も言わない。」",
+        "\"But Sensei won't say anything.\""
+      ]
+    ],
+    [
+      [
+        "アレックス|「先生は、元気？」",
+        "\"How's Sensei?\""
+      ],
+      [
+        "ユキ|「朝は、ケンタとマルの散歩に行ってる。いつもと同じ。」",
+        "\"He goes on Maru's walk with Kenta every morning. Same as always.\""
+      ],
+      [
+        "ユキ|「でも、あまり笑わない。」",
+        "\"But he doesn't smile much.\""
+      ]
+    ],
+    [
+      [
+        "アレックス|「ユキは、大丈夫？」",
+        "\"Are you okay, Yuki?\""
+      ],
+      [
+        "ユキ|「大丈夫。次の家も、すぐ見つかるよ。」",
+        "\"I'm fine. I'll find another place in no time.\""
+      ]
+    ],
+    [
+      [
+        "アレックスは、何も言わなかった。",
+        "Alex didn't say anything."
+      ],
+      [
+        "ユキの「大丈夫」は、大丈夫じゃないときの声だ。",
+        "That was Yuki's \"I'm fine\" for when she isn't."
+      ],
+      [
+        "アレックスは、それを、よく知っている。",
+        "Alex knew it well."
+      ]
+    ]
+  ]
+}
