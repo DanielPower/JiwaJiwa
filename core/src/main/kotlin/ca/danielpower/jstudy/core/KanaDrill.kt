@@ -4,11 +4,12 @@ import kotlin.random.Random
 
 /**
  * Where a kana is. New: not practised yet, so stories show its romaji.
- * Learning: practised, checked once a day until it's quick and right on
- * [KanaRules.CLEAR_DAYS] different days; a right but slow answer spaces its
- * checks out ([KanaRules.slowGap]). Clear: learned, and kept fresh by
- * reading, with a weekly check for the first month; a missed check costs
- * it one day, back in Learning.
+ * Learning: practised, checked the next day, then until it's quick and right
+ * on [KanaRules.CLEAR_DAYS] days, the second [KanaRules.LEARNING_GAP] days
+ * after the first; a right but slow answer spaces its checks out
+ * ([KanaRules.slowGap]). Clear: learned, and kept fresh by reading, with
+ * checks further apart each time ([KanaRules.clearGap]); a missed check
+ * costs it one day, back in Learning.
  */
 enum class KanaStage(val value: Int) {
     NEW(0),
@@ -38,8 +39,9 @@ data class KanaProgress(
      */
     val lateCheckAt: Long? = null,
     /**
-     * Once clear, the study day of its next weekly check, or null once the checks are over. While learning,
-     * the day of its next check after a right but slow answer ([KanaRules.slowGap]), or null for daily.
+     * Once clear, the study day of its next check ([KanaRules.clearGap]); null only for one whose weekly checks
+     * ended before checks spaced out (#2049). While learning, the day of its next check after a quick day
+     * ([KanaRules.LEARNING_GAP]) or a right but slow answer ([KanaRules.slowGap]), or null for the next day.
      */
     val checkDue: Long? = null,
     val checks: Int = 0,
@@ -65,8 +67,14 @@ object KanaRules {
     /** After a miss there, at least this many more. */
     const val AFTER_MISS = 2
 
-    /** Quick and right on this many days makes a kana clear. */
-    const val CLEAR_DAYS = 3
+    /**
+     * Quick and right on this many days makes a kana clear, the second [LEARNING_GAP] days after the first (#2049,
+     * Lesson Planner): two quick answers 3 days apart show it's kept as well as three on consecutive days did.
+     */
+    const val CLEAR_DAYS = 2
+
+    /** Days from a learning kana's first quick day to its next check. */
+    const val LEARNING_GAP = 3
 
     /** A right answer quicker than this counts towards clear. */
     const val QUICK_MILLIS = 3000L
@@ -74,9 +82,25 @@ object KanaRules {
     /** The second look the day a kana is introduced, this long after. */
     const val LATE_CHECK_MILLIS = 3 * 60 * 60 * 1000L
 
-    /** Clear kana are checked every week, this many times. */
+    /** A clear kana's first check comes this many days after it's clear. */
     const val CHECK_DAYS = 7
-    const val CHECKS = 4
+
+    /** Each quick check of a clear kana puts the next this many times further off (#2049). */
+    const val CHECK_GROWTH = 2.5
+
+    /**
+     * Days until a clear kana's next check after [checks] quick ones: 7, 18, 44, 109 and on (#2049, Lesson Planner's option c).
+     * The checks never end, but soon come rarely: a kana kept by reading needs only now and then to show it's still there.
+     * A miss sends it back a day, and its gap back a step ([KanaSession.answer]).
+     */
+    fun clearGap(checks: Int): Int = Math.round(CHECK_DAYS * Math.pow(CHECK_GROWTH, checks.toDouble())).toInt()
+
+    /**
+     * A clear kana read in a chapter counts as its check, quick and right, when that falls due within this many days
+     * either way (#2049, as #1820's read credit for word cards): read for real, it's shown itself kept. Overdue
+     * longer, after a break, it waits for practice.
+     */
+    const val READ_CREDIT_DAYS = 3
 
     /**
      * Kana last answered slowly or missed are checked at most this many a day, counting every check done
@@ -256,7 +280,7 @@ data class KanaCounts(
          * Clear takes a quick, right answer on [KanaRules.CLEAR_DAYS] days after the one a kana
          * was met, so "0 clear" after a good first sitting isn't a failure.
          */
-        const val CLEAR_HINT = "A kana turns clear once you've answered it quickly and right on 3 more days."
+        const val CLEAR_HINT = "A kana turns clear once you've answered it quickly and right on ${KanaRules.CLEAR_DAYS} more days."
     }
 }
 
@@ -326,6 +350,21 @@ data class KanaState(
 
     /** Kana you've never practised, whose romaji stories show. */
     val unread: Set<String> by lazy { toLearn.filter { stage(it) == KanaStage.NEW }.toSet() }
+
+    /**
+     * The clear kana in [words], read in a chapter on [today] without a tap, whose checks a read counts for
+     * ([KanaRules.READ_CREDIT_DAYS], #2049), each as it is after: a quick check, its next further off. Not one asked
+     * today, and once credited its next check is weeks away, so another chapter that day doesn't count it again.
+     * Learning kana aren't credited: their quick days come from practice.
+     */
+    fun readCredits(words: Collection<String>, today: Long): List<KanaProgress> =
+        words.flatMap { KanaCourse.unitsIn(it) }.map { it.text }.distinct().mapNotNull { text ->
+            val p = progress[text] ?: return@mapNotNull null
+            if (stage(text) != KanaStage.CLEAR || p.stage != KanaStage.CLEAR || p.lastDay == today) return@mapNotNull null
+            val due = p.checkDue ?: return@mapNotNull null
+            if (due > today + KanaRules.READ_CREDIT_DAYS || due < today - KanaRules.READ_CREDIT_DAYS) return@mapNotNull null
+            (p.checks + 1).let { n -> p.copy(checks = n, checkDue = today + KanaRules.clearGap(n)) }
+        }
 
     /** Kana that aren't clear yet, whose romaji a word's pane shows. */
     val unclear: Set<String> by lazy { toLearn.filter { stage(it) != KanaStage.CLEAR }.toSet() }
@@ -550,7 +589,7 @@ data class KanaState(
 
     /**
      * The study day [text]'s next check fell due, once practised: the day after its last answer while learning
-     * daily, or the day a slow answer or a clear kana's weekly check put it off to. Null for a kana met [today]
+     * daily, or the day a slow answer or a clear kana's next check put it off to. Null for a kana met [today]
      * or not met, or one whose checks are over.
      */
     private fun dueDay(text: String, today: Long): Long? {
@@ -1040,7 +1079,7 @@ class KanaSession(
         when (item.kind) {
             Kind.KNOW_CHECK -> {
                 if (quick) {
-                    p = p.copy(stage = KanaStage.CLEAR, introducedDay = today, lastDay = today, checkDue = today + KanaRules.CHECK_DAYS, checks = 0, lateCheckAt = null)
+                    p = p.copy(stage = KanaStage.CLEAR, introducedDay = today, lastDay = today, checkDue = today + KanaRules.clearGap(0), checks = 0, lateCheckAt = null)
                     item.needed = 0
                 } else {
                     if (correct) p = p.copy(stage = KanaStage.LEARNING, introducedDay = today, lastDay = today)
@@ -1063,11 +1102,11 @@ class KanaSession(
                     p = when {
                         quick -> {
                             val days = p.passDays + 1
-                            // Clear again after a missed check, its weekly checks carry on where they were.
+                            // Clear again after a missed check, its checks carry on from the gap it stepped back to.
                             if (days >= KanaRules.CLEAR_DAYS) {
-                                p.copy(stage = KanaStage.CLEAR, passDays = days, checkDue = today + KanaRules.CHECK_DAYS)
+                                p.copy(stage = KanaStage.CLEAR, passDays = days, checkDue = today + KanaRules.clearGap(p.checks))
                             } else {
-                                p.copy(passDays = days, checkDue = null)
+                                p.copy(passDays = days, checkDue = today + KanaRules.LEARNING_GAP)
                             }
                         }
                         // Right but slow: no step towards clear, but its next check is further off (#927).
@@ -1084,10 +1123,10 @@ class KanaSession(
             Kind.CHECK -> {
                 if (firstAsk) {
                     p = when {
-                        quick -> (p.checks + 1).let { n -> p.copy(checks = n, checkDue = if (n >= KanaRules.CHECKS) null else today + KanaRules.CHECK_DAYS) }
+                        quick -> (p.checks + 1).let { n -> p.copy(checks = n, checkDue = today + KanaRules.clearGap(n)) }
                         correct -> p.copy(checkDue = today + 3)
-                        // A slip costs a day, not the lot: one quick day makes it clear again.
-                        else -> p.copy(stage = KanaStage.LEARNING, passDays = KanaRules.CLEAR_DAYS - 1, checkDue = null)
+                        // A slip costs a day, not the lot: one quick day makes it clear again, its gap a step shorter.
+                        else -> p.copy(stage = KanaStage.LEARNING, passDays = KanaRules.CLEAR_DAYS - 1, checkDue = null, checks = maxOf(0, p.checks - 1))
                     }.copy(lastDay = today)
                 }
                 item.needed = if (correct) item.needed - 1 else maxOf(item.needed, 1)

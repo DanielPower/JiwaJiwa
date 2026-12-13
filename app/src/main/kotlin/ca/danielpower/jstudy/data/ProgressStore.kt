@@ -1181,6 +1181,24 @@ class ProgressStore(
 
     /** Save [progress] and log the answer that led to it. */
     fun saveKana(progress: KanaProgress, answeredAt: Long, day: Long, correct: Boolean, millis: Long) = transaction { db ->
+        putKana(db, progress)
+        db.insert(
+            "kana_log",
+            null,
+            ContentValues().apply {
+                put("text", progress.text)
+                put("answered_at", answeredAt)
+                put("day", day)
+                put("correct", if (correct) 1 else 0)
+                put("millis", millis)
+            },
+        )
+    }
+
+    /** Kana a chapter's reading counted as checked ([KanaState.readCredits], #2049): their progress, with no answer logged. */
+    fun creditKana(progress: Collection<KanaProgress>) = transaction { db -> progress.forEach { putKana(db, it) } }
+
+    private fun putKana(db: SQLiteDatabase, progress: KanaProgress) {
         val values = ContentValues().apply {
             put("text", progress.text)
             put("stage", progress.stage.value)
@@ -1193,17 +1211,6 @@ class ProgressStore(
             put("confusions", progress.confusions.joinToString(" "))
         }
         db.insertWithOnConflict("kana", null, values, SQLiteDatabase.CONFLICT_REPLACE)
-        db.insert(
-            "kana_log",
-            null,
-            ContentValues().apply {
-                put("text", progress.text)
-                put("answered_at", answeredAt)
-                put("day", day)
-                put("correct", if (correct) 1 else 0)
-                put("millis", millis)
-            },
-        )
     }
 
     /** For each kana, the study days from [sinceDay] on whose first answer of it was right (#1247). */

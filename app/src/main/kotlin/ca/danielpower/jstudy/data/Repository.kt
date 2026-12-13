@@ -1248,6 +1248,9 @@ class Repository internal constructor(
                 emptyList()
             } else {
                 readWords(story, lookedUp, now)
+                // Its clear kana read without a tap can count as their checks (#2049). Only practised kana are drawn
+                // without romaji, and only clear ones count.
+                kanaStore.readKana(paragraphs(story).flatten().filter { w -> w.wordId == null || w.wordId !in lookedUp }.map { it.surface }, now)
                 forgetWords(forgotten, now)
                 store.meetReadings(readingsIn(story))
                 startStoryWords(story, now).also { meetWords(story, now) }
