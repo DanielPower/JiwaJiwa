@@ -524,7 +524,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         // As first met in a story (#1035): 空く "to be vacant", where the entry's own heading is 開く "to open". Before
         // a meeting is kept, as the stories first write it: 家, not the dictionary's うち (#2021).
         val met = MetWord.asked(repo.metWord(word.id), repo.storySpelling(word.id))
-        val current = reviewCard(card, word.asMet(met), repo.progress(card.wordId).mastery, met?.spelling, reviewKana, asVerb = word.id in reviewVerbs)
+        val mastery = repo.progress(card.wordId).mastery
+        val current = reviewCard(card, word.asMet(met), mastery, met?.spelling, reviewKana, asVerb = word.id in reviewVerbs)
         val reviewIntro = card.direction != Direction.PRODUCTION && repo.reviewIntroPending()
         if (reviewIntro) introSession = s
         // The first card ever has its own line under the header; the sitting's lines come on the card after.
@@ -545,6 +546,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             reviewIntro = reviewIntro,
             askMeaning = card.direction != Direction.PRODUCTION && (firstDays?.takeIf { it.first === s }?.second ?: repo.inFirstStudyDays(now()).also { firstDays = s to it }),
             stepsAhead = steps,
+            // Only the Japanese → English card's own miss: the other card's Wrong takes no mastery.
+            missedLine = if (card.direction == Direction.RECOGNITION) repo.missedTodayLine(card.wordId, mastery, now()) else null,
         )
     }
 

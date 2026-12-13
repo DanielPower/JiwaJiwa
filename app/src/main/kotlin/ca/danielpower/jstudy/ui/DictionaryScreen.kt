@@ -463,6 +463,14 @@ fun WordScreen(state: Screen.WordPage, vm: AppViewModel) {
                         for ((_, entry) in detail.history.take(10)) AnswerMark(entry.correct)
                     }
                 }
+                // Why the number fell, while it's still under where it stood before the Wrong (#2075).
+                if (started && !detail.suspended) detail.setback?.let {
+                    Text(
+                        it.line(state.clock.dayOf(System.currentTimeMillis())),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
 
             if (detail.stories.isNotEmpty()) {

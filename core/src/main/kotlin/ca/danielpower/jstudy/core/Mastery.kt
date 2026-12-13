@@ -110,3 +110,46 @@ object MasteryRules {
     /** Stability in whole days that gives about this [mastery]. */
     fun stabilityDays(mastery: Int): Int = kotlin.math.round(stabilityFor(mastery)).toInt().coerceAtLeast(1)
 }
+
+/**
+ * A Wrong on a word's Japanese → English card that took its mastery down ([MasteryRules.afterMiss]), on study [day],
+ * from [before] to [after] (#2075). Nothing said why the number fell, and a Right never lowers it, so it waits there
+ * until stability catches up: the card says so the day of the miss, and the word's page until a Right, while the
+ * number is under [before] still.
+ */
+data class Setback(val day: Long, val before: Int, val after: Int) {
+    /** One answer to the word's Japanese → English card, as its review log keeps it, for [of]. */
+    data class Answered(val day: Long, val correct: Boolean, val masteryBefore: Int, val masteryAfter: Int)
+
+    /** "Missed today, so it comes back sooner.", or yesterday, or some days ago, on study day [today]. */
+    fun line(today: Long): String {
+        val missed = when (val ago = today - day) {
+            in Long.MIN_VALUE..0L -> "today"
+            1L -> "yesterday"
+            else -> "$ago days ago"
+        }
+        return "Missed $missed, so it comes back sooner."
+    }
+
+    /** Whether the miss was on study day [today]: only then does the card say so, right after it. */
+    fun on(today: Long): Boolean = day >= today
+
+    companion object {
+        /**
+         * The setback that stands for a word at [mastery], from its Japanese → English [answers] (answers you gave,
+         * not reads), newest first: the newest Wrong whose mastery fell, until the first Right after it, and while the
+         * word is still under where it stood before it. The number can wait under it for weeks, and an old miss
+         * shouldn't follow a word you've got right since (Lesson Planner on PR 2077). Null for a Wrong that took
+         * nothing (at 0) too.
+         */
+        fun of(answers: List<Answered>, mastery: Int): Setback? {
+            val miss = answers.indexOfFirst { !it.correct && it.masteryAfter < it.masteryBefore }.takeIf { it >= 0 } ?: return null
+            if (answers.take(miss).any { it.correct }) return null
+            val log = answers[miss]
+            return Setback(log.day, log.masteryBefore, log.masteryAfter).takeIf { mastery < it.before }
+        }
+    }
+}
+
+/** This log as [Setback.of] reads it. */
+val ReviewLog.answered: Setback.Answered get() = Setback.Answered(day, correct, masteryBefore, masteryAfter)

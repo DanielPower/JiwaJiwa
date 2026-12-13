@@ -5,6 +5,7 @@ import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.Kanji
 import ca.danielpower.jstudy.core.MasteryRules
+import ca.danielpower.jstudy.core.Setback
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StorySenses
 import ca.danielpower.jstudy.core.ReadingWord
@@ -48,7 +49,10 @@ data class WordDetail(
     val stories: List<StoryUse> = emptyList(),
     /** What draws [stories]' lines as the reader does for you: furigana by mastery, romaji over kana not practised. */
     val reading: StoryReading? = null,
-)
+) {
+    /** The Wrong that took its mastery down, while the number is still under where it stood (#2075). */
+    val setback: Setback? get() = setbackOf(history, mastery)
+}
 
 /** A sentence from a chapter you've read, for a word's page: where it is, its words, and how to hear it. */
 data class StoryUse(

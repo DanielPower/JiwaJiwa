@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.annotation.VisibleForTesting
 import ca.danielpower.jstudy.core.KnownCrossing
+import ca.danielpower.jstudy.core.Setback
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardAnswer
 import ca.danielpower.jstudy.core.LoggedAnswer
@@ -38,7 +39,14 @@ data class WordStatus(val state: CardState, val suspended: Boolean, val mastery:
 /** Every word's recognition card ([ProgressStore.wordCards]): its status, and the started ones in card order. */
 data class WordCards(val statuses: Map<Long, WordStatus>, val started: List<StartedWord>)
 
-data class ReviewEntry(val at: Long, val correct: Boolean, val masteryAfter: Int)
+data class ReviewEntry(val at: Long, val correct: Boolean, val masteryAfter: Int, val day: Long = 0, val masteryBefore: Int = masteryAfter) {
+    /** As [Setback.of] reads it, for why a word's mastery fell (#2075). */
+    val answered: Setback.Answered get() = Setback.Answered(day, correct, masteryBefore, masteryAfter)
+}
+
+/** The setback that stands for a word at [mastery], from its answers newest first ([ProgressStore.logs]): its Japanese → English ones. */
+fun setbackOf(history: List<Pair<Direction, ReviewEntry>>, mastery: Int): Setback? =
+    Setback.of(history.filter { it.first == Direction.RECOGNITION }.map { it.second.answered }, mastery)
 
 /** A word with a started recognition card: its first day, mastery now, and mastery before its first review, if it's had one. */
 /** Your cards, mastery and review history. This is what a backup saves. */
@@ -877,15 +885,15 @@ class ProgressStore(
     fun logs(wordId: Long): List<Pair<Direction, ReviewEntry>> =
         readableDatabase.rawQuery(
             """
-            SELECT c.direction, l.reviewed_at, l.correct, l.mastery_after
+            SELECT c.direction, l.reviewed_at, l.correct, l.mastery_after, l.day, l.mastery_before
             FROM review_log l JOIN card c ON c.id = l.card_id
-            WHERE c.word_id = ? AND l.kind = 0 ORDER BY l.reviewed_at DESC
+            WHERE c.word_id = ? AND l.kind = 0 ORDER BY l.reviewed_at DESC, l.id DESC
             """,
             arrayOf(wordId.toString()),
         ).use { c ->
             buildList {
                 while (c.moveToNext()) {
-                    add(Direction.of(c.getInt(0)) to ReviewEntry(c.getLong(1), c.getInt(2) != 0, c.getInt(3)))
+                    add(Direction.of(c.getInt(0)) to ReviewEntry(c.getLong(1), c.getInt(2) != 0, c.getInt(3), c.getLong(4), c.getInt(5)))
                 }
             }
         }
