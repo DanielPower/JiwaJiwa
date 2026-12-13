@@ -631,7 +631,7 @@ version 9 deleted the old kana cards):
   `kana_notes` value); chapters read before it count as having shown them.
 - Setup asks Both / Hiragana only / Neither, with none picked: Next
   waits for an answer, so the level page is never skipped unasked
-  (#656). Unset (older installs) is Both. Settings has the same row. The
+  (#656). Unset (older installs) is Both. Settings has the same row, and switching it to Neither or Hiragana only there clears the level, as setup saves none for them (`Setup.asksLevel`; one who has finished the kana course keeps it). The
   Kana page says what's to come (core `KanaKnown.plan`, #1431): for Neither,
   about 15, about 10, then up to about 8 new kana a day (what a daily learner
   really gets, not the allowances below, #1554), with ついに; for Hiragana only,
