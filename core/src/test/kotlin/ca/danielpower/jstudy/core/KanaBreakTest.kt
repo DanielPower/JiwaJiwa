@@ -20,20 +20,22 @@ class KanaBreakTest {
             KanaProgress(it, KanaStage.LEARNING, introducedDay = introduced, lastDay = last, lastMillis = millis, checkDue = checkDue, lateCheckAt = lateCheckAt)
         }
 
-    private fun state(progress: Map<String, KanaProgress>, days: Set<Long>, lapse: KanaLapse? = null) =
-        KanaState(KanaKnown.NONE, progress, kanaDays = days, lapse = lapse)
+    /** [readOn]: the day a chapter was last read, as reading comes first on the day back after two missed days (#2001). */
+    private fun state(progress: Map<String, KanaProgress>, days: Set<Long>, lapse: KanaLapse? = null, readOn: Long? = null) =
+        KanaState(KanaKnown.NONE, progress, kanaDays = days, lapse = lapse, readOn = readOn)
 
     /** The vowels and the k row met on [day], answered nowhere since. */
     private val metOnDayOne = learning(row("あ") + row("か"), introduced = day, last = day, lateCheckAt = noon(day) + 3 * 3_600_000L)
 
     /**
-     * One visit to kana practice on [d], as the app runs it: the lapse saved before the first answer, a sitting
+     * One visit on [d], as the app runs it: a chapter read first (#2001), then kana practice: the lapse saved before the first answer, a sitting
      * from Home, and on into today's sets while the sitting goes on. Every answer is right and quick, except the
      * first ask today of any kana [miss] picks. Returns the progress after, and how the last sitting ended.
      */
     private fun visit(start: KanaState, d: Long, asks: IntArray = IntArray(1), miss: (String) -> Boolean = { false }): Pair<KanaState, AfterSitting.Done> {
         val now = noon(d)
-        var state = start.lapsedOn(d).takeIf { it.isNotEmpty() }?.let { start.copy(lapse = KanaLapse(d, it)) } ?: start
+        val read = start.copy(readOn = d)
+        var state = read.lapsedOn(d).takeIf { it.isNotEmpty() }?.let { read.copy(lapse = KanaLapse(d, it)) } ?: read
         val asked = HashSet<String>()
         var more = false
         while (true) {
@@ -193,7 +195,8 @@ class KanaBreakTest {
         // Put off to today by slow answers, and a clear kana's weekly check due today: due, but not overdue.
         val progress = learning(row("あ"), introduced = day, last = day + 5, millis = 4000, checkDue = today) +
             mapOf("か" to KanaProgress("か", KanaStage.CLEAR, introducedDay = day, lastDay = day + 2, checkDue = today, passDays = 3, lastMillis = 1000))
-        val s = state(progress, setOf(day, day + 2, day + 5))
+        // Four days on, it's the day back, so once the day's chapter is read (#2001).
+        val s = state(progress, setOf(day, day + 2, day + 5), readOn = today)
         assertTrue(s.due(today, noon(today)).isNotEmpty())
         assertFalse(s.away(today))
         assertTrue(s.setOpens(today, noon(today)))
@@ -209,7 +212,8 @@ class KanaBreakTest {
     @Test
     fun `Home's time after a break counts the day's set as likely as the checks bring it in`() {
         val today = day + 4
-        val s = state(metOnDayOne, setOf(day))
+        // The day back, once the day's chapter is read (#2001).
+        val s = state(metOnDayOne, setOf(day), readOn = today)
         val counts = s.counts(today, noon(today))
         // Not promised on the card, but the sitting goes on to the s row once 8 of the 10 are right (#1251).
         assertEquals(0, counts.new)

@@ -581,7 +581,7 @@ internal const val GOOD_FOR_TODAY = "Good for today"
  */
 internal fun warmUpStopLine(newKana: Int, offer: KanaOffer.Kind = KanaOffer.Kind.OPEN): String? {
     // After a break nothing new comes until the kana met already are back, however few today brought (#1247).
-    if (offer == KanaOffer.Kind.AWAY) return KanaOffer.AWAY_LINE
+    if (offer == KanaOffer.Kind.AWAY || offer == KanaOffer.Kind.BACK) return KanaOffer(0, offer).line
     if (newKana <= 0) return null
     val stop = "$newKana new kana is enough for one day. They'll stick better after a night's sleep."
     return when (offer) {
@@ -589,7 +589,7 @@ internal fun warmUpStopLine(newKana: Int, offer: KanaOffer.Kind = KanaOffer.Kind
         KanaOffer.Kind.OPEN, KanaOffer.Kind.REACHED -> stop
         KanaOffer.Kind.CAUTION -> "$stop Each new kana adds checks over the next few days."
         KanaOffer.Kind.STOPPED -> "$stop More come tomorrow."
-        KanaOffer.Kind.AWAY -> null
+        KanaOffer.Kind.AWAY, KanaOffer.Kind.BACK -> null
     }
 }
 

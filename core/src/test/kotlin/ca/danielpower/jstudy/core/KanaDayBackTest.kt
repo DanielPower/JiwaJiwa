@@ -1,0 +1,97 @@
+package ca.danielpower.jstudy.core
+
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import org.junit.jupiter.api.Test
+
+/** On the day back after a break, reading comes first, and kana practice with it (#2001, #1987). */
+class KanaDayBackTest {
+    private val day = 20_000L
+
+    private fun noon(d: Long) = d * 86_400_000L + 12 * 3_600_000L
+
+    /** Plain hiragana up to the w row, met on [day] and answered quickly then: each due daily after. */
+    private val met = KanaCourse.sets.take(10).flatMap { it.kana }.filter { KanaCourse.unit(it)!!.script == Script.HIRAGANA }
+    private val progress = met.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day, lastDay = day, lastMillis = 1000) }
+
+    private fun state(back: KanaDayBack? = null, readOn: Long? = null) =
+        KanaState(KanaKnown.NONE, progress, kanaDays = setOf(day), readOn = readOn, back = back)
+
+    /** A chapter's words as the reader shows them: ねこ, いぬ and みる, ね most. */
+    private val chapter = KanaDayBack.used(listOf("ねこ", "いぬ", "みる", "ね"))
+
+    @Test
+    fun `the day back is two or more missed days, as Home's welcome back counts them`() {
+        assertFalse(state().dayBack(day + 1))
+        assertFalse(state().dayBack(day + 2), "one missed day is an ordinary break, every-other-day practice")
+        assertTrue(state().dayBack(day + 3))
+        assertTrue(state().dayBack(day + 6))
+        assertFalse(KanaState(KanaKnown.NONE, emptyMap()).dayBack(day), "a first day isn't a day back")
+    }
+
+    @Test
+    fun `the kana a chapter uses come most used first`() {
+        assertEquals(listOf("ね", "こ", "い", "ぬ", "み", "る"), chapter)
+    }
+
+    @Test
+    fun `before the day's first chapter only the kana it uses are checked, and nothing new comes from any way in`() {
+        for (today in listOf(day + 3, day + 6)) {
+            val s = state(KanaDayBack(chapter))
+            assertEquals(chapter.toSet(), s.due(today, noon(today)).toSet())
+            val counts = s.counts(today, noon(today))
+            assertEquals(6, counts.check)
+            assertEquals(0, counts.new + counts.held + counts.awayHeld)
+            assertTrue(s.away(today))
+            assertEquals(0, s.extraNew(today))
+            // Saying why, in Lesson Planner's words.
+            assertEquals(KanaOffer.Kind.BACK, s.offer(today, 5).kind)
+            assertEquals(KanaOffer.BACK_LINE, s.offer(today, 5).line)
+            assertTrue(s.warmUpsStop(today))
+            // Every lapsed kana is still found as the day starts, not only the chapter's.
+            assertEquals(met.toSet(), s.lapsedOn(today))
+        }
+    }
+
+    @Test
+    fun `before reading at most ten are checked`() {
+        val many = KanaDayBack(met)
+        assertEquals(KanaDayBack.BEFORE_READING, state(many).due(day + 3, noon(day + 3)).size)
+    }
+
+    @Test
+    fun `after reading the rest come, as many as the day's time left takes, and the others carry over`() {
+        val today = day + 3
+        val all = state().due(today, noon(today))
+        assertEquals(all, state(KanaDayBack(chapter), readOn = today).due(today, noon(today)))
+        // Two minutes left at 4 s a check: 30 of them.
+        assertEquals(30, state(KanaDayBack(chapter, secondsLeft = 120.0, secondsPerKana = 4.0), readOn = today).due(today, noon(today)).size)
+        // The day's time used: none, and Home's kana card gives way.
+        assertEquals(0, state(KanaDayBack(chapter, secondsLeft = 0.0), readOn = today).counts(today, noon(today)).check)
+        // Tomorrow, after kana practised today, is an ordinary day: every one is due as the schedule has it.
+        val practised = state(KanaDayBack(chapter, secondsLeft = 0.0), readOn = today).copy(kanaDays = setOf(day, today))
+        assertEquals(state().due(today + 1, noon(today + 1)), practised.due(today + 1, noon(today + 1)))
+    }
+
+    @Test
+    fun `after reading, new kana follow the break's own rule`() {
+        val today = day + 3
+        // Read, but the break's kana aren't back yet: the set still waits for them (#1247).
+        assertTrue(state(KanaDayBack(chapter), readOn = today).away(today))
+        assertEquals(KanaOffer.Kind.AWAY, state(KanaDayBack(chapter), readOn = today).offer(today, 5).kind)
+        // Most of them back: the set opens.
+        val back = KanaLapse(today, met.toSet(), met.associateWith { setOf(today) })
+        val settled = state(KanaDayBack(chapter), readOn = today).copy(lapse = back, kanaDays = setOf(day, today))
+        assertFalse(settled.away(today))
+        assertTrue(settled.todaysSets(today).isNotEmpty())
+        // The same, before reading: it waits.
+        assertTrue(settled.copy(readOn = day).away(today))
+    }
+
+    @Test
+    fun `with nothing to read there's no chapter to wait for`() {
+        val today = day + 3
+        assertEquals(state().due(today, noon(today)), state(KanaDayBack(chapter = null)).due(today, noon(today)))
+    }
+}

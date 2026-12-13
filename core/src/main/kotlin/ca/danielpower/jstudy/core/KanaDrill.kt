@@ -163,12 +163,12 @@ object KanaRules {
  * An offer of more new kana than the day's own (#1198), with the [learned] today it's made on: [Kind.OPEN]
  * as it was, [Kind.REACHED] at exactly the day's allowance, saying what the [adding] more bring, [Kind.CAUTION]
  * past it, [Kind.STOPPED] when it isn't made. [Kind.AWAY] isn't made either: after a break the kana met already
- * come first, until most of them are back (#1247).
+ * come first, until most of them are back (#1247); [Kind.BACK] is that on the day back before its first chapter (#2001).
  */
 data class KanaOffer(val learned: Int, val kind: Kind, val adding: Int = 0) {
-    enum class Kind { OPEN, REACHED, CAUTION, STOPPED, AWAY }
+    enum class Kind { OPEN, REACHED, CAUTION, STOPPED, AWAY, BACK }
 
-    val made: Boolean get() = kind != Kind.STOPPED && kind != Kind.AWAY
+    val made: Boolean get() = kind != Kind.STOPPED && kind != Kind.AWAY && kind != Kind.BACK
 
     /** The line beside the offer, or in its place: nothing while it's [Kind.OPEN]. */
     val line: String? get() = when (kind) {
@@ -178,11 +178,16 @@ data class KanaOffer(val learned: Int, val kind: Kind, val adding: Int = 0) {
         Kind.CAUTION -> "You've learned $learned new kana today. Each one adds checks over the next few days."
         Kind.STOPPED -> "You've learned $learned new kana today. More come tomorrow."
         Kind.AWAY -> AWAY_LINE
+        Kind.BACK -> BACK_LINE
     }
 
     companion object {
         /** Why nothing new comes yet after a break, said once where a screen would otherwise offer more (#1247). */
         const val AWAY_LINE = "After a break, today starts with the kana you've met already. New kana come once most of them are right."
+
+        /** The same on the day back, where reading comes first (#2001, Lesson Planner's words). */
+        const val BACK_LINE = "After a break, today starts with a few kana from your next chapter, then reading. " +
+            "The rest of the kana you've met come after, and new kana once most of them are right."
     }
 }
 
@@ -268,6 +273,10 @@ data class KanaState(
     val kanaDays: Set<Long> = emptySet(),
     /** The kana last found overdue after a break, as saved before that day's first answer ([lapsedOn], #1247). */
     val lapse: KanaLapse? = null,
+    /** The study day a chapter was last finished, for whether the [dayBack] has had its reading. */
+    val readOn: Long? = null,
+    /** What the [dayBack] lets practice check, worked out where a sitting is counted or started; null on any other day. */
+    val back: KanaDayBack? = null,
 ) {
     /** The course's sets for the kana you didn't read already. */
     val sets: List<KanaSet> by lazy { KanaCourse.sets.filter { !known.covers(it.script) } }
@@ -503,7 +512,11 @@ data class KanaState(
      * slowest ([KanaProgress.lastMillis]). So a slow reader checks at most that many a day, however many
      * are learning, and each gets its turn.
      */
-    fun due(today: Long, now: Long): List<String> {
+    fun due(today: Long, now: Long): List<String> =
+        scheduled(today, now).let { all -> back?.takeIf { dayBack(today) }?.checks(all, read = readOn == today) ?: all }
+
+    /** [due] as the schedule has it, before the [dayBack] picks from it. */
+    private fun scheduled(today: Long, now: Long): List<String> {
         val all = toLearn.filter { isDue(it, today, now) }
         val pool = all.filter { t ->
             val p = progress.getValue(t)
@@ -549,7 +562,7 @@ data class KanaState(
         if (today in kanaDays) return emptySet()
         val last = kanaDays.filter { it < today }.maxOrNull() ?: return emptySet()
         if (today - last < 2) return emptySet()
-        return due(today, Long.MAX_VALUE).filter { t -> dueDay(t, today)?.let { it < today } == true }.toSet()
+        return scheduled(today, Long.MAX_VALUE).filter { t -> dueDay(t, today)?.let { it < today } == true }.toSet()
     }
 
     /** The break [today] goes by: found as today starts, else the one saved, from today or before. */
@@ -560,10 +573,28 @@ data class KanaState(
      * Whether new kana wait after a break (#1247): until most of the kana it left overdue have been answered right
      * first time on a day, today included ([KanaRules.lapseSettled]). Then today's set opens, in the same sitting
      * when its checks brought them back ([SittingPlan.awayHeld]), so a learner who practises every other day keeps
-     * moving, while one whose kana slipped gets no new shapes until another day. Reading and the warm-ups' Read
-     * tab never wait: a kana not practised yet has romaji over it.
+     * moving, while one whose kana slipped gets no new shapes until another day. Nor on the [dayBack] before its first
+     * chapter. Reading never waits: a kana not practised yet has romaji over it, and a warm-up opened meanwhile, from
+     * the Read tab too, goes straight to its lines, its row left for practice (#1987).
      */
-    fun away(today: Long): Boolean = lapseFor(today)?.let { !it.settled(before = today + 1) } ?: false
+    fun away(today: Long): Boolean = backFirst(today) || lapseFor(today)?.let { !it.settled(before = today + 1) } ?: false
+
+    /**
+     * The day back after a break (#2001): two or more whole study days since the last with kana answered, as Home's welcome
+     * back counts them ([Suggest.AWAY_DAYS]). Reading comes first: until the day's first chapter is read, no new kana come
+     * from any way in ([away]), and practice checks only the kana that chapter uses ([KanaDayBack]). Someone who practises
+     * every other day never has one, and someone who comes every third day gets new kana once they've read.
+     */
+    fun dayBack(today: Long): Boolean {
+        val last = kanaDays.filter { it < today }.maxOrNull() ?: return false
+        return today - last >= Suggest.AWAY_DAYS
+    }
+
+    /** Why new kana wait [today], for the line that says so. */
+    private fun awayKind(today: Long) = if (backFirst(today)) KanaOffer.Kind.BACK else KanaOffer.Kind.AWAY
+
+    /** The [dayBack] before its first chapter is read: new kana wait for it, as no break's checks could open them. */
+    private fun backFirst(today: Long): Boolean = dayBack(today) && readOn != today
 
     /** Kana learning whose last answer was slow or missed. */
     val slowPool: Int get() = toLearn.count { t ->
@@ -626,7 +657,7 @@ data class KanaState(
     fun offer(today: Long, adding: Int): KanaOffer {
         val learned = newOn(today)
         val allowance = allowance(today)
-        if (adding > 0 && away(today)) return KanaOffer(learned, KanaOffer.Kind.AWAY)
+        if (adding > 0 && away(today)) return KanaOffer(learned, awayKind(today))
         val kind = when {
             adding <= 0 -> KanaOffer.Kind.OPEN
             learned + adding > allowance * KanaRules.OFFER_CEILING -> KanaOffer.Kind.STOPPED
@@ -680,7 +711,7 @@ data class KanaState(
     fun sittingPlan(today: Long, now: Long, more: Boolean, withSet: Boolean, warmUp: Boolean, goingOn: Boolean, opensSet: Boolean): SittingPlan {
         val held = withSet && !more && !warmUp && setHeld(today, now)
         val todaysSet = !warmUp && opensSet && (goingOn || (withSet && !more))
-        val awayHeld = withSet && !more && !warmUp && away(today) && setsFor(today).isNotEmpty()
+        val awayHeld = withSet && !more && !warmUp && away(today) && !backFirst(today) && setsFor(today).isNotEmpty()
         // Today's sets as the sitting starts include the one it opens on, whose answers the session counts.
         val after = when {
             held -> todaysSets(today)
@@ -703,7 +734,7 @@ data class KanaState(
         if ((plan.held || plan.todaysSet || plan.awayHeld) && setOpens(today, now) && !nextSet(today).isNullOrEmpty()) return AfterSitting.GoOn
         val lapse = lapseFor(today)
         if (away(today) && !nextSet(today).isNullOrEmpty() && lapse != null && checked.any { it in lapse.kana }) {
-            return AfterSitting.Done(0, KanaOffer(newOn(today), KanaOffer.Kind.AWAY))
+            return AfterSitting.Done(0, KanaOffer(newOn(today), awayKind(today)))
         }
         val extra = if (plan.todaysSet) extraNew(today) else 0
         val offer = extra.takeIf { it > 0 }?.let { offer(today, it) }
@@ -731,7 +762,7 @@ data class KanaState(
      * ([KanaLapse.settled]). Null on any other day, or with nothing new left to learn.
      */
     private fun awayHeld(today: Long, now: Long): Triple<List<KanaSet>, Int, Int>? {
-        if (!away(today)) return null
+        if (!away(today) || backFirst(today)) return null
         val lapse = lapseFor(today) ?: return null
         val sets = setsFor(today).takeIf { it.isNotEmpty() } ?: return null
         val unsettled = lapse.kana.filter { t -> lapse.firstRight[t].orEmpty().none { it in lapse.day..today } }
@@ -763,6 +794,31 @@ data class KanaLapse(val day: Long, val kana: Set<String>, val firstRight: Map<S
         }
 
         fun format(day: Long, kana: Set<String>): String = "$day:" + kana.joinToString(" ")
+    }
+}
+
+/**
+ * What practice checks on the day back after a break ([KanaState.dayBack], #2001), where reading comes first: 58 kana led
+ * the welcome back after two missed days, 130 after five. Before the day's first chapter, only the kana [chapter] (that
+ * chapter's, the most used first) has, up to [BEFORE_READING]; with nothing to read, there's no chapter to wait for. After
+ * it, the rest, as many as the day's time left ([secondsLeft], null with no day's time) takes at [secondsPerKana] a
+ * check, so they end at the day's time. The others carry over, due as before.
+ */
+data class KanaDayBack(val chapter: List<String>?, val secondsLeft: Double? = null, val secondsPerKana: Double = SittingPace.DEFAULT.kanaSeconds) {
+    fun checks(due: List<String>, read: Boolean): List<String> = when {
+        !read && chapter != null -> chapter.filter { it in due }.take(BEFORE_READING)
+        secondsLeft != null -> due.take((secondsLeft / secondsPerKana).toInt())
+        else -> due
+    }
+
+    companion object {
+        /** The most kana checked before the day's first chapter. */
+        const val BEFORE_READING = 10
+
+        /** The kana [texts] put in front of the reader, the most used first: a chapter's words, read as the reader shows them. */
+        fun used(texts: List<String>): List<String> =
+            texts.flatMap { KanaCourse.unitsIn(it) }.groupingBy { it.text }.eachCount().entries
+                .sortedByDescending { it.value }.map { it.key }
     }
 }
 

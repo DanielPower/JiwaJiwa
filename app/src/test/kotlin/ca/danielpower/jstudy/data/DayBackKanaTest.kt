@@ -1,0 +1,86 @@
+package ca.danielpower.jstudy.data
+
+import ca.danielpower.jstudy.core.KanaCourse
+import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.KanaProgress
+import ca.danielpower.jstudy.core.KanaStage
+import ca.danielpower.jstudy.core.Script
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/**
+ * The day back after two or more missed days (#2001): reading comes first. Before the day's first chapter, Home, the
+ * Review tab and the sitting itself check only the kana that chapter uses, and nothing new comes from any way in, a
+ * warm-up opened from the Read tab included (#1987). After it, the rest.
+ */
+@RunWith(RobolectricTestRunner::class)
+class DayBackKanaTest {
+    private val day = 86_400_000L
+    private val first = 20_000 * day + 15 * 3_600_000L
+
+    /** Plain hiragana as far as the w row: 46 kana, each checked daily after the day they're met. */
+    private val hiragana = KanaCourse.sets.flatMap { it.kana }.filter { KanaCourse.unit(it)!!.script == Script.HIRAGANA }.take(46)
+
+    private fun practise(repo: Repository, kana: List<String>, at: Long) {
+        val on = repo.clock().dayOf(at)
+        for (k in kana) repo.store.saveKana(KanaProgress(k, KanaStage.LEARNING, introducedDay = on, lastDay = on, lastMillis = 900), at, on, true, 900)
+    }
+
+    @Test
+    fun `back after two and after five missed days, every screen checks only the chapter's kana before it, then the rest`() {
+        for (missed in listOf(2, 5)) {
+            val fixture = RepositoryFixture()
+            val repo = fixture.repo
+            repo.setKanaKnown(KanaKnown.NONE)
+            practise(repo, hiragana, first)
+            val now = first + (missed + 1) * day
+            // Alpha 1, Home's chapter, reads 猫 犬 見る: ね こ い ぬ み る.
+            val chapter = setOf("ね", "こ", "い", "ぬ", "み", "る")
+            val home = repo.dashboard(now).kana!!
+            assertEquals("Home after $missed missed days", chapter.size, home.check)
+            assertEquals(0, home.new + home.held + home.awayHeld)
+            val tab = repo.summary(now).kana!!
+            assertEquals("the Review tab after $missed missed days", chapter.size, tab.check)
+            assertEquals(0, tab.new + tab.held)
+            // The sitting asks what both said, and "Learn 5 more" brings nothing either.
+            assertEquals(chapter.size, repo.kanaSession(now).checkRemaining)
+            assertEquals(0, repo.kanaSession(now, more = true).newSet.size)
+            // Once the chapter's read, the rest come, still nothing new until the break's kana are back (#1247).
+            repo.finishChapter(fixture.saved("alpha/one"), now - 60_000, emptySet(), emptySet())
+            val after = repo.dashboard(now).kana!!
+            assertEquals(hiragana.size, after.check)
+            assertEquals(0, after.new)
+            assertEquals(hiragana.size, repo.summary(now).kana!!.check)
+        }
+    }
+
+    @Test
+    fun `an ordinary day still checks every kana due and brings the next set`() {
+        val repo = RepositoryFixture().repo
+        repo.setKanaKnown(KanaKnown.NONE)
+        practise(repo, hiragana, first)
+        val kana = repo.dashboard(first + day).kana!!
+        assertEquals(hiragana.size, kana.check)
+        assertTrue(kana.new + kana.held > 0)
+    }
+
+    @Test
+    fun `a warm-up opened from the Read tab on the day back goes straight to its lines`() {
+        val fixture = RepositoryFixture(extras = true)
+        val repo = fixture.repo
+        repo.setKanaKnown(KanaKnown.NONE)
+        practise(repo, KanaCourse.sets.first().kana, first)
+        val warmUp = fixture.saved("warm/two")
+        // The next day its k row comes with it, as ever.
+        assertNotNull(repo.warmUpKana(warmUp, first + day))
+        // Back after two missed days, before any reading: no row, from the Read tab or Home.
+        val back = first + 3 * day
+        assertNull(repo.warmUpKana(warmUp, back))
+        assertEquals(0, repo.dashboard(back).warmUpRow)
+    }
+}

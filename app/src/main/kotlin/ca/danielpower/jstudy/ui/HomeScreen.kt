@@ -375,7 +375,7 @@ internal fun warmUpsDoneContent(done: WarmUpsDone, kana: KanaCounts?, pine: Colo
     listOfNotNull(
         warmUpStopLine(done.newKana, done.offer.kind),
         // After a break nothing new has come yet, so there are no new kana to check tomorrow (#1247).
-        kanaCheckLine(kana)?.let { "$it." } ?: "Today's kana come back tomorrow for a quick check.".takeIf { done.offer.kind != KanaOffer.Kind.AWAY },
+        kanaCheckLine(kana)?.let { "$it." } ?: "Today's kana come back tomorrow for a quick check.".takeIf { done.offer.kind != KanaOffer.Kind.AWAY && done.offer.kind != KanaOffer.Kind.BACK },
     ).joinToString("\n"),
     null,
     stopWayOn(done)?.replaceFirstChar { it.lowercase() },

@@ -504,7 +504,17 @@ version 9 deleted the old kana cards):
   missed evening check aren't a break. Nothing promises the set meanwhile;
   the sitting that checks them and falls short says why ("After a break,
   today starts with the kana you've met already…"), as do Home's card and
-  "Good for today" before a warm-up; the Read tab still opens any warm-up.
+  "Good for today" before a warm-up; the Read tab still opens any warm-up,
+  straight to its lines while new kana wait, its row left for practice
+  (#1987). The day back after two or more missed kana days, as Home's
+  welcome back counts them, reads first (#2001, JWJ Orchestrator: 58 kana
+  had led it after two missed days, 130 after five; core
+  `KanaState.dayBack`, `KanaDayBack`): until the day's first chapter is
+  read, nothing new comes from any way in, and Home, the Review tab and
+  the sitting check only the kana that chapter shows, the most used
+  first, up to 10; after it the rest come, as many as the day's time
+  left takes, the others carrying over, and new kana follow the rule
+  above, so a learner who comes every third day still moves on.
 - A set's intro has "I know these" beside Practice: each kana is asked once, a
   quick right one is clear and a slow or missed one goes back to ordinary
   practice (`KanaSession.checkKnown`). Under it, small, "One quick check each. Slow or
