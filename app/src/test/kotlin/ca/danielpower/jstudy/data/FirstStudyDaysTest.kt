@@ -1,48 +1,72 @@
 package ca.danielpower.jstudy.data
 
+import ca.danielpower.jstudy.core.Card
+import ca.danielpower.jstudy.core.Direction
+import ca.danielpower.jstudy.core.KanaProgress
+import ca.danielpower.jstudy.core.KanaStage
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The learner's first 3 study days, which a card front's "What does it mean?" line lasts (UX's days 15-28 pass, W4). */
+/** The first 3 days a Japanese → English card was shown, which a card front's "What does it mean?" line lasts (UX's days 15-28 pass, W4). */
 @RunWith(RobolectricTestRunner::class)
 class FirstStudyDaysTest {
     private val fixture = RepositoryFixture()
     private val repo = fixture.repo
     private val day = 86_400_000L
     private val now = 20_000 * day + 15 * 3_600_000L
+    private var next = 300L
 
-    private fun readOn(pathId: String, daysAgo: Int) {
-        repo.finishChapter(fixture.saved(pathId), now - daysAgo * day, emptySet(), emptySet())
+    private fun card(direction: Direction): Card {
+        val db = repo.store
+        var id = 0L
+        db.transaction { id = db.insertNewCard(it, next++, direction, 0) }
+        return db.cards("id = ?", arrayOf(id.toString()), "id").single()
+    }
+
+    private fun answerOn(daysAgo: Int, direction: Direction = Direction.RECOGNITION) {
+        repo.answer(card(direction), correct = true, now = now - daysAgo * day)
     }
 
     @Test
     fun `a first day, and the second and third, are in them`() {
         assertTrue(repo.inFirstStudyDays(now))
-        readOn("alpha/one", 1)
+        answerOn(1)
         assertTrue("today the second", repo.inFirstStudyDays(now))
-        readOn("alpha/two", 2)
+        answerOn(2)
         assertTrue("today the third", repo.inFirstStudyDays(now))
     }
 
     @Test
-    fun `the fourth study day is out`() {
-        readOn("alpha/one", 3)
-        readOn("alpha/two", 2)
-        readOn("beta/one", 1)
+    fun `the fourth day with a card shown is out`() {
+        answerOn(3)
+        answerOn(2)
+        answerOn(1)
         assertFalse(repo.inFirstStudyDays(now))
     }
 
     @Test
-    fun `calendar days skipped don't count, only study days`() {
-        // Three study days over twenty calendar days, today the third.
-        readOn("alpha/one", 20)
-        readOn("alpha/two", 9)
+    fun `calendar days skipped don't count, only days a card was shown`() {
+        answerOn(20)
+        answerOn(9)
         assertTrue(repo.inFirstStudyDays(now))
-        // A fourth, long ago, still makes today the fourth.
-        readOn("beta/one", 15)
+        answerOn(15)
         assertFalse(repo.inFirstStudyDays(now))
+    }
+
+    @Test
+    fun `a day of kana, reading or English to Japanese cards alone doesn't use one up`() {
+        answerOn(5)
+        answerOn(4)
+        // Three more days that had no Japanese to English card: kana checks, a chapter read, a production card.
+        for (ago in 3 downTo 2) {
+            val on = repo.clock().dayOf(now - ago * day)
+            repo.store.saveKana(KanaProgress("あ$ago", KanaStage.LEARNING, introducedDay = on, lastDay = on), now - ago * day, on, true, 900)
+        }
+        repo.finishChapter(fixture.saved("alpha/one"), now - 2 * day, emptySet(), emptySet())
+        answerOn(1, Direction.PRODUCTION)
+        assertTrue("today is only the third", repo.inFirstStudyDays(now))
     }
 }

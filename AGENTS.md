@@ -145,8 +145,8 @@ Study and scheduling:
   checks or fewer (`QUICK_CHECK_MAX`), and past that "Kana check · 58 kana ·
   About 6 minutes": a pile isn't quick, and "to check" under that title said
   it twice (#2002). A Japanese → English card's front carries a faint "What does
-  it mean? Then tap Show answer." during the learner's first 3 study days
-  only (today counted, calendar days skipped not, `Repository.inFirstStudyDays`),
+  it mean? Then tap Show answer." for the first 3 days the learner is shown one
+  (today counted, calendar days skipped not, kana, reading and English → Japanese days not: `Repository.inFirstStudyDays`),
   never on kana or English → Japanese cards, nor over the first card ever's
   own line; it names the button because tapping the word toggles its reading
   (`ASK_MEANING_LINE`, no-break spaces so no word wraps alone). Read's path

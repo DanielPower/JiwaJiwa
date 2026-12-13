@@ -1103,12 +1103,13 @@ class Repository internal constructor(
     fun reviewIntroPending(): Boolean = !store.anyAnswer()
 
     /**
-     * Whether today is one of the learner's first [FIRST_STUDY_DAYS] study days, today counted (UX's days 15-28 pass, W4):
-     * a front's faint "What does it mean?" line is for a newcomer who doesn't know to say the meaning, then tap.
+     * Whether today is one of the first [FIRST_STUDY_DAYS] days a Japanese → English card was shown, today counted (UX's
+     * days 15-28 pass, W4): a front's faint "What does it mean?" line is for a newcomer who doesn't know to say the
+     * meaning, then tap. Days of kana or reading alone don't use one up.
      */
     fun inFirstStudyDays(now: Long): Boolean {
         val clock = clock()
-        return (activeDays(clock) + clock.dayOf(now)).size <= FIRST_STUDY_DAYS
+        return (store.recognitionDays() + clock.dayOf(now)).size <= FIRST_STUDY_DAYS
     }
 
     /** Whether the first English → Japanese card still needs its line saying what it asks (#1329). */
