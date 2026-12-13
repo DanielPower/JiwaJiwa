@@ -318,6 +318,7 @@ data class Pace(
             keepReviewing = offerReviews && sittingEnds,
             // Not once the day's time is used: there's no time left to fill, so Good for today stands alone (#1882).
             easyRead = stop && !reviewsFirst && !warmUps && !reviewsTookDay,
+            timeUsed = stop && !warmUps && reviewsTookDay,
             adding = adding,
             due = due,
         )
@@ -511,8 +512,11 @@ enum class SheetLead { EASY_READ, REVIEWS, GOOD_FOR_TODAY }
 /** How the finish page shows Next ([DayStop.next]): the main button, an outlined one under what leads, or not at all. */
 enum class NextAs { MAIN, OUTLINED, NONE }
 
-/** The finish page's outlined button under Good for today ([DayStop.stopButton]): the easy read, or Next. */
-enum class StopButton { EASY_READ, NEXT }
+/**
+ * The finish page's outlined button under Good for today ([DayStop.stopButton]): the easy read, asked as "Time left?";
+ * once the day's time is used a short easy read, with no question; or Next.
+ */
+enum class StopButton { EASY_READ, SHORT_READ, NEXT }
 
 /** How the finish page offers the reviews due ([DayStop.reviews]): a quiet link at the stop (#1531). */
 enum class ReviewsAs { NONE, MAIN, OUTLINED, LINK }
@@ -555,6 +559,8 @@ data class DayStop(
      * and Home asks "Time left?" with it. Never once the day's time is used ([Pace.reviewsTookDay], #1882).
      */
     val easyRead: Boolean,
+    /** The stop is the day's time used ([Pace.reviewsTookDay]), where a short easy read leads Next ([stopButton], #1967). */
+    val timeUsed: Boolean = false,
     /** The new words Next adds. */
     val adding: Int,
     /** The reviews a sitting would show now. */
@@ -603,11 +609,14 @@ data class DayStop(
      * The finish page's outlined button under Good for today, given whether an easy read is open ([Suggest.easyRead]):
      * the easy read where the stop offers one ([easyRead], #1634), else Next (#1531). Home's Good for today leads its
      * "or" lines with the line that opens the same ([NextUp.Done.button], #1946, #1967), so the two never drift apart.
-     * Null where Good for today doesn't lead the finish page.
+     * Once the day's time is used ([timeUsed]) a short easy read ([shortReadOpen]), in this story or another, leads
+     * Next: past that point the gentle choice adds no new words and no new cards to tomorrow's reviews. With none,
+     * Next stays. Null where Good for today doesn't lead the finish page.
      */
-    fun stopButton(easyReadOpen: Boolean): StopButton? = when {
+    fun stopButton(easyReadOpen: Boolean, shortReadOpen: Boolean = false): StopButton? = when {
         lead != StopLead.GOOD_FOR_TODAY -> null
         easyRead && easyReadOpen -> StopButton.EASY_READ
+        timeUsed && shortReadOpen -> StopButton.SHORT_READ
         next == NextAs.OUTLINED -> StopButton.NEXT
         else -> null
     }

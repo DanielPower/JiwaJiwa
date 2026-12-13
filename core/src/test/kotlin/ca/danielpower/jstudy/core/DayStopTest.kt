@@ -286,7 +286,7 @@ class DayStopTest {
         assertEquals(StopReason.NEW_WORDS, passing.today(3).reason)
         // The day's time is used too, so Home is Good for today (#1412), its line from the same stop's reason, and no easy
         // read: there's no time left to fill (#1882).
-        assertEquals(NextUp.Done(next, easy), Suggest.next(passing, 3, next, easy, anyRead = true))
+        assertEquals(NextUp.Done(next, easy, StopButton.SHORT_READ), Suggest.next(passing, 3, next, easy, anyRead = true))
         assertEquals(StopReason.NEW_WORDS, (Suggest.next(passing.copy(keepReviewing = true), 3, next, easy, anyRead = true) as NextUp.Review).reason)
         // Case 2: at the limit after a full day of reviews, the stop held and Next an easy read: the finish page says
         // a full day of reviews, and so does Home's card.
@@ -351,7 +351,13 @@ class DayStopTest {
                     else -> {
                         assertEquals(StopLead.GOOD_FOR_TODAY, stop.homeLead, label)
                         // Its easy read only while the day has time left (#1882), as the finish page's (DayStop.easyRead).
-                        val expected = NextUp.Done(current, easy, if (stop.easyRead && easy.easy) StopButton.EASY_READ else StopButton.NEXT)
+                        val button = when {
+                            stop.easyRead && easy.easy -> StopButton.EASY_READ
+                            // Past the day's time a short easy read in another story leads Next (#1967).
+                            stop.timeUsed && easy.easy && easy.item != current.item -> StopButton.SHORT_READ
+                            else -> StopButton.NEXT
+                        }
+                        val expected = NextUp.Done(current, easy, button)
                         assertEquals(expected, home, label)
                         assertEquals(!pace.reviewsTookDay, stop.easyRead, label)
                     }
@@ -564,12 +570,21 @@ class DayStopTest {
         // Once the day's time is used, Next, easy read or not (#1882).
         val time = pace(4, minutes = 21.0).today(3)
         assertEquals(StopButton.NEXT, time.stopButton(easyReadOpen = true))
+        // Past the day's time a short easy read leads it, in this story or another; with none, Next stays (#1967).
+        assertEquals(StopButton.SHORT_READ, time.stopButton(easyReadOpen = true, shortReadOpen = true))
+        assertEquals(StopButton.NEXT, time.stopButton(easyReadOpen = true, shortReadOpen = false))
+        // Short of the day's time a short read changes nothing: the new-word stop's button is as before.
+        assertEquals(StopButton.EASY_READ, words.stopButton(easyReadOpen = true, shortReadOpen = true))
+        assertEquals(StopButton.NEXT, words.stopButton(easyReadOpen = false, shortReadOpen = true))
         // Where Good for today doesn't lead, there's no such button: short of the stop, or with reviews leading.
         assertNull(pace(4).today(3).stopButton(easyReadOpen = true))
         assertNull(pace(19, due = 5).today(3).stopButton(easyReadOpen = true))
         // Home's Good for today carries the same button, so its lines follow the finish page's.
         assertEquals(StopButton.EASY_READ, (Suggest.next(pace(19), 0, next, easy, anyRead = true) as NextUp.Done).button)
         assertEquals(StopButton.NEXT, (Suggest.next(pace(19), 0, next, null, anyRead = true) as NextUp.Done).button)
-        assertEquals(StopButton.NEXT, (Suggest.next(pace(4, minutes = 21.0), 0, next, easy, anyRead = true) as NextUp.Done).button)
+        assertEquals(StopButton.SHORT_READ, (Suggest.next(pace(4, minutes = 21.0), 0, next, easy, anyRead = true) as NextUp.Done).button)
+        // Not when the easy read is a long one, nor when it is tomorrow's chapter itself.
+        assertEquals(StopButton.NEXT, (Suggest.next(pace(4, minutes = 21.0), 0, next, easy.copy(short = false), anyRead = true) as NextUp.Done).button)
+        assertEquals(StopButton.NEXT, (Suggest.next(pace(4, minutes = 21.0), 0, easy, null, anyRead = true) as NextUp.Done).button)
     }
 }

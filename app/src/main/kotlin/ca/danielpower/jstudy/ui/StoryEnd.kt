@@ -133,8 +133,10 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     val stopReasons = listOfNotNull(limitLine, go?.warmUpsDone?.let { warmUpStopLine(it.newKana, it.offer.kind) }).take(1).map(::firstSentence)
     // At the stop the easy read, if there is one, takes the button under Good for today and says why it's fine (#1634),
     // else Next does; Home's Good for today leads with the line that opens the same, from the same rule (#1967).
-    val stopButton = day?.stopButton(easyReadOpen = nextStep?.easyRead != null)
+    // Past the day's time Home's short easy read, the one the quiet link names, leads Next instead.
+    val stopButton = day?.stopButton(easyReadOpen = nextStep?.easyRead != null, shortReadOpen = nextStep?.shortRead != null)
     val easy = nextStep?.easyRead?.takeIf { stopButton == StopButton.EASY_READ }
+    val shortRead = nextStep?.shortRead?.takeIf { stopButton == StopButton.SHORT_READ }
     // The page's one main button: reviews when they lead, else Home once the day's warm-ups or new words are done, else Next.
     @Composable fun Primary() {
         when (day?.lead) {
@@ -251,7 +253,13 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                     SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { ButtonLine(go.label) }
                 } else if (stopButton != null) {
                     // Today's new words are in (#1487): Home leads, and Next is still there, never locked.
-                    if (easy == null) {
+                    if (shortRead != null) {
+                        // Past the day's time the short read takes the button and Next is the quiet link under it (#1967).
+                        SecondaryButton(onClick = { vm.openStory(shortRead.storyId) }, modifier = Modifier.fillMaxWidth().testTag(END_STOP_BUTTON)) {
+                            ButtonLine(shortRead.label)
+                        }
+                        EndLink(go.label, Modifier.align(Alignment.CenterHorizontally), open)
+                    } else if (easy == null) {
                         SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth().testTag(END_STOP_BUTTON)) { ButtonLine(go.label) }
                     } else {
                         // The why goes under its button, close, as the Review tab's "Optional. …" lines do: over it, the
@@ -281,7 +289,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             }
             // Home's pick past the limit, something with nothing new, and any new story this one opened. With the
             // easy read on its button, that's the one offer of it.
-            for (link in listOfNotNull(nextStep?.nothingNew.takeIf { easy == null }, nextStep?.branch?.takeIf { it.storyId != easy?.storyId })) {
+            for (link in listOfNotNull(nextStep?.nothingNew.takeIf { easy == null && shortRead == null }, nextStep?.branch?.takeIf { it.storyId != easy?.storyId && it.storyId != shortRead?.storyId })) {
                 val library = link.libraryStory
                 if (library != null) {
                     LibraryOpenedLink(link.label, Modifier.align(Alignment.CenterHorizontally)) { vm.openLibraryStory(library) }

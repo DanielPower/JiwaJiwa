@@ -209,7 +209,9 @@ object Suggest {
                 )
             } else {
                 val easy = easyRead(here, nothingNew)
-                NextUp.Done(here, easy ?: here, stop.stopButton(easyReadOpen = easy != null) ?: StopButton.NEXT)
+                // A short read that isn't tomorrow's chapter itself: that one is Next already, as on the finish page.
+                val short = easy != null && easy.easy && easy.short && easy.item != here.item
+                NextUp.Done(here, easy ?: here, stop.stopButton(easyReadOpen = easy != null, shortReadOpen = short) ?: StopButton.NEXT)
             }
         }
         if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due, afterKana = afterKana, welcomeBack = back)

@@ -667,6 +667,7 @@ internal enum class OrWeight { PLAIN, LEAD, QUIET }
  */
 internal fun doneWay(done: NextUp.Done<ChapterEntry>): DoneOr? = when (done.button) {
     StopButton.EASY_READ -> DoneOr.TIME_LEFT.takeIf { done.easyRead != null }
+    StopButton.SHORT_READ -> DoneOr.SHORT_READ.takeIf { done.shortRead != null }
     StopButton.NEXT -> if (doneReadOn(done) != null) DoneOr.ALT else DoneOr.SHORT_READ.takeIf { done.shortRead != null }
 }
 
