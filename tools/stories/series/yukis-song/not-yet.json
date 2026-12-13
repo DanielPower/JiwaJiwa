@@ -19,10 +19,10 @@
     [["その夜も、隣の部屋から、声が聞こえた。", "That night too, I could hear her voice from next door."]],
     [["毎晩、同じ歌。", "The same song, every night."], ["でも、毎晩、声が小さくなる。", "But every night, her voice gets smaller."]],
     [["僕は、アレックスさんに、メッセージを送った。", "I sent Alex a message."]],
-    [["ソラ|「アレックスさん、ユキさんが、毎晩、遅くまで練習してる。」", "\"Alex, Yuki's practicing late every night.\""], ["ソラ|「声も、ちょっと変。」", "\"Her voice sounds a bit off, too.\""]],
-    [["アレックス|「…ユキは、いつもそう。頑張る人だから。」", "\"…That's Yuki. She always pushes herself.\""]],
-    [["アレックス|「ソラ、ユキを、見ててあげて。」", "\"Sora, keep an eye on her.\"", {"senses": {"見る": 3}}], ["アレックス|「俺は、遠いから。」", "\"I'm too far away.\""]],
-    [["アレックス|「…今は、まだ。」", "\"…For now.\""]],
+    [["ソラ|『アレックスさん、ユキさんが、毎晩、遅くまで練習してる。』", "\"Alex, Yuki's practicing late every night.\""], ["ソラ|『声も、ちょっと変。』", "\"Her voice sounds a bit off, too.\""]],
+    [["アレックス|『…ユキは、いつもそう。頑張る人だから。』", "\"…That's Yuki. She always pushes herself.\""]],
+    [["アレックス|『ソラ、ユキを、見ててあげて。』", "\"Sora, keep an eye on her.\"", {"senses": {"見る": 3}}], ["アレックス|『俺は、遠いから。』", "\"I'm too far away.\""]],
+    [["アレックス|『…今は、まだ。』", "\"…For now.\""]],
     [["今は、まだ？", "For now?"]],
     [["僕は、ちょっと考えた。", "I thought about that for a bit."]]
   ]

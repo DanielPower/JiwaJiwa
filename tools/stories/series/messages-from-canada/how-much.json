@@ -9,12 +9,12 @@
     [["十三万円…高い。", "130,000 yen… That's a lot.", {"senses": {"高い": 2}}], ["東京にいたから、円は、もうわかる。", "I lived in Tokyo. I know what yen are worth."]],
     [["東京で、店長のラーメンは千円だった。", "In Tokyo, the manager's ramen was a thousand yen."], ["今も、千円かな。", "I wonder if it still is."]],
     [["ケンタに、メッセージを送った。", "I messaged Kenta."]],
-    [["アレックス|「ケンタ、店長のラーメン、今、いくら？」", "\"Kenta, how much is the manager's ramen now?\""]],
-    [["ケンタ|「…なんで？」", "\"…Why?\""], ["アレックス|「ちょっと、知りたい。」", "\"Just want to know.\""]],
-    [["ケンタ|「千円。店長は、『高くしない』って。」", "\"A thousand. The manager says he won't raise it.\"", {"senses": {"高い": 2}}]],
-    [["アレックス|「千円…」", "\"A thousand…\""], ["アレックス|「じゃあ、十三万円は、ラーメン、いくつ？」", "\"So how many bowls is 130,000?\""]],
-    [["ケンタ|「…ラーメン、すごくたくさん。」", "\"…A whole lot of ramen.\""]],
-    [["ケンタ|「十三万円の、何？」", "\"130,000 yen for what?\""], ["アレックス|「…秘密。」", "\"…It's a secret.\""]],
-    [["ケンタ|「秘密の、十三万円。」", "\"A 130,000-yen secret.\""], ["ケンタ|「…わかった。誰にも言わない。」", "\"…Got it. I won't tell anyone.\""]]
+    [["アレックス|『ケンタ、店長のラーメン、今、いくら？』", "\"Kenta, how much is the manager's ramen now?\""]],
+    [["ケンタ|『…なんで？』", "\"…Why?\""], ["アレックス|『ちょっと、知りたい。』", "\"Just want to know.\""]],
+    [["ケンタ|『千円。店長は、「高くしない」って。』", "\"A thousand. The manager says he won't raise it.\"", {"senses": {"高い": 2}}]],
+    [["アレックス|『千円…』", "\"A thousand…\""], ["アレックス|『じゃあ、十三万円は、ラーメン、いくつ？』", "\"So how many bowls is 130,000?\""]],
+    [["ケンタ|『…ラーメン、すごくたくさん。』", "\"…A whole lot of ramen.\""]],
+    [["ケンタ|『十三万円の、何？』", "\"130,000 yen for what?\""], ["アレックス|『…秘密。』", "\"…It's a secret.\""]],
+    [["ケンタ|『秘密の、十三万円。』", "\"A 130,000-yen secret.\""], ["ケンタ|『…わかった。誰にも言わない。』", "\"…Got it. I won't tell anyone.\""]]
   ]
 }

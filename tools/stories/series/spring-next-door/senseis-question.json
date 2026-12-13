@@ -13,6 +13,6 @@
     [["電話の後、ユキは、窓の外を見た。", "After the call, Yuki looked out the window."], ["東京は夜で、アレックスの町は、今、朝だ。", "Night in Tokyo, and morning now in Alex's town."]],
     [["ユキ|「…世界は、広いな。」", "\"…The world's so big.\""]],
     [["ユキは、ちょっと笑って、スマホを、机の上に置いた。", "Yuki smiled a little and put her phone down on the desk.", {"senses": {"笑う": 2}}], ["すぐ、アレックスから、メッセージが来た。", "A message from Alex came right away."]],
-    [["アレックス|「来週も、電話しよう。」", "\"Let's talk next week too.\""], ["ユキ|「…うん。また来週ね。」", "\"…OK. Next week, then.\""]]
+    [["アレックス|『来週も、電話しよう。』", "\"Let's talk next week too.\""], ["ユキ|『…うん。また来週ね。』", "\"…OK. Next week, then.\""]]
   ]
 }

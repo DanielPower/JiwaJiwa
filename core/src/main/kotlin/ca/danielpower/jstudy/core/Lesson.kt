@@ -161,8 +161,8 @@ object Lessons {
 
     private fun withoutTilde(form: String) = form.filter { it !in "～〜" }
 
-    /** A line as a lesson and a chapter can both write it: without its speaker, the 「」 around it, or spaces. */
-    fun lineKey(text: String): String = Speech.of(text).text.filter { it !in "「」 　" }
+    /** A line as a lesson and a chapter can both write it: without its speaker, the 「」 or a text's 『』 around it, or spaces. */
+    fun lineKey(text: String): String = Speech.of(text).text.filter { it !in "「」『』 　" }
 
     /**
      * Whether a lesson's [line] is a chapter's [sentence]: the same, or its

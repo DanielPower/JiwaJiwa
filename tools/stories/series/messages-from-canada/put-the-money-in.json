@@ -16,12 +16,12 @@
     [["母|「…じゃあ、料理は、お母さんがする。」", "\"…Then I'll do the cooking.\""], ["母|「お金、入れて。」", "\"Put the money in.\""]],
     [["アレックス|「…ありがとう。」", "\"…Thanks.\""]],
     [["夜、またメッセージが来た。", "That night, more messages came."]],
-    [["ユキ|「アレックス、カナダは、今、何時？」", "\"Alex, what time is it in Canada?\""]],
-    [["アレックス|「夜の十一時。東京は、午後一時でしょ？」", "\"Eleven at night. It's one in the afternoon in Tokyo, right?\""]],
-    [["ユキ|「うん。まだ寝ないの？」", "\"Yeah. Aren't you going to bed?\""], ["アレックス|「今日のお金を、箱に入れてから。」", "\"After I put today's money in the box.\""]],
-    [["ケンタ|「アレックス、秘密のお金、頑張って。」", "\"Alex, good luck with the secret money.\""]],
-    [["ユキ|「秘密？何の？」", "\"A secret? What secret?\""]],
-    [["ケンタ|「…言えない。」", "\"…Can't say.\""], ["アレックス|「ケンタ！」", "\"Kenta!\""]],
+    [["ユキ|『アレックス、カナダは、今、何時？』", "\"Alex, what time is it in Canada?\""]],
+    [["アレックス|『夜の十一時。東京は、午後一時でしょ？』", "\"Eleven at night. It's one in the afternoon in Tokyo, right?\""]],
+    [["ユキ|『うん。まだ寝ないの？』", "\"Yeah. Aren't you going to bed?\""], ["アレックス|『今日のお金を、箱に入れてから。』", "\"After I put today's money in the box.\""]],
+    [["ケンタ|『アレックス、秘密のお金、頑張って。』", "\"Alex, good luck with the secret money.\""]],
+    [["ユキ|『秘密？何の？』", "\"A secret? What secret?\""]],
+    [["ケンタ|『…言えない。』", "\"…Can't say.\""], ["アレックス|『ケンタ！』", "\"Kenta!\""]],
     [["箱に、今日のお金を入れた。", "I put today's money in the box."], ["窓の外は、また雪だ。", "Outside the window, more snow."]]
   ]
 }

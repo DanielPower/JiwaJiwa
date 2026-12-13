@@ -14,6 +14,7 @@
     [["ソラ|「歌って！」", "\"Sing!\""]],
     [["ユキさんの電話だ。", "Yuki's phone rings."], ["ミホさんからだ。", "It's Miho."]],
     [["ミホ|「ユキ、夏のオープンマイク、歌う？」", "\"Yuki, are you singing at the summer open mic?\""]],
+    {"note": "A phone call is speech, so its lines are in 「」. A text message has 『』."},
     [["ユキ|「えーと…まだ、わからない。」", "\"Um… I don't know yet.\""], ["ミホ|「歌ってよ！」", "\"Come on, sing!\""], ["ユキ|「…わからない。」", "\"…I don't know.\""]],
     [["ユキさんの声は、きれいだ。", "Yuki's voice is beautiful."], ["みんな、聞きたいと思う。", "I think everyone wants to hear it."]],
     [["ユキさんも、歌いたいと思う。", "And I think Yuki wants to sing, too."]],

@@ -1339,7 +1339,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   kana prologue teaches (vowels, か さ た な rows), each chapter introduces
   at most 4 new kana, hiragana and katakana together, which limits how much
   new romaji a chapter adds. The check enforces it, with one foundation
-  chapter pinned over it (`arrival/the-house` 6, as アレックス alone is five;
+  chapter pinned over it (`arrival/narita` 9, as アレックス, his first texts' label, is five, #2104;
   "Kana" in `tools/stories/AGENTS.md`).
 - Grammar lessons (Daniel, 2026-10-19; #534, 2026-12-05): a lesson opens
   before whichever chapter, in any story, first uses its topic, the way new

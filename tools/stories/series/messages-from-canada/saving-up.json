@@ -11,14 +11,14 @@
     [["アレックス|「家で料理するのが、好きだから。」", "\"I like cooking at home.\""]],
     [["母|「…そう？」", "\"…Is that so?\""]],
     [["週末の夜、ソラからメッセージが来た。", "One weekend night, a message came from Sora."]],
-    [["ソラ|「アレックスさん、週末は何をした？」", "\"Alex, what did you do this weekend?\""]],
-    [["アレックス|「仕事。あと、料理。」", "\"Work. And cooking.\"", {"senses": {"あと": 5}}]],
-    [["ケンタ|「遊ばないの？」", "\"You don't go out?\""], ["アレックス|「散歩はするよ。散歩は、安いから！」", "\"I go for walks. Walks are cheap!\""]],
-    [["ミホ|「アレックスさん、雑誌、来た？」", "\"Alex, did the magazine come?\""]],
-    [["アレックス|「来た！ありがとう！」", "\"It came! Thank you!\""]],
+    [["ソラ|『アレックスさん、週末は何をした？』", "\"Alex, what did you do this weekend?\""]],
+    [["アレックス|『仕事。あと、料理。』", "\"Work. And cooking.\"", {"senses": {"あと": 5}}]],
+    [["ケンタ|『遊ばないの？』", "\"You don't go out?\""], ["アレックス|『散歩はするよ。散歩は、安いから！』", "\"I go for walks. Walks are cheap!\""]],
+    [["ミホ|『アレックスさん、雑誌、来た？』", "\"Alex, did the magazine come?\""]],
+    [["アレックス|『来た！ありがとう！』", "\"It came! Thank you!\""]],
     [["ミホの雑誌は、母と一緒に読んだ。", "I read Miho's magazine with Mom."]],
     [["母は、日本の字が読めない。", "Mom can't read Japanese."], ["でも、絵を見るのが、楽しいって。", "But she says she loves looking at the pictures."], ["母|「私も、日本の字、読んでみたい。」", "\"I'd like to try reading Japanese too.\""]],
-    [["アレックス|「母は、『主人公が好き』って。」", "\"Mom says she likes the heroine.\""]],
-    [["ミホ|「やった！」", "\"Yay!\""], ["ユキ|「…主人公は、私じゃないよ。」", "\"…The heroine isn't me.\""]]
+    [["アレックス|『母は、「主人公が好き」って。』", "\"Mom says she likes the heroine.\""]],
+    [["ミホ|『やった！』", "\"Yay!\""], ["ユキ|『…主人公は、私じゃないよ。』", "\"…The heroine isn't me.\""]]
   ]
 }

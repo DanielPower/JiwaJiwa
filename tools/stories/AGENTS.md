@@ -63,6 +63,18 @@ only reports).
 ## Conventions
 
 - Titles are English, with Japanese where it fits.
+- A line with no name and no 「」 is only narration or the narrator's
+  thoughts (#2104). Anything said aloud has the speaker's name and 「」, the
+  narrator's own lines included (`アレックス|「すみません、下北沢は？」`); a
+  phone call is speech too. A text message, or anything read off a phone,
+  has the sender's name and 『』 (`ユキ|『着いた？』`, `アレックス|『着いた！』`),
+  with any quote inside it in 「」. A line in 「」 with no name is only for
+  someone unseen or overheard (the konbini's いらっしゃいませ, a voice
+  behind a door). A sign, a letter or a lyric stays in 『』 with no name,
+  and so does a thought put in words (『失敗しても、大丈夫。次。』). A
+  story's first text has a Japanese line that says one came
+  (ソラからメッセージが来た。), or a note where the chapter has no room for
+  one, and its first phone call a note that a call's lines are in 「」.
 - The lines without a name are the narrator's, and the reader's top bar shows
   the chapter's title from its first page. So when a chapter is told in the
   first person by someone other than the chapter before it, its title starts
@@ -553,8 +565,8 @@ there to use, and it may have at most 4, hiragana and katakana together.
 Chapters teach no kana and list none; practice brings them in chart order.
 
 One foundation chapter is over, pinned at its count in the check
-(`StoryCheck.KANA_EXCEPTIONS`): `arrival/the-house` (6), where アレックス
-alone is five. Don't add to the list.
+(`StoryCheck.KANA_EXCEPTIONS`): `arrival/narita` (9), where アレックス,
+the label on Alex's first texts, is five (#2104). Don't add to the list.
 
 Every story is held to this, the old side stories too (#705). Each story's
 summary says which kana each chapter introduces.
