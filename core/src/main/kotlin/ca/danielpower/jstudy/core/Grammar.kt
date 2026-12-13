@@ -185,7 +185,7 @@ internal object Grammar {
         )
         point(
             "ni", "に", 5, "at, to, on (time)",
-            "Marks a point: a time, where you go (駅に来る, come to the station), where something is, or who gets something. After a な word it makes an adverb (きれいに, neatly).",
+            "Marks a point: a time, where you go (駅に来る, come to the station), where something is, or who gets something. After a word like きれい it makes an adverb (きれいに, neatly).",
             "マンガの店に来た。", "I came to the manga shop.",
             listOf(particle("に", pos2 = "格助詞")),
         )
@@ -445,7 +445,7 @@ internal object Grammar {
         )
         point(
             "node", "～ので", 4, "because, since",
-            "Gives a reason, a little softer and more polite than から. After a noun or な word it becomes ～なので.",
+            "Gives a reason, a little softer and more polite than から. After a noun, or a word like 静か, it becomes ～なので (静かなので).",
             "今日は、大学が休みなので、一人で来た。", "No classes today, so I came on my own.",
             listOf(particle("ので")),
         )
@@ -531,7 +531,7 @@ internal object Grammar {
         )
         point(
             "na", "～な", 5, "(before a noun)",
-            "だ becomes な before a noun: a な word like きれい describes with it (きれいな部屋, a beautiful room).",
+            "だ becomes な before a noun: a word like きれい describes with it (きれいな部屋, a beautiful room).",
             "きれいな部屋だね。", "It's a beautiful room, huh.",
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・ダ" && it.form == "体言接続" }),
         )
@@ -543,7 +543,7 @@ internal object Grammar {
         )
         point(
             "janai", "～じゃない / ではない", 5, "is not",
-            "The negative of だ and です after a noun or な word. ～ではない and ～ではありません are more formal than ～じゃない. After an adjective or verb, or with a rise, ～じゃない(ですか) asks for agreement instead: うまいじゃないですか, you're good, aren't you!",
+            "The negative of だ and です after a noun, or a word like 好き or 元気. ～ではない and ～ではありません are more formal than ～じゃない. After an adjective or verb, or with a rise, ～じゃない(ですか) asks for agreement instead: うまいじゃないですか, you're good, aren't you!",
             "最後じゃないです。", "It's not my last.",
             // A comma can come before the ない or ある: 先生のためだけでは、ありません.
             listOf(particle("じゃ", pos2 = "副助詞"), comma.optional(), Step(false) { it.base == "ない" || it.base == "ある" }),
@@ -755,7 +755,7 @@ internal object Grammar {
         // Verbs that change form.
         point(
             "ku-adverb", "～く / ～に", 5, "-ly (adverb)",
-            "An い word swaps い for く to say how something is done: すごい, amazing; すごく暑い, really hot. いい becomes よく. A な word takes に instead: 元気に歌う, sing cheerfully.",
+            "An い word swaps い for く to say how something is done: すごい, amazing; すごく暑い, really hot. いい becomes よく. A word like 元気 takes に instead: 元気に歌う, sing cheerfully.",
             "外は、すごく暑い。", "It's blazing hot outside.",
             listOf(Step(false) { it.pos == "形容詞" && it.form == "連用テ接続" }),
             // Not the く of くて, くない and くなる, which belong to those patterns.
@@ -840,7 +840,7 @@ internal object Grammar {
         )
         point(
             "naru", "～くなる / ～になる", 5, "become",
-            "Change: an い word takes く (暑くなる, get hot), and a noun or な word takes に (夏になる, summer comes).",
+            "Change: an い word takes く (暑くなる, get hot), and a noun, or a word like きれい, takes に (夏になる, summer comes).",
             "春になりました。", "It's spring now.",
             listOf(particle("に"), base("なる", "成る")),
         )

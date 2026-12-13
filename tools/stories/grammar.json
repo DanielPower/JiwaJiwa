@@ -28,7 +28,7 @@
   {
     "id": "da", "title": "だ / です", "title_en": "Is", "points": ["desu", "na"],
     "unmet": ["きれいな部屋", "きれい", "きれいだ", "高い", "多い", "高い。", "高いよ", "高いだ"],
-    "unmet_why": "Class examples: how a な word like きれい and an い word like 高い take だ, shown before the stories bring them in.",
+    "unmet_why": "Class examples: how a word like きれい and an い word like 高い take だ, shown before the stories bring them in.",
     "summary": "だ ends a sentence that says what something is, among friends: 日本だ, it's Japan. Politely, it's です.",
     "parts": [
       ["日本だ。", "It's Japan."],
@@ -38,7 +38,7 @@
     "more": [
       "Friends often drop だ, and a question usually leaves it off: 成田？, Narita?",
       "です is polite だ: strangers and staff say it.",
-      "Words like きれい that take な before a noun are な words; words like 高い that end in い are い words. きれい ends in い but works like a noun: きれいだ, きれいな部屋, a beautiful room.",
+      "Words like 高い that end in い are い words. A word like きれい takes な before a noun: きれいな部屋, a beautiful room. It ends in い too, but works like a noun: きれいだ.",
       "だ never follows an い word (高い, 多い): say 高い。 or 高いよ, not 高いだ.",
       "Past: 成田だった, it was Narita."
     ]
@@ -166,8 +166,8 @@
   {
     "id": "masu", "title": "です / ます / か", "title_en": "Polite speech and questions", "forms_en": ["polite \"is\"", "polite verb ending", "question"], "points": ["masu", "ka"],
     "run_senses": {"お願いする": {"sense": 1, "en": "to ask (a favor)"}},
-    "unmet": ["お願いする", "ある", "ありません", "行きます"],
-    "unmet_why": "A set phrase, お願いします, taken apart, and ある's polite negative, which Tanaka-san's 問題ありません needs before the stories bring in ある; and 行きます, as ～たい showed 行きたい, so ます is seen on the same form.",
+    "unmet": ["お願いする", "行きます"],
+    "unmet_why": "A set phrase, お願いします, taken apart; and 行きます, as ～たい showed 行きたい, so ます is seen on the same form.",
     "summary": "Staff, strangers and bosses speak politely. A verb ends in ます, and か on the end makes it a question: やりますか, will you?",
     "parts": [
       ["バイト、やりますか？", "Would you like the job?"],
@@ -311,7 +311,7 @@
   },
   {
     "id": "n-desu", "title": "～んだ / ～の？", "title_en": "Explaining, asking", "forms_en": ["explaining", "asking"], "points": ["n-desu", "no-question"], "early": true,
-    "summary": "ん before だ explains among friends, and ん or の before です, politely: 帰ったんだ, (the thing is,) he went home. A bare の with a rise asks a friend for the story: 来たの？, you came?",
+    "summary": "ん before だ explains among friends; ん or の before です, politely: 帰ったんだ, (the thing is,) he went home. A bare の, said with a rising voice, asks a friend for more: 来たの？, you came?",
     "parts": [
       ["カナダに帰ったんだ。", "He went home to Canada."],
       "A bare 帰った just reports. 帰ったんだ gives the story behind it, here why Alex's room is empty. With です it's ～んです.",
@@ -320,7 +320,7 @@
     ],
     "more": [
       ["マンガなんだ。", "Oh, it's manga. (So that's what's in it.)"],
-      "After a noun or a な word, な comes first: マンガなんだ, 好きなの？",
+      "After a noun or a word like 好き or 元気, add な first: マンガなんだ, 好きなの？",
       "Use it when there's something to explain or react to. On every sentence it sounds pushy, and ～んですか can sound like a challenge: 本当に行くんですか？, are you really going?",
       "Some speakers, often older men, ask with plain のか: 帰ってきたのか, so you came back."
     ]
@@ -338,7 +338,7 @@
     "id": "janai", "title": "～じゃない", "title_en": "Isn't", "points": ["janai"],
     "unmet": ["仕事でもない"],
     "unmet_why": "でもない is shown whole for its form; ない as a word of its own comes later.",
-    "summary": "～じゃない after a noun or な word is the plain \"isn't\": 最後じゃない, it's not the last. Said with a rise, it asks \"isn't it?\".",
+    "summary": "～じゃない after a noun, or a word like 好き or 元気, is the plain \"isn't\": 最後じゃない, it's not the last; 好きじゃない, I don't like it. Said with a rise, it asks \"isn't it?\".",
     "parts": [
       ["最後じゃないです。", "It's not my last."],
       "～じゃない is the negative of だ, the way ～ない is the negative of a verb. With です it's ～じゃないです."
@@ -373,7 +373,7 @@
       ["行きたくないけど、行きます。", "I don't want to go, but I'm going."],
       "～けど joins two sentences that pull different ways. After a noun, だ comes first: 雨だけど.",
       ["大学は大きいですが…友達がいないです。", "It's big, but… I don't have any friends."],
-      "が comes after です or ます more often than after the plain form."
+      "が comes after です or ます more often than after the plain form. This が isn't the one after a subject (人が多い): it comes after a whole sentence."
     ],
     "more": [
       "At the end of a sentence, ～けど leaves the rest unsaid, which softens it: 声は大きいけど, her voice is loud, though."
@@ -404,7 +404,7 @@
     ],
     "more": [
       ["ユキの歌は、いいと思う。", "I think Yuki's songs are good."],
-      "A noun or な word keeps its だ before と思う: 雨だと思う, I think it's rain.",
+      "A noun, or a word like 好き or 元気, keeps its だ before と思う: 雨だと思う, I think it's rain; 元気だと思う, I think they're fine.",
       "To say you don't think so, put the \"not\" in what you think: 歌わないと思う, I don't think she'll sing."
     ]
   },
@@ -575,12 +575,12 @@
     ]
   },
   {
-    "id": "naru", "title": "～くなる / ～になる / ～く", "title_en": "Become; -ly", "forms_en": ["become", "become", "-ly"], "points": ["naru", "ku-adverb"],
+    "id": "naru", "title": "～くなる / ～になる / ～く", "title_en": "Become; -ly, as in quickly", "forms_en": ["become", "become", "-ly, as in quickly"], "points": ["naru", "ku-adverb"],
     "summary": "なる means become: 暑くなる, get hot; 夜になる, turn to night. An adjective's く form on its own says how something's done: おいしく食べた, enjoyed eating it.",
     "parts": [
       ["夜になった。", "Night came."],
       ["公園は、人が多くなった。", "The park got crowded."],
-      "An い word swaps い for く before なる: 暑くなる. A noun or な word takes に: 夜になる, きれいになる."
+      "An い word swaps い for く before なる: 暑くなる. A noun, or a word like きれい, takes に: 夜になる, きれいになる."
     ],
     "forms": {
       "head": ["Word", "Become"],
@@ -775,7 +775,7 @@
     "more": [
       ["北海道にいたとき、毎日マンガを読んでいた。", "When I lived in Hokkaido, I read manga every day."],
       "A present verb before とき says it hadn't happened yet, or happens every time: 行くとき, when I go.",
-      "An adjective goes right before とき too (忙しいとき, when I'm busy), a な word with な (元気なとき), and a noun with の (休みのとき, on a day off)."
+      "An adjective goes right before とき too (忙しいとき, when I'm busy), a word like 元気 with な (元気なとき), and a noun with の (休みのとき, on a day off)."
     ]
   },
   {
@@ -828,7 +828,7 @@
       "With 見る and 聞く, the の is what you see or hear going on: 笑うのを見た, I saw her laugh.",
       ["大きいのを買った。", "I bought the big one."],
       "After an adjective, の stands for a thing you've already talked about: 大きいのがいい, the big one's better; 新しいのは？, what about the new one?",
-      "A な word takes な first: 静かなのがいい, the quiet one's better."
+      "A word like 静か takes な first: 静かなのがいい, the quiet one's better."
     ]
   },
   {
@@ -852,7 +852,7 @@
     "summary": "ので gives a reason, softer and more formal than ～から: 仕事なので, since I've got work. し adds a reason, hinting at more: 安いし、うまいし, cheap, good.",
     "parts": [
       ["今日は、大学が休みなので、一人で来た。", "The university's closed today, so I came on my own."],
-      "ので goes after a plain verb or adjective: 雨が降っているので, 寒いので. A noun or な word takes な first: 仕事なので, 静かなので. It suits polite explanations and apologies: 仕事があるので、行けません。"
+      "ので goes after a plain verb or adjective: 雨が降っているので, 寒いので. A noun, or a word like 静か, takes な first: 静かなので. It suits polite explanations and apologies: 仕事があるので、行けません。"
     ],
     "more": [
       ["店長のラーメンは、安いし、うまいし、最高。", "The manager's ramen is cheap, it's good, it's the best."],
@@ -868,7 +868,7 @@
     "parts": [
       ["チラシ、たくさん渡したのに…", "And we handed out so many flyers…"],
       "At the end of a sentence, のに is a sigh about what should have happened, with the rest left unsaid.",
-      "のに goes after a plain verb or adjective. A noun or な word takes な first: 休みなのに, even though it's a day off. It carries a feeling: surprise, disappointment, sometimes a complaint."
+      "のに goes after a plain verb or adjective. A noun, or a word like 好き or 元気, takes な first: 休みなのに, even though it's a day off; 元気なのに, even though I feel fine. It carries a feeling: surprise, disappointment, sometimes a complaint."
     ],
     "more": [
       ["冬なのに、ソラの顔に、汗。", "Even though it's winter, Sora's face is sweaty."],
@@ -2222,7 +2222,7 @@
         "パンは、暗いうちに作るんです。",
         "Bread gets made while it's still dark."
       ],
-      "Put うちに after an い word (暗いうちに), a な word with な (静かなうちに), a noun with の (冬のうちに), or a verb as you'd say it plainly, often with ～ている or ～ない: 寝ているうちに, 忘れないうちに. What comes before it is something that won't last.",
+      "Put うちに after an い word, a word like 静か with な, a noun with の, or a verb as you'd say it plainly, often with ～ている or ～ない, as the table above shows. What comes before it is something that won't last.",
       [
         "熱いうちに、食べて。",
         "Eat it while it's hot."

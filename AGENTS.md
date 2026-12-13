@@ -445,7 +445,8 @@ Study and scheduling:
   entry, its furigana fitted to the reading (空く あく, not the entry's
   開く; `Word.asMet`). The sense: a card pin (`senses.json`,
   `glosses.json`, pairs.json) is for the entry's own spelling and wins
-  there (もう first met in もう一回 stays "already"); otherwise the card
+  there, and on the entry written in kana (もう first met in もう一回 stays
+  "already", できる first met in 友達、できた？ "can", #2010); otherwise the card
   leads with the sense met (空く "to be vacant"), found by its gloss, as
   a dictionary update can move it. The other senses stay on the word's
   page. A later meeting in another spelling or sense changes nothing.

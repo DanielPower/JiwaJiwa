@@ -35,4 +35,17 @@ class MetSenseTest {
         // 早い's entry is one: 速い always means "fast".
         assertEquals<Set<Int>?>(setOf(0), split[1404975L]?.get("速い"))
     }
+    @Test
+    fun `できる first met as 友達、できた？ shows "to make (a friend)" there, and its card still asks "can"`() {
+        // The fireworks photo's 「友達、できた？」 is the path's first できる (#2010); a repair gives that line its sense,
+        // and the card keeps the stories' pin, as もう first met in もう一回 stays "already", though the entry is
+        // shown 出来る and the stories write it in kana.
+        val text = tools.text.getValue("fireworks-photo/fireworks-photo")
+        val dekiru = text.flatten().first { it.lemma == "できる" }
+        assertEquals("to make (a friend)", dekiru.gloss)
+        val id = dekiru.wordId!!
+        val met = MetWord.firstIn(text) { tools.lexicon.display(it) }.getValue(id)
+        assertEquals(0, tools.cardSense(id))
+        assertEquals(0, tools.metSense(id, met))
+    }
 }

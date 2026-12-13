@@ -59,6 +59,17 @@ class WordsMetTest {
     private fun firstMet(w: ReadingWord) = MetWord.firstIn(listOf(listOf(w, period))) { "早い" }.getValue(1404975)
 
     @Test
+    fun `a pinned card first met in kana keeps its pin over a repair's sense, as one met in its own spelling does`() {
+        // できる is shown 出来る and pinned "to be able to do"; 友達、できた？ repairs that use to "to make (a friend)" (#2010).
+        val dekiru = listOf(listOf("to be able to do", "can do"), listOf("to be done", "to be ready"), listOf("to come into existence", "to make (a friend)"))
+        val met = MetWord("できる", 2, "to make (a friend)")
+        assertEquals(null, met.senseIn(dekiru, pinned = true, display = "出来る"))
+        // Unpinned, the card asks what the first use meant; another kanji spelling keeps its own sense, pinned or not.
+        assertEquals(2, met.senseIn(dekiru, pinned = false, display = "出来る"))
+        assertEquals(0, MetWord("速い", 0).senseIn(hayai, pinned = true, display = "早い"))
+    }
+
+    @Test
     fun `a card first met as 速い on its pinned line asks fast`() {
         // Four Saturdays' by-four: 高速は、速い。, pinned to sense 1 for that line (#1577, #1583).
         val hayai = word("速い", "速い", "はやい", 1404975, sense = 0).copy(linePin = true)

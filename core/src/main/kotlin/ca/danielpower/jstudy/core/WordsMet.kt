@@ -25,11 +25,13 @@ data class MetWord(
     /**
      * The sense of [senses] (each sense's glosses, in the dictionary's order) this meeting meant, found by its
      * [gloss]: a dictionary update can reorder the senses, so [sense] is only tried first. Null when no sense
-     * has the gloss any more, or for a [pinned] entry met in its own spelling [display]: the stories' card pin
-     * is for that spelling and wins there (もう first met in もう一回 stays "already"; Lesson Planner, #1035).
+     * has the gloss any more, or for a [pinned] entry met in its own spelling [display], or in kana, or with some
+     * of its kanji in kana (not [otherSpelling]): the stories' card pin is for that spelling and wins there (もう
+     * first met in もう一回 stays "already", Lesson Planner, #1035; できる, shown 出来る, first met in 友達、できた？
+     * stays "can", #2010).
      */
     fun senseIn(senses: List<List<String>>, pinned: Boolean, display: String): Int? {
-        if (pinned && spelling == display) return null
+        if (pinned && !otherSpelling(spelling, display)) return null
         val gloss = gloss ?: return sense?.takeIf { it in senses.indices }
         fun has(i: Int) = Gloss.pinned(senses[i], gloss) != null
         return sense?.takeIf { it in senses.indices && has(it) } ?: senses.indices.firstOrNull(::has)

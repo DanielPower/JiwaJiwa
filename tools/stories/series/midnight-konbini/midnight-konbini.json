@@ -3,7 +3,7 @@
   "plot": "On the way to the ramen shop, Alex spots a konbini, and Yuki steers him past it.",
   "paragraphs": [
     [["夜の下北沢。", "Shimokitazawa at night."], ["駅は、まだ人が多い。", "The station's still busy."]],
-    [["あ、コンビニだ！", "Oh, a konbini!"]],
+    [["あ、コンビニがある！", "Oh, there's a konbini!"]],
     [["アレックス|「ユキ、コンビニ！」", "\"Yuki, a konbini!\""], ["ユキ|「ラーメンでしょ？」", "\"We're having ramen, remember?\""]],
     [["アレックス|「うん…でも、コンビニ、いいな。」", "\"Yeah… but I love konbini.\""]],
     [["アレックス|「コンビニ、きれいだね。」", "\"It's so clean in there.\"", {"senses": {"きれい": 2}}], ["ユキ|「ラーメン！」", "\"Ramen!\""]],
