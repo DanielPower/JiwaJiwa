@@ -6,7 +6,7 @@
   "paragraphs": [
     [["夜、仕事の後で、ミホが来た。", "That night, Miho came over after work."], ["ミホ|「疲れた…」", "\"I'm beat…\""], ["ミホ|「一日中、立ってた…」", "\"I was on my feet all day…\"", {"senses": {"一日": 2}}], ["ミホ|「でも、明日は、休み…」", "\"But tomorrow's my day off…\""]],
     [["ミホは、机の横に座った。", "Miho sat down beside the table."], ["アレックスが寝る場所だ。", "Where Alex slept."]],
-    [["アレックス|「ミホ、お疲れ様。」", "\"Good work today, Miho.\""], ["ミホ|「…ここ、アレックスの？」", "\"…Is this your spot?\""], ["ミホ|「ごめん、今日は、私の。」", "\"Sorry, it's mine today.\""]],
+    [["アレックス|「ミホ、お疲れ様。」", "\"Good work today, Miho.\""], ["ミホ|「…ここ、アレックスの？ごめん、今日は、私の。」", "\"…Is this your spot? Sorry, it's mine today.\""]],
     [["ミホ|「ユキ、肉、買った？」", "\"Did you get meat?\""], ["アレックス>「買ったよ。ケンタが、うるさいから」とアレックスが言った。", "\"We did. Kenta wouldn't stop going on about it,\" Alex said.", {"senses": {"うるさい": 2}}]],
     [["そのとき、ケンタが帰った。", "Just then, Kenta got home."], ["ケンタ|「ただいま！肉は、どこ！？」", "\"I'm home! Where's the meat?!\""]],
     [["ミホは、笑って、それから、すぐに寝た。", "Miho laughed, and then fell asleep right away."], ["机の横で。", "Beside the table."]],

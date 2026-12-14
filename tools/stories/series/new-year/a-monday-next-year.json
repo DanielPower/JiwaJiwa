@@ -6,9 +6,9 @@
   "paragraphs": [
     [["アレックスは、コーヒーを飲んで、スマホを見せた。", "Alex had some coffee and showed them his phone."], ["アレックス|「今日から、駅の近くの安いホテルに行くよ。」", "\"From today I'm at a cheap hotel near the station.\""]],
     [["ユキ|「…ホテル？」", "\"…A hotel?\""], ["ユキ|「月曜日の夜に、カナダに帰るんでしょ？」", "\"Aren't you going back to Canada Monday night?\""]],
-    [["アレックス|「うん、月曜日の夜。」", "\"Yeah, Monday night.\""], ["アレックス|「でも、来年の月曜日。」", "\"But a Monday next year.\""]],
+    [["アレックス|「うん、月曜日の夜。でも、来年の月曜日。」", "\"Yeah, Monday night. But a Monday next year.\""]],
     [["ユキ|「…何？」", "\"…What?\""]],
-    [["アレックス|「来年の、最初の月曜日。」", "\"The first Monday of next year.\""], ["アレックス|「月曜日って、言っただけだよ。」", "\"I only said Monday.\""]],
+    [["アレックス|「来年の、最初の月曜日。月曜日って、言っただけだよ。」", "\"The first Monday of next year. I only said Monday.\""]],
     [["ミホ|「じゃあ、来年まで、ここにいるの？」", "\"So you're here into next year?\""], ["アレックス|「うん、だからホテル。」", "\"Yeah, so, a hotel.\""]],
     [["ミホ>「だめ！ここにいて！」とミホが言った。", "\"No way! Stay here!\" Miho said."], ["ケンタ|「そうだよ。東京のホテル、高いじゃん。」", "\"Yeah. Hotels in Tokyo cost a fortune, you know.\"", {"senses": {"高い": 2}}], ["アレックス|「でも、部屋が、一つもないし。ホテルしかないよ。」", "\"But there isn't a single room free. It's a hotel or nothing.\""]],
     [["ソラ|「僕の部屋を使ってください。」", "\"Use my room.\""], ["ソラ|「昔は、アレックスさんの部屋だったし。」", "\"It used to be yours, anyway.\""], ["アレックス|「だめだよ、今はソラの部屋だから。」", "\"No way, it's your room now.\""]],

@@ -13,7 +13,7 @@
     [["ソラ|「この箱に、お金を入れます。」", "\"You put money in this box.\""]],
     [["アレックス|「…あ。」", "\"…Oh.\""], ["アレックス|「お金、家に忘れた。」", "\"I left my money at home.\""]],
     [["ユキは、何も言わないで、アレックスにお金を貸した。", "Without a word, Yuki lent Alex a coin."], ["小さくて、軽いお金だ。", "A small, light coin."]],
-    [["アレックス|「ありがとう。」", "\"Thanks.\""], ["アレックス|「また、箱にお金を入れるね。」", "\"Me, putting money in a box again.\""], ["アレックス|「カナダの、チケットの箱みたいだ。」", "\"Like my ticket box back in Canada.\""], ["ユキは、ちょっと笑った。", "Yuki smiled a little.", {"senses": {"笑う": 2}}]],
+    [["アレックス|「ありがとう。また、箱にお金を入れるね。カナダの、チケットの箱みたいだ。」", "\"Thanks. Me, putting money in a box again. Like my ticket box back in Canada.\""], ["ユキは、ちょっと笑った。", "Yuki smiled a little.", {"senses": {"笑う": 2}}]],
     [["みんなで、箱にお金を入れて、お願いをした。", "They all put their coins in the box and made their wishes.", {"senses": {"お願い": "wish"}}], ["静かな時間だ。", "A quiet moment."]]
   ]
 }
