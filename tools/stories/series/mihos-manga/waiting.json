@@ -14,7 +14,7 @@
     [["店に、ユキとソラさんが来た。", "Yuki and Sora came by the shop."], ["ソラさんは、本を買いに来た。", "Sora came to buy a book."]],
     [["ユキ|「結果、まだ？」", "\"No results yet?\""], ["ミホ|「まだ。」", "\"Not yet.\""]],
     [["ソラ|「ミホさん、心配？」", "\"Miho, are you worried?\""], ["ミホ|「…心配じゃない。」", "\"…I'm not worried.\""]],
-    [["ソラ|「心配だね。」", "\"You're worried.\""], ["ユキ|「心配だね。」", "\"She's worried.\""]],
+    [["ソラ>「心配だね」とソラさんが言った。", "\"You're worried,\" Sora said."], ["ユキ>「心配だね」とユキも言った。", "\"She's worried,\" Yuki said too."]],
     [["ミホ|「…ちょっと、心配。」", "\"…A little worried.\""]],
     [["ユキ|「一番じゃなくてもいいよ。」", "\"It's okay if you don't come first.\""], ["ユキ|「私、あのマンガ、本当に好き。」", "\"I really love that manga.\""]],
     {"scene": true},
