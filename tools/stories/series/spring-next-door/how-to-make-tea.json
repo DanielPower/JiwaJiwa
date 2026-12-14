@@ -4,11 +4,11 @@
   "split_from": "tea-in-the-garden",
   "paragraphs": [
     [["ユキは、アレックスの町を、思い出した。", "Yuki thought of Alex's town."]],
-    [["ソラ|「僕も、大学の勉強、頑張ります。」", "\"I'll work hard at university too.\""], ["木村さん|「授業で、寝ないでね。」", "\"No sleeping in class.\""], ["店長>「…はい。」と店長が答えた。", "\"…Yes,\" the manager answered."]],
+    [["ソラ>「僕も、大学の勉強、頑張ります。」とソラが言った。", "\"I'll work hard at university too,\" Sora said."], ["木村さん>「授業で、寝ないでね。」と木村さんが笑った。", "\"No sleeping in class,\" Kimura-san laughed."], ["店長>「…はい。」と店長が答えた。", "\"…Yes,\" the manager answered."]],
     [["ユキが、みんなに、お茶を入れた。", "Yuki poured tea for everyone.", {"senses": {"入れる": 7}}], ["ミホ>「ユキ、お茶の入れ方、上手じゃん！」とミホが言った。", "\"Yuki, you're good at making tea!\" Miho said.", {"senses": {"入れる": 7}}], ["ユキ|「先生に、教えてもらったの。」", "\"Sensei taught me.\""]],
-    [["木村さん|「ゆっくり入れることが、大事。」", "\"The trick is to take your time.\"", {"senses": {"入れる": 7}}]],
+    [["木村さん>「ゆっくり入れることが、大事。」と木村さんが言った。", "\"The trick is to take your time,\" Kimura-san said.", {"senses": {"入れる": 7}}]],
     [["風が、吹いた。", "The wind blew."], ["木の白い花が、少し、空に飛んだ。", "A few white petals flew up off the tree."]],
     [["空は、青くて、広い。", "The sky was blue and wide."]],
-    [["ソラ>「もうすぐ、春ですね。」とソラが言った。", "\"It's almost spring, isn't it?\" Sora said."], ["木村さん|「うん。もうすぐ、桜の季節だね。」", "\"Yes. Cherry blossom season's almost here.\""]]
+    [["ソラ>「もうすぐ、春ですね。」とソラが言った。", "\"It's almost spring, isn't it?\" Sora said."], ["木村さん>「うん。もうすぐ、桜の季節だね。」と木村さんが答えた。", "\"Yes. Cherry blossom season's almost here,\" Kimura-san answered."]]
   ]
 }

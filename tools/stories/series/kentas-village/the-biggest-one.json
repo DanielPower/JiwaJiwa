@@ -4,7 +4,7 @@
   "split_from": "the-long-road",
   "paragraphs": [
     [["ケンタは、店の人の前に立った。", "Kenta went up to the counter.", {"senses": {"前": 1}}], ["ケンタ|「すみません、一つください。一番大きいの。」", "\"Excuse me, one please. The biggest one.\""]],
-    [["冷たい水も、三つ買って、また、車に乗った。", "They bought three cold waters too and got back in the car."], ["ユキ|「村まで、まだ遠い？」", "\"Is the village still far?\""], ["ケンタ|「まだ遠い。夕方に、着くと思う。」", "\"Still far. We'll get there in the evening, I think.\""]],
+    [["冷たい水も、三つ買って、また、車に乗った。", "They bought three cold waters too and got back in the car."], ["ユキ>「村まで、まだ遠い？」とユキが聞いた。", "\"Is the village still far?\" Yuki asked."], ["ケンタ>「まだ遠い。夕方に、着くと思う。」とケンタが答えた。", "\"Still far. We'll get there in the evening, I think,\" Kenta answered."]],
     [["少しして、後ろが、静かになった。", "After a while, the back seat went quiet."], ["ソラは、後ろを見た。", "Sora looked around."], ["ケンタは、口を開けて、寝ていた。", "Kenta was asleep with his mouth open."]],
     [["ソラ|「寝ちゃいました。」", "\"He's out.\""], ["ユキ|「子供のときも、お父さんの車で、いつも寝てたんだって。」", "\"He says he always fell asleep in his dad's car when he was a kid.\""]],
     [["ユキ|「私の運転も、静かになったかな。」", "\"I wonder if my driving's gotten smooth too.\""], ["ソラ|「なりましたよ。ケンタさんが、寝てますから。」", "\"It has. Kenta's asleep.\""], ["ユキは、少し笑った。", "Yuki smiled a little.", {"senses": {"笑う": 2}}]],
