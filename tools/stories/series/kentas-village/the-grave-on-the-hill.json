@@ -5,7 +5,7 @@
     {"name": "ケンタの叔父さん", "about": "Kenta's uncle, his father's younger brother; about fifty, cheerful, comes home every year for Obon", "voice": "man", "pitch": 1.05}
   ],
   "paragraphs": [
-    [["次の朝、五時に、薄い紙の向こうから、ケンタの母の声がした。", "The next morning at five, Kenta's mother's voice came through the thin paper wall.", {"senses": {"する": 7}}], ["ケンタの母|「みんな、起きて！今日は、墓に行く日だよ！」", "\"Up, everyone! Today we visit the grave!\""], ["ケンタ|「…まだ、五時…。」", "\"…It's five o'clock…\""]],
+    [["次の朝、五時に、薄い紙の向こうから、ケンタの母の声がした。", "The next morning at five, Kenta's mother's voice came through the thin paper wall.", {"senses": {"する": 7}}], ["ケンタの母|「みんな、起きて！今日は、墓に行く日だよ！」", "\"Up, everyone! Today we visit the grave!\""], ["ケンタ>「…まだ、五時…。」とケンタが言った。", "\"…It's five o'clock…\" Kenta said."]],
     {"note": "It's お盆, Obon, in the middle of August. Families go home to their hometowns, and the spirits of the family's dead are believed to come home too. People clean the family grave and leave flowers there."},
     [["廊下では、テツが、もう服を着ていた。", "Out in the hallway, Tetsu was already dressed."], ["少しして、門の前に、黒い車が止まった。", "A little later, a black car pulled up at the gate.", {"senses": {"前": 1}}], ["父の弟の、叔父さんだ。", "It was Kenta's uncle, his father's younger brother."], ["叔父さんも、この日は、いつも帰ってくる。", "He always came home for this day too."]],
     [["ケンタの叔父さん|「ケンタ！久しぶりだな！」", "\"Kenta! Long time no see!\""], ["ケンタ|「叔父さん、久しぶり。」", "\"Hi, Uncle. It's been a while.\""], ["ケンタの叔父さん|「東京は、どうだ？仕事、忙しいか？」", "\"How's Tokyo? Work keeping you busy?\""], ["ケンタ|「うん、まあ。」", "\"Yeah, I guess.\""], ["ケンタの叔父さん|「お父さんの足は、どう？」", "\"How's your dad's leg?\"", {"senses": {"足": 2}}], ["ケンタ|「歩けるけど、まだ運転はだめだって。」", "\"He can walk, but he can't drive yet.\""]],

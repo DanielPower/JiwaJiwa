@@ -8,8 +8,8 @@
   "paragraphs": [
     [["ご飯の前に、玄関から、大きい声が聞こえた。", "Before dinner, a loud voice came from the entryway."], ["テツ|「ただいま。…ケンタ？本当に、帰ってきたのか。」", "\"I'm home. …Kenta? You really came back.\""]],
     [["玄関に、背の高い男の人が、立っていた。", "A tall man was standing in the entryway."], ["ケンタの兄の、テツだ。", "It was Kenta's older brother, Tetsu."], ["ソラ|「背が、高いですね！」", "\"You're so tall!\""], ["テツ|「ケンタが、小さいんだよ。」", "\"Kenta's just short.\""], ["ケンタ|「…うるさい。」", "\"…Shut up.\"", {"senses": {"うるさい": 4}}]],
-    [["テツ|「ケンタは、東京で、ちゃんとやってる？」", "\"Is Kenta doing all right in Tokyo?\""], ["ユキ|「…毎日、寝てます。」", "\"…He sleeps every day.\""], ["テツ|「だろうな。」", "\"Figures.\""]],
+    [["テツ|「ケンタは、東京で、ちゃんとやってる？」", "\"Is Kenta doing all right in Tokyo?\""], ["ユキ>「…毎日、寝てます。」とユキが答えた。", "\"…He sleeps every day,\" Yuki answered."], ["テツ|「だろうな。」", "\"Figures.\""]],
     [["テツ|「門の前の白い車、誰の？」", "\"Whose is the white car by the gate?\"", {"senses": {"前": 1}}], ["ユキ|「先生の車です。私が、運転してきました。」", "\"It's my teacher's. I drove it here.\""], ["テツ|「若葉マークで、東京から？すごいな。」", "\"From Tokyo, with a beginner's mark? Impressive.\""]],
-    [["テツ|「ご飯まで、少し時間があるな。上に、行こうか。」", "\"There's a bit of time before dinner. Want to go up?\""], ["テツ|「家の後ろの山に登ると、村が全部見えるんだ。」", "\"If you climb the hill behind the house, you can see the whole village.\""]]
+    [["テツ>「ご飯まで、少し時間があるな。上に、行こうか。」とテツが言った。", "\"There's a bit of time before dinner. Want to go up?\" Tetsu said."], ["テツ|「家の後ろの山に登ると、村が全部見えるんだ。」", "\"If you climb the hill behind the house, you can see the whole village.\""]]
   ]
 }

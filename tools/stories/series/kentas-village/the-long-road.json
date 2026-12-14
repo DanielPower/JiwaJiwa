@@ -8,6 +8,6 @@
     [["ケンタ|「…俺、寝てないよ。」", "\"…I'm not asleep.\""], ["ソラ|「誰も、聞いてないです。」", "\"Nobody asked.\"", {"senses": {"聞く": 3}}]],
     [["ユキ|「ケンタ、村には、何があるの？」", "\"Kenta, what's in the village?\""], ["ケンタ|「山と、川と、古い家。それだけ。」", "\"Hills, a river and old houses. That's it.\""], ["ソラ|「川！泳げますか？」", "\"A river! Can you swim in it?\""], ["ケンタ|「泳げるよ。すごく冷たいけど。」", "\"You can. It's freezing, though.\""]],
     [["少しして、雨が、弱くなった。", "After a while, the rain eased off."], ["空も、少し明るくなった。", "The sky got a little lighter too."], ["ユキ|「やっと、前が、見えるようになった。」", "\"Finally, I can see where I'm going.\"", {"senses": {"前": 4}}]],
-    [["大きい車が、すごい音で、横を走っていった。", "A big truck roared past them.", {"senses": {"すごい": 1, "走る": 2}}], ["ユキ|「…怖い。」", "\"…That's scary.\""], ["ケンタ|「大丈夫。急がないで、安全に。父が、いつも言ってた。」", "\"You're fine. Don't rush, stay safe. Dad always said that.\""], ["ユキ|「うん。ゆっくり行こう。」", "\"Right. Let's take it slow.\""]]
+    [["大きい車が、すごい音で、横を走っていった。", "A big truck roared past them.", {"senses": {"すごい": 1, "走る": 2}}], ["ユキ>「…怖い。」とユキが言った。", "\"…That's scary,\" Yuki said."], ["ケンタ|「大丈夫。急がないで、安全に。父が、いつも言ってた。」", "\"You're fine. Don't rush, stay safe. Dad always said that.\""], ["ユキ|「うん。ゆっくり行こう。」", "\"Right. Let's take it slow.\""]]
   ]
 }
