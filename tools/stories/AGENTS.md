@@ -677,7 +677,8 @@ lesson has the same shape, so a reader always knows where to look:
    アレックス、雨、降ってるよ！). The check fails a first line that isn't
    one of a chapter's that brings it in.
    The app shows the lead line plain, as the lesson's own lines are: no
-   speaker's name and no 「」 (#2139: "Yuki says" added nothing). Where
+   speaker's name, no 「」 and no quote marks around its English (#2139:
+   "Yuki says" added nothing). Where
    who says it is the point (polite or casual), set `"speaker": true` to
    keep the name. A lesson's own lines never name a speaker unless it's
    set; the check fails one.
@@ -689,6 +690,12 @@ lesson has the same shape, so a reader always knows where to look:
    first-line rule above doesn't apply. Put the chapter's line under More
    after a note, "In this chapter:", where it helps. A chapter's `leads`
    for such a topic is a problem: there's no lead to name.
+   The check fails a line above More, the chapter's lead or the lesson's
+   own, with a word or grammar not met before the chapter it opens before
+   (`walk-lead-words`): a word the chapter uses earlier on is still new
+   when its lesson opens. A word that's wholly the topic's own (思う in
+   ～と思う) is fine; だ, ～た and ～たい, which have no line in words met by
+   then, are excepted (`NEW_IN_LEAD`).
    A lesson can open before any chapter that can bring its topic in on some
    walk, and that chapter's lead line can use any of its points, so
    the part above More shows every point such a lead line uses (#575; only

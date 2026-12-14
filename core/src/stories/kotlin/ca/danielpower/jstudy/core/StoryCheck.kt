@@ -50,7 +50,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         CAST("cast-no-voice", "cast-voice-differs", "cast-unknown-voice", "cast-premise", "cast-continues"),
         WALK(
             "walk-after", "walk-speaks-early", "walk-short", "walk-allowance", "walk-topics", "walk-gate",
-            "walk-topics-adjacent", "walk-plot", "walk-example-words", "walk-lead", "grammar-pace", "grammar-gap",
+            "walk-topics-adjacent", "walk-plot", "walk-example-words", "walk-lead", "walk-lead-words", "grammar-pace", "grammar-gap",
         ),
         NAMED_LEAD("named-lead"),
         PROLOGUE("prologue-follows", "prologue-chapter", "prologue-followed", "prologue-sets"),
@@ -560,6 +560,18 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
                 }
                 // Any other lesson opens with this chapter's lead line: short, and a sentence with its own English.
                 for (t in step.topics.filter { it != c.topic && catalog.topic(it)?.ownLead != true }) leadProblem(id, t)?.let { (text, fails) -> if (fails) problem("walk-lead", id, text) else warnings += Problem("walk-lead", id, text) }
+                // A lesson's lines above More, its lead too, use only words and grammar met before this chapter (#2139):
+                // the lesson opens before it, so a word the chapter uses earlier on is still new there.
+                val before = walked.getOrNull(i - 1)?.words.orEmpty()
+                for (t in step.topics.mapNotNull(catalog::topic).filter { it.id != c.topic && it.id !in NEW_IN_LEAD }) {
+                    for ((jp, words) in topLines(id, t)) {
+                        val known = walked.getOrNull(i - 1)?.grammar.orEmpty()
+                        val new = unmetWords(words, before).map { it.lemma } + words.flatMap { it.grammar }.map { it.point.id }
+                            .filter { it !in t.points && it !in known }.mapNotNull { catalog.topicOf(it)?.title }.distinct()
+                        if (new.isNotEmpty()) problem("walk-lead-words", id, "${t.id} lesson opens before it with $jp, which uses ${new.joinToString()}, not met by then: " +
+                            if (t.ownLead) "use words and grammar met before this chapter" else "set \"own_lead\" with a line in words and grammar met by then")
+                    }
+                }
             }
         }
     }
@@ -1171,6 +1183,23 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
      * it comes before this chapter, with whether it fails the check: none, more than [LEAD_WORDS] counted words,
      * or no English of its own. Over [TopicLines.SHORT] is only a warning.
      */
+    /**
+     * The example lines above More of [topic]'s lesson as it opens before chapter [id], with their words but
+     * for any wholly the topic's own (思う in ～と思う; not 塗る in 塗りにくい): the chapter's lead line in place
+     * of its first unless it's `own_lead`, then the rest of the lesson's own.
+     */
+    private fun topLines(id: String, topic: GrammarTopic): List<Pair<String, List<ReadingWord>>> {
+        fun line(p: List<ReadingWord>, at: Iterable<Int>) = at.map { it to p[it] }.filterNot { (k, w) ->
+                w.grammar.any { u -> u.point.id in topic.points && (k > u.first || u.from == 0) && (k < u.last || u.to == null) }
+            }.map { it.second }
+        val text = tools.text.getValue(topic.page.id)
+        val own = Lessons.blocks(topic).filterIsInstance<LessonBlock.Line>().filter { !it.more && (topic.ownLead || it.p > 0) }
+            .map { b -> text[b.p].joinToString("") { it.surface } to line(text[b.p], text[b.p].indices) }
+        val lead = tools.needs.getValue(id).leads[topic.id]?.takeIf { !topic.ownLead }
+            ?.let { l -> sentence(id, l) to line(tools.text.getValue(id)[l.p], l.words) }
+        return listOfNotNull(lead) + own
+    }
+
     private fun leadProblem(id: String, topic: String): Pair<String, Boolean>? {
         val line = tools.needs.getValue(id).leads[topic] ?: return "no line of it uses $topic to open its lesson with" to true
         val n = StoryPath.counted(tools.text.getValue(id), line)
@@ -1463,6 +1492,13 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
 
         /** The most counted words a lesson's lead line may have. */
         const val LEAD_WORDS = 20
+
+        /**
+         * Lessons whose lines may use a word met only in their chapter, as no line in words met by then
+         * shows the point: だ opens before the first chapter, when nothing is known; before ～た and ～たい
+         * the few verbs met give no natural line.
+         */
+        val NEW_IN_LEAD = setOf("da", "ta", "tai")
 
         /** #513's rule 3: at most this many new topics per 100 new words over [PACE_CHAPTERS] chapters, past the first [PACE_FREE]. */
         private const val PACE_TOPICS = 10

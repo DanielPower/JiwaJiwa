@@ -155,9 +155,11 @@ internal class ChapterReader(
     private fun leadLine(topic: GrammarTopic, before: Long?, saved: Map<String, StoryRow>): Lead? {
         val chapter = if (before != null) saved.values.firstOrNull()?.pathId else paths.grammarFirst()[topic.id]
         val at = chapter?.let { needs[it]?.leads?.get(topic.id) } ?: return null
-        // A plain sentence, as the lesson's own lines are, unless who says it is the point (#2139).
+        // A plain sentence, its English too, as the lesson's own lines are, unless who says it is the point (#2139).
         return storyLine(saved, chapter, at.p, at.words)?.let { line ->
-            Lead(chapter, at.p, at.words, if (topic.speaker) line else line.copy(speaker = null, label = null, words = Lessons.unquoted(line.words)))
+            Lead(chapter, at.p, at.words, if (topic.speaker) line else line.copy(
+                speaker = null, label = null, words = Lessons.unquoted(line.words), english = line.english?.let(Lessons::unquotedEnglish),
+            ))
         }
     }
 

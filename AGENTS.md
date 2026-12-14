@@ -1418,17 +1418,21 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   it, else its shortest sentence using the topic) and written with the
   chapter's needs in `stories/needs.bin`, so opening a lesson reads
   nothing more; a chapter can name another in its `leads`. It's shown
-  plain, as the lesson's own lines are, with no speaker's name or 「」:
-  "Yuki says" added nothing (#2139, Daniel), but where who says it is the
+  plain, as the lesson's own lines are, with no speaker's name, no 「」
+  and no quote marks around its English (core `Lessons.unquoted`,
+  `unquotedEnglish`): "Yuki says" added nothing (#2139, Daniel), but where who says it is the
   point, polite or casual, a topic can keep it (`"speaker": true`; none
   does today). A topic whose chapter's lines use a word the learner hasn't
   met, or a hard name (Tokyo's は lines are all 下北沢), leads with its own
-  line everywhere (`"own_lead": true`: 18 of the foundation's lessons,
-  は's 日本は、きれい！, ～たら's 雨が降ったら、どうする？), the chapter's line
+  line everywhere (`"own_lead": true`: 23 of the foundation's lessons and
+  4 of the N4 stories', は's 日本は、きれい！, ～たら's 雨が降ったら、どうする？), the chapter's line
   under More after "In this chapter:". Not だ, before which nothing is
-  known, nor ～たい, before which no verb fits. A lesson's examples use
+  known, nor ～た or ～たい, before which no verb fits. A lesson's examples use
   words met before it opens and the shortest sentence that shows the
-  point. Opened again
+  point. The check holds every line above More, the chapter's lead too,
+  to the words and grammar met before that chapter on each walk that
+  brings the topic in, not the chapter's own (`walk-lead-words`; だ, ～た
+  and ～たい excepted, `StoryCheck.NEW_IN_LEAD`). Opened again
   later, it leads with the line from the chapter you met it in
   (`grammar_first`, below). From the Grammar list before it's met, or met
   through your reading level, it's the first of the lesson's `parts`,

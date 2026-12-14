@@ -149,21 +149,26 @@
     ]
   },
   {
-    "id": "wo", "title": "を", "title_en": "Object", "points": ["wo"],
+    "id": "wo", "own_lead": true, "title": "を", "title_en": "Object", "points": ["wo"],
     "summary": "を marks what a verb is done to: ラーメンを食べる, eat ramen. It's said \"o\".",
     "parts": [
-      ["食券を買った。", "We bought meal tickets."],
+      ["ラーメンを食べた。", "I had ramen."],
       "Friends often drop it: ラーメン、食べる？ means the same."
+    ],
+    "more": [
+      "In this chapter:",
+      ["食券を買った。", "We bought meal tickets."]
     ]
   },
   {
-    "id": "mo", "title": "も", "title_en": "Too, also", "points": ["mo"],
+    "id": "mo", "own_lead": true, "title": "も", "title_en": "Too, also", "points": ["mo"],
     "summary": "も means \"too\" or \"also\", in place of は, が or を: 私も, me too.",
     "parts": [
-      ["うん、ビールも！", "Yeah, beer too!"],
       ["私も！", "Me too!"]
     ],
     "more": [
+      "In this chapter:",
+      ["うん、ビールも！", "Yeah, beer too!"],
       "After a question word, with a negative, も means \"no…\": nothing, nobody, nowhere."
     ]
   },
@@ -313,12 +318,16 @@
     "unmet_why": "The table and More show each set whole, そ too, before the stories bring all of it in; lessons make no cards."
   },
   {
-    "id": "kara-because", "title": "から", "title_en": "Because, so", "points": ["kara-because"],
-    "summary": "～から after a reason means \"because\" or \"so\": 頑張ったから, because you did your best.",
+    "id": "kara-because", "own_lead": true, "title": "から", "title_en": "Because, so", "points": ["kara-because"],
+    "summary": "～から after a reason means \"because\" or \"so\": すいたから, because I was hungry.",
     "parts": [
-      ["頑張ったから、今夜は、ビールだね！", "You did your best, so it's beer tonight!"],
+      ["お腹がすいたから、ラーメンを食べた。", "I was hungry, so I had ramen."],
       "Ending a sentence, it leaves the rest unsaid: ゲームの会社だから, because it's a game company.",
-      "After a noun, ～から is \"from\": 朝から, 春から. After a statement, even one ending in だ, it's \"because\": 頑張ったから."
+      "After a noun, ～から is \"from\": 朝から, 春から. After a statement, even one ending in だ, it's \"because\": すいたから."
+    ],
+    "more": [
+      "In this chapter:",
+      ["頑張ったから、今夜は、ビールだね！", "You did your best, so it's beer tonight!"]
     ]
   },
   {
@@ -347,12 +356,12 @@
     ]
   },
   {
-    "id": "janai", "title": "～じゃない", "title_en": "Isn't", "points": ["janai"],
+    "id": "janai", "own_lead": true, "title": "～じゃない", "title_en": "Isn't", "points": ["janai"],
     "unmet": ["仕事でもない"],
     "unmet_why": "でもない is shown whole for its form; ない as a word of its own comes later.",
-    "summary": "～じゃない after a noun, or a word like 好き or 元気, is the plain \"isn't\": 最後じゃない, it's not the last; 好きじゃない, I don't like it. Said with a rise, it asks \"isn't it?\".",
+    "summary": "～じゃない after a noun, or a word like 好き or 元気, is the plain \"isn't\": ビールじゃない, it's not beer; 好きじゃない, I don't like it. Said with a rise, it asks \"isn't it?\".",
     "parts": [
-      ["最後じゃないです。", "It's not my last."],
+      ["これ、ビールじゃない。", "This isn't beer."],
       "～じゃない is the negative of だ, the way ～ない is the negative of a verb. With です it's ～じゃないです."
     ],
     "forms": {
@@ -366,7 +375,9 @@
       ["コンビニじゃない？", "Isn't that a konbini?"],
       "As a question, it can follow an い word too: うまいじゃない？, it's good, isn't it?",
       "An い word's \"not\" is ～くない, not ～じゃない: 寒くない.",
-  "With も, ～でもない says \"isn't … either\": 仕事でもない, it isn't work either."
+  "With も, ～でもない says \"isn't … either\": 仕事でもない, it isn't work either.",
+      "In this chapter:",
+      ["最後じゃないです。", "It's not my last."]
     ]
   },
   {
@@ -515,10 +526,10 @@
     ]
   },
   {
-    "id": "potential", "title": "～える / ～られる", "title_en": "Can", "points": ["potential"], "early": true,
+    "id": "potential", "own_lead": true, "title": "～える / ～られる", "title_en": "Can", "points": ["potential"], "early": true,
     "summary": "～える / ～られる on a verb says you can: 歌える, can sing; 出られる, can take part.",
     "parts": [
-      ["「ベースを弾いて、歌も歌える！最高！」", "You play bass and you can sing! Amazing!"],
+      ["一人で、行ける？", "Can you get there on your own?"],
       "Verbs like 出る and 食べる take ～られる: 出られる, often just 出れる in speech. Other verbs change their last sound to an e sound and add る: 行く, 行ける."
     ],
     "forms": {
@@ -642,7 +653,7 @@
     },
     "more": [
       "In this chapter:",
-      ["…切れちゃった。", "It snapped."],
+      ["切れちゃった。", "It snapped."],
       "It's often a small \"oops\": it happened, and it can't be undone. It can also just say something's done completely, or can't be helped.",
       ["私、緊張しちゃう。", "I can't help getting nervous."],
       "After a verb whose て form ends in で, ～でしまう shrinks to ～じゃう: 飲んじゃう, 飲んじゃった.",
@@ -1145,14 +1156,14 @@
     ]
   },
   {
-    "id": "souda-rashii", "title": "～そうだ / ～らしい", "title_en": "I hear, apparently", "forms_en": ["I hear", "apparently"], "points": ["sou-hearsay", "rashii"],
+    "id": "souda-rashii", "title": "～そうだ / ～らしい", "title_en": "I hear, apparently", "forms_en": ["I hear", "apparently"], "points": ["sou-hearsay", "rashii"], "own_lead": true,
     "summary": "そうだ after a plain form passes on what you heard: 来るそうだ, I hear it's coming. らしい does the same, less sure: 雨らしい, apparently it's raining. Among friends, ～って often does the same; politely, it's そうです.",
     "parts": [
-      ["去年から来ているそうだよ。", "Apparently it's been coming in since last year."],
+      ["明日、雨が降るらしいよ。", "Apparently it's going to rain tomorrow."],
       "Nothing in the word before そうだ changes, and a noun keeps its だ: 雨だそうだ. らしい drops that だ: 雨らしい. Don't mix up そうだ with the ～そう of 降りそう, it looks like rain: that's what you see yourself."
     ],
     "more": [
-      ["明日は、雨らしい。", "It's supposed to rain tomorrow."],
+      ["明日は、雨だそうだ。", "I hear it'll rain tomorrow."],
       "Politely, they're そうです and らしいです: 来るそうです.",
       "～みたい is your own guess from what you see: 洗ったみたいだ, it looks washed. らしい leans on what you've heard.",
       "After a noun, らしい can also mean \"just like one should be\": 春らしい, very spring-like."
@@ -1187,6 +1198,7 @@
   },
   {
     "id": "nara",
+    "own_lead": true,
     "title": "～なら",
     "title_en": "If it's",
     "points": [
@@ -1195,16 +1207,17 @@
     "summary": "～なら takes up something just said and says what follows from it: 明日なら、暇だよ, if it's tomorrow, I'm free. Friends often say ～んなら after a verb.",
     "parts": [
       [
+        "ラーメンなら、あの店がいいよ。",
+        "If it's ramen you want, that shop's good."
+      ],
+      "～なら goes straight after a noun, a plain verb or an adjective, with no だ: 雨なら, 行くなら, 高いなら."
+    ],
+    "more": [
+      "In this chapter:",
+      [
         "お金なら、俺たちが集めます。",
         "If it's the money you're worried about, we'll raise it."
       ],
-      "～なら goes straight after a noun, a plain verb or an adjective, with no だ: 雨なら, 行くなら, 高いなら.",
-      [
-        "ラーメンなら、あの店がいいよ。",
-        "If it's ramen you want, that shop's good."
-      ]
-    ],
-    "more": [
       "With ～たら, the first thing happens, then the second. With ～なら, the second can come first: 海に行くなら、電車がいい, if you're going to the beach, take the train, said before you go.",
       "You now have four ways to say \"if\": ～たら for one thing that happens and then another, ～ば for what something leads to, ～と for what always follows, and ～なら for picking up what was said. Side by side:",
       [
@@ -1219,7 +1232,7 @@
     ]
   },
   {
-    "id": "yasui", "title": "～やすい / ～にくい", "title_en": "Easy to, hard to", "forms_en": ["easy to", "hard to"], "points": ["yasui"],
+    "id": "yasui", "title": "～やすい / ～にくい", "title_en": "Easy to, hard to", "forms_en": ["easy to", "hard to"], "points": ["yasui"], "own_lead": true,
     "summary": "～やすい after a verb says something is easy to do, and ～にくい says it's hard: 食べやすい, easy to eat; 食べにくい, hard to eat.",
     "parts": [
       ["肉が大きくて、食べにくいんだ。", "The meat's big, and it's hard to eat."],
@@ -1346,10 +1359,10 @@
     ]
   },
   {
-    "id": "madeni", "title": "～までに", "title_en": "By (a time)", "points": ["madeni"],
+    "id": "madeni", "own_lead": true, "title": "～までに", "title_en": "By (a time)", "points": ["madeni"],
     "summary": "までに says by when something happens: 二時までに, by two. It sets a deadline. ～まで alone says until: 二時まで, all the time up to two.",
     "parts": [
-      ["二時までに、名古屋に着かなきゃ。", "We have to be in Nagoya by two."],
+      ["明日までに、お願いします。", "By tomorrow, please."],
       "Put までに after a time or a day (週末までに), or after a verb as it is in the dictionary: 着くまでに, by the time we get there. Every verb works the same way: 来るまでに, するまでに, 暗くなるまでに.",
       ["暗くなるまでに、帰ろう。", "Let's get home before dark."],
       "Ask what happens. If it goes on the whole time, use ～まで: 十時まで寝た, I slept until ten. If it happens once, before that time, use までに: 十時までに起きた, I was up by ten."

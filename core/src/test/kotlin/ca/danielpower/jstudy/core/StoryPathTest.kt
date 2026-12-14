@@ -287,6 +287,15 @@ class StoryPathTest {
         val made = plain.flatMap { it.grammar }.first { it.point.id == "made" }
         assertEquals("まで", plain.subList(made.first, made.last + 1).joinToString("") { it.surface })
         assertEquals(plain, Lessons.unquoted(plain))
+        // A quote that doesn't close the line stays: 「…」と言った。
+        val said = plain.take(1).map { it.copy(surface = "「", lemma = "「", kind = WordKind.PUNCTUATION, grammar = emptyList()) } + plain +
+            plain.take(1).map { it.copy(surface = "」", lemma = "」", kind = WordKind.PUNCTUATION, grammar = emptyList()) } + plain.takeLast(1)
+        assertEquals(said, Lessons.unquoted(said))
+        // Its English loses the quote marks around it too, but not ones inside it.
+        assertEquals("Yeah, beer too!", Lessons.unquotedEnglish("\"Yeah, beer too!\""))
+        assertEquals("Me too!", Lessons.unquotedEnglish("\u201CMe too!\u201D"))
+        assertEquals("Me too!", Lessons.unquotedEnglish("Me too!"))
+        assertEquals("\"Hi,\" she said, \"bye.\"", Lessons.unquotedEnglish("\"Hi,\" she said, \"bye.\""))
     }
 
     @Test
