@@ -89,6 +89,7 @@ import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.FeedbackContext
 import ca.danielpower.jstudy.core.chapterHeading
 import ca.danielpower.jstudy.core.inSentence
 import ca.danielpower.jstudy.core.topicLabel
@@ -163,7 +164,7 @@ fun HomeScreen(d: Dashboard, vm: AppViewModel) {
                 .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
             verticalArrangement = FillSpacing(min = 18.dp, max = 36.dp),
         ) {
-            HomeHeader(d.today, vm::openSettings)
+            HomeHeader(d.today, vm::openSettings) { ReportButton(vm) { FeedbackContext(screen = "Home") } }
             NextCard(d, vm)
             StreakWeek(d.activeDays, d.streak, d.today)
             WordsSection(d.words, d.waiting, d.afterWarmUps?.let { firstStory(it.chapter) }, studied = d.activeDays.isNotEmpty(), kana = d.kanaSoFar)
@@ -211,7 +212,7 @@ private class FillSpacing(private val min: Dp, private val max: Dp) : Arrangemen
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun HomeHeader(today: Long, onSettings: () -> Unit) {
+private fun HomeHeader(today: Long, onSettings: () -> Unit, report: @Composable () -> Unit = {}) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         // The seal grows with its character, so large text isn't cut off by it.
         val seal = with(LocalDensity.current) { maxOf(36.dp, 22.sp.toDp() * 1.35f) }
@@ -238,8 +239,11 @@ private fun HomeHeader(today: Long, onSettings: () -> Unit) {
                 modifier = Modifier.align(Alignment.CenterVertically),
             )
         }
-        // Settings are rarely needed, so they're a gear here rather than a tab.
-        Box(Modifier.padding(start = 4.dp)) { WashiIconButton(WashiIcons.Settings, "Settings", onSettings) }
+        // Settings are rarely needed, so they're a gear here rather than a tab; "Report a problem" is beside it (#2098).
+        Row(Modifier.padding(start = 4.dp)) {
+            report()
+            WashiIconButton(WashiIcons.Settings, "Settings", onSettings)
+        }
     }
 }
 

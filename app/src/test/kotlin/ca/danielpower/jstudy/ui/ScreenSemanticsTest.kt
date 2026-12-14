@@ -48,6 +48,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.Direction
+import ca.danielpower.jstudy.core.Feedback
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaLesson
@@ -666,6 +667,57 @@ class ScreenSemanticsTest {
                 .onFirst().performSemanticsAction(SemanticsActions.OnLongClick)
         }
         assertTrue("the sentence's English, not $said", english in said)
+    }
+
+    /** Taps "Report a problem" and returns the decoded fields of the page it opens in the browser (#2098). */
+    private fun reportOpens(): Map<String, String> {
+        val app = shadowOf(ApplicationProvider.getApplicationContext<Application>())
+        while (app.nextStartedActivity != null) Unit
+        compose.onNodeWithContentDescription(REPORT_PROBLEM).assertIsDisplayed().performClick()
+        compose.waitUntil(5_000) { app.peekNextStartedActivity() != null }
+        val intent = app.nextStartedActivity
+        assertEquals(android.content.Intent.ACTION_VIEW, intent.action)
+        val uri = intent.data!!
+        assertEquals("/DanielPower/JiwaJiwa/issues/new", uri.path)
+        assertEquals(Feedback.TEMPLATE, uri.getQueryParameter("template"))
+        return listOf("title", Feedback.CONTEXT).associateWith { uri.getQueryParameter(it).orEmpty() }
+    }
+
+    @Test
+    fun `Report a problem is a tap away on Home, the reader with its word pane, a lesson, the end page and a card`() {
+        start(extras = true)
+        assertEquals("Feedback: Home", reportOpens()["title"])
+
+        openAlphaOne()
+        compose.onAllNodes(SemanticsMatcher("ねこ to look up") { it.config.getOrNull(SemanticsActions.OnClick)?.label == WordSpeech.LOOK_UP && "ねこ" in it.said() })
+            .onFirst().performClick()
+        compose.waitForIdle()
+        val reader = reportOpens()
+        assertEquals("Feedback: Alpha ch. 1", reader["title"])
+        val context = reader[Feedback.CONTEXT]!!
+        for (line in listOf("Screen: Reader", "Chapter: ch. 1", "(alpha/one)", "Page: 1 of ", "Line: 1 · ユキ|猫犬見る。", "Word: 猫 【ねこ】 · cat · JMdict 101", "Day: Study day 1 (", "Kana read at setup: Both")) {
+            assertTrue("the report has $line: $context", line in context)
+        }
+
+        vm.finishStory()
+        compose.waitUntil(5_000) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+            (composed as? Screen.StoryReader)?.impact != null
+        }
+        compose.waitForIdle()
+        assertTrue("Screen: Chapter end page" in reportOpens()[Feedback.CONTEXT]!!)
+
+        vm.openGrammar(fixture.saved("grammar/made").id)
+        await<Screen.StoryReader> { it.reading.lesson != null }
+        val lesson = reportOpens()
+        assertTrue("a lesson's title: ${lesson["title"]}", lesson["title"]!!.startsWith("Feedback: Lesson "))
+        assertTrue("Lesson: " in lesson[Feedback.CONTEXT]!!)
+
+        vm.startReview()
+        await<Screen.Review>()
+        val card = reportOpens()
+        assertTrue("a card's title: ${card["title"]}", card["title"]!!.startsWith("Feedback: Review card "))
+        assertTrue("Card: " in card[Feedback.CONTEXT]!! && "Japanese → English" in card[Feedback.CONTEXT]!!)
     }
 
     @Test

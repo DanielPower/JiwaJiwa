@@ -6,6 +6,9 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import ca.danielpower.jstudy.BuildConfig
+import ca.danielpower.jstudy.core.Feedback
+import ca.danielpower.jstudy.core.FeedbackContext
 import ca.danielpower.jstudy.core.SheetLead
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.Direction
@@ -1086,6 +1089,21 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      * grammar page to another, Back skips the first.
      */
     fun openGrammar(pageId: Long) = readerFlow.openGrammar(pageId)
+
+    /**
+     * "Report a problem" (#2098): the new-issue page for [about], with the app's version and commit, the learner's day
+     * and the kana setup said they read added, and for a lesson the chapter it [leadsInto], by story id. Only read, so
+     * it doesn't wait in line behind the taps' work.
+     */
+    suspend fun feedbackUrl(about: FeedbackContext, leadsInto: Long? = null): String = withContext(Dispatchers.IO) {
+        val kana = when (repo.kanaKnown()) {
+            KanaKnown.BOTH -> "Both"
+            KanaKnown.HIRAGANA -> "Hiragana only"
+            KanaKnown.NONE -> "Neither"
+        }
+        val then = leadsInto?.let { repo.story(it) }?.let { "${it.title} (${it.pathId})" }
+        Feedback.url(about.copy(version = BuildConfig.VERSION_NAME, commit = BuildConfig.COMMIT, day = repo.feedbackDay(now()), kana = kana, leadsInto = then))
+    }
 
     /**
      * The page the open story has settled on, of [pages] counting the finish stamp's, and its [first] word

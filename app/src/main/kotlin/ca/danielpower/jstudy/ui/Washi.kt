@@ -437,6 +437,8 @@ object WashiIcons {
     val Cards = icon("cards", "M4 8h12v12H4z", "M8 4h12v12")
     val Forward = icon("forward", "M5 12h14", "M13 6l6 6-6 6")
     val Close = icon("close", "M6 6l12 12M18 6L6 18")
+    /** A flag on its pole, for "Report a problem" (#2098). */
+    val Flag = icon("flag", "M6 21V4", "M6 4h11l-2.5 4.5L17 13H6")
     val Lock = icon("lock", "M7 11V8a5 5 0 0 1 10 0v3", "M5 11h14v10H5z")
     val Back = icon("back", "M15 5l-7 7 7 7")
     val Next = icon("next", "M9 5l7 7-7 7")

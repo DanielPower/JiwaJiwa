@@ -1771,6 +1771,17 @@ class Repository internal constructor(
     }
 
     /**
+     * The learner's day in a problem report (#2098): which study day today is, by the one definition below, counting
+     * today whether or not anything's been studied yet, and its date.
+     */
+    fun feedbackDay(now: Long): String {
+        val clock = clock()
+        val today = clock.dayOf(now)
+        val day = activeDays(clock).count { it < today } + 1
+        return "Study day $day (${java.time.LocalDate.ofEpochDay(today)})"
+    }
+
+    /**
      * The one definition of a study day, for the streak, the Review tab and Stats (#1250): a word card answered,
      * a chapter finished or kana practised.
      */

@@ -1,0 +1,19 @@
+# Opened from the app's "Report a problem" (#2098), which fills the title and the context field by its id.
+name: Report a problem
+description: Something wrong in a story, a lesson, a card or the app.
+title: "Feedback: "
+labels: [feedback]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What's wrong?
+      placeholder: What's wrong? What did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Where you were
+      description: Filled in by the app.
+      render: text

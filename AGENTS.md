@@ -949,6 +949,14 @@ Other features (all shipped):
   notification permission until they turn it on. With the reminder on and
   notifications off, Settings says so and links to the app's notification
   settings (2026-10-19).
+- "Report a problem" (#2098): a flag in quiet ink on Home (beside the gear), the review card (beside Undo) and the
+  reader: at the right of the reading-aloud bar for a chapter, its word pane and a lesson, so it takes nothing from
+  the chapter title (`ChapterTitleTest`'s header), and in the gear's place on the end page. It opens a prefilled GitHub new-issue page in the browser
+  (core `Feedback`): the issue form `.github/ISSUE_TEMPLATE/feedback.yml`, which adds the `feedback` label, its "What's
+  wrong?" box empty and its context field filled by id (app version and commit, screen, story, chapter, page and line
+  with its text, the open word with its reading and sense, the lesson and the chapter it leads into, or the card, the
+  learner's study day and kana setting).
+  No token, no network call. The URL stays under 8,000 characters: the line text and sense are cut, never the location.
 - Manual backup/restore only (`jiwajiwa-<date>.jstudy`, a copy of the progress
   DB). No automatic backups. Settings shows the last save's date, kept in
   the `backup` shared preferences so a restore doesn't turn it back.

@@ -36,6 +36,8 @@ android {
         // Where the stories' recordings are downloaded from (the Spaces bucket's CDN), set by CI.
         // Without it the app reads stories in the phone's voice.
         buildConfigField("String", "AUDIO_URL", "\"${System.getenv("AUDIO_URL").orEmpty()}\"")
+        // The commit built, for "Report a problem" (#2098); CI sets GITHUB_SHA, a local build has none.
+        buildConfigField("String", "COMMIT", "\"${System.getenv("GITHUB_SHA").orEmpty().take(7)}\"")
     }
 
     signingConfigs {
