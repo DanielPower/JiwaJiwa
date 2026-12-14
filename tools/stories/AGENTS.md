@@ -723,11 +723,11 @@ above, and names the limit.
 
 Each sentence is recorded with Fish Audio, one clip a sentence, named by a
 hash of the model, voice and text, and kept in the audio bucket
-(DigitalOcean Spaces), not the repo. The "Record story audio" workflow runs
-on each push to main that changes the stories, records the sentences the
-bucket has no clip for and uploads them, so a changed sentence is recorded
-again under its new name. Until then, and offline, the app reads a line in
-the phone's voice. To see what a change would record and cost, without
+(DigitalOcean Spaces), not the repo. The "Record story audio" workflow is
+run by hand only (Daniel, 2026-12-13: recording waits for the final
+foundation text). It records the sentences the bucket has no clip for and
+uploads them, so a changed sentence is recorded again under its new name.
+Until then, and offline, the app reads a line in the phone's voice. To see what a change would record and cost, without
 spending anything:
 
     ./gradlew -PcoreOnly=true :core:storyAudio

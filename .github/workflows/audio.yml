@@ -9,21 +9,16 @@ name: Record story audio
 # versions of the app still play them.
 # Each new voice is measured once, and its gain (levels.json, kept in the
 # bucket) evens out how loud the voices play in the app; builds download it.
-# It runs alongside the release, not before it: until a line's clip is
-# uploaded, the app reads it in the phone's voice.
+# It's run by hand, apart from the release: until a line's clip is uploaded,
+# the app reads it in the phone's voice.
 # Each recording costs money: a run stops before going over $5, unless it's
 # run by hand with a higher limit.
 #
 # Needs the FISH_API_KEY, SPACES_ACCESS_KEY_ID and SPACES_SECRET_ACCESS_KEY
 # secrets, and the SPACES_BUCKET and SPACES_REGION variables.
 
+# Manual only (Daniel, 2026-12-13): recording waits for the final foundation text; Fish Audio is not topped up until then.
 on:
-  push:
-    branches: [main]
-    paths:
-      - tools/stories/**
-      - core/src/main/kotlin/ca/danielpower/jstudy/core/Recordings.kt
-      - .github/workflows/audio.yml
   workflow_dispatch:
     inputs:
       limit:
