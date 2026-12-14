@@ -1,6 +1,7 @@
 {
   "title": "Sato's card",
   "plot": "Yuki cries too; Sato asks about Miho's next manga and gives her a card, and on the train home Yuki tells Miho to draw.",
+  "speakerLabels": "first",
   "split_from": "honourable-mention",
   "paragraphs": [
     [["ユキも、ちょっと泣いている。", "Yuki was crying a little too."]],
@@ -10,10 +11,12 @@
     [["ミホ|「はい！ゲームの会社の、いつも眠い人の話です！」", "\"Yes! It's about someone at a game company who's always sleepy!\""], ["ユキ|「…ケンタ？」", "\"…Kenta?\""]],
     [["佐藤|「楽しみです。」", "\"I'm looking forward to it.\""], ["佐藤|「描けたら、私に見せに来てください。」", "\"When it's drawn, come and show me.\""]],
     [["佐藤|「これ、私の名刺です。」", "\"Here's my business card.\""], ["ミホ|「はい！絶対、また来ます！」", "\"Yes! I'll definitely be back!\""]],
+    {"scene": true},
     [["電車で、ユキが言った。", "On the train, Yuki said:"]],
     [["ユキ|「春、ミホは、私に『歌おう！』って言った。」", "\"In spring, you told me, 'Sing!'\""]],
     [["ユキ|「今は、私が言う。」", "\"Now I'm saying it.\""], ["ユキ|「ミホ、描こう。」", "\"Miho, draw.\""], ["ユキ|「私も、歌う。」", "\"And I'll sing.\""]],
     [["ミホ|「…うん！」", "\"…Yeah!\""]],
+    {"scene": true},
     [["部屋で、名刺と、初めてのマンガのノートを見た。", "In my room, I looked at the card, and at the notebook with my first manga."]],
     [["昔の私の夢は、マンガ家。", "Old me dreamed of being a manga artist."], ["今の私の夢も、マンガ家。", "So does the me now."]],
     [["昔の私に、この名刺を見せたい。", "I'd love to show old me this card."]],

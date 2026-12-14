@@ -1,6 +1,7 @@
 {
   "title": "The next one",
   "plot": "Kenta tells Miho to start the next manga, so she draws a new hero; then the woman from the publisher calls: she's an editor, and she's read it.",
+  "speakerLabels": "first",
   "split_from": "waiting",
   "paragraphs": [
     [["夜、ユキの部屋で、コーヒーを飲んでいた。", "That night, I was having coffee in Yuki's room."]],
@@ -9,10 +10,12 @@
     [["ケンタ|「描かなきゃ。次のマンガ。」", "\"You have to. The next one.\""], ["ケンタ|「結果より、次が大事。」", "\"The next one matters more than the results.\""]],
     [["ケンタ|「ゲームも、一つ終わったら、次のゲーム。」", "\"Same with games. Once one's done, it's the next one.\""], ["ケンタ|「終わった後で、待つ時間は、ない。」", "\"There's no time to sit and wait after.\""]],
     [["ミホ|「…次。」", "\"…The next one.\""]],
+    {"scene": true},
     [["新しいノートを、買いに行った。", "I went out and bought a new notebook."]],
     [["帰ってから、新しい主人公を描いた。", "When I got back, I drew a new hero."]],
     [["ゲームの会社で仕事をしている、いつも眠い人。", "Someone who works at a game company and is always sleepy."]],
     [["描いているとき、また楽しくなった。", "While I was drawing, it got fun again."]],
+    {"scene": true},
     [["次の日、電話が来た。", "The next day, my phone rang."], ["出版社からだ。", "It was the publisher."]],
     [["佐藤|「ミホさんですか？出版社の、佐藤です。」", "\"Is this Miho? This is Sato, from the publisher.\""]],
     {"note": "A phone call is speech, so its lines are in 「」. A text message has 『』."},
