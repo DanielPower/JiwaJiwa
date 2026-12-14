@@ -18,7 +18,7 @@ class WideWordsTest {
     fun `a word wider than the line breaks inside it at full size, and no line starts with a small kana or closing mark`() {
         // Sora's line on a narrow page: no name, ten characters a line.
         val words = flow("「", "あけましておめでとうございます", "！", "」")
-        val (split, set) = WideWords.spoken(words, 10f, 0f, 1f, 0f, chars(words))
+        val (split, set) = WideWords.story(words, 10f, 1f, named = false, quote = true, margin = 0f, chars(words))
         assertTrue(split.split)
         assertEquals(listOf("「あけましておめでと", "うございます！」"), texts(split, set.lines))
         // Every piece is drawn at its own width: nothing is shrunk.
@@ -29,27 +29,18 @@ class WideWordsTest {
     @Test
     fun `a word that fits its line stays whole`() {
         val words = flow("「", "あけましておめでとう", "！", "」")
-        val (split, set) = WideWords.spoken(words, 12f, 0f, 1f, 0f, chars(words))
+        val (split, set) = WideWords.story(words, 12f, 1f, named = false, quote = true, margin = 0f, chars(words))
         assertFalse(split.split)
         assertEquals(listOf("「あけましておめでとう！」"), texts(split, set.lines))
     }
 
     @Test
-    fun `a quote that fits whole under its speaker's name stays whole there`() {
-        // Daichi's: too wide beside his name, but whole under it, the marks hanging a character.
-        val words = flow("「", "あけましておめでとう", "！", "」")
-        val (split, set) = WideWords.spoken(words, 13f, 3f, 1f, 1f, chars(words))
-        assertFalse(split.split)
-        assertTrue(set.above)
-    }
-
-    @Test
-    fun `a word too wide beside the name but whole under it stays whole, the name going above`() {
-        // Sora's introduction: よろしくお願いします。」 would break beside her name, but fits whole on the line under it.
+    fun `under its speaker's name a quote has the whole line, so a word stays whole there`() {
+        // Sora's introduction: a row for her name, then よろしくお願いします。」 whole on a line of its own.
         val words = flow("「", "はい", "。", "ソラ", "です", "。", "よろしくお願いします", "。", "」")
-        val (split, set) = WideWords.spoken(words, 13f, 3f, 1f, 1f, chars(words))
+        val (split, set) = WideWords.story(words, 13f, 1f, named = true, quote = true, margin = 1f, chars(words))
         assertFalse(split.split)
-        assertTrue(set.above)
+        assertEquals(0 until 0, set.lines.first())
         assertEquals(listOf("「はい。ソラです。", "よろしくお願いします。」"), texts(split, set.lines))
     }
 
@@ -57,7 +48,7 @@ class WideWordsTest {
     fun `a word broken inside never leaves one of its kana alone at the break`() {
         val words = flow("あいうえおかきくけこさ", "。")
         val parts = { i: Int -> wordParts(listOf(RubyPiece(words[i].text, null)), showRuby = true).map { FlowWord(it.base, it.base.length.toFloat()) } }
-        val (split, set) = WideWords.spoken(words, 10f, 0f, 1f, 0f, parts)
+        val (split, set) = WideWords.story(words, 10f, 1f, named = false, quote = false, margin = 0f, parts)
         assertEquals(listOf("あいうえおかきくけ", "こさ。"), texts(split, set.lines))
         assertEquals(listOf("よろ", "し", "く", "お", "願", "い", "しま"), wordParts(listOf(RubyPiece("よろしくお", null), RubyPiece("願", "ねが"), RubyPiece("いしま", null)), showRuby = false).map { it.base })
         // A kanji with its furigana can't take a kana into it; a short word keeps every break.
@@ -68,7 +59,7 @@ class WideWordsTest {
     @Test
     fun `only the word too wide is broken, not the words beside it`() {
         val words = flow("ええと", "あけましておめでとうございます", "。")
-        val (split, set) = WideWords.spoken(words, 10f, 0f, 1f, 0f, chars(words))
+        val (split, set) = WideWords.story(words, 10f, 1f, named = false, quote = false, margin = 0f, chars(words))
         assertEquals(listOf(FlowPart(0)), split.parts.filter { it.word == 0 })
         assertEquals(listOf("ええとあけましておめ", "でとうございます。"), texts(split, set.lines))
         // Each line draws the words on it, a broken one a piece at a time.
@@ -91,7 +82,7 @@ class WideWordsTest {
     @Test
     fun `sentences are set as the reader sets a warm-up's, with a wide word broken`() {
         val words = flow("あけましておめでとうございます", "。", "はい", "。")
-        val (split, set) = WideWords.sentences(words, listOf(0..1, 2..3), 10f, 0f, 1f, 0f, chars(words))
+        val (split, set) = WideWords.sentences(words, listOf(0..1, 2..3), 10f, 1f, named = false, quote = false, margin = 0f, chars(words))
         assertTrue(split.split)
         assertEquals(listOf(listOf("あけましておめでとう", "ございます。"), listOf("はい。")), set.sentences.map { texts(split, it) })
     }

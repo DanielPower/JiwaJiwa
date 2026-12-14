@@ -103,49 +103,39 @@ class SplitFlow(val words: List<FlowWord>, val parts: List<FlowPart>) {
  */
 object WideWords {
     /**
-     * [HorizontalText.spoken] for a paragraph's [words], [column] its speaker's name, with any word too wide for its line
-     * in pieces: [parts] gives word i's pieces as flowed, its last carrying the word's overhang. A note's marker
-     * ([FlowWord.glued]) is never split.
+     * [HorizontalText.story] for a paragraph's [words], with any word too wide for its line in pieces: [parts] gives
+     * word i's pieces as flowed, its last carrying the word's overhang. A note's marker ([FlowWord.glued]) is never split.
      */
-    fun spoken(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float, margin: Float, parts: (Int) -> List<FlowWord>): Pair<SplitFlow, SpokenLines> =
-        fit(words, maxWidth, column, em, parts, { HorizontalText.spokenAbove(it.words, maxWidth, em, margin) }) { HorizontalText.spoken(it.words, maxWidth, column, em, margin) }
+    fun story(
+        words: List<FlowWord>, maxWidth: Float, em: Float, named: Boolean, quote: Boolean, margin: Float, parts: (Int) -> List<FlowWord>,
+    ): Pair<SplitFlow, StoryLines> = fit(words, maxWidth, em, parts) { HorizontalText.story(it.words, maxWidth, em, named, quote, margin) }
 
-    /** [HorizontalText.sentenceLines] as [spoken] sets [HorizontalText.spoken]: [sentences] are ranges of [words]. */
+    /** [HorizontalText.sentenceLines] as [story] sets [HorizontalText.story]: [sentences] are ranges of [words]. */
     fun sentences(
-        words: List<FlowWord>, sentences: List<IntRange>, maxWidth: Float, column: Float, em: Float, margin: Float, parts: (Int) -> List<FlowWord>,
+        words: List<FlowWord>, sentences: List<IntRange>, maxWidth: Float, em: Float, named: Boolean, quote: Boolean, margin: Float,
+        parts: (Int) -> List<FlowWord>,
     ): Pair<SplitFlow, SentenceLines> {
         val laid = HashMap<SplitFlow, SentenceLines>()
-        val (split, _) = fit(words, maxWidth, column, em, parts, null) { flow ->
-            val set = HorizontalText.sentenceLines(flow.words, sentences.map(flow::items), maxWidth, column, em, margin)
+        val (split, _) = fit(words, maxWidth, em, parts) { flow ->
+            val set = HorizontalText.sentenceLines(flow.words, sentences.map(flow::items), maxWidth, em, named, quote, margin)
             laid[flow] = set
-            SpokenLines(set.sentences.flatten(), set.above, set.level)
+            StoryLines(set.sentences.flatten(), set.wrap)
         }
         return split to laid.getValue(split)
     }
 
-    /**
-     * Sets [words] with [lay], breaking the words too wide for their lines until none is. Where the quote is beside its
-     * speaker's name, a word too wide there that fits whole under the name ([above]) keeps whole, the name going above
-     * it: only a word too wide for the line under the name breaks.
-     */
+    /** Sets [words] with [lay], breaking the words too wide for their lines until none is. */
     private fun fit(
-        words: List<FlowWord>, maxWidth: Float, column: Float, em: Float, parts: (Int) -> List<FlowWord>,
-        above: ((SplitFlow) -> SpokenLines)?, lay: (SplitFlow) -> SpokenLines,
-    ): Pair<SplitFlow, SpokenLines> {
+        words: List<FlowWord>, maxWidth: Float, em: Float, parts: (Int) -> List<FlowWord>, lay: (SplitFlow) -> StoryLines,
+    ): Pair<SplitFlow, StoryLines> {
         var split = SplitFlow(words, words.indices.map { FlowPart(it) })
         var set = lay(split)
         val wide = HashSet<Int>()
         val pieces = HashMap<Int, List<FlowWord>>()
-        // Only words with pieces to break between change anything.
-        fun more(set: SpokenLines) = (tooWide(split, set, maxWidth, column, em) - wide).filter { pieces.getOrPut(it) { parts(it) }.size > 1 }
         while (true) {
-            var more = more(set)
+            // Only words with pieces to break between change anything.
+            val more = (tooWide(split, set, maxWidth, em) - wide).filter { pieces.getOrPut(it) { parts(it) }.size > 1 }
             if (more.isEmpty()) return split to set
-            if (above != null && column > 0f && !set.above) {
-                val under = above(split)
-                more = more(under)
-                if (more.isEmpty()) return split to under
-            }
             wide += more
             split = build(words, wide, pieces)
             set = lay(split)
@@ -154,9 +144,9 @@ object WideWords {
 
     /**
      * The words in runs no line may part that ran a line past the page, by more than closing marks may hang (up to
-     * [em] in all, as [HorizontalText.spoken] hangs them), or were broken anyway, so a line starts with a mark.
+     * [em] in all, as [HorizontalText.story] hangs them), or were broken anyway, so a line starts with a mark.
      */
-    private fun tooWide(split: SplitFlow, set: SpokenLines, maxWidth: Float, column: Float, em: Float): Set<Int> {
+    private fun tooWide(split: SplitFlow, set: StoryLines, maxWidth: Float, em: Float): Set<Int> {
         val items = split.words
         // Each item's run: the items no line may part.
         val runOf = IntArray(items.size)
@@ -165,12 +155,7 @@ object WideWords {
         val out = HashSet<Int>()
         set.lines.forEachIndexed { n, line ->
             if (line.isEmpty()) return@forEachIndexed
-            val start = when {
-                column <= 0f -> 0f
-                line.first == 0 -> set.firstStart(column, em)
-                else -> set.wrapStart(column, em)
-            }
-            val room = maxWidth - start
+            val room = maxWidth - set.start(line)
             var tail = line.last + 1
             while (tail - 1 > line.first && Kinsoku.mayHang(items[tail - 1].text)) tail--
             val body = (line.first until tail).sumOf { items[it].width.toDouble() }.toFloat() + if (tail > line.last) items[line.last].overhang else 0f

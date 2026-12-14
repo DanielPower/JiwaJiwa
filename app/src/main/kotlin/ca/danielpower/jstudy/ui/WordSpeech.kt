@@ -7,8 +7,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
@@ -18,8 +20,8 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.withStyle
 import ca.danielpower.jstudy.core.GrammarPoint
 import ca.danielpower.jstudy.core.LessonPiece
 import ca.danielpower.jstudy.core.ReadingWord
@@ -42,7 +44,7 @@ internal object WordSpeech {
      * said with a word beside it. A line with no stop at all is read whole by
      * its first word, so it's never skipped.
      */
-    fun label(words: List<ReadingWord>, i: Int, speaker: List<ReadingWord>? = null): AnnotatedString? {
+    fun label(words: List<ReadingWord>, i: Int): AnnotatedString? {
         val word = words.getOrNull(i) ?: return null
         val first = words.indexOfFirst(::isStop)
         // A stop takes the punctuation after it, and the line's first stop the punctuation before it too.
@@ -54,9 +56,7 @@ internal object WordSpeech {
         val text = buildString {
             for (k in start until end) append(if (isStop(words[k])) said(words[k]) else words[k].surface.trim())
         }
-        // A line whose speaker's name isn't drawn still says it first, on its first stop.
-        val by = speaker?.takeIf { i == first.coerceAtLeast(0) }?.let { "${name(it)}、" }.orEmpty()
-        return AnnotatedString(by + text.ifEmpty { word.surface }, SpanStyle(localeList = JAPANESE))
+        return AnnotatedString(text.ifEmpty { word.surface }, SpanStyle(localeList = JAPANESE))
     }
 
     /** A word's reading: its kana, the reading of its kanji, and a particle は or へ as わ or え, so a voice says it right. */
@@ -112,6 +112,7 @@ internal object WordSpeech {
 
     const val LOOK_UP = "Look up"
     const val SHOW_ENGLISH = "Show English"
+    const val WHO_SPEAKS = "Who's speaking"
     const val OPEN_GRAMMAR = "Open explanation"
 
     /** Marks Japanese in a label so a screen reader can read it in a Japanese voice. */
@@ -151,13 +152,22 @@ internal object WordSpeech {
  * order: it's said with the word beside it. Put it before the word's gestures,
  * which it replaces for screen readers.
  */
-internal fun Modifier.wordSpeech(label: AnnotatedString?, state: String?, tappable: Boolean, onTap: () -> Unit, onHold: () -> Unit): Modifier =
+internal fun Modifier.wordSpeech(
+    label: AnnotatedString?,
+    state: String?,
+    tappable: Boolean,
+    onTap: () -> Unit,
+    onHold: () -> Unit,
+    /** Whether the line's speaker isn't named on screen, so the hold that names them is offered by that too. */
+    unnamed: Boolean = false,
+): Modifier =
     if (label == null) clearAndSetSemantics {}
     else clearAndSetSemantics {
         text = label
         state?.let { stateDescription = it }
         if (tappable) onClick(WordSpeech.LOOK_UP) { onTap(); true }
         onLongClick(WordSpeech.SHOW_ENGLISH) { onHold(); true }
+        if (unnamed) customActions = listOf(CustomAccessibilityAction(WordSpeech.WHO_SPEAKS) { onHold(); true })
     }
 
 /**

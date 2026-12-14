@@ -229,12 +229,6 @@ class ReadingTest {
     }
 
     @Test
-    fun `a text message's name column is wider by its phone mark`() {
-        val speakers = listOf("ユキ", "ユキ", null, "ユキ")
-        assertEquals(listOf(12f, 12f, null, 10f), Speech.columns(speakers, listOf(false, true, false, false), 2f) { 10f })
-    }
-
-    @Test
     fun aSpeakersLabelIsReadAsTheTextIsWithAReadingForEachKanji() {
         // As the story tools read a page's speakers (#735): each once, in the order they first speak.
         val ids = mapOf("男" to 40L, "人" to 41L, "店長" to 42L, "母" to 43L)
@@ -257,36 +251,15 @@ class ReadingTest {
     }
 
     @Test
-    fun aRunOfDialogueLinesUpOnItsWidestName() {
-        val speakers = listOf("アレックス", "ユキ", null, "ユキ", "ケンタ", null)
-        assertEquals(listOf(5f, 5f, null, 3f, 3f, null), Speech.columns(speakers) { it.length.toFloat() })
-    }
-
-    @Test
-    fun aNameGoesAboveItsQuoteOnlyPastMaxName() {
-        // A line 16 wide holds a name of 6 beside its quote, the gap after it counted in.
-        assertEquals(6f, Speech.longestName(16f))
-        assertFalse(Speech.nameAbove(6f, 16f))
-        assertTrue(Speech.nameAbove(6.5f, 16f))
-        // A vertical column of 16 rows: the name, without its gap of 0.25, may be 5.75.
-        assertEquals(5.75f, Speech.longestName(16f, gap = 0.25f))
-        assertFalse(Speech.nameAbove(5.75f, 16f, gap = 0.25f))
-        assertTrue(Speech.nameAbove(6f, 16f, gap = 0.25f))
-    }
-
-    @Test
-    fun aNameAsLongAsTheLongestStillLinesUpItsRunInAColumn() {
-        // In 16 rows, a name exactly the longest (5.75 with its gap) widens its run; one longer doesn't.
-        val longest = Speech.longestName(16f, gap = 0.25f)
-        val lengths = mapOf("ばあちゃん" to 5.75f, "モモ" to 2f, "モモのばあちゃん" to 8f)
-        assertEquals(listOf(5.75f, 5.75f), Speech.columns(listOf("ばあちゃん", "モモ"), longest) { lengths.getValue(it) })
-        assertEquals(listOf(8f, 2f), Speech.columns(listOf("モモのばあちゃん", "モモ"), longest) { lengths.getValue(it) })
-    }
-
-    @Test
-    fun aNameTooWideForTheColumnDoesNotWidenItsRun() {
-        val speakers = listOf("モモのばあちゃん", "モモ", "モモのばあちゃん", null, "モモのばあちゃん")
-        assertEquals(listOf(8f, 2f, 8f, null, 8f), Speech.columns(speakers, max = 5f) { it.length.toFloat() })
+    fun `a paragraph that starts with 「 opens a quote, named or not`() {
+        fun words(text: String) = text.map { c ->
+            ReadingWord("$c", "$c", "$c", WordKind.PUNCTUATION, null, emptyList(), listOf(Ruby("$c", null)))
+        }
+        assertTrue(Speech.opensQuote(words("「でしょ？」")))
+        // A text message, narration and a quote inside narration don't.
+        assertFalse(Speech.opensQuote(words("『着いた？』")))
+        assertFalse(Speech.opensQuote(words("雨だ。「うん」")))
+        assertFalse(Speech.opensQuote(emptyList()))
     }
 
     @Test

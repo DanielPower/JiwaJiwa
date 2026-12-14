@@ -1281,7 +1281,7 @@ shows the page with that word too, and never the stamp unless you were on it
   full size, between kana, never before a closing mark, a kanji with its
   furigana kept whole, never leaving one of its kana alone at the break
   (よろしくお願いし / ます), and only where no break between words would do
-  and the quote doesn't fit whole with the name above it (core `WideWords`;
+  (core `WideWords`;
   pages and the last-page rule count the wrapped lines, `LineFitTest`).
   Lessons still shrink such a word (`HorizontalText.shrink`).
 - The app's own text is English. (Labels that turned Japanese as you
@@ -1338,35 +1338,35 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   Formal speech comes later as its own topic.
 - Dialogue shows who's speaking, script style (台本形式, Daniel 2026-10-17):
   a cast member's quote is written `ユキ|「でしょ？」` in the story and
-  shown with the name before it (core `Speech`), at 70% size in a quieter
-  colour. In a run of labelled lines the quotes start level, after that
-  run's longest name (a long name only widens its own run); a quote that
-  wraps carries on one character further in, on a lesson's lines too
-  (#566). Same in vertical text, names at the top of the column. A name
-  that would take over three eighths of the line (モモのばあちゃん) doesn't
-  widen its run, and its quote's wrapped lines carry on from the margin, a
-  character in, under the name; in vertical text its quote starts below it
-  and wraps near the top (core `Speech.MAX_NAME`, #1184). So do those of
-  any quote that would get under 8 characters a wrapped line beside its
-  name (large text), unless that makes the quote taller: at 2.0 a quote
-  beside ソラ ran six a line and its tail onto a page of its own
-  (`HorizontalText.MIN_QUOTE`, #1469), and those of a quote that would
-  break badly beside it. A name never sits on a line alone over its
-  quote, which read as a line with nothing said (#1724): the quote's 「
-  and first word stay beside it (`SpokenLines.hanging`), unless even they
-  can't fit there (「ありがとうございます。」 beside a name at the larger
-  text sizes), when the name goes above (`StoryLayoutTest` checks every
-  chapter at each size, at 1.0 and 2.0). A lesson's dialogue (its lead line,
-  its own lines and "From your stories") is set by the same rule
-  (`HorizontalText.spoken`), so no 」 or ！ starts a line there either
-  (`LessonLayoutTest`, #1787). The cast speaks only once introduced; staff
-  and strangers go unnamed or take a description (店員, 男の人), and
-  thinking aloud has no name. Names and labels aren't words: not
-  tappable, not counted (Daniel, 2026-10-17: fine for now).
+  shown with the name (core `Speech`), at 70% size in a quieter colour.
+  In the reader the name is compact (#2146, Daniel): across, a short row of
+  its own above the line (`Speech.NAME_ROW`, a little into the line below's
+  furigana room), the quote starting at the margin; vertically, a narrow
+  column beside the line's, the quote starting at its top
+  (`VerticalText.storyRun`). A vertical page is measured in
+  parts of a column (`VerticalText.paginate`'s `capacity`), so narrow name
+  columns fill the room a page's whole columns leave; rounding it down cost
+  16% more pages at text size 1.0 (#2146). A quote's wrapped lines are indented one
+  character (`Speech.QUOTE_HANG`, one constant so Daniel can change it),
+  named or a nameless 「」 alike, on warm-up pages too, so speech never reads
+  as narration; narration wraps at the margin. A nameless quote starts where
+  it did (vertically a cell down, wrapping two). Core's page model counts the
+  name row as the reader draws it (`ChapterTime.nameHeight`,
+  `HorizontalText.pages`), a page never ends on a name row, and a hidden
+  name takes no row or column. A lesson's dialogue (its lead line, its own
+  lines and "From your stories") still sets the name beside the quote
+  (`HorizontalText.spoken`): the name goes above where the quote would
+  break badly or get under 8 characters a wrapped line beside it
+  (`HorizontalText.MIN_QUOTE`), never leaving the name alone where the
+  quote's 「 and first word fit beside it (#1724), and no 」 or ！ starts a
+  line (`LessonLayoutTest`, #1787). The cast speaks only once introduced;
+  staff and strangers go unnamed or take a description (店員, 男の人), and
+  thinking aloud has no name. Names and labels aren't words: not tappable,
+  not counted (Daniel, 2026-10-17: fine for now).
   A text message is a named line in 『』 (ユキ|『着いた？』, #2104): both
   readers draw it on a light paper tint (`surfaceVariant`) with a small
-  phone outline after the name, which widens the name column across or
-  lowers the quote a cell in vertical text (Daniel chose the mockups'
+  phone outline after the name, on the name's row across or under it in its
+  column vertically (Daniel chose the mockups'
   variant B, #2117; core `Speech.messages`, app `TextMessage.kt`). An
   unnamed 『』 is a sign or written words and a 『』 inside 「」 speech, so
   neither is tinted; a text whose 』 comes in a later paragraph takes the
@@ -1380,11 +1380,12 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   paragraphs; a note doesn't start one, as most are asides mid-scene (Lesson
   Planner). `hidden` draws none. A text
   message always keeps its name, mark and tint, and counts as that
-  speaker's line. A hidden name takes no name column: the quote starts where
+  speaker's line. A hidden name takes no row or column: the quote starts where
   narration does, in the reader and in core's page model alike
   (`PathStory.shownSpeakers`). **Holding a word or mark of a hidden line**
   opens the sentence's card with the speaker's name over its English; a tap
-  still opens the word. TalkBack says the name before the line as ever. The
+  still opens the word. TalkBack says no name either; a hidden line's words
+  have the action "Who's speaking", which does what the hold does. The
   story text keeps `Name|`, so voices, the check and the tint don't change.
   Lessons, the word page and the lists' previews keep their names.
 - A quote inside narration (「…」とケンタが言った。) is marked

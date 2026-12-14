@@ -23,7 +23,7 @@ import ca.danielpower.jstudy.core.ReadingWord
 /*
  * A text message in the reader (#2117, Daniel's pick of the mockups' variant B): a named line in 『』 is drawn on a
  * light paper tint, with a small phone outline after its sender's name. Neither moves a word or takes a tap: the
- * tint is drawn behind the words, and the mark sits in the name's column, widened for it ([Speech.MESSAGE_MARK]).
+ * tint is drawn behind the words, and the mark sits after the name on its row, or under it in vertical text ([Speech.MESSAGE_MARK_DOWN]).
  */
 
 /** The tint behind a text message's lines: the theme's paper variant, a little see-through, as in the mockup. */

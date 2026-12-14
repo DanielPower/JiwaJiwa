@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.SavedStory
+import ca.danielpower.jstudy.core.SpeakerLabels
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.data.StoryReading
 import org.junit.Assert.assertEquals
@@ -74,6 +75,19 @@ class TextMessageTest {
             )
         }
         assertEquals(listOf("Text message from ユキ", "『ついた？』", "ユキ", "「でしょ？」", "『しもきたざわ』"), said())
+    }
+
+    @Test
+    fun `a text keeps its sender where the story hides speakers' names`() {
+        draw {
+            HorizontalStory(
+                reading = reading.copy(speakerLabels = SpeakerLabels.HIDDEN), size = 22f, family = FontFamily.Default,
+                selected = null, lit = emptySet(), washed = emptySet(), spoken = null, follow = null,
+                onTap = { _, _ -> }, onHold = { _, _ -> }, openNote = null, onNote = {}, onBlank = {}, onFinish = {},
+                startPage = 0, onPageShown = { _, _, _, _, _ -> },
+            )
+        }
+        assertEquals(listOf("Text message from ユキ", "『ついた？』", "「でしょ？」", "『しもきたざわ』"), said())
     }
 
     @Test

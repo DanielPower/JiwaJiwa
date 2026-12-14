@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.TextUnit
@@ -45,14 +44,6 @@ internal fun labelPlaces(pieces: List<Pair<RubyPiece, Boolean>>, bases: List<Int
 
 private fun labelFit(pieces: List<Pair<RubyPiece, Boolean>>, bases: List<Int>, rubies: List<Int>, em: Float): LabelFit =
     RubyFit.label(pieces.mapIndexed { n, (piece, shown) -> piece.box(bases[n], rubies[n], shown) }, em)
-
-/** How wide [label] is drawn by [SpeakerLabel]. */
-internal fun StoryReading.labelWidth(label: List<ReadingWord>, measurer: TextMeasurer, name: TextStyle, ruby: TextStyle): Float {
-    val pieces = labelPieces(label)
-    val bases = pieces.map { (piece, _) -> measurer.measure(piece.base, name, softWrap = false).size.width }
-    val rubies = pieces.map { (piece, _) -> measurer.measure(piece.ruby ?: " ", ruby, softWrap = false).size.width }
-    return labelPlaces(pieces, bases, rubies, measurer.measure("あ", name, softWrap = false).size.width.toFloat()).second.toFloat()
-}
 
 /**
  * A speaker's name over its line, in [color], each piece's furigana or romaji
@@ -96,7 +87,6 @@ internal fun SpeakerLabel(
         val (places, lead, width) = labelFit(pieces, bases.map { it.width }, rubies.map { it.width }, em)
         // Only a reading that shows takes height, so a bare name sits where it always did.
         val rubyHeight = rubies.filterIndexed { n, _ -> pieces[n].second }.maxOfOrNull { it.height } ?: 0
-        // Given a run's column, as wide as its widest name, it fills it with the name at its start.
         layout(constraints.constrainWidth(if (hangs) width else width + lead), constraints.constrainHeight(rubyHeight + (bases.maxOfOrNull { it.height } ?: 0))) {
             var x = if (hangs) -lead else 0
             places.forEachIndexed { n, place ->

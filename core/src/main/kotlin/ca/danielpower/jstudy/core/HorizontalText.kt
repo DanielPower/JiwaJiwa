@@ -552,10 +552,19 @@ data class SpokenLines(val lines: List<IntRange>, val above: Boolean, val level:
 }
 
 /**
- * A paragraph's lines a sentence at a time, as [HorizontalText.sentenceLines] breaks it; the first sentence's
- * start with the name's empty line when it's [above], and its wrapped lines are [level] with its 「 as [SpokenLines]'.
+ * A paragraph as the story reader sets it ([HorizontalText.story]): its [lines], by word index, a named one's starting
+ * with an empty line, its name's own short row, and how far its wrapped lines are indented ([wrap]).
  */
-data class SentenceLines(val sentences: List<List<IntRange>>, val above: Boolean, val level: Boolean = false)
+data class StoryLines(val lines: List<IntRange>, val wrap: Float) {
+    /** Where [line]'s words start. */
+    fun start(line: IntRange): Float = if (line.first == 0) 0f else wrap
+}
+
+/**
+ * A paragraph's lines a sentence at a time, as [HorizontalText.sentenceLines] breaks it; the first sentence's start
+ * with the name's empty line when it's named, and its wrapped lines and later sentences are indented [wrap].
+ */
+data class SentenceLines(val sentences: List<List<IntRange>>, val wrap: Float)
 
 /** Line and page breaking for horizontal text, with the same rules as [VerticalText]. */
 object HorizontalText {
@@ -688,16 +697,11 @@ object HorizontalText {
     const val MIN_SCALE = 0.4f
 
     /**
-     * The narrowest line a word in a paragraph may have to itself, [maxWidth] wide, its speaker's name [column]
-     * wide: the whole width for narration; for a quote, two characters ([em]) less, as with its name above it
-     * ([spoken]), which a word too wide beside the name makes it do, its wrapped lines start two characters in.
-     * [sentences] (a warm-up's, [sentenceLines]) may stay beside the name, so they keep clear of it too.
+     * The narrowest line a word in a lesson's paragraph may have to itself, [maxWidth] wide, its speaker's name
+     * [column] wide: the whole width for narration; for a quote, two characters ([em]) less, as with its name above
+     * it ([spoken]), which a word too wide beside the name makes it do, its wrapped lines start two characters in.
      */
-    fun wordRoom(maxWidth: Float, column: Float, em: Float, sentences: Boolean = false): Float = when {
-        column <= 0f -> maxWidth
-        sentences -> maxWidth - column - em
-        else -> maxWidth - 2 * em
-    }
+    fun wordRoom(maxWidth: Float, column: Float, em: Float): Float = if (column <= 0f) maxWidth else maxWidth - 2 * em
 
     /** Pages of this many lines or fewer are large text's, where a page's leftover room is worth filling (#955); normal pages break between paragraphs only. */
     const val LARGE_TEXT_LINES = 8
@@ -714,7 +718,7 @@ object HorizontalText {
     const val SLIVER = 5
 
     /**
-     * Breaks a line of dialogue whose speaker's name takes [column] of the
+     * Breaks a lesson's line of dialogue whose speaker's name takes [column] of the
      * first line, in text [em] wide a character. As a script prints it, the
      * quote starts beside the name and wrapped lines carry on a character
      * further in, under the text after its 「, never back at the margin, where
@@ -724,12 +728,10 @@ object HorizontalText {
      * the margin, a note's marker alone on a line, #656, or a wrapped line
      * starting with closing punctuation, a small kana or ー, #972) and not
      * under it; or when wrapped lines beside it would hold under [MIN_QUOTE]
-     * characters (large text, a narrow phone, a long name [Speech.columns]
-     * gives its own width, #1184) and the quote under the name, with the
+     * characters (large text, a narrow phone, a long name, #1184) and the quote under the name, with the
      * name's line, takes fewer lines (#1469). With [drawnChars] (a lesson's
      * card) a character there is as wide as the quote's own are drawn, at
-     * least [em], so readings wider than what they're over count (#1853); the
-     * reader counts ems. The name's line counts as [nameLine] of a quote's:
+     * least [em], so readings wider than what they're over count (#1853). The name's line counts as [nameLine] of a quote's:
      * a whole one in the reader, whose pages count lines, but less in a
      * lesson's card, where it's only as tall as the name, so there a quote no
      * longer under its name goes there rather than squeeze beside it. Under
@@ -758,10 +760,24 @@ object HorizontalText {
         }
     }
 
-    /** A quote set as [spoken] sets it with its speaker's name above it, whether or not [spoken] would. */
-    fun spokenAbove(words: List<FlowWord>, maxWidth: Float, em: Float, margin: Float = 0f): SpokenLines {
-        val under = lines(words, maxWidth, indent = em, wrapIndent = 2 * em, hang = em, margin = margin)
-        return above(words, maxWidth, em, margin, under, !breaksBadly(words, under, maxWidth, em, 2 * em, em))
+    /**
+     * A paragraph as the story reader sets it, in text [em] wide a character (#2146). Its words start at the margin. A
+     * [named] line has its speaker's name on a short row of its own above it, and it and any [quote] (「」, named or
+     * not) wrap [Speech.QUOTE_HANG] characters in, under the text after its 「, or level with it where that would break
+     * badly. Narration wraps at the margin. Closing punctuation hangs up to a character past the end; [margin] is
+     * [lines]'.
+     */
+    fun story(words: List<FlowWord>, maxWidth: Float, em: Float, named: Boolean, quote: Boolean, margin: Float = 0f): StoryLines {
+        var wrap = if (named || quote) Speech.QUOTE_HANG * em else 0f
+        var set = lines(words, maxWidth, wrapIndent = wrap, hang = em, margin = margin)
+        if (wrap > 0f && breaksBadly(words, set, maxWidth, 0f, wrap, em)) {
+            val level = lines(words, maxWidth, hang = em, margin = margin)
+            if (!breaksBadly(words, level, maxWidth, 0f, 0f, em)) {
+                set = level
+                wrap = 0f
+            }
+        }
+        return StoryLines(if (named) listOf(0 until 0) + set else set, wrap)
     }
 
     // Where a character further in breaks badly, wrapped lines level with the 「 may not.
@@ -807,35 +823,24 @@ object HorizontalText {
         lines(words, maxWidth, indent = column, wrapIndent = if (column > 0f) column + em else 0f, hang = em, margin = margin)
 
     /**
-     * [spoken], with each of the paragraph's [sentences] (ranges of [words])
-     * starting a line of its own, for a page with its English under each
-     * sentence (#843). A word past the sentences (a note's marker) ends the
-     * last one. The first sentence is set as [spoken] sets it; the rest
-     * start where its wrapped lines do, so a quote's later sentences stay in
-     * line after its speaker's name. Each sentence's lines, by word index
-     * in [words], and whether the name is set above them.
+     * [story], with each of the paragraph's [sentences] (ranges of [words]) starting a line of its own, for a page with
+     * its English under each sentence (#843). A word past the sentences (a note's marker) ends the last one. The first
+     * sentence is set as [story] sets it; the rest start where its wrapped lines do. Each sentence's lines, by word
+     * index in [words].
      */
-    fun sentenceLines(words: List<FlowWord>, sentences: List<IntRange>, maxWidth: Float, column: Float, em: Float, margin: Float = 0f): SentenceLines {
-        if (sentences.isEmpty()) return spoken(words, maxWidth, column, em, margin).let { SentenceLines(listOf(it.lines), it.above, it.level) }
+    fun sentenceLines(
+        words: List<FlowWord>, sentences: List<IntRange>, maxWidth: Float, em: Float, named: Boolean, quote: Boolean, margin: Float = 0f,
+    ): SentenceLines {
+        if (sentences.isEmpty()) return story(words, maxWidth, em, named, quote, margin).let { SentenceLines(listOf(it.lines), it.wrap) }
         val ranges = sentences.mapIndexed { k, s -> if (k == sentences.size - 1) s.first until words.size else s }
-        var indent = 0f
-        var above = false
-        var level = false
+        var wrap = 0f
         val all = ranges.mapIndexed { k, range ->
             val part = words.subList(range.first, range.last + 1)
-            val lines = if (k == 0) {
-                spoken(part, maxWidth, column, em, margin).let { first ->
-                    above = first.above
-                    level = first.level
-                    indent = if (column <= 0f) 0f else first.wrapStart(column, em)
-                    first.lines
-                }
-            } else {
-                lines(part, maxWidth, indent = indent, wrapIndent = indent, hang = em, margin = margin)
-            }
+            val lines = if (k == 0) story(part, maxWidth, em, named, quote, margin).also { wrap = it.wrap }.lines
+            else lines(part, maxWidth, indent = wrap, wrapIndent = wrap, hang = em, margin = margin)
             lines.map { r -> if (r.isEmpty()) r else (r.first + range.first)..(r.last + range.first) }
         }
-        return SentenceLines(all, above, level)
+        return SentenceLines(all, wrap)
     }
 
     /**
@@ -846,9 +851,12 @@ object HorizontalText {
      * English. One taller than a page starts a page and breaks between its
      * lines, its English with its last line; at large text a page may hold
      * only a line or two, and a sentence given a page of its own ran off it,
-     * its English with it (#1572). Each page lists its parts of sentences.
+     * its English with it (#1572). Each page lists its parts of sentences. A named paragraph's first line is its
+     * name's row, [short] less than [lineHeight].
      */
-    fun blockPages(lines: List<List<Int>>, english: List<List<Float>>, lineHeight: Float, gap: Float, pageHeight: Float): List<List<SentencePart>> {
+    fun blockPages(
+        lines: List<List<Int>>, english: List<List<Float>>, lineHeight: Float, gap: Float, pageHeight: Float, short: (Int) -> Float = { 0f },
+    ): List<List<SentencePart>> {
         val pages = ArrayList<List<SentencePart>>()
         var page = ArrayList<SentencePart>()
         var y = 0f
@@ -860,7 +868,8 @@ object HorizontalText {
         lines.forEachIndexed { p, sentences ->
             sentences.forEachIndexed { s, count ->
                 val under = english[p][s]
-                val whole = count * lineHeight + under
+                val cut = if (s == 0) short(p) else 0f
+                val whole = count * lineHeight + under - cut
                 val space = if (page.isEmpty() || s > 0) 0f else gap
                 if (page.isNotEmpty() && y + space + whole > pageHeight) turn() else y += space
                 if (y + whole <= pageHeight || count <= 1) {
@@ -870,8 +879,9 @@ object HorizontalText {
                 }
                 var from = 0
                 for (i in 0 until count) {
-                    val tall = lineHeight + if (i == count - 1) under else 0f
-                    if (i > from && y + tall > pageHeight) {
+                    val tall = lineHeight + (if (i == count - 1) under else 0f) - if (i == 0) cut else 0f
+                    // A speaker's name ([cut] short of a line) stays with the line under it.
+                    if (i > from && !(cut > 0f && i == 1) && y + tall > pageHeight) {
                         page += SentencePart(p, s, from until i)
                         turn()
                         from = i
@@ -910,12 +920,20 @@ object HorizontalText {
 
     /**
      * The gap drawn between paragraphs on [page], of [pages]' [gap]: all of it
-     * where the page's lines leave room, else what they leave, shared between its gaps.
+     * where the page's lines leave room, else what they leave, shared between its gaps. [nameHeight] as [pages]'.
      */
-    fun pageGap(page: List<TextLine>, lineHeight: Float, gap: Float, pageHeight: Float): Float {
+    fun pageGap(page: List<TextLine>, lineHeight: Float, gap: Float, pageHeight: Float, nameHeight: (Int) -> Float = { lineHeight }): Float {
         val gaps = page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph }
         if (gaps == 0) return gap
-        return ((pageHeight - page.size * lineHeight) / gaps).coerceIn(0f, gap)
+        return ((pageHeight - tall(page, lineHeight, nameHeight)) / gaps).coerceIn(0f, gap)
+    }
+
+    /** How tall [lines] are together: each [lineHeight], but a speaker's name row (a line of no words) [nameHeight] of its paragraph. */
+    fun tall(lines: List<TextLine>, lineHeight: Float, nameHeight: (Int) -> Float): Float {
+        var names = 0f
+        var rows = 0
+        for (line in lines) if (line.words.isEmpty()) names += nameHeight(line.paragraph) else rows++
+        return rows * lineHeight + names
     }
 
     /**
@@ -929,9 +947,12 @@ object HorizontalText {
      * held five lines only with no gap, so most held four or fewer (#1532). A paragraph
      * taller than a page runs on too, and breaks where [Kinsoku.pageStarts]
      * says, from the lines' text in [words]. Every page holds at least one line. A paragraph's empty first
-     * line is its speaker's name above the quote ([spoken]), and stays with it.
+     * line is its speaker's name above the quote ([story]), [nameHeight] of its paragraph tall, and stays with it.
      */
-    fun pages(words: List<List<FlowWord>>, paragraphs: List<List<IntRange>>, lineHeight: Float, gap: Float, pageHeight: Float): List<List<TextLine>> {
+    fun pages(
+        words: List<List<FlowWord>>, paragraphs: List<List<IntRange>>, lineHeight: Float, gap: Float, pageHeight: Float,
+        nameHeight: (Int) -> Float = { lineHeight },
+    ): List<List<TextLine>> {
         val perPage = (pageHeight / lineHeight).toInt().coerceAtLeast(1)
         val large = perPage <= LARGE_TEXT_LINES
         // At large text a gap closes up when that fits another line (#1532); [pageGap] says how much of it a page keeps.
@@ -939,7 +960,7 @@ object HorizontalText {
         val pages = ArrayList<List<TextLine>>()
         var page = ArrayList<TextLine>()
         var gaps = 0
-        val y = { page.size * lineHeight + gaps * least }
+        val y = { tall(page, lineHeight, nameHeight) + gaps * least }
         fun turn() {
             pages += page
             page = ArrayList()
@@ -948,14 +969,16 @@ object HorizontalText {
         paragraphs.forEachIndexed { p, lines ->
             if (lines.isEmpty()) return@forEachIndexed
             val texts = { lines.map { r -> r.joinToString("") { words[p][it].text } } }
-            var starts = if (lines.size <= perPage) listOf(0) else Kinsoku.pageStarts(texts(), perPage)
+            val whole = tall(lines.map { TextLine(p, it) }, lineHeight, nameHeight)
+            var starts = if (lines.size <= perPage || whole <= pageHeight) listOf(0) else Kinsoku.pageStarts(texts(), perPage)
             if (page.isNotEmpty()) {
-                if (y() + least + lines.size * lineHeight <= pageHeight) {
+                if (y() + least + whole <= pageHeight) {
                     gaps++
                 } else {
                     // What's left of the page takes the paragraph's first lines when enough fit (large text, #955),
                     // else it starts the next page.
-                    val room = ((pageHeight - y() - least) / lineHeight).toInt()
+                    val left = pageHeight - y() - least
+                    val room = lines.indices.takeWhile { n -> tall(lines.take(n + 1).map { TextLine(p, it) }, lineHeight, nameHeight) <= left }.size
                     val head = if (large && room >= Kinsoku.MIN_HEAD) Kinsoku.headBreak(texts(), room) else null
                     if (head != null) {
                         gaps++
@@ -965,6 +988,8 @@ object HorizontalText {
                     }
                 }
             }
+            // Nor is a speaker's name parted from its first line, on a page too short for both.
+            if (lines.first().isEmpty()) starts = starts.filter { it != 1 }
             starts.forEachIndexed { k, start ->
                 if (k > 0) turn()
                 for (j in start until (starts.getOrNull(k + 1) ?: lines.size)) {
@@ -973,7 +998,7 @@ object HorizontalText {
             }
         }
         if (page.isNotEmpty()) pages += page
-        return widowless(pages, words, lineHeight, gap, least, pageHeight, perPage)
+        return widowless(pages, words, lineHeight, gap, least, pageHeight, perPage, nameHeight)
     }
 
     /**
@@ -982,13 +1007,16 @@ object HorizontalText {
      * with that page's gaps closed up to half ([pageGap] draws them), else that page gives it paragraphs or lines,
      * keeping [Widows.kept] of its [perPage], a speaker's name over its quote among them (#1812).
      */
-    private fun widowless(pages: List<List<TextLine>>, words: List<List<FlowWord>>, lineHeight: Float, gap: Float, least: Float, pageHeight: Float, perPage: Int): List<List<TextLine>> {
+    private fun widowless(
+        pages: List<List<TextLine>>, words: List<List<FlowWord>>, lineHeight: Float, gap: Float, least: Float, pageHeight: Float, perPage: Int,
+        nameHeight: (Int) -> Float,
+    ): List<List<TextLine>> {
         if (pages.size < 2) return pages
         val longest = pages.flatten().maxOf { width(it, words) }
         val before = pages[pages.size - 2]
         val last = pages.last()
         fun fits(page: List<TextLine>, between: Float) =
-            page.size * lineHeight + page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } * between <= pageHeight
+            tall(page, lineHeight, nameHeight) + page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } * between <= pageHeight
         val take = Widows.breakAt(
             before, last,
             text = { line -> line.words.joinToString("") { words[line.paragraph][it].text } },

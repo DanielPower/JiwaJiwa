@@ -73,7 +73,7 @@ internal object Widows {
         fun ok(i: Int, relaxed: Boolean): Boolean {
             val moved = before.subList(i, before.size) + last
             val keeps = if (namesKept) i else texts.subList(0, i).count { it.isNotEmpty() }
-            val enough = if (relaxed) texts.subList(0, i).count { it.isNotEmpty() } >= maxOf(2, half) else keeps >= kept && keeps >= before.size - i
+            val enough = if (relaxed) keeps >= maxOf(2, half) else keeps >= kept && keeps >= before.size - i
             return fits(moved) && !tail(moved) && enough
         }
         // How many units of paragraph [p] stay before [i], and how many characters of it go on to the last page. With
