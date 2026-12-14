@@ -58,6 +58,35 @@ class StoryCheckRulesTest {
     }
 
     @Test
+    fun `a bare line whose English is a quote or a text is a problem, and one marked as spoken or written isn't`() {
+        val found = check(
+            Group.BARE,
+            story(
+                "trip", "",
+                "a" to """"paragraphs": [[["猫だ。", "\"A cat!\""]]]""",
+                "b" to """"paragraphs": [[["着いた！", "I text Yuki that I'm here."]]]""",
+                "c" to """"paragraphs": [[["ユキ|「猫だ。」", "\"A cat.\""]], [["「犬だ。」", "\"A dog.\""]], [["ユキ|『着いた？』", "\"Are you there?\""]], [["『外の壁。』", "\"Outer wall.\""]]]""",
+                "d" to """"paragraphs": [[["「猫だ。", "\"A cat."], ["犬もいる。", "There's a dog too."], ["行こう。」", "Let's go.\""]]]""",
+                "e" to """"paragraphs": [[["猫だと思う。", "I think it's a cat."], ["犬だと言った。", "He said it was a dog."]]]""",
+            ),
+        )
+        assertEquals(listOf("bare-speech" to "trip/a", "bare-speech" to "trip/b"), found.problems)
+    }
+
+    @Test
+    fun `a line marked as narration isn't held to it, and the mark is a problem where nothing needs it`() {
+        val found = check(
+            Group.BARE,
+            story(
+                "trip", "",
+                "a" to """"paragraphs": [[["母に電話する。", "I call Mom.", {"narration": true}]]]""",
+                "b" to """"paragraphs": [[["猫だ。", "A cat.", {"narration": true}]]]""",
+            ),
+        )
+        assertEquals(listOf("bare-narration-needless" to "trip/b"), found.problems)
+    }
+
+    @Test
     fun `a reading written in a chapter's note is a problem, as the app shows it itself`() {
         val found = check(Group.NOTE, story("trip", "", "a" to """"paragraphs": [[["母だ。", "It's Mom."]], {"note": "母 (はは) is your own mother."}]"""))
         assertEquals(listOf("note-reading" to "trip/a"), found.problems)

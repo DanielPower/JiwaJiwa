@@ -46,6 +46,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         NOTE("note-no-entry", "note-reading", "note-no-reading"),
         SPELLING("spelling"),
         NAME("name-unglossed", "name-unused"),
+        BARE("bare-speech", "bare-narration-needless"),
         CAST("cast-no-voice", "cast-voice-differs", "cast-unknown-voice", "cast-premise", "cast-continues"),
         WALK(
             "walk-after", "walk-speaks-early", "walk-short", "walk-allowance", "walk-topics", "walk-gate",
@@ -161,6 +162,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
     //   noteProblems        chapters' notes, and grammar popups'
     //   spellingProblems    American English
     //   nameProblems        names.json
+    //   bareSpeechProblems  lines with no speaker and no 「」 that the English gives as said or texted (#2104)
     //   castProblems        voices
     //   walkProblems        each story read in order: speakers, length, new words and grammar, leads, pace, gaps
     //   namedLeadProblems   the leads chapters name
@@ -186,6 +188,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         group(Group.NOTE) { noteProblems() }
         group(Group.SPELLING) { spellingProblems() }
         group(Group.NAME) { nameProblems() }
+        group(Group.BARE) { bareSpeechProblems() }
         // Anyone in a story's cast. Any other speaker is a description (店員, 男の人), fine anywhere.
         val cast = catalog.chapters.flatMap { it.second.meets.map { m -> m.name } }.toSet()
         group(Group.CAST) { castProblems(cast) }
@@ -275,6 +278,19 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
                 }
             }
         if (doubtful.isNotEmpty()) readings[s.id] = doubtful
+    }
+
+    private fun bareSpeechProblems() {
+        for (l in StorySource.writtenLines(tools.root)) {
+            val bare = !l.quoted && Speech.of(l.jp).speaker == null
+            val speech = bare && BareSpeech.reads(l.en)
+            if (speech && !l.narration) problem(
+                "bare-speech", l.chapter,
+                "「${l.jp}」 has no speaker or 「」, but its English reads as speech (${l.en}): write it name|「…」, " +
+                    "or if it really is narration or a thought, add {\"narration\": true} after its English",
+            )
+            if (l.narration && !speech) problem("bare-narration-needless", l.chapter, "「${l.jp}」: \"narration\": true isn't needed, take it out")
+        }
     }
 
     private fun chapterProblems() {
