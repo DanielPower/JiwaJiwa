@@ -462,7 +462,7 @@ internal fun kanaCard(
         cards,
         read?.item?.takeUnless { stopped },
         if (done != null) stopWayOn(done)?.replaceFirstChar { it.lowercase() }
-        else read?.item?.takeUnless { stopped }?.let { "$verb ${storyChapter(it)} first" },
+        else read?.item?.takeUnless { stopped }?.let { "$verb ${sentenceName(it)} first" },
     )
 }
 
@@ -494,10 +494,13 @@ internal fun kanaCardCount(kana: KanaCounts, titled: Boolean = false, newNamed: 
 internal fun storyChapter(e: ChapterEntry) = ca.danielpower.jstudy.core.chapterName(e)
 
 /**
- * An easy read named in a sentence: a one-chapter story is "the story Day Off", as "or read Day Off" read as an
- * instruction to take a day off (UX's days 43-56 pass, W2). A chapter of a longer story is already named as one.
+ * A chapter named in a sentence: a one-chapter story is "the story “Day Off”", as "or read Day Off" read as an
+ * instruction to take a day off (UX's days 43-56 pass, W2), and quoted so a title starting with "The" or ending
+ * in "?" reads right too. A chapter of a longer story is already named as one.
  */
-internal fun easyReadName(e: ChapterEntry) = if (isOneStory(e)) "the story ${storyChapter(e)}" else storyChapter(e)
+internal fun sentenceName(e: ChapterEntry) = if (isOneStory(e)) "the story ${quoted(storyChapter(e))}" else storyChapter(e)
+
+internal fun quoted(title: String) = "“$title”"
 
 /** Whether [e] is a whole story by itself, so its name is just the story's title (a warm-up's is "Warm-up 3"). */
 internal fun isOneStory(e: ChapterEntry) = e.series.single && !e.warmUp
@@ -660,7 +663,7 @@ internal fun rereadChapter(r: Returning, offered: ChapterEntry?): ChapterEntry? 
     r.last?.takeIf { offered == null }
 
 /** The quiet line offering [e] again, "read Arrival 7 again"; the card offers no chapter beside it ([rereadChapter]). */
-internal fun rereadLine(e: ChapterEntry) = "read ${storyChapter(e)} again"
+internal fun rereadLine(e: ChapterEntry) = "read ${sentenceName(e)} again"
 
 /**
  * The chapter's card on the first day back after a break (#1721): headed "Welcome back" in place of "Next", or ahead of
@@ -756,10 +759,10 @@ internal fun TimeLeftLine(name: String, story: Boolean, onClick: () -> Unit, mod
     }
 }
 
-internal fun timeLeftLine(name: String, story: Boolean) = "Time left? ${if (story) "The story " else ""}$name has no new words."
+internal fun timeLeftLine(name: String, story: Boolean) = "Time left? ${if (story) "The story “$name”" else name} has no new words."
 
 /** Past the day's time, the short easy read under Good for today, with no question (#1882): "read the story Day Off · no new words". */
-internal fun shortReadLine(c: Candidate<ChapterEntry>) = "read ${easyReadName(c.item)} · no new words"
+internal fun shortReadLine(c: Candidate<ChapterEntry>) = "read ${sentenceName(c.item)} · no new words"
 
 /**
  * The next-step card's title. A lesson's names its grammar in Japanese ("だ / です, then Ch. 1"), so it gets romaji
@@ -1048,7 +1051,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
 internal fun waitingCardLine(words: Int) = "Waits for ${if (words == 1) "1 more word" else "$words more words"} · tap to see which"
 
 /** The "or" line under reviews at the day's stop (#1528): "read the story The Wait · Easy read", as the end page's quiet link names it. */
-internal fun easyReadLine(c: Candidate<ChapterEntry>) = orReadVerb(c) + easyReadName(c.item) + " · Easy read"
+internal fun easyReadLine(c: Candidate<ChapterEntry>) = orReadVerb(c) + sentenceName(c.item) + " · Easy read"
 
 /**
  * The "or" line under the reviews card at the day's stop: the easy read ([easyReadLine]), else the chapter you're on,
@@ -1058,7 +1061,7 @@ internal fun reviewsOrLine(next: NextUp.Review<ChapterEntry>): String? =
     next.orRead?.let(::easyReadLine) ?: next.readOn?.let(::orReadNowLine)
 
 /** The "or" line naming another story's chapter (#952): "finish The Umbrella Thief 1" if you left it part way, else "read Spring Again 13". */
-internal fun orReadLine(c: Candidate<ChapterEntry>) = orReadVerb(c) + storyChapter(c.item)
+internal fun orReadLine(c: Candidate<ChapterEntry>) = orReadVerb(c) + sentenceName(c.item)
 
 private fun orReadVerb(c: Candidate<ChapterEntry>) = if (Suggest.unfinished(c) != null) "finish " else "read "
 
@@ -1067,7 +1070,7 @@ private fun orReadVerb(c: Candidate<ChapterEntry>) = if (Suggest.unfinished(c) !
  * you haven't begun, with none of it read or left part way (#1485).
  */
 internal fun orKeepReadingLine(c: Candidate<ChapterEntry>) =
-    (if (c.storyRead || Suggest.unfinished(c) != null) "keep reading " else "start ") + storyChapter(c.item)
+    (if (c.storyRead || Suggest.unfinished(c) != null) "keep reading " else "start ") + sentenceName(c.item)
 
 private fun addedTo(e: ChapterEntry) = "Added to ${e.series.title}"
 
@@ -1075,7 +1078,7 @@ private fun addedTo(e: ChapterEntry) = "Added to ${e.series.title}"
 private fun chapterName(e: ChapterEntry) = if (e.series.single && !e.warmUp) e.series.title else chapterHeading(e)
 
 /** The done card's title: tomorrow's chapter with its story, as the "or read ..." lines name it (#1401). */
-internal fun doneTomorrow(done: NextUp.Done<ChapterEntry>): String = "${storyChapter(done.tomorrow.item)} tomorrow"
+internal fun doneTomorrow(done: NextUp.Done<ChapterEntry>): String = "${sentenceName(done.tomorrow.item)} tomorrow"
 
 /** "The interview", "Warm-up 4", or a one-chapter story's title. */
 internal fun shortName(e: ChapterEntry) = when {
@@ -1672,7 +1675,7 @@ internal fun doneReadOn(done: NextUp.Done<ChapterEntry>): Candidate<ChapterEntry
     return done.tomorrow.takeUnless { easy != null && it.item == easy.item }
 }
 
-private fun orReadNowLine(c: Candidate<ChapterEntry>) = orReadVerb(c) + (if (c.easy) easyReadName(c.item) else storyChapter(c.item)) + " now"
+private fun orReadNowLine(c: Candidate<ChapterEntry>) = orReadVerb(c) + sentenceName(c.item) + " now"
 
 /**
  * The next round number at or above [n]: 1, 2, 3, 4, 5, 6 or 8 times a power of ten, and even, so its half is whole.

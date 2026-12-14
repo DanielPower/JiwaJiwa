@@ -393,7 +393,7 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp),
             ) {
-                Text(beforeFirstButton(unfinished?.let { shortName(it.item) }, next?.let(::storyChapter)), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(beforeFirstButton(unfinished?.let { shortName(it.item) }, next?.let(::sentenceName)), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         } else if (beforeFirst) {
             // No button: nothing's left to push today.
@@ -410,7 +410,7 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
                 val finishes = summary.unfinished?.item == readsFirst
                 PrimaryButton(onClick = { vm.openStory(readsFirst.story.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).testTag(REVIEW_TAB_MAIN)) {
                     Text(
-                        reviewTabDoneButton(readsFirst.takeIf { finishes }?.let(::shortName), readsFirst.takeIf { !finishes }?.let(::storyChapter)),
+                        reviewTabDoneButton(readsFirst.takeIf { finishes }?.let(::shortName), readsFirst.takeIf { !finishes }?.let(::sentenceName)),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
@@ -431,7 +431,7 @@ private fun ReviewTabScreen(summary: Summary, pace: Pace, readOn: ChapterEntry?,
                     onClick = { if (main != null) vm.openStory(main.story.id) else vm.goHome() },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).testTag(REVIEW_TAB_DONE_MAIN),
                 ) {
-                    Text(reviewTabDoneButton(waiting?.item?.let(::shortName), readOn?.let(::storyChapter)), fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    Text(reviewTabDoneButton(waiting?.item?.let(::shortName), readOn?.let(::sentenceName)), fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 }
                 WayOnButton(reviewTabWayOn(pace, summary), summary, summary.studyAhead, vm::reviewPastLimit, vm::studyMore)
             }
@@ -579,7 +579,7 @@ internal val Summary.warmUpLead: NextUp.Read<ChapterEntry>?
 internal fun warmUpButton(next: NextUp.Read<ChapterEntry>, kana: KanaCounts?, row: Int): String {
     val e = next.chapter.item
     if (next.kind == ReadKind.CONTINUE) return "Finish ${shortName(e)}"
-    return checksThenWarmUp(e, kana, row > 0) ?: beforeFirstButton(null, storyChapter(e))
+    return checksThenWarmUp(e, kana, row > 0) ?: beforeFirstButton(null, sentenceName(e))
 }
 
 // The warm-up's name stays on one line where large text wraps.
@@ -1530,7 +1530,7 @@ internal fun DoneScreen(
         if (readOn != null) {
             // Home still has a chapter for today, so the way on is to read it, as Home's card and the Review tab say (#1883).
             PrimaryButton(onClick = onRead, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag(DONE_MAIN)) {
-                Text(reviewTabDoneButton(null, storyChapter(readOn)), fontSize = 18.sp, textAlign = TextAlign.Center)
+                Text(reviewTabDoneButton(null, sentenceName(readOn)), fontSize = 18.sp, textAlign = TextAlign.Center)
             }
         } else {
             // The screen says to stop, so leaving is the main button and carrying on the quieter one (#606).

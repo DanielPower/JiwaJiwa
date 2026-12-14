@@ -241,7 +241,7 @@ data class Pace(
         else listOfNotNull(comingBack(comingDue), keptLine(null, 0, reviewsOverLimit)).joinToString(". ").ifEmpty { null }
 
     /**
-     * The meter's line, on the Read tab and the finish page: only what the day gave, "4 new words today", never against
+     * The meter's line on the Read tab (the finish page has its own label over the same count): only what the day gave, "4 new words today", never against
      * the limit. The limit is an upper bound, not a target (#1993): with the day's time ending most days at 3 to 6, "3 of
      * about 20" read as falling short every day, and "2 of about 20" under Good for today read the same (#1753).
      */

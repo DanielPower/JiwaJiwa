@@ -141,7 +141,7 @@ class EndStopLinksTest {
         val stop = stopPage()
         val next = stop.next!!.copy(branch = null)
         val easy = NextStep(next.storyId + 100, EASY_BUTTON)
-        show(stop.copy(next = next.copy(easyRead = easy, nothingNew = NextStep(easy.storyId, "or read the story The Wait · Easy read"))))
+        show(stop.copy(next = next.copy(easyRead = easy, nothingNew = NextStep(easy.storyId, "or read the story “The Wait” · Easy read"))))
         compose.onNodeWithText(EASY_READ_WHY).assertExists()
         // The why sits under its button, before Next's link, so the fold can't leave it alone over a button out of sight (#1947).
         assertTrue(top(EASY_READ_WHY) > top(EASY_BUTTON))
@@ -149,7 +149,7 @@ class EndStopLinksTest {
         assertTrue(width(EASY_BUTTON) == width(GOOD_FOR_TODAY))
         assertTrue(width(next.label) < width(EASY_BUTTON))
         // One offer of the easy read, not the quiet link as well.
-        compose.onNodeWithText("or read the story The Wait · Easy read").assertDoesNotExist()
+        compose.onNodeWithText("or read the story “The Wait” · Easy read").assertDoesNotExist()
 
         // When Next is the easy read, it's the one button, with no link beside it.
         show(stop.copy(next = next.copy(newWords = 0, easyRead = NextStep(next.storyId, EASY_BUTTON)), pace = Pace(19, 20, 0, 20, stopShown = true, readToday = true)))
@@ -201,7 +201,7 @@ class EndStopLinksTest {
 
     private companion object {
         const val WHERE = "End stop"
-        const val EASY_BUTTON = "Read the short story The Wait · no new words"
+        const val EASY_BUTTON = "Read the short story “The Wait” · no new words"
         const val REVIEW_LEADS = "Review · 19 due · About 4 minutes"
         const val BACKLOG = "Review · 60 due"
         const val LIBRARY_LINK = "Now open in your Library: Rush hour"

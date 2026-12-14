@@ -53,10 +53,12 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,34 +67,34 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.ChapterEntry
-import ca.danielpower.jstudy.core.englishBeside
+import ca.danielpower.jstudy.core.DayStop
 import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.FoundationDone
-import ca.danielpower.jstudy.core.KanaCourse
-import ca.danielpower.jstudy.core.KEEP_REVIEWING
-import ca.danielpower.jstudy.core.aboutMinutes
-import ca.danielpower.jstudy.core.StoryTotals
 import ca.danielpower.jstudy.core.Headword
+import ca.danielpower.jstudy.core.KEEP_REVIEWING
 import ca.danielpower.jstudy.core.Kana
+import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaOffer
 import ca.danielpower.jstudy.core.Library
-import ca.danielpower.jstudy.core.NextHeld
 import ca.danielpower.jstudy.core.MasteryRules
-import ca.danielpower.jstudy.core.StopButton
-import ca.danielpower.jstudy.core.newWordCount
+import ca.danielpower.jstudy.core.NextHeld
 import ca.danielpower.jstudy.core.Pace
-import ca.danielpower.jstudy.core.ReviewsAs
-import ca.danielpower.jstudy.core.StopLead
-import ca.danielpower.jstudy.core.Romaji
-import ca.danielpower.jstudy.core.StorySenses
 import ca.danielpower.jstudy.core.ReadingWord
+import ca.danielpower.jstudy.core.ReviewsAs
+import ca.danielpower.jstudy.core.Romaji
+import ca.danielpower.jstudy.core.StopButton
+import ca.danielpower.jstudy.core.StopLead
+import ca.danielpower.jstudy.core.StorySenses
+import ca.danielpower.jstudy.core.StoryTotals
+import ca.danielpower.jstudy.core.aboutMinutes
+import ca.danielpower.jstudy.core.englishBeside
+import ca.danielpower.jstudy.core.newWordCount
+import ca.danielpower.jstudy.core.warmUpKana
 import ca.danielpower.jstudy.data.StoryReading
-import ca.danielpower.jstudy.data.finished
-import ca.danielpower.jstudy.core.DayStop
 import ca.danielpower.jstudy.data.Word
+import ca.danielpower.jstudy.data.finished
 import ca.danielpower.jstudy.data.library
 import ca.danielpower.jstudy.data.libraryStory
-import ca.danielpower.jstudy.core.warmUpKana
 
 // ------------------------------------------------------------------ end page
 
@@ -479,11 +481,13 @@ private fun TodayCount(pace: Pace) = SectionLabel(todayCountLine(pace))
 internal fun todayCountLine(pace: Pace) = "Today: ${if (pace.newToday == 0) "no new words" else newWordCount(pace.newToday)}"
 
 /**
- * The easy read's button at the day's stop (#1634): "Read the short story Rush Hour · no new words" for a story of one
+ * The easy read's button at the day's stop (#1634): "Read the short story “Rush Hour” · no new words" for a story of one
  * chapter, so a newcomer knows what Rush Hour is (#1863) and its title isn't read as an instruction; a chapter of a
  * longer one is "Read Spring Again 3 · no new words".
  */
-internal fun easyReadButton(e: ChapterEntry) = "Read ${if (isOneStory(e)) "the short story " else ""}${storyChapter(e)} · no new words"
+internal fun easyReadButton(e: ChapterEntry) = "Read ${if (isOneStory(e)) "the short story ${quoted(storyChapter(e))}" else storyChapter(e)}$NO_NEW_WORDS"
+
+private const val NO_NEW_WORDS = " · no new words"
 
 /** "Review · 6 due", or "Review · 9 cards" with the words just read coming due too, as Home's card counts them (#1681). */
 private fun reviewLabel(review: Pace?) = "Review · ${review?.reviewsLabel}"
@@ -495,23 +499,30 @@ internal fun leadReviewLabel(review: Pace?, minutes: Int?) =
 /** The end page's reviews past the day's time ([DayStop.keepReviewing], #1412). */
 private fun keepLabel(review: Pace) = review.keepReviewingLabel ?: KEEP_REVIEWING
 
-/** A button's label on the end page, which may wrap at large text, a short story's title kept whole ([holdStoryTitle]). */
+/** A button's label on the end page, never cut: it takes the lines it needs ([endButtonLines] at large text). */
 @Composable
-private fun ButtonLine(label: String) {
-    HeldLine(label, hold = { holdStoryTitle(heldLine(it)) }) { shown, _ -> Text(shown, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+internal fun ButtonLine(label: String, onTextLayout: (TextLayoutResult) -> Unit = {}) {
+    HeldLine(label, hold = ::endButtonLines) { shown, _ ->
+        // Balanced, so a wrap doesn't leave one word of a title on a line of its own.
+        Text(shown, textAlign = TextAlign.Center, style = LocalTextStyle.current.copy(lineBreak = LineBreak.Heading), onTextLayout = onTextLayout)
+    }
 }
 
-/** "the short story Day Off" never wraps inside its title at large text; a long title still may. */
-internal fun holdStoryTitle(label: String) = label.replace(SHORT_STORY_TITLE) { it.value.replace(' ', '\u00a0') }
-
-private val SHORT_STORY_TITLE = Regex("(?<=the short story )[^·]{1,20}(?=[ \u00a0]·)")
+/**
+ * [label] as a button sets it at large text. An easy read's "no new words" takes its own line, so none starts
+ * with "·", and a short story's title starts one, so it's whole wherever it fits a line.
+ */
+internal fun endButtonLines(label: String): String {
+    if (!label.endsWith(NO_NEW_WORDS)) return heldLine(label)
+    return label.removeSuffix(NO_NEW_WORDS).replace(" “", "\n“") + "\n" + NO_NEW_WORDS.removePrefix(" · ")
+}
 
 /** A quiet way on under the end page's buttons: text alone, underlined in ink, or with [quiet] in the quieter ink. */
 @Composable
 private fun EndLink(label: String, modifier: Modifier = Modifier, onClick: () -> Unit, quiet: Boolean = false) {
     TextButton(onClick = onClick, modifier = modifier) {
         HeldLine(label) { shown, _ ->
-            Text(shown, style = MaterialTheme.typography.labelLarge, color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface, textDecoration = TextDecoration.Underline, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            Text(shown, style = MaterialTheme.typography.labelLarge, color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface, textDecoration = TextDecoration.Underline, textAlign = TextAlign.Center)
         }
     }
 }

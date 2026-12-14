@@ -1088,7 +1088,7 @@ class IntroPathBundledTest {
                 }
                 is NextUp.Review -> "Review ${next.due} due" + (if (next.backlog) " (reviews first)" else "") +
                     (next.orRead?.let { " · or ${orKeepReadingLine(it)}" } ?: "") + waits
-                is NextUp.Done -> "Good for today" + " · ${storyChapter(next.tomorrow.item)} tomorrow" +
+                is NextUp.Done -> "Good for today" + " · ${sentenceName(next.tomorrow.item)} tomorrow" +
                     (doneLineUnder(next, d.pace)?.let { " · " + it.replace("\n", " · ") } ?: "") + waits
                 is NextUp.Waiting -> "Waiting · ${storyChapter(next.chapter)}"
                 NextUp.AllRead -> "All read"
