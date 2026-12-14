@@ -1,6 +1,7 @@
 {
   "title": "Waiting",
   "plot": "Summer turns to autumn and Miho waits for the contest results without drawing; Yuki, Sora and the band tell her not to worry.",
+  "speakerLabels": "first",
   "paragraphs": [
     [["マンガを送ってから、毎日が静かだ。", "Since I sent off the manga, every day has been quiet."]],
     [["朝、仕事に行く。", "In the morning, I go to work."], ["夜、帰る。", "At night, I come home."], ["描かない。", "I don't draw."], ["仕事と、家だけ。", "Just work and home."]],
@@ -9,12 +10,14 @@
     [["コンテストの結果は、秋の雑誌に出る。", "The contest results come out in an autumn issue of the magazine.", {"senses": {"出る": 6}}]],
     [["寝る前に、いつもスマホを見る。", "Before bed, I always check my phone."], ["スマホは、静か。", "It stays quiet."]],
     [["秋の雑誌が出る前に、電話が来るかな。", "Will they call before the autumn issue comes out?", {"senses": {"出る": 6}}]],
+    {"scene": true},
     [["店に、ユキとソラさんが来た。", "Yuki and Sora came by the shop."], ["ソラさんは、本を買いに来た。", "Sora came to buy a book."]],
     [["ユキ|「結果、まだ？」", "\"No results yet?\""], ["ミホ|「まだ。」", "\"Not yet.\""]],
     [["ソラ|「ミホさん、心配？」", "\"Miho, are you worried?\""], ["ミホ|「…心配じゃない。」", "\"…I'm not worried.\""]],
     [["ソラ|「心配だね。」", "\"You're worried.\""], ["ユキ|「心配だね。」", "\"She's worried.\""]],
     [["ミホ|「…ちょっと、心配。」", "\"…A little worried.\""]],
     [["ユキ|「一番じゃなくてもいいよ。」", "\"It's okay if you don't come first.\""], ["ユキ|「私、あのマンガ、本当に好き。」", "\"I really love that manga.\""]],
+    {"scene": true},
     [["休みの日、スタジオに、三人の練習を見に行った。", "On my day off, I went to the studio to watch the three of them practice."]],
     [["ダイチ|「ミホさん！結果は！？」", "\"Miho! The results?!\""], ["ミホ|「まだ…」", "\"Not yet…\""]],
     [["リン|「…大丈夫。ミホの話は、いい話。」", "\"…It'll be fine. Your story's a good story.\""]],

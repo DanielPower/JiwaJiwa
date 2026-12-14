@@ -1,6 +1,7 @@
 {
   "title": "The first manga",
   "plot": "Among the notebooks is the first manga Miho ever drew: a girl with a guitar who sings, and a band; her mom read them all, and sees the same dream.",
+  "speakerLabels": "first",
   "split_from": "old-notebooks",
   "paragraphs": [
     [["初めて描いたマンガもあった。", "Even the first manga I ever drew was there."]],
@@ -19,6 +20,7 @@
     [["昔の私も、今の私も、同じ夢を見ている。", "The old me and the me now are dreaming the same dream."]],
     [["ミホの母|「コンテスト、頑張ってね。」", "\"Good luck with the contest.\""], ["ミホ|「うん！」", "\"I will!\""]],
     [["初めてのマンガのノートを、母に借りた。", "Mom let me borrow my first manga notebook."]],
+    {"scene": true},
     [["夜、電車で帰った。", "In the evening, I took the train back."]],
     [["電車で、もう一回読んだ。", "I read it again on the train."]],
     [["昔の私、頑張ってる。", "Old me was trying so hard."], ["今の私も、頑張らなきゃ。", "Now-me has to try hard too."]]
