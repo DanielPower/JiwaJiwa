@@ -6,7 +6,7 @@
     [["小林さんは、紙に、何か書いた。", "Kobayashi-san wrote something on a form."], ["ユキは、また、時計を見た。", "Yuki looked at the clock again."], ["短い時間だった。", "It hadn't taken long."], ["でも、すごく長かった。", "But it had felt like forever."]],
     [["小林さん|「ユキさん、合格です。」", "\"Yuki, you passed.\""], ["ユキ|「本当ですか！」", "\"Really?\""], ["小林さん|「本当です。でも、次は、道の試験ですよ。」", "\"Really. But next comes the road test.\""]],
     [["ユキ|「道の試験…。合格できるかな。」", "\"The road test… I wonder if I can pass.\""], ["小林さん|「練習すれば、大丈夫です。」", "\"If you practice, you'll be fine.\""], ["小林さんの声が、いつもの声に戻った。", "Kobayashi-san's voice was back to its usual self."]],
-    [["その夜、家の前で、みんなが待っていた。", "That night, everyone was waiting outside the house.", {"senses": {"前": 1}}], ["ケンタ|「どうだった！？」", "\"How'd it go?!\""], ["ユキ|「合格！」", "\"I passed!\""]],
+    [["その夜、家の前で、みんなが待っていた。", "That night, everyone was waiting outside the house.", {"senses": {"前": 1}}], ["ケンタ>「どうだった！？」とケンタが聞いた。", "\"How'd it go?!\" Kenta asked."], ["ユキ|「合格！」", "\"I passed!\""]],
     [["ミホ>「やった！今夜は、ユキの好きなご飯、作るね！」とミホが言った。", "\"Yay! I'm making your favorite dinner tonight!\" Miho said."], ["ソラ|「すごいです！」", "\"That's amazing!\""]],
     [["ケンタ>「ユキ、顔が、ずっと笑ってるよ」とケンタが言った。", "\"Yuki, you can't stop smiling,\" Kenta said.", {"senses": {"笑う": 2}}], ["ユキ|「うん。すごく、うれしいから。」", "\"Yeah. Because I'm so happy.\""]],
     [["隣から、木村さんとマルも来た。", "Kimura-san and Maru came over from next door too."], ["木村さん|「ユキちゃん、おめでとう。」", "\"Congratulations, Yuki-chan.\""]],

@@ -11,7 +11,7 @@
     [["ソラ|「僕も、行きたいです！ケンタさんの町、見たいです。」", "\"I want to come too! I want to see your town.\""], ["ケンタ|「…町、ね。」", "\"…Town. Right.\""]],
     [["ケンタ|「でも、すごく遠いよ。ユキ、大丈夫？」", "\"But it's really far. Will you be okay, Yuki?\""], ["ユキ|「大丈夫。若葉マークも、あるし。」", "\"I'll be fine. I've got my beginner's mark.\""], ["ユキ|「明日、木村さんに、聞いてみる。」", "\"I'll ask Kimura-san tomorrow.\"", {"senses": {"聞く": 3}}], ["ユキ|「先生は、きっと、『白い車も、行きたい』って言うよ。」", "\"I bet Sensei will say the white car wants to go too.\""]],
     [["テレビの中で、女の人が言った。", "On the TV, the woman said:"], ["女の人|「では、次のニュースです。」", "\"And now, the next story.\""], ["でも、もう、誰もテレビを見ていなかった。", "But nobody was watching anymore."]],
-    [["ケンタは、また、スマホを手に取った。", "Kenta picked up his phone again."], ["ケンタ|「…母に、何て言えばいい？」", "\"…What do I tell my mom?\""], ["ソラ|「『帰る』って言えば、いいと思います。」", "\"I think you just say 'I'm coming home.'\""], ["ケンタは、母に、メッセージを一つだけ書いて、送った。", "Kenta wrote his mom one short message and sent it."]],
+    [["ケンタは、また、スマホを手に取った。", "Kenta picked up his phone again."], ["ケンタ|「…母に、何て言えばいい？」", "\"…What do I tell my mom?\""], ["ソラ>「『帰る』って言えば、いいと思います。」とソラが言った。", "\"I think you just say 'I'm coming home,'\" Sora said."], ["ケンタは、母に、メッセージを一つだけ書いて、送った。", "Kenta wrote his mom one short message and sent it."]],
     [["ケンタ|『帰る。』", "\"Coming home.\""]],
     [["すぐ、母から、メッセージが来た。", "His mom wrote back right away."], ["ケンタの母|『本当？うれしい。待ってるね。』", "\"Really? I'm so glad. We'll be waiting.\""]],
     [["ケンタは、少しだけ笑った。", "Kenta smiled, just a little.", {"senses": {"笑う": 2}}]]

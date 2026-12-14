@@ -9,6 +9,6 @@
     [["ケンタ>「みんな、青って言うけどね」とケンタが言った。", "\"Everyone calls it blue, though,\" Kenta said."], ["ソラ|「北海道でも、青でした。変ですね。」", "\"It was blue in Hokkaido too. Funny, isn't it?\""]],
     {"note": "A green traffic light is 青, blue, in Japanese. Long ago 青 covered green too, and the name stuck; Japan's lights are a bluish green to match it."},
     [["ソラ|「じゃあ、ユキさん、問題です！」", "\"Okay, Yuki, quiz time!\""], ["ソラ|「赤の信号で、急いでいるときは？」", "\"The light's red and you're in a hurry?\""], ["ユキ|「…待てばいい。青になるまで。」", "\"…I just wait. Till it turns blue.\""], ["ソラ|「そうです！」", "\"Right!\""]],
-    [["ソラ|「じゃあ、前に、マルがいたら？」", "\"And if Maru's in front of you?\"", {"senses": {"前": 1}}], ["ユキ|「絶対、止まる！」", "\"Definitely stop!\""], ["ミホ>「マルは、大事だからね」とミホが言った。", "\"Maru's important, after all,\" Miho said."]]
+    [["ソラ>「じゃあ、前に、マルがいたら？」とソラが聞いた。", "\"And if Maru's in front of you?\" Sora asked.", {"senses": {"前": 1}}], ["ユキ|「絶対、止まる！」", "\"Definitely stop!\""], ["ミホ>「マルは、大事だからね」とミホが言った。", "\"Maru's important, after all,\" Miho said."]]
   ]
 }

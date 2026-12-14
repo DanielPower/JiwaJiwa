@@ -3,7 +3,7 @@
   "plot": "Miho and Sora come too, Kenta tells Alex he walks Maru in the mornings, and they all take the phone next door to Kimura-san.",
   "split_from": "far-away",
   "paragraphs": [
-    [["ミホとソラも、来た。", "Miho and Sora came too."], ["ミホ|「アレックス！元気？」", "\"Alex! How are you?\""], ["アレックス|「元気だよ！ミホは？」", "\"Good! You, Miho?\""]],
+    [["ミホとソラも、来た。", "Miho and Sora came too."], ["ミホ>「アレックス！元気？」とミホが聞いた。", "\"Alex! How are you?\" Miho asked."], ["アレックス>「元気だよ！ミホは？」とアレックスが答えた。", "\"Good! You, Miho?\" Alex answered."]],
     [["ミホ|「元気！マンガ、毎日、描いてる！アレックスの絵も、描いたよ。」", "\"Good! I'm drawing manga every day! I drew you too.\""]],
     [["ソラ|「アレックスさん、こんばんは！…じゃなくて、おはようございます！」", "\"Alex, good evening! …I mean, good morning!\""], ["ソラ|「カナダの冬は、北海道より寒いですか？」", "\"Are Canadian winters colder than Hokkaido's?\""], ["アレックス|「たぶん、同じくらいかな。」", "\"About the same, probably.\""]],
     [["ケンタ>「アレックス、マルの話、聞いた？」とケンタが言った。", "\"Alex, did you hear about Maru?\" Kenta said.", {"senses": {"話": 1}}], ["アレックス|「マル？」", "\"Maru?\""]],

@@ -8,6 +8,6 @@
     [["男の人|「今日は、東京から、お客さんが来ています。」", "\"Today we have guests from Tokyo.\""], ["男の人|「この方は、歌が、とても上手だと聞きました。」", "\"I hear this young lady sings very well.\""], ["みんなが、ユキを見た。", "Everyone looked at Yuki."], ["ユキ|「…私ですか？」", "\"…Me?\""]],
     [["後ろで、ケンタの母が、笑っている。", "Behind them, Kenta's mother was smiling.", {"senses": {"笑う": 2}}], ["ケンタ|「…母だ。」", "\"…That was Mom.\""]],
     [["ユキは、マイクの前に立った。", "Yuki stepped up to the microphone.", {"senses": {"前": 1}}], ["ユキ|「では、一つだけ。私の歌です。」", "\"Then just one song. One of mine.\""], ["ユキは、『来年』を歌った。", "Yuki sang \"Next Year.\""]],
-    [["村の人は、静かに聞いた。", "The village listened in silence."], ["歌が終わると、みんなが拍手した。", "When the song ended, everyone clapped."], ["ケンタの叔父さん|「いい歌だ！」", "\"What a song!\""], ["ケンタの母|「ユキさん、すごい！」", "\"Yuki, that was wonderful!\""], ["ケンタは、山の上の家を見た。", "Kenta looked up at the house on the hill."], ["父の部屋の窓が、明るい。", "His father's window was lit."]]
+    [["村の人は、静かに聞いた。", "The village listened in silence."], ["歌が終わると、みんなが拍手した。", "When the song ended, everyone clapped."], ["ケンタの叔父さん>「いい歌だ！」と叔父さんが言った。", "\"What a song!\" the uncle said."], ["ケンタの母>「ユキさん、すごい！」とケンタの母が言った。", "\"Yuki, that was wonderful!\" Kenta's mother said."], ["ケンタは、山の上の家を見た。", "Kenta looked up at the house on the hill."], ["父の部屋の窓が、明るい。", "His father's window was lit."]]
   ]
 }
