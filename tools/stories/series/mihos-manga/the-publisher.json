@@ -11,7 +11,7 @@
     [["ソラ|「これが、出版社？大きい！」", "\"This is the publisher? It's huge!\""], ["ソラさんは、スマホでビルの写真を撮った。", "Sora took a photo of the building with his phone."], ["ミホ|「ここで、あの雑誌を作ってるんだ…」", "\"So this is where they make that magazine…\""]],
     [["ビルに、プロの絵がたくさんあった。", "Inside, there were lots of pages by pros."]],
     [["私は、一つ、一つ、ゆっくり見た。", "I looked at them slowly, one by one."]],
-    [["ミホ|「…すごい。」", "\"…Amazing.\""], ["ソラ|「ミホさん、大丈夫？」", "\"Miho, are you okay?\""], ["ミホ|「プロは、すごいね。」", "\"The pros are amazing.\""]],
+    [["ミホ>「…すごい」と言った。", "\"…Amazing,\" I said."], ["ソラ|「ミホさん、大丈夫？」", "\"Miho, are you okay?\""], ["ミホ|「プロは、すごいね。」", "\"The pros are amazing.\""]],
     [["ミホ|「この絵、音が聞こえる。」", "\"You can hear this one.\""], ["ソラ|「…本当に。」", "\"…You really can.\""]],
     [["出版社の人が来た。", "Someone from the publisher came over."]],
     [["佐藤|「マンガ、好きですか？」", "\"Do you like manga?\""], ["ミホ|「はい！私、この雑誌のコンテストに出ます！」", "\"Yes! I'm entering this magazine's contest!\"", {"senses": {"出る": 7}}]],
@@ -20,7 +20,7 @@
     [["佐藤|「締め切りは、夏の最後の日までですよ。」", "\"The deadline is the last day of summer.\""], ["ミホ|「はい！頑張ります！」", "\"Yes! I'll do my best!\""]],
     [["佐藤|「楽しみにしています。」", "\"I'll look forward to it.\""]],
     [["電車で帰った。", "We took the train home."], ["外は、もう夜だ。", "It was already dark out."]],
-    [["ソラ|「ミホさん、静かだね。」", "\"Miho, you're quiet.\""]],
+    [["ソラ>「ミホさん、静かだね」とソラさんが言った。", "\"Miho, you're quiet,\" Sora said."]],
     [["ミホ|「…プロの絵、すごかった。」", "\"…The pros' pages were amazing.\""], ["ミホ|「私の絵は、まだ…」", "\"Mine isn't there yet…\""], ["ミホ|「でも、私も、プロの雑誌に出たい。」", "\"But I want to be in a real magazine too.\"", {"senses": {"出る": "to appear (in print)"}}]],
     [["ソラ|「出られるよ。絶対。」", "\"You will. I know it.\"", {"senses": {"出る": "to appear (in print)"}}], ["ソラ|「ミホさんの絵は、ミホさんだけの絵だよ。」", "\"Your pictures are yours alone, Miho.\""]],
     [["帰って、また描いた。", "When I got home, I drew some more."]]

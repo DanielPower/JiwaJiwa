@@ -15,13 +15,13 @@
     [["ソラ|「こんばんは！ソラです！」", "\"Evening! I'm Sora!\""], ["ダイチ|「ソラ！よろしく！ダイチ！」", "\"Sora! Nice to meet you! I'm Daichi!\""], ["リン|「…リン。」", "\"…Rin.\""]],
     [["ソラ|「動画は、僕が撮ります！」", "\"I'll film it!\""]],
     [["ソラ|「ユキさん、緊張してる？」", "\"Yuki, are you nervous?\""], ["ユキ|「…してない。」", "\"…No.\""]],
-    [["ダイチ|「よし、やるよ！」", "\"Right, here we go!\""]],
+    [["ダイチ>「よし、やるよ！」とダイチが言った。", "\"Right, here we go!\" Daichi said."]],
     [["『雪』を弾いた。", "We played 'Snow'."], ["でも、ダイチのドラムが、また大きい。", "But Daichi's drums were loud again."]],
     [["ソラ|「ダイチさん、ちょっと…」", "\"Daichi, um, a little…\""], ["ダイチ|「わかってる！静かに、静かに！」", "\"I know! Quiet, quiet!\""]],
     [["リン|「…もう一回だけ。」", "\"…Just once more.\""]],
     [["もう一回、やった。", "We did it again."], ["次は、私が歌を忘れた。", "This time, I forgot the words."]],
     [["ダイチ|「ユキ！ユキの歌でしょ！」", "\"Yuki! It's your own song!\""], ["ユキ|「…わかってる。」", "\"…I know.\""]],
-    [["ソラ|「大丈夫、大丈夫！」", "\"It's okay, it's okay!\""]],
+    [["ソラ>「大丈夫、大丈夫！」とソラが言った。", "\"It's okay, it's okay!\" Sora said."]],
     [["ダイチ|「まだ！朝まで、やる！」", "\"Not yet! We're going till morning!\""]],
     [["今夜は、朝まで練習だ。", "Tonight, it's practice till morning."]]
   ]

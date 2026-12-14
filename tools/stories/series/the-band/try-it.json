@@ -3,7 +3,7 @@
   "plot": "Yuki brings her finished words to the studio; Rin has her sing them there and then, Daichi brings in his drums, and the summer song gets a name.",
   "paragraphs": [
     [["スタジオに来た。", "I came to the studio."], ["手に、ノートがある。", "I have my notebook in my hand."]],
-    [["ユキ|「…言葉、書いた。」", "\"…I wrote the words.\""]],
+    [["ユキ>「…言葉、書いた」と言った。", "\"…I wrote the words,\" I said."]],
     [["ダイチ|「本当に！？聞きたい！」", "\"Really?! I want to hear!\""], ["リン|「…ダイチ、待って。」", "\"…Daichi, wait.\""]],
     [["リンが、私を見た。", "Rin looked at me."], ["リン|「…歌って。」", "\"…Sing it.\""]],
     [["ユキ|「今？」", "\"Now?\""], ["リン|「今。」", "\"Now.\""]],
@@ -24,7 +24,7 @@
     [["三人で、やった。", "The three of us played it together."]],
     [["ダイチのドラムが、大きい。", "Daichi's drums are loud."], ["リン|「…ダイチ、静かに。」", "\"…Daichi. Quieter.\""]],
     [["…いい。", "…Good."], ["もう一回、やった。", "We played it once more."], ["もっといい。", "Even better."]],
-    [["ダイチ|「この曲の名前は？」", "\"What's this song called?\""]],
+    [["ダイチ>「この曲の名前は？」とダイチが聞いた。", "\"What's this song called?\" Daichi asked."]],
     [["ユキ|「…『一人の夜じゃない』？」", "\"…'It's Not a Lonely Night'?\""], ["ダイチ|「長い！」", "\"Too long!\""]],
     [["リン|「…『夏の夜』。」", "\"…'Summer Night'.\""], ["ユキ|「うん。それがいい。」", "\"Yeah. That's the one.\""]],
     [["ダイチ|「『雪』と、『桜』と、『夏の夜』！」", "\"'Snow', 'Cherry Blossoms', and 'Summer Night'!\""], ["ダイチ|「祭りの曲が、できた！」", "\"Our festival set is ready!\"", {"senses": {"できる": "to be ready"}}]],

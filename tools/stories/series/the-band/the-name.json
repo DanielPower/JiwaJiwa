@@ -16,7 +16,7 @@
     [["ダイチ|「夏の雪…いい！最高！」", "\"Summer Snow… That's good! That's awesome!\""]],
     [["ユキ|「うん。いい名前。」", "\"Yeah. It's a good name.\""], ["リン|「…いい。」", "\"…I like it.\""]],
     [["名前を決めた。", "We decided on the name."], ["『夏の雪』。", "Summer Snow."], ["三人のバンドの名前だ。", "The name of our band of three."]],
-    [["ダイチ|「もし勝ったら、『夏の雪』は有名になる！」", "\"If we win, Summer Snow'll be famous!\""]],
+    [["ダイチ>「もし勝ったら、『夏の雪』は有名になる！」とダイチが言った。", "\"If we win, Summer Snow'll be famous!\" Daichi said."]],
     [["リン|「…出られたら。」", "\"…If we get in.\"", {"senses": {"出る": 7}}]],
     [["ダイチ|「出られたら、勝つ！勝ったら、有名！」", "\"If we get in, we win! If we win, we're famous!\"", {"senses": {"出る": 7}}]],
     [["ユキ|「でも、曲は？」", "\"But what about songs?\""], ["ユキ|「三人でできる曲は、まだ『雪』と…」", "\"What the three of us can play so far is 'Snow' and…\""], ["ダイチ|「『雪』と…『雪』！」", "\"'Snow' and… 'Snow'!\""]],

@@ -9,7 +9,7 @@
     [["ソラ|「ユキさん！」", "\"Yuki!\""], ["ソラが来た。", "Sora came over."], ["ミホも一緒だ。", "Miho's with him."]],
     [["ミホ|「ユキ！かっこいい！」", "\"Yuki! You look so cool!\""], ["ユキ|「まだ、何もしてないよ。」", "\"I haven't done anything yet.\""]],
     [["ミホの手に、ノートがある。", "Miho has her notebook."], ["ミホ|「今日も、描くよ！」", "\"I'm drawing today too!\""]],
-    [["ユキ|「ケンタは？」", "\"Where's Kenta?\""], ["ソラ|「まだ、仕事中みたい…」", "\"Looks like he's still at work…\""]],
+    [["ユキ>「ケンタは？」と聞いた。", "\"Where's Kenta?\" I asked."], ["ソラ|「まだ、仕事中みたい…」", "\"Looks like he's still at work…\""]],
     [["『行けたら、行く』。", "'I'll go if I can.'"], ["私は、ちょっと笑った。", "I laughed a little."]],
     [["公園の、あの子供もいる。", "The kid from the park is here too."], ["子供が、こっちを見て笑った。", "The kid looked at us and grinned.", {"senses": {"笑う": 2}}]],
     [["ステージの上で、ほかのバンドが歌っている。", "Up on the stage, another band is playing."]],

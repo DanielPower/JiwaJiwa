@@ -8,7 +8,7 @@
     [["ノートに、言葉を書いた。", "I wrote some words in my notebook."], ["…違う。", "…Wrong.", {"senses": {"違う": "to be wrong"}}]],
     [["それから、また書いた。", "Then I wrote some more."], ["…これも、違う。", "…These are wrong too.", {"senses": {"違う": "to be wrong"}}]],
     [["言葉が、出ない。", "The words won't come."]],
-    [["ソラ|「ユキさん、コーヒー、飲む？」", "\"Yuki, want some coffee?\""], ["ユキ|「…ありがとう。」", "\"…Thanks.\""]],
+    [["ソラ>「ユキさん、コーヒー、飲む？」とソラが聞いた。", "\"Yuki, want some coffee?\" Sora asked."], ["ユキ|「…ありがとう。」", "\"…Thanks.\""]],
     [["ソラ|「疲れてるみたい。大丈夫？」", "\"You look tired. Are you okay?\""]],
     [["ユキ|「言葉が、出ないの。」", "\"The words won't come.\""], ["ソラ|「言葉？」", "\"Words?\""]],
     [["ユキ|「リンの曲の言葉。私が書かなくちゃいけない。」", "\"For Rin's tune. I've got to write them.\""]],

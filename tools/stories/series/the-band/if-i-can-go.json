@@ -3,7 +3,7 @@
   "plot": "At the share house, Sora is thrilled about the band, and Kenta promises to come to the festival 'if he can', which everyone knows means no.",
   "paragraphs": [
     [["夜、スタジオから帰った。", "I got home from the studio at night."]],
-    [["ソラ|「ユキさん！練習、どうだった？」", "\"Yuki! How was practice?\""]],
+    [["ソラ>「ユキさん！練習、どうだった？」とソラが聞いた。", "\"Yuki! How was practice?\" Sora asked."]],
     [["ユキ|「楽しかった。バンドの名前も、決めた。」", "\"Fun. We decided on the band's name, too.\""], ["ソラ|「名前！何？」", "\"A name! What is it?\""]],
     [["ユキ|「『夏の雪』。」", "\"Summer Snow.\""], ["ソラ|「…いい名前！『雪』の歌の、ユキさんだね。」", "\"…Great name! Yuki of the snow song.\""]],
     [["ソラ|「ダイチさんと、リンさんは？」", "\"And Daichi and Rin?\""]],
@@ -11,7 +11,7 @@
     [["ユキ|「リンは、全然話さない。」", "\"Rin doesn't talk at all.\""], ["ユキ|「でも、リンのギターは、本当にきれい。」", "\"But her guitar is really beautiful.\""]],
     [["ソラ|「僕も、バンドの音、聞きたい！」", "\"I want to hear the band!\""]],
     [["ケンタが来た。", "Kenta came in."], ["まだスーツだ。", "Still in his suit."]],
-    [["ケンタ|「…疲れた。」", "\"…I'm beat.\""]],
+    [["ケンタ>「…疲れた」とケンタが言った。", "\"…I'm beat,\" Kenta said."]],
     [["ソラ|「ケンタさん！ユキさんのバンド、夏の祭りに出るんだよ！」", "\"Kenta! Yuki's band is playing the summer festival!\"", {"senses": {"出る": 7}}]],
     [["ユキ|「まだ、出られるか、わからないけど。」", "\"We don't know yet if we'll get in.\"", {"senses": {"出る": 7}}]],
     [["ケンタ|「祭りか…行けたら、行く。」", "\"The festival, huh… I'll go if I can.\""]],
