@@ -343,7 +343,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         // Each story is offered once (#1293): Next wins, then a story the chapter opened, then the nothing-new pick.
         val branch = repo.branchesOpenedBy(chapter).firstOrNull { it.series.id != next.series.id }
         val nothingNew = end.nothingNew?.takeIf { offersOnce(next.series.id, branch?.series?.id, it.series.id) }?.let {
-            NextStep(it.story.id, "or read ${storyChapter(it)} · Easy read")
+            NextStep(it.story.id, "or read ${easyReadName(it)} · Easy read")
         }
         val easyRead = end.easyRead?.let { NextStep(it.story.id, easyReadButton(it)) }
         // Home's short easy read, before the once-only filter: past the day's time it takes the button (#1967).

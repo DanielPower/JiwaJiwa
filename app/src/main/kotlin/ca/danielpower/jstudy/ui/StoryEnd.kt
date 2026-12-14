@@ -79,6 +79,7 @@ import ca.danielpower.jstudy.core.Library
 import ca.danielpower.jstudy.core.NextHeld
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.StopButton
+import ca.danielpower.jstudy.core.newWordCount
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.ReviewsAs
 import ca.danielpower.jstudy.core.StopLead
@@ -207,7 +208,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
 
             HorizontalDivider(Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
             // The New list shows the meter when there is one.
-            pace?.takeIf { it.atLimit && state.impact?.seen.isNullOrEmpty() }?.let { PaceMeter(it) }
+            pace?.takeIf { it.atLimit && state.impact?.seen.isNullOrEmpty() }?.let { TodayCount(it) }
             // The main button in place, watched so a copy is pinned at the foot while this one is below it.
             @Composable fun Main() = Box(
                 Modifier.testTag(END_MAIN).onGloballyPositioned {
@@ -469,10 +470,20 @@ internal fun reviewFreshLine(seen: Int, pace: Pace): String? = when {
 }
 
 /**
- * The easy read's button at the day's stop (#1634): "Read Rush Hour · a short story, no new words" for a story of one
- * chapter, so a newcomer knows what Rush Hour is (#1863); a chapter of a longer one is "Read Spring Again 3 · no new words".
+ * The finish page's count of the day's new words, one label: under "New vocabulary" it read as a second count beside
+ * the chapter's "Your words · New 3" (UX's days 43-56 pass, W3).
  */
-internal fun easyReadButton(e: ChapterEntry) = "Read ${storyChapter(e)} · ${if (e.series.single && !e.warmUp) "a short story, " else ""}no new words"
+@Composable
+private fun TodayCount(pace: Pace) = SectionLabel(todayCountLine(pace))
+
+internal fun todayCountLine(pace: Pace) = "Today: ${if (pace.newToday == 0) "no new words" else newWordCount(pace.newToday)}"
+
+/**
+ * The easy read's button at the day's stop (#1634): "Read the short story Rush Hour · no new words" for a story of one
+ * chapter, so a newcomer knows what Rush Hour is (#1863) and its title isn't read as an instruction; a chapter of a
+ * longer one is "Read Spring Again 3 · no new words".
+ */
+internal fun easyReadButton(e: ChapterEntry) = "Read ${if (isOneStory(e)) "the short story " else ""}${storyChapter(e)} · no new words"
 
 /** "Review · 6 due", or "Review · 9 cards" with the words just read coming due too, as Home's card counts them (#1681). */
 private fun reviewLabel(review: Pace?) = "Review · ${review?.reviewsLabel}"
@@ -645,7 +656,7 @@ internal fun knownWordsLine(count: Int, allKnown: Boolean = true) =
 private fun WordImpact(impact: ReadImpact, knownWords: Int, allKnown: Boolean, spellings: Map<Long, String>, senses: Map<Long, StorySenses.Use>, knewNew: Set<Long>, pace: Pace?, unclearKana: Set<String>, onWord: (Long) -> Unit, onKnewNew: (Long) -> Unit) {
     // The day's meter is its own block above the list: between "New 3" and its words, under a heading of its own, it
     // read as a second list, "Seen → known" under it (#1765, newcomer pass 3).
-    if (impact.seen.isNotEmpty() && pace != null) Box(Modifier.padding(top = 8.dp, bottom = 12.dp).testTag(END_METER)) { PaceMeter(pace) }
+    if (impact.seen.isNotEmpty() && pace != null) Box(Modifier.padding(top = 8.dp, bottom = 12.dp).testTag(END_METER)) { TodayCount(pace) }
     SectionLabel("Your words", Modifier.padding(top = 8.dp))
     val known = impact.seen.filter { it.id in knewNew } + impact.known
     val groups = listOf(

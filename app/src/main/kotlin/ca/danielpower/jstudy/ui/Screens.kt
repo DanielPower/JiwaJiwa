@@ -465,7 +465,7 @@ internal fun reviewsAnywayLabel(cards: Int) = "Review ${cardCount(cards)} now"
 
 /** Under the Review tab's count while its cards wait for the day's first chapter (#1944). */
 internal fun readsFirstLine(kanaButtonShows: Boolean) =
-    if (kanaButtonShows) "Kana and reading come first today. These cards are for after." else "Reading comes first today. These cards are for after."
+    if (kanaButtonShows) "Kana and reading come first today. These cards are best after reading." else "Reading comes first today. These cards are best after reading."
 
 /** The Review tab's outlined button into the cards while they wait for reading, for tests (#1944). */
 internal const val REVIEW_TAB_REVIEWS = "review-tab-reviews"

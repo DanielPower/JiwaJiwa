@@ -20,7 +20,7 @@ class EasyReadButtonTest {
 
     @Test
     fun `a one-chapter story is called a short story`() {
-        assertEquals("Read Rush Hour · a short story, no new words", easyReadButton(entry("Rush Hour", 1)))
+        assertEquals("Read the short story Rush Hour · no new words", easyReadButton(entry("Rush Hour", 1)))
     }
 
     @Test

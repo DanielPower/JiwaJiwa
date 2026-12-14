@@ -599,7 +599,7 @@ internal object Grammar {
         )
         point(
             "volitional", "～よう / ～おう", 4, "let's (casual); I'll",
-            "おう or よう on a verb: a casual \"let's\" between friends (行こう), or what you've decided to do. ～ましょう is the polite version.",
+            "よう or おう on a verb: a casual \"let's\" between friends (行こう), or what you've decided to do. ～ましょう is the polite version.",
             "一緒に行こう。", "Let's go together.",
             listOf(aux("う", "よう")),
             before = { it.pos == "動詞" },
