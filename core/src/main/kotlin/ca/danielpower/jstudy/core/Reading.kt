@@ -136,6 +136,37 @@ data class Speech(val speaker: String?, val text: String) {
             return Speech(paragraph.substring(0, bar).trim(), paragraph.substring(bar + 1).trim())
         }
 
+        /**
+         * Which paragraphs are text messages (#2104, #2117): a named line whose own text opens with 『
+         * (ユキ|『着いた？』). An unnamed 『』 is a sign or written words, a named 「」 line is speech (a phone
+         * call too), and a 『』 quoted inside speech (ユキ|「…『夏の雪』です。」) leaves it speech. A text whose 』
+         * comes in a later paragraph takes the unnamed paragraphs up to it along, as one message. [texts] are
+         * the paragraphs without their names ([Speech.text]).
+         */
+        fun messages(text: String): List<Boolean> = paragraphs(text).map(::of).let { lines -> messages(lines.map { it.speaker }, lines.map { it.text }) }
+
+        /** [messages] from each paragraph's speaker and its words, as the story tools read them. */
+        fun messagesIn(speakers: List<String?>, paragraphs: List<List<ReadingWord>>): List<Boolean> =
+            messages(speakers, paragraphs.map { words -> words.joinToString("") { it.surface } })
+
+        /** [messages] from each paragraph's speaker and its text without the name. */
+        fun messages(speakers: List<String?>, texts: List<String>): List<Boolean> {
+            val out = MutableList(texts.size) { false }
+            // How many 『 the message has left open, past the paragraph before.
+            var open = 0
+            for (p in texts.indices) {
+                val text = texts[p].trimStart()
+                val starts = speakers.getOrNull(p) != null && text.startsWith('『')
+                if (!starts && (open == 0 || speakers.getOrNull(p) != null)) {
+                    open = 0
+                    continue
+                }
+                out[p] = true
+                open = ((if (starts) 0 else open) + text.count { it == '『' } - text.count { it == '』' }).coerceAtLeast(0)
+            }
+            return out
+        }
+
         /** A story's opening paragraph, for a preview, with its speaker as a script prints it. */
         fun firstLine(text: String): String = paragraphs(text).firstOrNull()?.let { of(it).toString() }.orEmpty()
 
@@ -171,6 +202,15 @@ data class Speech(val speaker: String?, val text: String) {
         const val MAX_NAME = 0.375f
 
         /**
+         * A text message's phone mark after its sender's name in horizontal text, with the gap before it, in ems of
+         * the name (#2117): the name column is that much wider, as the mark goes beside the name.
+         */
+        const val MESSAGE_MARK = 0.8f
+
+        /** The same mark under the name at the top of a vertical column, in cells: the quote starts that much lower. */
+        const val MESSAGE_MARK_DOWN = 0.9f
+
+        /**
          * The longest a speaker's name, with [gap] after it, may be beside its
          * quote in a line or column [room] long. Every layout decides with
          * this (#1184).
@@ -188,17 +228,31 @@ data class Speech(val speaker: String?, val text: String) {
          * widens nothing: its paragraph gets its own width, so a page knows
          * to set it apart, and the others line up without it (#1184).
          */
-        fun columns(speakers: List<String?>, max: Float = Float.MAX_VALUE, width: (String) -> Float): List<Float?> {
-            val out = MutableList<Float?>(speakers.size) { null }
+        fun columns(speakers: List<String?>, max: Float = Float.MAX_VALUE, width: (String) -> Float): List<Float?> =
+            columnsOf(speakers.map { it?.let(width) }, max)
+
+        /**
+         * [columns] with each text message's name ([messages]) wider by [mark], its phone mark and the gap before it
+         * ([MESSAGE_MARK] of the name's size across, [MESSAGE_MARK_DOWN] cells down), as the reader draws it (#2117).
+         */
+        fun columns(speakers: List<String?>, messages: List<Boolean>, mark: Float, max: Float = Float.MAX_VALUE, width: (String) -> Float): List<Float?> =
+            columnsOf(speakers.mapIndexed { p, name -> name?.let { width(it) + if (messages.getOrElse(p) { false }) mark else 0f } }, max)
+
+        /**
+         * [columns] from each paragraph's own name width, null for narration: a text message's name is wider by
+         * its phone mark than the same speaker's spoken line's (#2117).
+         */
+        fun columnsOf(names: List<Float?>, max: Float = Float.MAX_VALUE): List<Float?> {
+            val out = MutableList<Float?>(names.size) { null }
             var start = 0
-            while (start < speakers.size) {
-                if (speakers[start] == null) {
+            while (start < names.size) {
+                if (names[start] == null) {
                     start++
                     continue
                 }
                 var end = start
-                while (end < speakers.size && speakers[end] != null) end++
-                val widths = (start until end).map { width(speakers[it]!!) }
+                while (end < names.size && names[end] != null) end++
+                val widths = (start until end).map { names[it]!! }
                 val widest = widths.filter { it <= max }.maxOrNull()
                 for (i in start until end) out[i] = widths[i - start].let { if (it > max) it else widest }
                 start = end

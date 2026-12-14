@@ -194,6 +194,47 @@ class ReadingTest {
     }
 
     @Test
+    fun `a named line in double brackets is a text message`() {
+        assertEquals(listOf(true, true), Speech.messages("ユキ|『着いた？』\nアレックス|『着いた！』"))
+    }
+
+    @Test
+    fun `double brackets with no name are a sign, not a text message`() {
+        assertEquals(listOf(false, false), Speech.messages("『下北沢』\nあ、あっちだ！"))
+    }
+
+    @Test
+    fun `a named line in plain brackets is speech, a phone call too`() {
+        assertEquals(listOf(false, false), Speech.messages("ユキ|「でしょ？」\nママ|「もしもし、アレックス？」"))
+    }
+
+    @Test
+    fun `double brackets quoted inside speech leave the line speech`() {
+        assertEquals(listOf(false, false), Speech.messages("ユキ|「…『夏の雪』です。」\nアレックス|「『一人の夜じゃない』、すごくいい言葉だね。」"))
+    }
+
+    @Test
+    fun `a text whose closing bracket comes in a later paragraph takes the lines up to it along`() {
+        val text = "ユキ|『あのね。\n明日、来る？』\nラーメンが来た。\nユキ|『またね。』"
+        assertEquals(listOf(true, true, false, true), Speech.messages(text))
+        // Left open, it takes the narration after it along, until a named line.
+        assertEquals(listOf(true, true, false), Speech.messages("ユキ|『あのね。\nラーメンが来た。\nアレックス|「何？」"))
+        // A name or a line after the 』 ends it.
+        assertEquals(listOf(true, false), Speech.messages("ユキ|『あのね。\nアレックス|「何？」"))
+    }
+
+    @Test
+    fun `a label that isn't a cast name sends texts as any name does`() {
+        assertEquals(listOf(false, true, true), Speech.messages("姉から、メッセージが来た。\n姉|『元気？』\nケンタの母|『ご飯、食べた？』"))
+    }
+
+    @Test
+    fun `a text message's name column is wider by its phone mark`() {
+        val speakers = listOf("ユキ", "ユキ", null, "ユキ")
+        assertEquals(listOf(12f, 12f, null, 10f), Speech.columns(speakers, listOf(false, true, false, false), 2f) { 10f })
+    }
+
+    @Test
     fun aSpeakersLabelIsReadAsTheTextIsWithAReadingForEachKanji() {
         // As the story tools read a page's speakers (#735): each once, in the order they first speak.
         val ids = mapOf("男" to 40L, "人" to 41L, "店長" to 42L, "母" to 43L)

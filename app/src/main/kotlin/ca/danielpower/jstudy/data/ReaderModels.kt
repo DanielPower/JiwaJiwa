@@ -284,6 +284,9 @@ data class StoryReading(
     /** The English for [teachesForms], so the pane gives no meaning for a form it didn't name. */
     val teachesMeaning: String by lazy { teaches?.let { Lessons.meaningUsed(it, teachingSpans, teachingUses) }.orEmpty() }
 
+    /** Which paragraphs are text messages, drawn on a tint with a phone mark after the name ([Speech.messages], #2117). */
+    val messages: List<Boolean> by lazy { Speech.messagesIn(speakers, paragraphs) }
+
     /** [name] as words, as it's labelled where it first speaks here, else as a plain name. */
     fun label(name: String): List<ReadingWord> =
         speakers.indexOf(name).takeIf { it >= 0 }?.let { labels.getOrNull(it) } ?: Speech.plainLabel(name)

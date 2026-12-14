@@ -158,7 +158,10 @@ object ChapterTime {
      */
     fun pages(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float = DEFAULT_SIZE): List<Int> {
         if (paragraphs.isEmpty()) return emptyList()
-        val columns = Speech.columns(speakers.take(paragraphs.size), Speech.longestName(WIDTH)) { textWidth(it, em * NAME_RATIO) + em * NAME_GAP }
+        val messages = Speech.messagesIn(speakers, paragraphs)
+        val columns = Speech.columns(speakers.take(paragraphs.size), messages, em * NAME_RATIO * Speech.MESSAGE_MARK, Speech.longestName(WIDTH)) {
+            textWidth(it, em * NAME_RATIO) + em * NAME_GAP
+        }
         val wrapped = wrap(paragraphs, flows(paragraphs, em, ruby = true), columns, em, ruby = true)
         val flows = wrapped.map { it.first.words }
         val lines = wrapped.map { it.second.lines }

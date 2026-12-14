@@ -1317,6 +1317,15 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   and strangers go unnamed or take a description (店員, 男の人), and
   thinking aloud has no name. Names and labels aren't words: not
   tappable, not counted (Daniel, 2026-10-17: fine for now).
+  A text message is a named line in 『』 (ユキ|『着いた？』, #2104): both
+  readers draw it on a light paper tint (`surfaceVariant`) with a small
+  phone outline after the name, which widens the name column across or
+  lowers the quote a cell in vertical text (Daniel chose the mockups'
+  variant B, #2117; core `Speech.messages`, app `TextMessage.kt`). An
+  unnamed 『』 is a sign or written words and a 『』 inside 「」 speech, so
+  neither is tinted; a text whose 』 comes in a later paragraph takes the
+  unnamed paragraphs up to it along. TalkBack says "Text message from
+  ユキ" before its words; the phone says nothing.
 - Numbers in kanji and counters are words (三, 時, 円); a number taught
   with its counter is one word (一つ, 二人, 二十歳), the rest are read a
   piece at a time. Numbers in digits are names.

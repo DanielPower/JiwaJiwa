@@ -175,7 +175,10 @@ class StoryLayoutTest {
         names: Boolean,
         unread: Set<String> = emptySet(),
     ): String? {
-        val columns = Speech.columns(speakers.take(paragraphs.size), Speech.longestName(width)) { textWidth(it, em * nameRatio) + em * nameGap }
+        val messages = Speech.messagesIn(speakers, paragraphs)
+        val columns = Speech.columns(speakers.take(paragraphs.size), messages, em * nameRatio * Speech.MESSAGE_MARK, Speech.longestName(width)) {
+            textWidth(it, em * nameRatio) + em * nameGap
+        }
         // A word too wide for a line breaks inside it, as the reader breaks it (#2022).
         val wrapped = ChapterTime.wrap(paragraphs, ChapterTime.flows(paragraphs, em, ruby, rubyEm, unread), columns, em, ruby, rubyEm, unread)
         val flows = wrapped.map { it.first.words }
@@ -319,7 +322,7 @@ class StoryLayoutTest {
      */
     private fun verticalRuns(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, ruby: Boolean, rows: Int): Pair<List<VerticalRun>, Set<Int>> {
         val longest = Speech.longestName(rows.toFloat(), nameGap)
-        val names = Speech.columns(speakers.take(paragraphs.size), longest) { it.length * nameRatio }
+        val names = Speech.columns(speakers.take(paragraphs.size), Speech.messagesIn(speakers, paragraphs), Speech.MESSAGE_MARK_DOWN, longest) { it.length * nameRatio }
         val named = mutableSetOf<Int>()
         var count = 0
         return paragraphs.flatMapIndexed { p, words ->
