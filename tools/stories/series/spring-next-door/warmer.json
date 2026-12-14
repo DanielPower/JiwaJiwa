@@ -9,6 +9,6 @@
     [["ユキ|「先生！庭の木に、花がありますよ！」", "\"Sensei! The tree in your garden has flowers!\""]],
     [["木村さんが、窓から、庭を見た。", "Kimura-san looked out at the garden from his window."], ["木村さん|「本当だ。今年も、きれいだね。」", "\"So it does. Beautiful again this year.\""]],
     {"note": "The tree is an ume, 梅, a Japanese apricot, usually called a plum in English. It flowers in late winter, white or pink, a month or more before the cherry blossoms."},
-    [["ユキ|「あ、鳥！」", "\"Oh, a bird!\""], ["木の上に、小さい鳥がいる。", "A small bird sat in the tree."], ["鳥も、花を見ているみたいだ。", "It seemed to be looking at the flowers too."]]
+    [["ユキ>「あ、鳥！」とユキが言った。", "\"Oh, a bird!\" Yuki said."], ["木の上に、小さい鳥がいる。", "A small bird sat in the tree."], ["鳥も、花を見ているみたいだ。", "It seemed to be looking at the flowers too."]]
   ]
 }

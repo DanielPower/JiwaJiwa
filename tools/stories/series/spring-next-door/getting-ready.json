@@ -5,11 +5,11 @@
     [["風が、暖かくなった。", "The wind had turned warm."], ["木村さんは、もう一度、病院に行った。", "Kimura-san went back to the hospital."], ["今度は、ケンタとソラが、横を歩いた。", "This time, Kenta and Sora walked beside him.", {"senses": {"今度": 1}}]],
     [["医者は、木村さんの足を見た。", "The doctor looked at his foot."], ["医者|「もう、大丈夫ですね。たくさん歩いてもいいですよ。」", "\"It's fine now. You can walk as much as you like.\""], ["医者|「でも、階段は、ゆっくり歩いたほうがいいですよ。」", "\"But you'd better take the stairs slowly.\""], ["木村さん|「はい！」", "\"I will!\""]],
     [["医者|「よく、頑張りましたね。」", "\"You've done well.\""], ["木村さん|「隣のみんなが、頑張ってくれたんです。」", "\"It was everyone next door who did.\""]],
-    [["帰るとき、木村さんは、一人で、前を歩いた。", "On the way back, Kimura-san walked out in front on his own.", {"senses": {"前": 4}}], ["ケンタ|「先生、待ってください！」", "\"Sensei, wait for us!\""]],
+    [["帰るとき、木村さんは、一人で、前を歩いた。", "On the way back, Kimura-san walked out in front on his own.", {"senses": {"前": 4}}], ["ケンタ>「先生、待ってください！」とケンタが言った。", "\"Sensei, wait for us!\" Kenta said."]],
     [["木村さん|「みんなに、ありがとうを言いたいな。今度の週末、庭で、みんなで、お菓子を食べよう。」", "\"I'd like to say thank you to everyone. This weekend, let's all have some sweets in the garden.\""]],
-    [["ソラ|「いいですね！準備しましょう！」", "\"Sounds great! Let's get ready!\""]],
+    [["ソラ>「いいですね！準備しましょう！」とソラが言った。", "\"Sounds great! Let's get ready!\" Sora said."]],
     [["土曜日。", "Saturday."], ["みんなで、木村さんの広い庭の準備をした。", "Everyone got Kimura-san's big garden ready."]],
-    [["ユキは、紙に、準備の順番を書いた。", "Yuki wrote out the order of jobs on a sheet of paper."], ["ケンタ|「また、順番！」", "\"Another order!\""]],
-    [["ケンタとソラが、家の椅子を持って、庭に出た。", "Kenta and Sora carried chairs out into the garden."], ["木村さん|「椅子は、木の下に、並べておこう。」", "\"Let's set the chairs out under the tree.\""], ["ケンタ|「右？左？」", "\"On the right? The left?\""], ["木村さん|「右に三つ、左に三つ。」", "\"Three on the right, three on the left.\""]]
+    [["ユキは、紙に、準備の順番を書いた。", "Yuki wrote out the order of jobs on a sheet of paper."], ["ケンタ>「また、順番！」とケンタが言った。", "\"Another order!\" Kenta said."]],
+    [["ケンタとソラが、家の椅子を持って、庭に出た。", "Kenta and Sora carried chairs out into the garden."], ["木村さん>「椅子は、木の下に、並べておこう。」と木村さんが言った。", "\"Let's set the chairs out under the tree,\" Kimura-san said."], ["ケンタ|「右？左？」", "\"On the right? The left?\""], ["木村さん|「右に三つ、左に三つ。」", "\"Three on the right, three on the left.\""]]
   ]
 }
