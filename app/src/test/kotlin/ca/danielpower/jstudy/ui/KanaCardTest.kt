@@ -149,6 +149,33 @@ class KanaCardTest {
     }
 
     @Test
+    fun `at the day's stop Good for today shows one way on and folds the rest under one line (#2035, #2068)`() {
+        val dayOff = chapter("Day Off", 1, chapters = 1).copy(newWords = 0, teachesGrammar = false)
+        // #2035: the day's time used with a short easy read and cards left. Three "or" lines were drawn; now the easy read,
+        // which the finish page gives its button, shows, and keeping on and tomorrow's chapter fold, in that order.
+        val used = Pace(12, 20, 5, 20, minutesToday = 21.0, readToday = true)
+        val done = Suggest.next(used, 5, arrival9, dayOff, anyRead = true) as NextUp.Done
+        assertEquals(StopButton.SHORT_READ, done.button)
+        assertEquals(DoneChoices(DoneOr.SHORT_READ, listOf(DoneOr.KEEP, DoneOr.ALT)), doneChoices(done, used))
+        // A long easy read isn't offered: the finish page's button is Next, so tomorrow's chapter shows, keeping on folds.
+        val long = Suggest.next(used, 5, arrival9, dayOff.copy(short = false), anyRead = true) as NextUp.Done
+        assertEquals(DoneChoices(DoneOr.ALT, listOf(DoneOr.KEEP)), doneChoices(long, used))
+        // #2068's d204: past the day's time with nothing left to review, the short read shows and tomorrow's chapter folds.
+        val clear = used.copy(reviewsDue = 0)
+        assertEquals(DoneChoices(DoneOr.SHORT_READ, listOf(DoneOr.ALT)), doneChoices(Suggest.next(clear, 0, arrival9, dayOff, anyRead = true) as NextUp.Done, clear))
+        // At the words' stop with time left, "Time left?" shows, tomorrow's chapter folds.
+        val words = Pace(19, 20, 0, 20, minutesToday = 10.0, readToday = true)
+        assertEquals(DoneChoices(DoneOr.TIME_LEFT, listOf(DoneOr.ALT)), doneChoices(Suggest.next(words, 0, arrival9, dayOff, anyRead = true) as NextUp.Done, words))
+        // A day with only tomorrow's chapter to offer has nothing to fold.
+        assertEquals(DoneChoices(DoneOr.ALT, emptyList()), doneChoices(NextUp.Done(arrival9, arrival9), words))
+        // The finish page keeps Next where Home has no line for its button: the first line shows, never none.
+        assertEquals(DoneChoices(DoneOr.KEEP, listOf(DoneOr.ALT)), doneChoices(listOf(DoneOr.KEEP, DoneOr.ALT), null))
+        assertEquals(DoneChoices(null, emptyList()), doneChoices(emptyList(), DoneOr.ALT))
+        // Never more than one way shown, whichever lines are there.
+        for (way in DoneOr.entries) assertEquals(way, doneChoices(DoneOr.entries, way).shown)
+    }
+
+    @Test
     fun `Home names the stop's reason as the finish page does (#1649)`() {
         // Case 1: 19 of about 20 and the day's 20 minutes used, and Arrival 9 adds 3, past the guide. The finish page blames
         // the new words, and so does Home: under Good for today with an easy read, and on the reviews card.

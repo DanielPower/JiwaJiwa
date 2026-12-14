@@ -620,22 +620,40 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
                 DoneStamp()
             }
         }
+        // Under Good for today one way on shows, the one the finish page gives a button; the rest fold under one
+        // quieter line, so the stop reads as done (#2035, #2068).
+        val choices = doneChoices(listOfNotNull(
+            DoneOr.TIME_LEFT.takeIf { c.timeLeft != null },
+            DoneOr.SHORT_READ.takeIf { c.shortRead != null },
+            DoneOr.KEEP.takeIf { c.keep != null },
+            DoneOr.ALT.takeIf { c.alt != null },
+        ), c.doneWay)
+        var open by rememberSaveable { mutableStateOf(false) }
         // Back after a break with no chapter offered, the chapter read last is a quiet way into the story again (#1248, #1999).
         Column {
             // At the day's stop the easy read comes first, then the next chapter, never locked (#1634, #1661).
             // The line that opens what the finish page's button does is tagged for tests (#1967).
             fun way(line: DoneOr) = if (c.doneWay == line) Modifier.testTag(HOME_STOP_WAY) else Modifier
-            c.timeLeft?.let { TimeLeftLine(it, c.timeLeftStory, c.onTimeLeft, way(DoneOr.TIME_LEFT)) }
-            // Under Good for today, the way on the finish page gives a button leads; the others are quieter (#1946).
-            val lead = doneOrLead(c.doneWay, listOf(c.shortRead, c.keep, c.alt).count { it != null })
-            fun weight(line: DoneOr) = if (lead == null) OrWeight.PLAIN else if (lead == line) OrWeight.LEAD else OrWeight.QUIET
-            c.shortRead?.let { OrLine(it, weight(DoneOr.SHORT_READ), way(DoneOr.SHORT_READ), c.onShortRead) }
-            c.keep?.let { OrLine(it, weight(DoneOr.KEEP), onClick = c.onKeep) }
-            if (c.alt != null) OrLine(c.alt, weight(DoneOr.ALT), way(DoneOr.ALT), c.onAlt)
+            // The way shown leads a size up while others are folded under it (#1946); they're quieter once opened.
+            val lead = doneOrLead(choices.shown, 1 + choices.folded.size)
+            @Composable
+            fun Choice(line: DoneOr, weight: OrWeight) = when (line) {
+                DoneOr.TIME_LEFT -> TimeLeftLine(c.timeLeft!!, c.timeLeftStory, c.onTimeLeft, way(line))
+                DoneOr.SHORT_READ -> OrLine(c.shortRead!!, weight, way(line), c.onShortRead)
+                DoneOr.KEEP -> OrLine(c.keep!!, weight, onClick = c.onKeep)
+                DoneOr.ALT -> OrLine(c.alt!!, weight, way(line), c.onAlt)
+            }
+            choices.shown?.let { Choice(it, if (lead == it) OrWeight.LEAD else OrWeight.PLAIN) }
+            if (choices.folded.isNotEmpty()) {
+                MoreOptionsLine(open) { open = !open }
+                if (open) choices.folded.forEach { Choice(it, OrWeight.QUIET) }
+            }
             reread?.let { e -> OrLine(rereadLine(e), if (lead == null) OrWeight.PLAIN else OrWeight.QUIET) { vm.openStory(e.story.id) } }
         }
-        // Under whatever on the card names the reviews past today's limit, why they fell (#1951).
-        if (listOf(c.sub, c.alt, c.keep, c.timeLeft).any { it?.contains("past today's limit") == true }) {
+        // Under whatever on the card names the reviews past today's limit, why they fell (#1951), while it's in sight.
+        val inSight = listOfNotNull(choices.shown) + if (open) choices.folded else emptyList()
+        val lines = inSight.map { mapOf(DoneOr.TIME_LEFT to c.timeLeft, DoneOr.SHORT_READ to c.shortRead, DoneOr.KEEP to c.keep, DoneOr.ALT to c.alt)[it] }
+        if ((lines + c.sub).any { it?.contains("past today's limit") == true }) {
             ReadCreditNote(d.pace.readCreditLine, vm::readCreditNoteSeen, align = TextAlign.Start)
         }
     }
@@ -715,6 +733,53 @@ internal fun doneWay(done: NextUp.Done<ChapterEntry>): DoneOr? = when (done.butt
     StopButton.EASY_READ -> DoneOr.TIME_LEFT.takeIf { done.easyRead != null }
     StopButton.SHORT_READ -> DoneOr.SHORT_READ.takeIf { done.shortRead != null }
     StopButton.NEXT -> if (doneReadOn(done) != null) DoneOr.ALT else DoneOr.SHORT_READ.takeIf { done.shortRead != null }
+}
+
+/**
+ * What Good for today shows under it (#2035, #2068): one way on, [shown], and the rest [folded] under one quieter line,
+ * a tap away, so the day's stop reads as done rather than as three or four things to choose from.
+ */
+internal data class DoneChoices(val shown: DoneOr?, val folded: List<DoneOr>)
+
+/**
+ * Of the lines [present] under the card, in the order they're drawn, the one shown is [way], the line that opens what
+ * the finish page's button does ([doneWay], from [DayStop.stopButton]), so the two screens offer the same one way on
+ * (#1967) and no second rule picks it; with no such line, the first. The others fold.
+ */
+internal fun doneChoices(present: List<DoneOr>, way: DoneOr?): DoneChoices {
+    val shown = way?.takeIf { it in present } ?: present.firstOrNull()
+    return DoneChoices(shown, present.filter { it != shown })
+}
+
+/** [doneChoices] for Good for today's lines as Home builds them ([doneLineUnder]). */
+internal fun doneChoices(done: NextUp.Done<ChapterEntry>, pace: Pace? = null): DoneChoices = doneChoices(
+    listOfNotNull(
+        DoneOr.TIME_LEFT.takeIf { done.easyRead != null },
+        DoneOr.SHORT_READ.takeIf { done.shortRead != null },
+        DoneOr.KEEP.takeIf { pace?.let(::doneKeepLine) != null },
+        DoneOr.ALT.takeIf { doneReadOn(done) != null },
+    ),
+    doneWay(done),
+)
+
+/** The quieter line the other ways on fold under at the day's stop ([doneChoices]), for tests. */
+internal const val HOME_MORE_OPTIONS = "home-more-options"
+
+internal const val MORE_OPTIONS = "More options"
+
+/** The quieter line the other ways on fold under ([doneChoices]): "More options ▾", opening them in place. */
+@Composable
+internal fun MoreOptionsLine(open: Boolean, onToggle: () -> Unit) {
+    Box(
+        Modifier
+            .testTag(HOME_MORE_OPTIONS)
+            .clickable(role = Role.Button, onClick = onToggle)
+            .padding(horizontal = 2.dp, vertical = 4.dp)
+            // The mark is drawn; TalkBack says the state instead.
+            .clearAndSetSemantics { text = AnnotatedString(MORE_OPTIONS); stateDescription = if (open) "Expanded" else "Collapsed"; role = Role.Button; onClick { onToggle(); true } },
+    ) {
+        Text(MORE_OPTIONS + if (open) " ▴" else " ▾", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 /**

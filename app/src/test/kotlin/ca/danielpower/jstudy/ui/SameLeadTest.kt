@@ -166,6 +166,9 @@ class SameLeadTest {
         compose.onNodeWithText("A full day's study", substring = true).assertExists()
         compose.onNodeWithText("Time left?", substring = true).assertDoesNotExist()
         compose.onNodeWithText("· no new words", substring = true).assertExists()
+        // Tomorrow's chapter is a tap away, folded under one quieter line so the stop reads as done (#2068).
+        compose.onNodeWithText("or read Beta: Until now").assertDoesNotExist()
+        compose.onNodeWithTag(HOME_MORE_OPTIONS).performClick()
         compose.onNodeWithText("or read Beta: Until now").assertExists()
     }
 
@@ -197,7 +200,9 @@ class SameLeadTest {
         assertSameStopWay("past the day's time, a short easy read in another story", finishing = "alpha/two", leads = "Easy: Easy 1") {
             assertTrue("the day's time isn't used: $it", it.reviewsTookDay && it.reviewsDue == 0)
         }
-        // Next is still there under it, a quiet link.
+        // Next is still there under it, a quiet link, folded on Home under one line (#2068).
+        compose.onNodeWithText("Beta: Until now", substring = true).assertDoesNotExist()
+        compose.onNodeWithTag(HOME_MORE_OPTIONS).performClick()
         compose.onNodeWithText("Beta: Until now", substring = true).assertExists()
     }
 
