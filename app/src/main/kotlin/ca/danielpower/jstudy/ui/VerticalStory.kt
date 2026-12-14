@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,8 +28,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -174,7 +178,8 @@ fun VerticalStory(
         val longestName = Speech.longestName(rows.toFloat(), NAME_GAP)
         val nameLengths = remember(nameParts, longestName) {
             val lengths = reading.speakers.zip(nameParts).mapNotNull { (name, parts) -> if (name == null || parts == null) null else name to parts.sumOf { it.length.toDouble() }.toFloat() }.toMap()
-            Speech.columns(reading.speakers, longestName) { lengths[it] ?: 0f }
+            // A text message's name has its phone mark under it, so its quote starts that much lower (#2117).
+            Speech.columns(reading.speakers, reading.messages, Speech.MESSAGE_MARK_DOWN, longestName) { lengths[it] ?: 0f }
         }
         val nameRows = remember(nameLengths) { nameLengths.map { it?.let { r -> ceil(r + NAME_GAP).toInt() } } }
         val long = remember(pieces, nameLengths, nameRows, rows) {
@@ -248,6 +253,10 @@ fun VerticalStory(
             // between columns from the left: it's given the reading order
             // instead, each speaker's name just before their line.
             val order = { n: Int -> Modifier.semantics { traversalIndex = 2f * n + 1 } }
+            // A text message's columns on this page, each with the rows its pieces take, for the tint behind them (#2117).
+            val tints = onPage.filter { reading.messages.getOrElse(pieces[it].p) { false } }
+                .groupBy { pieces[it].p to spots[it].col }
+                .map { (key, ks) -> Triple(key.second, ks.minOf { spots[it].row }, ks.maxOf { spots[it].row + pieces[it].chars.size }) }
             Layout(
                 modifier = Modifier.fillMaxSize().padding(PAGE_PADDING).semantics { isTraversalGroup = true },
                 content = {
@@ -301,10 +310,11 @@ fun VerticalStory(
                         )
                     }
                     names.forEach { k ->
-                        val name = WordSpeech.name(reading.labels[pieces[k].p] ?: return@forEach)
+                        val label = reading.labels[pieces[k].p] ?: return@forEach
+                        val message = reading.messages.getOrElse(pieces[k].p) { false }
                         // One stop, just before the line's first word, not a stop a character.
                         val before = Modifier.semantics { traversalIndex = 2f * onPage.indexOf(k) }
-                        Column(before.japaneseSpeech(name)) {
+                        Column(if (message) before.clearAndSetSemantics { text = WordSpeech.messageFrom(label) } else before.japaneseSpeech(WordSpeech.name(label))) {
                             for (part in nameParts[pieces[k].p].orEmpty()) {
                                 // Its characters centred in the text's cell, its furigana beside them, both centred down its length.
                                 Box(Modifier.width(cellDp + rubyDp).height(cellDp * part.length)) {
@@ -318,8 +328,17 @@ fun VerticalStory(
                                     }
                                 }
                             }
+                            if (message) {
+                                // The phone under the name, centred on the text's cells (#2117).
+                                val name = with(density) { (size * NAME_RATIO).sp.toDp() }
+                                Box(Modifier.width(cellDp + rubyDp).height(cellDp * Speech.MESSAGE_MARK_DOWN)) {
+                                    PhoneMark(nameColor, name * PHONE_HEIGHT, Modifier.width(cellDp).wrapContentWidth().padding(top = MESSAGE_MARK_GAP))
+                                }
+                            }
                         }
                     }
+                    val tint = messageTint()
+                    tints.forEach { Box(Modifier.background(tint, RoundedCornerShape(MESSAGE_TINT_CORNER))) }
                 },
             ) { measurables, constraints ->
                 fun left(spot: VerticalSpot): Float {
@@ -336,7 +355,17 @@ fun VerticalStory(
                     m.measure(Constraints.fixed(colWidth.roundToInt(), height))
                 }
                 val nameables = measurables.drop(onPage.size).take(names.size).map { it.measure(Constraints()) }
+                // A message's tint reaches a little past its column's ends and over its furigana's side, as in the mockup.
+                val outset = MESSAGE_TINT_VERTICAL.toPx()
+                val tintables = measurables.drop(onPage.size + names.size).zip(tints).map { (m, t) ->
+                    m.measure(Constraints.fixed((colWidth + outset / 2).roundToInt(), (top(t.third) - top(t.second) + 2 * outset).roundToInt()))
+                }
                 layout(constraints.maxWidth, constraints.maxHeight) {
+                    // Behind the words.
+                    tintables.forEachIndexed { n, placeable ->
+                        val (col, row) = tints[n]
+                        placeable.place((left(VerticalSpot(col, row)) - outset * 3 / 4).roundToInt(), (top(row) - outset).roundToInt(), zIndex = -1f)
+                    }
                     placeables.forEachIndexed { n, placeable ->
                         val spot = spots[onPage[n]]
                         placeable.place(left(spot).roundToInt(), top(spot.row))

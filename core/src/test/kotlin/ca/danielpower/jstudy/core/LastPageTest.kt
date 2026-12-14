@@ -24,7 +24,7 @@ class LastPageTest {
                 val em = if (scale == 1.0f) ChapterTime.DEFAULT_SIZE else 36f + 2f / 6f * 2f
                 val rubyEm = if (scale == 1.0f) em * ChapterTime.RUBY_RATIO else 20f + (ChapterTime.DEFAULT_SIZE * ChapterTime.RUBY_RATIO - 10f) / 2f * 4f
                 val flows = ChapterTime.flows(paragraphs, em, ruby = true, rubyEm = rubyEm)
-                val columns = Speech.columns(speakers.take(paragraphs.size), Speech.longestName(ChapterTime.WIDTH)) {
+                val columns = Speech.columns(speakers.take(paragraphs.size), Speech.messagesIn(speakers, paragraphs), em * ChapterTime.NAME_RATIO * Speech.MESSAGE_MARK, Speech.longestName(ChapterTime.WIDTH)) {
                     ChapterTime.textWidth(it, em * ChapterTime.NAME_RATIO) + em * ChapterTime.NAME_GAP
                 }
                 val lines = flows.mapIndexed { p, flow -> HorizontalText.spoken(flow, ChapterTime.WIDTH, columns.getOrNull(p) ?: 0f, em, margin = 24f).lines }

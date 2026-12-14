@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -847,16 +848,29 @@ internal fun HorizontalStory(
                     // Unbounded, so a hanging 」 is drawn past the edge rather than squeezed.
                     Row(Modifier.height(lineDp).wrapContentWidth(Alignment.Start, unbounded = true), verticalAlignment = Alignment.Bottom) {
                         val column = nameColumns[line.paragraph]
+                        val message = reading.messages.getOrElse(line.paragraph) { false }
                         // Set above its quote, the name has a line of its own, and the quote starts a character in under it.
                         val quote = spoken[line.paragraph]
                         val above = quote.above
                         if (column != null) {
                             val start = line.words.first == 0
                             if (line.words.isEmpty() || (start && !above)) {
-                                SpeakerLabel(
-                                    reading.labels[line.paragraph].orEmpty(), reading, nameStyle, rubySize.sp, family, nameColor,
-                                    if (above) Modifier else Modifier.width(with(density) { column.toDp() }),
-                                )
+                                val label = reading.labels[line.paragraph].orEmpty()
+                                val width = if (above) Modifier else Modifier.width(with(density) { column.toDp() })
+                                if (message) {
+                                    // A text message's name has a phone after it, centred on the text's line (#2117).
+                                    Row(width, verticalAlignment = Alignment.Bottom) {
+                                        SpeakerLabel(label, reading, nameStyle, rubySize.sp, family, nameColor, heard = WordSpeech.messageFrom(label))
+                                        val name = with(density) { (size * NAME_RATIO).sp.toDp() }
+                                        Box(
+                                            Modifier.padding(start = name * (Speech.MESSAGE_MARK - PHONE_HEIGHT * PHONE_ASPECT))
+                                                .height(with(density) { (size.sp.toPx() * TEXT_LINE.value).toDp() }),
+                                            contentAlignment = Alignment.Center,
+                                        ) { PhoneMark(nameColor, name * PHONE_HEIGHT) }
+                                    }
+                                } else {
+                                    SpeakerLabel(label, reading, nameStyle, rubySize.sp, family, nameColor, width)
+                                }
                             } else {
                                 // A wrapped line carries on a character further in than the quote's start, so it never
                                 // reads as narration (#1752).
@@ -906,6 +920,21 @@ internal fun HorizontalStory(
                                 side to fit.places.indices.filter { fit.places[it].tight }.toSet()
                             }
                         }
+                        // A text message's lines on a tint behind their words, reaching down to the next line of the message,
+                        // a message carried on in the next paragraph too, so they read as one block (#2117).
+                        val tint = if (!message || line.words.isEmpty()) Modifier else {
+                            val p = line.paragraph
+                            val last = line.words.last >= flows[p].lastIndex
+                            val next = shownLines.getOrNull(n + 1)
+                            val carries = last && next != null && next.paragraph == p + 1 && reading.messages.getOrElse(p + 1) { false } && reading.speakers.getOrNull(p + 1) == null
+                            val below = when {
+                                carries -> pageGap + MESSAGE_TINT_JOIN
+                                last -> MESSAGE_TINT_FOOT
+                                else -> MESSAGE_TINT_JOIN
+                            }
+                            Modifier.fillMaxHeight().messageTint(messageTint(), with(density) { rubySize.sp.toPx() } * RUBY_LINE.value * MESSAGE_TINT_TOP, below)
+                        }
+                        Row(tint, verticalAlignment = Alignment.Bottom) {
                         for ((k, segment) in segments.withIndex()) {
                             val p = line.paragraph
                             val (i, part) = segment
@@ -947,6 +976,7 @@ internal fun HorizontalStory(
                                 tight = tight,
                                 part = part,
                             )
+                        }
                         }
                     }
                     // A warm-up sentence's English, read after its words, in the quiet colour.
@@ -1078,7 +1108,9 @@ private fun lineUp(
         val widths = reading.speakers.zip(reading.labels).mapNotNull { (name, label) ->
             if (name == null || label == null) null else name to reading.labelWidth(label, measurer, nameStyle, rubyStyle)
         }.toMap()
-        Speech.columns(reading.speakers, Speech.longestName(width)) { (widths[it] ?: 0f) + space }
+        // A text message's name has its phone mark after it (#2117).
+        val mark = with(density) { (size * NAME_RATIO).sp.toPx() } * Speech.MESSAGE_MARK
+        Speech.columns(reading.speakers, reading.messages, mark, Speech.longestName(width)) { (widths[it] ?: 0f) + space }
     }
     // A warm-up's sentences each start a line, with their English under them (#843): each sentence's lines.
     val sentences = if (reading.glossed) reading.paragraphs.indices.map(reading::sentencesOf) else null

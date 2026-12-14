@@ -231,6 +231,12 @@ findProperty("firstDays")?.let { mode ->
     tasks.withType<Test>().configureEach { systemProperty("jstudy.firstDays", mode.toString()) }
 }
 
+// -Pshots=text-messages draws text messages in Landed? and The konbini to app/build/text-messages, by hand, for a pull
+// request's screenshots (#2117); without it TextMessageShotsBundledTest is skipped.
+findProperty("shots")?.let { shots ->
+    tasks.withType<Test>().configureEach { systemProperty("jstudy.shots", shots.toString()) }
+}
+
 // -PreviewLoad=write (nightly.yml) walks the first days' learner on to day 30 as a gauge of review load (#1412),
 // writing each day's due cards, answers and minutes to app/build/review-load; without it it's skipped. It fails only on
 // the walk's checks, never on the numbers.

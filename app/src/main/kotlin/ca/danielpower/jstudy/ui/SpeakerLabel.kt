@@ -5,6 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.constrainHeight
@@ -57,7 +60,7 @@ internal fun StoryReading.labelWidth(label: List<ReadingWord>, measurer: TextMea
  * baseline, so a label with no reading showing is just its name, where it
  * always was. A screen reader hears the name once, in Japanese, by its
  * reading as the line's words are ([WordSpeech.name]), not its pieces and
- * their romaji.
+ * their romaji, or [heard] in its place (a text message's "Text message from ユキ", #2117).
  *
  * A first reading wider than its piece hangs into the margin, so the name
  * starts where the lines do. With [hangs] false it's given room instead, for
@@ -73,6 +76,7 @@ internal fun SpeakerLabel(
     color: Color,
     modifier: Modifier = Modifier,
     hangs: Boolean = true,
+    heard: AnnotatedString? = null,
 ) {
     val pieces = reading.labelPieces(label)
     val measurer = rememberTextMeasurer()
@@ -85,7 +89,7 @@ internal fun SpeakerLabel(
             )
             Text(piece.base, style = nameStyle, color = color, softWrap = false)
         }
-    }, modifier.japaneseSpeech(WordSpeech.name(label))) { measurables, constraints ->
+    }, if (heard == null) modifier.japaneseSpeech(WordSpeech.name(label)) else modifier.clearAndSetSemantics { text = heard }) { measurables, constraints ->
         val placed = measurables.map { it.measure(Constraints()) }
         val rubies = placed.filterIndexed { k, _ -> k % 2 == 0 }
         val bases = placed.filterIndexed { k, _ -> k % 2 == 1 }

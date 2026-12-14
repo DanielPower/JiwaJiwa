@@ -59,7 +59,7 @@ class LineFitTest {
                 val sets = listOf(true to emptySet(), false to emptySet<String>()) + if (scale == 2.0f) listOf(true to warmUp) else emptyList()
                 for ((ruby, unread) in sets) {
                     val where = "${story.id} at $size × $scale${if (unread.isNotEmpty()) " with romaji" else if (ruby) " with furigana" else ""}"
-                    val columns = Speech.columns(speakers.take(paragraphs.size), Speech.longestName(width)) {
+                    val columns = Speech.columns(speakers.take(paragraphs.size), Speech.messagesIn(speakers, paragraphs), em * ChapterTime.NAME_RATIO * Speech.MESSAGE_MARK, Speech.longestName(width)) {
                         ChapterTime.textWidth(it, em * ChapterTime.NAME_RATIO) + em * ChapterTime.NAME_GAP
                     }
                     val whole = ChapterTime.flows(paragraphs, em, ruby, rubyEm, unread)
