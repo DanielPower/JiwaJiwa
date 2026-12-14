@@ -702,9 +702,9 @@ internal object Grammar {
             listOf(te, dependentVerb("ある")),
         )
         point(
-            // In the lesson's words (#2118): toward you or here. Its "start to" and "has been getting" are in the
+            // In the lesson's words (#2118): toward you, or toward here and now, which takes in a change (暗くなってきた). Its "start to" and "has been getting" are in the
             // lesson's More, not on the pane a beginner reads first.
-            "te-kuru", "～てくる", 4, "(do and) come; toward here",
+            "te-kuru", "～てくる", 4, "(do and) come; toward you, or toward here and now",
             "After a て form, くる points the action toward you, or toward here and now: 走ってきた, came running. It can also mean going to do something and coming back: 行ってくる, I'll be right back.",
             "犬が、走ってきた。", "The dog came running.",
             listOf(te, dependentVerb("くる", "来る")),
@@ -712,7 +712,7 @@ internal object Grammar {
             before = { it.base != "ない" },
         )
         point(
-            "te-iku", "～ていく", 4, "(do and) go; away from here",
+            "te-iku", "～ていく", 4, "(do and) go; away from you, or on from now",
             "After a て form, いく points the action away from you, or on from now: 持っていく, take it along. It can also mean doing something before you go: 買っていこう, let's buy some on the way.",
             "水も、買っていこう。", "Let's pick up some water on the way.",
             listOf(te, dependentVerb("いく", "行く")),

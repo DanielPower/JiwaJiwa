@@ -173,6 +173,7 @@ object StoryText {
         if (w.gloss != null) out["gl"] = JsonPrimitive(w.gloss)
         if (w.linePin) out["lp"] = JsonPrimitive(1)
         if (w.entry != null) out["e"] = JsonPrimitive(w.entry)
+        if (w.own != null) out["en"] = JsonPrimitive(w.own)
         return JsonObject(out)
     }
 
@@ -205,6 +206,7 @@ object StoryText {
             gloss = o["gl"]?.jsonPrimitive?.content,
             linePin = o["lp"] != null,
             entry = o["e"]?.jsonPrimitive?.long,
+            own = o["en"]?.jsonPrimitive?.content,
         )
     }
 

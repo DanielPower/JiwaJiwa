@@ -18,7 +18,7 @@
     [["下から、社長が見ていた。", "The boss was watching from below."]],
     [["ツグミの社長|「横。」", "\"On its side.\""]],
     [["それだけだった。", "That was all."], ["私たちは、ピアノを横にした。", "We turned the piano on its side."], ["ピアノは、すぐに角を曲がった。", "It went straight around the turn."]],
-    [["二階の部屋にピアノを置くと、女の子は、すぐ前に座った。", "When we set the piano down upstairs, the girl sat down at it right away."], ["そして、音を一つ出した。", "And she played one note."], ["きれいな音だった。", "It was a lovely sound."]],
+    [["二階の部屋にピアノを置くと、女の子は、すぐ前に座った。", "When we set the piano down upstairs, the girl sat down at it right away."], ["そして、音を一つ出した。", "And she played one note.", {"senses": {"音": 2}}], ["きれいな音だった。", "It was a lovely sound."]],
     [["ゲンキ|「よかった！割れてない！」", "\"Phew! It's not broken!\""]],
     [["ピアノは割れない、と私は思った。", "Pianos don't break, I thought."], ["でも、言わなかった。", "But I didn't say it."]],
     [["トラックで、ゲンキさんは社長に聞いた。", "In the truck, Genki asked the boss."]],

@@ -114,7 +114,7 @@ object SenseNotes {
         1381390L to Note(0, listOf("blue", "azure"), "an adjective", "blue"), // 青い
         1381380L to Note(0, listOf("blue", "azure"), "the color, a noun", "blue"), // 青
         // "usually": a narrator says ケンタの兄 of someone else's brother too.
-        1249900L to Note(0, listOf("older brother", "elder brother"), "usually my own", "older brother"), // 兄
+        1249900L to Note(0, listOf("older brother", "elder brother"), "usually my own", "older brother", alone = true), // 兄, not "brother-in-law": the foundation means Kenta's own (#2118)
         1001830L to Note(0, listOf("older brother", "elder brother"), "usually someone else's", "older brother"), // お兄さん
         1307630L to Note(0, listOf("older sister", "elder sister"), "usually my own", "older sister"), // 姉
         1001990L to Note(0, listOf("older sister", "elder sister"), "usually someone else's", "older sister"), // お姉さん
@@ -664,7 +664,7 @@ object SenseNotes {
         1560670L to Note(0, listOf("corridor", "hallway"), null, "hallway"), // 廊下
         1215230L to Note(0, listOf("space (between)"), "between", "space"), // 間
         1514840L to Note(0, listOf("grave"), null), // 墓
-        1581930L to Note(0, listOf("younger brother"), null), // 弟
+        1581930L to Note(0, listOf("younger brother"), null, alone = true), // 弟, as 兄 (#2118)
         1173720L to Note(0, listOf("movie"), null), // 映画
         1538440L to Note(0, listOf("to dance (orig. a hopping dance)"), null, "to dance"), // 踊る
         1468060L to Note(1, listOf("age"), null), // 年

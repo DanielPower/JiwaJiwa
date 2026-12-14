@@ -194,8 +194,8 @@ class GrammarTest {
         // A beginner reads the pane before the lesson's More, which has the rest (#2118).
         val kuru = Grammar.points.single { it.id == "te-kuru" }
         val iku = Grammar.points.single { it.id == "te-iku" }
-        assertEquals("(do and) come; toward here", kuru.meaning)
-        assertEquals("(do and) go; away from here", iku.meaning)
+        assertEquals("(do and) come; toward you, or toward here and now", kuru.meaning)
+        assertEquals("(do and) go; away from you, or on from now", iku.meaning)
         for (p in listOf(kuru, iku)) {
             for (untaught in listOf("start to", "go on", "continu")) assertTrue(untaught !in p.meaning + " " + p.note, "${p.id}: $untaught")
         }

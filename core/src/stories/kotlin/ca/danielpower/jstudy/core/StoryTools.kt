@@ -340,12 +340,12 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         val pinned = linePins.flatMap { pin ->
             val sense = pinnedSenses(pin.asSense).singleOrNull()
             if (sense == null || pin.page in warmUps) emptyList()
-            else pin.uses.keys.map { Triple(pin.page to pin.paragraph!!, it, sense - 1 to (pin.en ?: pin.gloss)) }
+            else pin.uses.keys.map { Triple(pin.page to pin.paragraph!!, it, Triple(sense - 1, pin.gloss, pin.en)) }
         }.groupBy({ it.first }, { it.second to it.third })
         entryPinned.mapValues { (page, paragraphs) ->
             paragraphs.mapIndexed { p, words ->
                 val here = pinned[page to p]?.toMap() ?: return@mapIndexed words
-                words.mapIndexed { w, word -> here[w]?.let { (sense, gloss) -> word.copy(sense = sense, gloss = gloss, linePin = true) } ?: word }
+                words.mapIndexed { w, word -> here[w]?.let { (sense, gloss, own) -> word.copy(sense = sense, gloss = gloss, linePin = true, own = own) } ?: word }
             }
         }
     }

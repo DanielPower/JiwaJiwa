@@ -61,6 +61,11 @@ data class ReadingWord(
      * Null for a word read as its own entry.
      */
     val entry: Long? = null,
+    /**
+     * English of a line's own for this form as written, which no sense has (#2118): 走ってきた, "came running". Only
+     * the word pane shows it, as the meaning here; the end page and cards keep [sense]'s own English.
+     */
+    val own: String? = null,
 ) {
     val conjugated get() = conjugation.isNotEmpty()
 

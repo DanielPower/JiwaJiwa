@@ -127,11 +127,13 @@ class TokenSenseTest {
         val hashiru = Word(1402540, "走る", "はしる", false, null, 5, listOf(run, drive), storySenseIndex = 0)
         val use = ReadingWord(
             "走ってきた", "走る", "はしってきた", WordKind.WORD, hashiru.id, listOf("toward now", "past"), listOf(Ruby("走", "はし"), Ruby("ってきた", null)),
-            sense = 0, gloss = "came running", linePin = true,
+            sense = 0, linePin = true, own = "came running",
         )
         val r = StoryReading(story = SavedStory(1, "ch1", "The car key", "マルが、すぐに走ってきた。"), paragraphs = listOf(listOf(use)), words = mapOf(hashiru.id to hashiru), statuses = emptyMap())
         assertEquals(listOf(null to listOf("came running"), 0 to run.glosses, 1 to drive.glosses), r.paneSenses(hashiru, use))
         assertEquals("to run", hashiru.briefGloss())
+        // The end page lists 走る by its first use's sense and gloss, never the line's English.
+        assertEquals("to run", hashiru.atFirstUse(r.senses[hashiru.id]).briefGloss())
     }
 
     @Test

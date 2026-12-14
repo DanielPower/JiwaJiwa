@@ -3,6 +3,7 @@ package ca.danielpower.jstudy.core
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class SenseNotesTest {
     private val ore = listOf(listOf("I", "me"))
@@ -289,6 +290,8 @@ class SenseNotesTest {
                 1000320L to "over there; there; that place; yonder; you-know-where", // あそこ
                 1258330L to "dog", // 犬
                 1537370L to "vegetable", // 野菜
+                1249900L to "older brother (usually my own)", // 兄
+                1581930L to "younger brother; little brother; kid brother", // 弟
             )
             for ((id, line) in alone) {
                 assertEquals(listOf(null to line), tools.cardGloss(id).paneLines().map { (n, g) -> n to g.joinToString("; ") }, "word $id")
@@ -300,16 +303,35 @@ class SenseNotesTest {
     }
 
     @Test
+    fun `音 keeps to sound, but for the lines that mean a musical note`() {
+        BundledStories.tools().let { tools ->
+            // Three lines mean a musical note (#2118): each pins it, which the pane leads with.
+            for (chapter in listOf("yukis-song/just-in-time", "yukis-song/the-song", "handle-with-care/the-piano")) {
+                val uses = tools.text.getValue(chapter).flatten().filter { it.surface == "音" && it.linePin }
+                assertEquals(listOf(1), uses.map { it.sense }.distinct(), chapter)
+            }
+            val note = StoryGloss(tools.lexicon.senseGlosses(1576900), pinnedSense = 1, note = SenseNotes.byWord[1576900])
+            assertEquals(listOf("(musical) note"), note.paneLines().first().second)
+            assertEquals(listOf(null to listOf("sound; noise")), tools.cardGloss(1576900).paneLines().map { (n, g) -> n to listOf(g.joinToString("; ")) })
+        }
+    }
+
+    @Test
     fun `a line can give a form English of its own, as the car key's 走ってきた, came running`() {
         BundledStories.tools().let { tools ->
             val word = tools.text.getValue("kentas-village/what-to-bring").flatten().single { it.surface == "走ってきた" }
             assertEquals(0, word.sense)
-            assertEquals("came running", word.gloss)
+            assertEquals("came running", word.own)
+            assertEquals(null, word.gloss)
             assertEquals(true, word.linePin)
-            val gloss = StoryGloss(tools.lexicon.senseGlosses(word.wordId!!), pinnedSense = word.sense, pin = word.gloss)
+            val gloss = StoryGloss(tools.lexicon.senseGlosses(word.wordId!!), pinnedSense = word.sense, pin = word.own)
             assertEquals(null to listOf("came running"), gloss.paneLines(alone = word.linePin).first())
-            // Its card keeps "to run".
+            // Its card and the chapter's end page keep "to run": the end page lists a word by its first use's sense
+            // and gloss, which the line's English isn't.
             assertEquals("to run", tools.cardGloss(word.wordId!!).brief())
+            val first = StorySenses.firstUses(tools.text.getValue("kentas-village/what-to-bring")).getValue(word.wordId!!)
+            assertEquals(StorySenses.Use(0, null), first)
+            assertEquals("to run", StoryGloss(tools.lexicon.senseGlosses(word.wordId!!), pinnedSense = first.sense, pin = first.gloss).brief())
         }
     }
 

@@ -235,8 +235,8 @@ only reports).
   Where the line's form means more than any sense says, give it English of
   its own, as a lesson's `run_senses` does: `{"senses": {"走ってきた":
   {"sense": 1, "en": "came running"}}}` (the てくる lesson's line, #2118).
-  The pane leads with it as "Here:", over the word's senses; cards keep
-  their own sense.
+  The pane leads with it as "Here:", over the word's senses; it's kept apart
+  (`ReadingWord.own`), so the end page and cards keep the sense's English.
 - Notes are rare: an aid for the odd spot where the reader needs cultural
   context the dialogue doesn't make clear, or an exception in the language
   explained. Most chapters have none. A note goes after the paragraph it's
