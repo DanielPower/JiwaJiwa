@@ -13,6 +13,6 @@
     [["ユキが、部屋の前に来た。", "Yuki came to the door.", {"senses": {"前": 1}}], ["ユキ|「ケンタ、掃除、終わった？」", "\"Kenta, done cleaning?\""]],
     [["ケンタ|「まだ。」", "\"Not yet.\""], ["ケンタ|「…ユキ、窓の洗い方、教えて。」", "\"…Yuki, show me how to wash a window.\""]],
     [["ユキ|「…ケンタも？」", "\"…You too?\""], ["ケンタは、アレックスを見て、笑った。", "Kenta looked at Alex and grinned.", {"senses": {"笑う": 2}}]],
-    [["ケンタ|「でも、ゲームの箱は、また箱に入れる。」", "\"But the game boxes are going back in the box.\""], ["アレックス|「…やっぱり。」", "\"…Figures.\""]]
+    [["ケンタ|「でも、ゲームの箱は、また箱に入れる。」", "\"But the game boxes are going back in the box.\""], ["アレックス>「…やっぱり」とアレックスが言った。", "\"…Figures,\" Alex said."]]
   ]
 }

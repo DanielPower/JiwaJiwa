@@ -11,10 +11,11 @@
     [["ケンタ|「…ソラ、俺の部屋、やって。」", "\"…Sora, do my room.\""], ["ミホ|「だめ！自分の部屋は、自分で！」", "\"No! Your own room, yourself!\""]],
     [["ミホは、ノートに、大きい字で書いた。", "Miho wrote in the notebook in big letters."], ["『ケンタ：自分の部屋。用事は、だめ。』", "'Kenta: his own room. No errands.'"]],
     [["ユキ|「さあ、土曜日は、朝九時から、みんなで掃除！」", "\"Right, Saturday, we all clean, from nine in the morning!\""], ["ケンタ|「九時！？…嫌だ。」", "\"Nine?! …No way.\""]],
-    [["アレックス|「掃除は、すぐ終わる？」", "\"Will the cleaning be over quickly?\""], ["ユキ|「…夜まで。」", "\"…It goes till night.\""], ["アレックス|「夜まで！？」", "\"Till night?!\""]],
-    [["ミホ|「でも、ケンタの部屋は、終わるかな。」", "\"But will Kenta's room ever be done, I wonder.\""]],
-    [["ユキ|「掃除の後は、みんなで、店長の店に行こう。」", "\"After the cleaning, let's all go to the manager's shop.\""], ["ケンタ|「ラーメン！…じゃあ、やる。」", "\"Ramen! …Fine, I'll do it.\""]],
+    [["アレックス>「掃除は、すぐ終わる？」とアレックスが聞いた。", "\"Will the cleaning be over quickly?\" Alex asked."], ["ユキ|「…夜まで。」", "\"…It goes till night.\""], ["アレックス|「夜まで！？」", "\"Till night?!\""]],
+    [["ミホ>「でも、ケンタの部屋は、終わるかな」とミホが言った。", "\"But will Kenta's room ever be done, I wonder,\" Miho said."]],
+    [["ユキ>「掃除の後は、みんなで、店長の店に行こう」とユキが言った。", "\"After the cleaning, let's all go to the manager's shop,\" Yuki said."], ["ケンタ|「ラーメン！…じゃあ、やる。」", "\"Ramen! …Fine, I'll do it.\""]],
     [["みんなが、笑った。", "Everyone laughed."]],
+    {"scene": true},
     [["夜、アレックスは、机の横で、もう一度ノートを見た。", "That night, beside the table, Alex looked at the notebook again."], ["『窓：アレックス・ユキ』", "'Windows: Alex, Yuki.'"]],
     [["ユキの部屋から、ベースの音が、小さく聞こえる。", "The sound of Yuki's bass came quietly from her room."], ["アレックスは、ちょっと笑った。", "Alex smiled a little.", {"senses": {"笑う": 2}}], ["土曜日が、ちょっと楽しみだ。", "He was looking forward to Saturday, a little."]]
   ]

@@ -10,6 +10,7 @@
     [["ユキのスマホに、ケンタからメッセージが来た。", "A message from Kenta came to Yuki's phone."], ["ケンタ|『肉、買う？俺、肉がいい！』", "\"Are you buying meat? I want meat!\""], ["ユキ|『ケンタは、仕事中でしょ。』", "\"Kenta, you're at work.\""], ["アレックスは、笑った。", "Alex laughed."]],
     [["二人は、肉と魚と、それから卵も買った。", "They bought meat and fish, and eggs too."], ["荷物は、重い。", "The bags were heavy."]],
     [["アレックス|「荷物は、俺が全部持つよ。」", "\"I'll carry the bags.\""], ["ユキ|「一つは、私。」", "\"I'll take one.\""]],
+    {"scene": true},
     [["家に帰ったら、ソラが電話をしていた。", "When they got home, Sora was on the phone."]],
     [["ソラ|「お母さん？うん、元気だよ。」", "\"Mom? Yeah, I'm fine.\""], ["ソラ|「こっちは、みんな元気。」", "\"Everyone here's fine.\""], ["ソラ|「お父さんは？」", "\"Where's Dad?\""], ["ソラ|「…まだ仕事？今日も？」", "\"…Still at work? Today too?\""], ["ソラ|「北海道は、雪、たくさん降ってる？」", "\"Is it snowing a lot in Hokkaido?\""]],
     {"note": "A phone call is speech, so its lines are in 「」. A text message has 『』."},
