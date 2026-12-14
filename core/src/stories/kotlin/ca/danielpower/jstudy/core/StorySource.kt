@@ -484,22 +484,48 @@ object StorySource {
      * A chapter's sentence: `[Japanese, English]`, then optionally the sentence's own pins, `{"senses": {…}}`
      * shaped as a chapter's (#888): a word on the line to a sense's number or one of its glosses, or to a sense
      * with English of its own for the whole form as written, `{"sense": 1, "en": "came running"}` (#2118), as a
-     * lesson's `run_senses` gives it.
+     * lesson's `run_senses` gives it. The same part may hold `"narration": true`, for a bare line whose English
+     * only looks like speech ([BareSpeech]).
      */
-    private class Line(val jp: String, val en: String, val pins: Map<String, JsonElement>)
+    private class Line(val jp: String, val en: String, val pins: Map<String, JsonElement>, val narration: Boolean)
 
     private fun line(page: String, e: JsonElement): Line {
         val parts = e.jsonArray
         require(parts.size in 2..3) { "$page: expected [Japanese, English] or [Japanese, English, {\"senses\": …}]: $e" }
         val (jp, en) = pair(JsonArray(parts.take(2)))
-        val own = parts.getOrNull(2) ?: return Line(jp, en, emptyMap())
-        require(own is JsonObject && own.keys == setOf("senses")) { "$page: a line's third part is {\"senses\": {word: sense}}: $e" }
+        val own = parts.getOrNull(2) ?: return Line(jp, en, emptyMap(), narration = false)
+        require(own is JsonObject && own.isNotEmpty() && (own.keys - setOf("senses", "narration")).isEmpty()) {
+            "$page: a line's third part is {\"senses\": {word: sense}} or {\"narration\": true}: $e"
+        }
+        val narration = own["narration"]?.also { require(it == JsonPrimitive(true)) { "$page: a line's \"narration\" is true or left out: $e" } } != null
+        if ("senses" !in own) return Line(jp, en, emptyMap(), narration)
         val senses = own.getValue("senses") as? JsonObject
         fun own(v: JsonElement) = v is JsonObject && v.keys == setOf("sense", "en") && v.getValue("sense").jsonPrimitive.content.toIntOrNull() != null
         require(senses != null && senses.isNotEmpty() && senses.values.all { (it is JsonPrimitive && (it.isString || it.content.toIntOrNull() != null)) || own(it) }) {
             "$page: a line's \"senses\" pins a word on it to a sense's number, one of its glosses or {\"sense\": n, \"en\": \"…\"}, as a chapter's do: $e"
         }
-        return Line(jp, en, senses)
+        return Line(jp, en, senses, narration)
+    }
+
+    /** A chapter's line as written, for [BareSpeech]: [quoted] if it's inside 「」 or 『』, on this line or one before in its paragraph. */
+    data class Written(val chapter: String, val jp: String, val en: String, val quoted: Boolean, val narration: Boolean)
+
+    /** Every chapter's lines as written, notes aside. */
+    fun writtenLines(root: File): List<Written> = buildList {
+        for (folder in File(dir(root), "series").listFiles { f -> f.isDirectory }.orEmpty().sortedBy { it.name }) {
+            for (file in folder.listFiles { f -> f.name.endsWith(".json") && f.name != "story.json" }.orEmpty().sortedBy { it.name }) {
+                val id = "${folder.name}/${file.name.removeSuffix(".json")}"
+                for (paragraph in read(file).jsonObject.getValue("paragraphs").jsonArray.filterIsInstance<JsonArray>()) {
+                    // A quote can run over several sentences, the middle ones with no bracket of their own.
+                    var open = 0
+                    for (l in paragraph.map { line(id, it) }) {
+                        val opens = l.jp.count { it in "「『" }
+                        add(Written(id, l.jp, l.en, open > 0 || opens > 0, l.narration))
+                        open = maxOf(0, open + opens - l.jp.count { it in "」』" })
+                    }
+                }
+            }
+        }
     }
 
     /**

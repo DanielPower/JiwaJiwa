@@ -107,6 +107,13 @@ only reports).
   chapter that introduces them (`meets`) on. Staff and strangers can go
   unnamed, or take a description as their label (`店員|「…」`,
   `男の人|「…」`), which may be used anywhere. Thinking aloud has no name.
+- A line with no name and no 「」 is only narration or a thought. Anything
+  said or texted gets 「」 and the speaker's name, the narrator's own lines
+  included; a 「」 with no name is for an unseen speaker. The check fails a
+  bare line whose English reads as speech: it opens a quote, or starts "I
+  say", "I ask", "I text" and the like (core `BareSpeech`, #2104). Where
+  that really is narration (電話する。 "I call home."), add a third part
+  after the English: `["…", "…", {"narration": true}]`.
   A cast name written in katakana is always read as a name, even where the
   dictionary has a word spelled the same (リン is the guitarist, not 燐), and
   so is a kana name a story lists in its `story.json`'s `names` (マル is
