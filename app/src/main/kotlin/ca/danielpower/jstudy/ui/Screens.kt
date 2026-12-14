@@ -827,6 +827,8 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             WashiIconButton(WashiIcons.Close, "Close", actions.close)
+            // Beside Close, well away from Undo, where a flag read as "mark for later" (#2130).
+            actions.report?.invoke()
             // One count, the cards left, as Home and the Review tab counted them: "5 learning · 21 due" over "4 of about
             // 33" was three numbers that didn't add up (#1995). The line under it still fills as you answer.
             Text(
@@ -836,7 +838,6 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f).testTag(REVIEW_HEADER),
             )
-            actions.report?.invoke()
             WashiIconButton(WashiIcons.Undo, "Undo", actions.undo, enabled = state.canUndo)
         }
         SittingBar(state.progress, Modifier.padding(horizontal = 20.dp), count = false)

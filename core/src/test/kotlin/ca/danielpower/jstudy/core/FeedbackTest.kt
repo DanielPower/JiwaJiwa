@@ -75,15 +75,24 @@ class FeedbackTest {
     }
 
     @Test
-    fun `the URL opens the feedback form and Japanese survives the round trip`() {
+    fun `a lesson's report names what's on screen, by name alone when the URL is too long`() {
+        val lesson = FeedbackContext(screen = "Lesson", lesson = "～た (past) · ta-past", onScreen = listOf("Note “Ends a verb”", "Forms table"))
+        assertTrue("On screen: Note “Ends a verb” · Forms table" in Feedback.context(lesson))
+        val long = lesson.copy(onScreen = listOf("Note “" + "あ".repeat(900) + "”", "Forms table"))
+        assertEquals("Lesson: ～た (past) · ta-past\nOn screen: Note · Forms table", fields(Feedback.url(long))[Feedback.BODY]!!.substringAfter("Screen: Lesson\n").removeSuffix("\n```"))
+    }
+
+    @Test
+    fun `the URL carries where you were in the issue's body, and Japanese survives the round trip`() {
         val url = Feedback.url(reader)
-        assertTrue(url.startsWith("https://github.com/DanielPower/JiwaJiwa/issues/new?template=feedback.yml&"))
+        assertTrue(url.startsWith("https://github.com/DanielPower/JiwaJiwa/issues/new?template=report.md&"))
         // Encoded throughout: nothing a browser could take apart, and no + for a space.
         assertFalse(url.any { it.code > 127 || it == ' ' || it == '+' })
         val f = fields(url)
-        assertEquals("feedback.yml", f["template"])
+        assertEquals(setOf("template", "title", "body"), f.keys)
+        assertEquals("report.md", f["template"])
         assertEquals(Feedback.title(reader), f["title"])
-        assertEquals(Feedback.context(reader), f[Feedback.CONTEXT])
+        assertEquals("### What's wrong?\n\n\n\n### Where you were\n\n```text\n${Feedback.context(reader)}\n```", f["body"])
     }
 
     @Test
@@ -91,14 +100,14 @@ class FeedbackTest {
         val long = reader.copy(lineText = "あ".repeat(1000), word = reader.word!!.copy(sense = "a very long sense; ".repeat(20)))
         val cut = Feedback.url(long)
         assertTrue(cut.length <= Feedback.MAX_URL)
-        val shortened = fields(cut)[Feedback.CONTEXT]!!
+        val shortened = fields(cut)[Feedback.BODY]!!
         assertTrue("Line: 12 · ユキ|" + "あ".repeat(119) + "…" in shortened)
         assertTrue("Chapter: ch. 2 Narita (arrival/narita)" in shortened && "Page: 3 of 7" in shortened)
         assertTrue(shortened.lines().single { it.startsWith("Word: ようこそ") }.let { it.length < 120 && it.endsWith("… · JMdict 1004600") })
 
         val huge = reader.copy(lineText = "あ".repeat(1000), chapterTitle = "い".repeat(800))
         val dropped = Feedback.url(huge)
-        val context = fields(dropped)[Feedback.CONTEXT]!!
+        val context = fields(dropped)[Feedback.BODY]!!
         assertFalse("あ" in context)
         assertTrue("Line: 12 · ユキ|" in context)
         assertTrue("Page: 3 of 7" in context && "い".repeat(800) in context)

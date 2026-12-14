@@ -81,6 +81,8 @@ class RepositoryFixture(
     private val shelfFlag: String? = null,
     /** Story text files served in place of the built ones (a broken one, say), by file name. */
     private val texts: Map<String, String> = emptyMap(),
+    /** How many times Alpha 1's line is said, a paragraph each: enough of them fill several pages. */
+    private val alphaLines: Int = 1,
     /** A note in English after Alpha 1's paragraph, its 注 marker there to open it. */
     private val alphaNote: String? = null,
     /** Story text files that can't be read, by file name. */
@@ -213,11 +215,14 @@ class RepositoryFixture(
     /** The text the app bundles for chapter [pathId]. */
     fun bundledBody(pathId: String): String = body(chapters.single { it.id == pathId })
 
+    private fun lines(pathId: String) = if (pathId == "alpha/one") alphaLines else 1
+
     private fun body(page: Page) = (page.words.joinToString("") { id -> ALL.single { it.id == id }.kanji } + "。")
         .let { if (page.speaker == null) it else "${page.speaker}|「$it」" }
 
     private fun pathJson(): String {
-        fun chapter(p: Page) = JSONObject().put("id", p.id).put("title", p.title).put("body", body(p)).put("translations", JSONArray(listOf(p.title)))
+        fun chapter(p: Page) = JSONObject().put("id", p.id).put("title", p.title).put("body", List(lines(p.id)) { body(p) }.joinToString("\n"))
+            .put("translations", JSONArray(List(lines(p.id)) { p.title }))
             .apply { if (p.id == "alpha/one" && alphaNote != null) put("notes", JSONArray(listOf(JSONObject().put("before", 1).put("text", alphaNote)))) }
         fun series(id: String, title: String, pages: List<Page>, after: List<String>, prologue: Boolean = false) = JSONObject()
             .put("id", id).put("title", title).put("after", JSONArray(after)).put("prologue", prologue)
@@ -263,7 +268,7 @@ class RepositoryFixture(
     )
 
     private fun readJson(file: String): String? {
-        val all = chapters.associate { p -> p.id to listOf(p.words.map(::word) + period) }
+        val all = chapters.associate { p -> p.id to List(lines(p.id)) { p.words.map(::word) + period } }
         // Every chapter's first paragraph, kept again for the lists' previews.
         if (file == StoryText.file(StoryText.firstId(""))) return StoryText.write(StoryText.firstLines(all.keys, all, emptyMap())).getValue(file)
         val pages = all.filterKeys { StoryText.file(it) == file }

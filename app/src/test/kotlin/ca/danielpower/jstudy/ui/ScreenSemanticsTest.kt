@@ -24,6 +24,7 @@ import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
@@ -63,6 +64,7 @@ import ca.danielpower.jstudy.data.Word
 import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Ignore
 import org.junit.Rule
@@ -71,6 +73,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 
 /**
  * A smoke test of what TalkBack is given on each main screen (#739): every tappable thing has a
@@ -96,8 +99,9 @@ class ScreenSemanticsTest {
         fontScale: Float = 1f,
         setContent: (@Composable () -> Unit) -> Unit = compose::setContent,
         alphaNote: String? = null,
+        alphaLines: Int = 1,
     ) {
-        fixture = RepositoryFixture(extras, shelf = shelf, alphaNote = alphaNote)
+        fixture = RepositoryFixture(extras, shelf = shelf, alphaNote = alphaNote, alphaLines = alphaLines)
         // The view model takes the app's repository from Repository.get: hand it the fixture's.
         Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, fixture.repo)
         val factory = object : ViewModelProvider.Factory {
@@ -129,8 +133,9 @@ class ScreenSemanticsTest {
         fontScale: Float = 1f,
         setContent: (@Composable () -> Unit) -> Unit = compose::setContent,
         alphaNote: String? = null,
+        alphaLines: Int = 1,
     ) {
-        launch(extras, shelf, fontScale, setContent, alphaNote)
+        launch(extras, shelf, fontScale, setContent, alphaNote, alphaLines)
         vm.editSetup { it.copy(kana = kana, vertical = vertical) }
         vm.finishSetup()
         await<Screen.Home>()
@@ -673,6 +678,8 @@ class ScreenSemanticsTest {
     private fun reportOpens(): Map<String, String> {
         val app = shadowOf(ApplicationProvider.getApplicationContext<Application>())
         while (app.nextStartedActivity != null) Unit
+        // Past the second a second tap is ignored for.
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
         compose.onNodeWithContentDescription(REPORT_PROBLEM).assertIsDisplayed().performClick()
         compose.waitUntil(5_000) { app.peekNextStartedActivity() != null }
         val intent = app.nextStartedActivity
@@ -680,7 +687,7 @@ class ScreenSemanticsTest {
         val uri = intent.data!!
         assertEquals("/DanielPower/JiwaJiwa/issues/new", uri.path)
         assertEquals(Feedback.TEMPLATE, uri.getQueryParameter("template"))
-        return listOf("title", Feedback.CONTEXT).associateWith { uri.getQueryParameter(it).orEmpty() }
+        return listOf("title", Feedback.BODY).associateWith { uri.getQueryParameter(it).orEmpty() }
     }
 
     @Test
@@ -694,8 +701,8 @@ class ScreenSemanticsTest {
         compose.waitForIdle()
         val reader = reportOpens()
         assertEquals("Feedback: Alpha ch. 1", reader["title"])
-        val context = reader[Feedback.CONTEXT]!!
-        for (line in listOf("Screen: Reader", "Chapter: ch. 1", "(alpha/one)", "Page: 1 of ", "Line: 1 · ユキ|猫犬見る。", "Word: 猫 【ねこ】 · cat · JMdict 101", "Day: Study day 1 (", "Kana read at setup: Both")) {
+        val context = reader[Feedback.BODY]!!
+        for (line in listOf("Screen: Reader", "Chapter: ch. 1", "(alpha/one)", "Page: 1 of 1\n", "Line: 1 · ユキ|猫犬見る。", "Word: 猫 【ねこ】 · cat · JMdict 101", "Day: Study day 1 (", "Kana read at setup: Both")) {
             assertTrue("the report has $line: $context", line in context)
         }
 
@@ -705,19 +712,98 @@ class ScreenSemanticsTest {
             (composed as? Screen.StoryReader)?.impact != null
         }
         compose.waitForIdle()
-        assertTrue("Screen: Chapter end page" in reportOpens()[Feedback.CONTEXT]!!)
+        assertTrue("Screen: Chapter end page" in reportOpens()[Feedback.BODY]!!)
 
         vm.openGrammar(fixture.saved("grammar/made").id)
         await<Screen.StoryReader> { it.reading.lesson != null }
         val lesson = reportOpens()
         assertTrue("a lesson's title: ${lesson["title"]}", lesson["title"]!!.startsWith("Feedback: Lesson "))
-        assertTrue("Lesson: " in lesson[Feedback.CONTEXT]!!)
+        assertTrue("Lesson: " in lesson[Feedback.BODY]!!)
 
         vm.startReview()
         await<Screen.Review>()
+        // Apart from Undo, beside which it read as "mark for later" (#2130).
+        val flag = compose.onNodeWithContentDescription(REPORT_PROBLEM).getUnclippedBoundsInRoot()
+        val undo = compose.onNodeWithContentDescription("Undo").getUnclippedBoundsInRoot()
+        assertTrue("the flag at ${flag.left} to ${flag.right}, Undo at ${undo.left}", undo.left - flag.right > flag.right - flag.left)
         val card = reportOpens()
         assertTrue("a card's title: ${card["title"]}", card["title"]!!.startsWith("Feedback: Review card "))
-        assertTrue("Card: " in card[Feedback.CONTEXT]!! && "Japanese → English" in card[Feedback.CONTEXT]!!)
+        assertTrue("Card: " in card[Feedback.BODY]!! && "Japanese → English" in card[Feedback.BODY]!!)
+    }
+
+    /** The reader's page counter as a screen reader says it, "Page 2 of 5", or none on the Finish page. */
+    private fun counter(): String? = nodes().flatMap { it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
+        .firstOrNull { it.matches(Regex("Page \\d+ of \\d+")) }
+
+    private fun report(): String = reportOpens()[Feedback.BODY]!!.also { println("---- report\n$it") }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun `a report gives the page the reader's counter shows, and names the Finish page (#2130)`() {
+        start(alphaLines = 40)
+        openAlphaOne()
+        var pages = 0
+        while (true) {
+            val shown = counter() ?: break
+            val context = report()
+            assertTrue("the report says $shown: $context", "\n" + shown.replace("Page ", "Page: ") + "\n" in context)
+            assertTrue("$shown: $context", "Screen: Reader" in context)
+            pages++
+            compose.onRoot().performTouchInput { swipeLeft() }
+            compose.waitForIdle()
+        }
+        assertTrue("several pages, not $pages", pages > 2)
+        val finish = report()
+        assertTrue(finish, "Screen: Finish page" in finish && "Story: Alpha" in finish && "(alpha/one)" in finish)
+        assertFalse(finish, "Page:" in finish || "Line:" in finish)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun `a report from a lesson with no word open says what's on screen (#2130)`() {
+        start(extras = true)
+        vm.openGrammar(fixture.saved("grammar/made").id)
+        await<Screen.StoryReader> { it.reading.lesson != null }
+        val context = report()
+        assertTrue(context, "On screen: Summary" in context)
+    }
+
+    @Test
+    fun `the report opens in the browser, not an app that claims GitHub's links (#2130)`() {
+        start()
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val packages = shadowOf(app.packageManager)
+        fun claims(name: String, host: String?) {
+            val activity = android.content.ComponentName(name, "$name.Main")
+            packages.addActivityIfNotPresent(activity)
+            packages.addIntentFilterForActivity(
+                activity,
+                android.content.IntentFilter(android.content.Intent.ACTION_VIEW).apply {
+                    addCategory(android.content.Intent.CATEGORY_DEFAULT)
+                    addCategory(android.content.Intent.CATEGORY_BROWSABLE)
+                    addDataScheme("https")
+                    if (host != null) addDataAuthority(host, null)
+                },
+            )
+        }
+        claims("com.github.android", "github.com")
+        claims("org.example.browser", null)
+        shadowOf(app).let { shadow -> while (shadow.nextStartedActivity != null) Unit }
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        compose.onNodeWithContentDescription(REPORT_PROBLEM).performClick()
+        compose.waitUntil(5_000) { shadowOf(app).peekNextStartedActivity() != null }
+        assertEquals("org.example.browser", shadowOf(app).nextStartedActivity.`package`)
+    }
+
+    @Test
+    fun `holding the flag names it and reports nothing (#2130)`() {
+        start()
+        val app = shadowOf(ApplicationProvider.getApplicationContext<Application>())
+        while (app.nextStartedActivity != null) Unit
+        compose.onNodeWithContentDescription(REPORT_PROBLEM).performTouchInput { longClick() }
+        compose.waitForIdle()
+        assertEquals(REPORT_PROBLEM, ShadowToast.getTextOfLatestToast())
+        assertEquals(null, app.peekNextStartedActivity())
     }
 
     @Test

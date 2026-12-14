@@ -41,6 +41,8 @@ data class FeedbackContext(
     val lesson: String? = null,
     /** For a lesson opened before a chapter, that chapter: its lead line is the lesson's first line. */
     val leadsInto: String? = null,
+    /** The parts of a lesson in view, top to bottom, as it has no page numbers. */
+    val onScreen: List<String> = emptyList(),
     /** The review card showing: its word and which way it asks. */
     val card: String? = null,
     /** The learner's study day: "Study day 12 (2026-12-13)". */
@@ -51,16 +53,15 @@ data class FeedbackContext(
 
 /**
  * A report of a problem, as a prefilled GitHub new-issue page (#2098): the app holds no token and makes no call, the
- * browser does the rest. The issue form (`.github/ISSUE_TEMPLATE/feedback.yml`) adds the `feedback` label, and its
- * fields are filled by their ids: [WHAT] is left for the learner, [CONTEXT] carries where they were.
+ * browser does the rest. Where the learner was goes in the plain `body` ([body]), which every way of opening a new issue
+ * keeps: the first reports from a phone lost an issue form's fields and kept only the title (#2130). The template
+ * (`.github/ISSUE_TEMPLATE/report.md`) is there for its `feedback` label, which GitHub adds for anyone, where a
+ * `labels` parameter answers 404 to someone who can't label; `body` takes the place of its text.
  */
 object Feedback {
     const val NEW_ISSUE = "https://github.com/DanielPower/JiwaJiwa/issues/new"
-    const val TEMPLATE = "feedback.yml"
-    /** The form's free-text field, left empty for the learner to fill. */
-    const val WHAT = "what"
-    /** The form's context field, drawn as a code block. */
-    const val CONTEXT = "context"
+    const val TEMPLATE = "report.md"
+    const val BODY = "body"
 
     /** Safely under what GitHub and browsers take (GitHub answers 414 past its limit, which it doesn't publish). */
     const val MAX_URL = 8000
@@ -78,7 +79,10 @@ object Feedback {
         else -> "Feedback: ${c.screen}"
     }
 
-    /** The context field: a line a fact, only the ones the screen has. */
+    /** The issue's text: room to say what's wrong, then [context] as a code block. */
+    fun body(c: FeedbackContext): String = "### What's wrong?\n\n\n\n### Where you were\n\n```text\n${context(c)}\n```"
+
+    /** Where the learner was: a line a fact, only the ones the screen has. */
     fun context(c: FeedbackContext): String = buildList {
         add("App: ${listOf(c.version, c.commit).filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { "unknown" }}")
         add("Screen: ${c.screen}")
@@ -98,6 +102,7 @@ object Feedback {
         }
         if (c.lesson != null) add("Lesson: ${c.lesson}")
         if (c.leadsInto != null) add("Leads into: ${c.leadsInto}")
+        if (c.onScreen.isNotEmpty()) add("On screen: ${c.onScreen.joinToString(" · ")}")
         if (c.card != null) add("Card: ${c.card}")
         if (c.day != null) add("Day: ${c.day}")
         if (c.kana != null) add("Kana read at setup: ${c.kana}")
@@ -112,12 +117,14 @@ object Feedback {
             c,
             c.copy(lineText = c.lineText?.let { cut(it, LINE_SHORT) }, word = c.word?.let { it.copy(sense = it.sense?.let { s -> cut(s, SENSE_SHORT) }) }),
             c.copy(lineText = null, word = c.word?.copy(sense = null)),
+            // A lesson's parts by name alone, without the text quoted from each.
+            c.copy(lineText = null, word = c.word?.copy(sense = null), onScreen = c.onScreen.map { it.substringBefore(" “") }),
         )
-        return tries.map(::urlOf).firstOrNull { it.length <= MAX_URL } ?: urlOf(c.copy(lineText = null, word = c.word?.copy(sense = null)))
+        return tries.map(::urlOf).firstOrNull { it.length <= MAX_URL } ?: urlOf(c.copy(lineText = null, word = c.word?.copy(sense = null), onScreen = emptyList()))
     }
 
     private fun urlOf(c: FeedbackContext): String =
-        "$NEW_ISSUE?template=$TEMPLATE&title=${encode(title(c))}&$CONTEXT=${encode(context(c))}"
+        "$NEW_ISSUE?template=$TEMPLATE&title=${encode(title(c))}&$BODY=${encode(body(c))}"
 
     private fun cut(text: String, max: Int): String = if (text.length <= max) text else text.take(max - 1) + "…"
 

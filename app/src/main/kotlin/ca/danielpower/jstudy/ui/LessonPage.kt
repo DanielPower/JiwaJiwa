@@ -104,6 +104,7 @@ internal fun LessonPage(
     onTildeShown: () -> Unit = {},
     covered: Dp = 0.dp,
     focus: Pair<Int, Int>? = null,
+    seen: LessonSeen? = null,
 ) {
     val reading = state.reading
     val blocks = remember(topic) { Lessons.blocks(topic) }
@@ -270,6 +271,14 @@ internal fun LessonPage(
         if (back > 0f) scroll.animateScrollBy(-back)
     }
     var view by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    seen?.covered = coveredPx
+    seen?.slop = with(density) { SEEN_SLOP.toPx() }
+    // Each part of the page marked with what "Report a problem" calls it.
+    fun part(name: String, pieces: List<LessonPiece> = emptyList(), text: String = ""): Modifier {
+        val start = pieces.joinToString("") { (it as? LessonPiece.English)?.text ?: (it as LessonPiece.Japanese).text }.ifEmpty { text }
+        val said = if (start.isEmpty()) name else "$name “${if (start.length > SEEN_TEXT) start.take(SEEN_TEXT).trimEnd() + "…" else start}”"
+        return if (seen == null) Modifier else Modifier.onGloballyPositioned { seen.parts[said] = it }
+    }
     val pushedDp = with(density) { pushed.toDp() }
     Column(modifier.padding(top = pushedDp)) {
         // Faded at the foot while there's more below, so a note under the fold reads as more to come (#995).
@@ -277,7 +286,10 @@ internal fun LessonPage(
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .onGloballyPositioned { view = it }
+                .onGloballyPositioned {
+                    view = it
+                    seen?.view = it
+                }
                 // Where a tap lands, before the word takes it, for the pane to stay clear of it.
                 .pointerInput(Unit) {
                     awaitEachGesture { tapY = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).position.y }
@@ -296,18 +308,22 @@ internal fun LessonPage(
         ) {
             if (!large) Tag("Grammar", MaterialTheme.colorScheme.secondary)
             val body = MaterialTheme.typography.bodyLarge
-            if (tilde != null && tildeFirst) Rich(tilde, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
+            if (tilde != null && tildeFirst) Box(part("What ～ means")) { Rich(tilde, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant) }
             for ((n, block) in blocks.withIndex()) {
                 // The first block folded under More: the row that opens it, then the rest only once it's open.
                 if (block.more && !blocks[n - 1].more) {
-                    then?.let { ReadButton(it.label, Modifier) }
-                    MoreRow(topic.page.title, more) { more = !more }
+                    then?.let { ReadButton(it.label, part("Read button")) }
+                    Box(part("More on ${topic.page.title}")) { MoreRow(topic.page.title, more) { more = !more } }
                 }
                 if (block.more && !more) continue
                 when (block) {
-                    is LessonBlock.Summary -> Box(Modifier.testTag(LESSON_SUMMARY)) { Rich(block.pieces, body) }
-                    is LessonBlock.Note -> Rich(block.pieces, body)
-                    is LessonBlock.Line -> Column(Modifier.testTag(if (block.p == 0) LESSON_LEAD else LESSON_LINE), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    is LessonBlock.Summary -> Box(part("Summary", block.pieces).testTag(LESSON_SUMMARY)) { Rich(block.pieces, body) }
+                    is LessonBlock.Note -> Box(part("Note", block.pieces)) { Rich(block.pieces, body) }
+                    is LessonBlock.Line -> Column(
+                        part("Line ${block.p + 1}", text = reading.paragraphs.getOrNull(block.p).orEmpty().joinToString("") { it.surface })
+                            .testTag(if (block.p == 0) LESSON_LEAD else LESSON_LINE),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
                         val speaker = reading.speakers.getOrNull(block.p)
                         val label = reading.labels.getOrNull(block.p)
                         val line = reading.paragraphs.getOrNull(block.p).orEmpty()
@@ -335,7 +351,7 @@ internal fun LessonPage(
                             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    is LessonBlock.Forms -> FormsTable(block, reading, family, rubySize) {
+                    is LessonBlock.Forms -> Box(part("Forms table")) { FormsTable(block, reading, family, rubySize) {
                         val cell = it.cell
                         val run = reading.extra.getOrNull(cell.run)
                         val p = reading.paragraphs.size + cell.run
@@ -352,15 +368,15 @@ internal fun LessonPage(
                                 else -> KinsokuFlow { Words(p, run, it.size, plain = true, ruby = it.rubySize, afters = it.afters, clears = it.clears) }
                             }
                         }
-                    }
+                    } }
                 }
             }
             if (tilde != null && !tildeFirst) {
-                MoreRow("～", tildeOpen, label = "What ～ means") { tildeOpen = !tildeOpen }
+                Box(part("What ～ means")) { MoreRow("～", tildeOpen, label = "What ～ means") { tildeOpen = !tildeOpen } }
                 if (tildeOpen) Rich(tilde, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (then == null && reading.fromStories.isNotEmpty()) {
-                Column(Modifier.padding(top = 8.dp)) {
+                Column(part("From your stories").padding(top = 8.dp)) {
                     Text(
                         "FROM YOUR STORIES",
                         style = MaterialTheme.typography.labelMedium,
@@ -398,8 +414,34 @@ internal fun LessonPage(
                     }
                 }
             }
-            if (blocks.none { it.more }) then?.let { ReadButton(it.label, Modifier) }
+            if (blocks.none { it.more }) then?.let { ReadButton(it.label, part("Read button")) }
         }
+    }
+}
+
+/** How much of a part must show for a report to name it, and how much of its text the report quotes. */
+private val SEEN_SLOP = 12.dp
+private const val SEEN_TEXT = 40
+
+/**
+ * Where a lesson's parts are, for "Report a problem" (#2130): a lesson is one scrolling page with no page numbers,
+ * so a report names what's on screen, worked out at the tap.
+ */
+internal class LessonSeen {
+    var view: LayoutCoordinates? = null
+    /** How much of the view's top the open word pane covers, and the sliver of a part that doesn't count, in px. */
+    var covered = 0f
+    var slop = 0f
+    val parts = mutableMapOf<String, LayoutCoordinates>()
+
+    /** The parts in view, top to bottom. */
+    fun onScreen(): List<String> {
+        val view = view?.takeIf { it.isAttached } ?: return emptyList()
+        return parts.entries.filter { it.value.isAttached }
+            .map { (name, at) -> Triple(name, view.localPositionOf(at, Offset.Zero).y, at.size.height) }
+            .filter { (_, top, height) -> top < view.size.height - slop && top + height > covered + slop }
+            .sortedBy { it.second }
+            .map { it.first }
     }
 }
 
