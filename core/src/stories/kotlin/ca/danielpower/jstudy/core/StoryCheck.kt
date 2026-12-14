@@ -1399,8 +1399,9 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
 
         /** Chapters allowed more than [MAX_NEW_KANA], each pinned at what it has so it can't grow (#1161). */
         private val KANA_EXCEPTIONS = mapOf(
-            // アレックス alone is five of them.
-            "arrival/the-house" to 6,
+            // アレックス alone is five of them: Alex's name labels his first texts here (#2104), and romaji
+            // over the kana not practised yet carries it.
+            "arrival/narita" to 9,
         )
 
         /**

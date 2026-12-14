@@ -3,16 +3,16 @@
   "plot": "Sora asks the group chat what everyone did over the weekend: mountains, manga, practice, sleep and games, and Alex has been going for walks and cooking, which nobody believes.",
   "paragraphs": [
     [["週末の夜、ソラからメッセージが来た。", "One night over the weekend, a message came from Sora."]],
-    [["ソラ|「みんな、週末は何をした？」", "\"What did everyone do this weekend?\""]],
-    [["ソラ|「僕は、大学の友達と、山に行ったよ！」", "\"I went to the mountains with friends from college!\""]],
+    [["ソラ|『みんな、週末は何をした？』", "\"What did everyone do this weekend?\""]],
+    [["ソラ|『僕は、大学の友達と、山に行ったよ！』", "\"I went to the mountains with friends from college!\""]],
     [["写真が来た。", "A photo came in."], ["山と、空と、ソラの友達。", "Mountains, sky, and Sora's friends."]],
-    [["ミホ|「私は、店で働いて、夜はマンガを描いた。」", "\"I worked at the shop, and drew manga at night.\""]],
-    [["ユキ|「私は、ずっとスタジオで練習。」", "\"Practice at the studio, the whole time.\""]],
-    [["ソラ|「ケンタさんは？」", "\"How about you, Kenta?\""]],
-    [["ケンタ|「…寝て、ゲームをして、また寝た。」", "\"…Slept, gamed, slept some more.\""], ["ユキ|「ケンタは、いつも同じ。」", "\"Kenta, you never change.\""]],
-    [["ソラ|「アレックスさんは？」", "\"And you, Alex?\""]],
-    [["アレックス|「散歩したり、料理したりした。」", "\"I went for walks, did some cooking.\""]],
-    [["ユキ|「料理？アレックスが？」", "\"Cooking? You?\""], ["ケンタ|「アレックスが？」", "\"You?\""]],
-    [["アレックス|「するよ！ラーメン、作ってみた！」", "\"I do! I tried making ramen!\""]]
+    [["ミホ|『私は、店で働いて、夜はマンガを描いた。』", "\"I worked at the shop, and drew manga at night.\""]],
+    [["ユキ|『私は、ずっとスタジオで練習。』", "\"Practice at the studio, the whole time.\""]],
+    [["ソラ|『ケンタさんは？』", "\"How about you, Kenta?\""]],
+    [["ケンタ|『…寝て、ゲームをして、また寝た。』", "\"…Slept, gamed, slept some more.\""], ["ユキ|『ケンタは、いつも同じ。』", "\"Kenta, you never change.\""]],
+    [["ソラ|『アレックスさんは？』", "\"And you, Alex?\""]],
+    [["アレックス|『散歩したり、料理したりした。』", "\"I went for walks, did some cooking.\""]],
+    [["ユキ|『料理？アレックスが？』", "\"Cooking? You?\""], ["ケンタ|『アレックスが？』", "\"You?\""]],
+    [["アレックス|『するよ！ラーメン、作ってみた！』", "\"I do! I tried making ramen!\""]]
   ]
 }

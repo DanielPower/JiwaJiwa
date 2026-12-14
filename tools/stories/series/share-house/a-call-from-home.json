@@ -7,6 +7,7 @@
     [["今夜、カナダから電話が来た。", "Tonight I got a call from Canada."], ["母だ。", "It was Mom."]],
     {"note": "Talking to her, or of someone else's mother, it's お母さん. Family words often come in pairs like this."},
     [["母|「アレックス、元気？」", "\"Alex, how are you?\""], ["アレックス|「元気だよ！」", "\"I'm good!\""]],
+    {"note": "A phone call is speech, so its lines are in 「」. A text message has 『』."},
     [["母|「日本、好き？」", "\"Do you like Japan?\""], ["アレックス|「好き！」", "\"I love it!\""], ["母|「カナダより、好き？」", "\"More than Canada?\""]],
     [["アレックス|「…ラーメンは、日本のほうがうまい。」", "\"…The ramen's better in Japan.\""], ["母|「アレックス！」", "\"Alex!\""]],
     [["母|「友達は？」", "\"Have you made friends?\""], ["アレックス|「ユキ、ケンタ、ミホさん。いい友達だよ。」", "\"Yuki, Kenta, Miho. They're good friends.\""]],

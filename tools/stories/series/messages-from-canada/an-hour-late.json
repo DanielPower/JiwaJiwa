@@ -11,13 +11,13 @@
     [["アレックス|「東京は、夜の十時でしょ？」", "\"It's ten at night in Tokyo, right?\""]],
     [["ユキ|「十一時。」", "\"Eleven.\""]],
     [["ユキ|「十時から、ずっと待ってた。」", "\"I've been waiting since ten.\""]],
-    [["みんなにも、メッセージを送った。", "I messaged everyone too."], ["アレックス|「東京、今、何時？」", "\"What time is it in Tokyo?\""]],
-    [["ケンタ|「十一時。」", "\"Eleven.\""], ["ソラ|「十一時だよ！」", "\"It's eleven!\""], ["ミホ|「もう十一時。」", "\"Eleven already.\""]],
-    [["アレックス|「…なんで？」", "\"…How?\""]],
-    [["ケンタ|「カナダは、冬は、時間が一時間違う。」", "\"Canada's time moves an hour in winter.\""]],
-    [["アレックス|「十三時間じゃないの？」", "\"Isn't it thirteen hours?\""], ["ケンタ|「夏はね。」", "\"In summer.\""]],
+    [["みんなにも、メッセージを送った。", "I messaged everyone too."], ["アレックス|『東京、今、何時？』", "\"What time is it in Tokyo?\""]],
+    [["ケンタ|『十一時。』", "\"Eleven.\""], ["ソラ|『十一時だよ！』", "\"It's eleven!\""], ["ミホ|『もう十一時。』", "\"Eleven already.\""]],
+    [["アレックス|『…なんで？』", "\"…How?\""]],
+    [["ケンタ|『カナダは、冬は、時間が一時間違う。』", "\"Canada's time moves an hour in winter.\""]],
+    [["アレックス|『十三時間じゃないの？』", "\"Isn't it thirteen hours?\""], ["ケンタ|『夏はね。』", "\"In summer.\""]],
     {"note": "Most of Canada puts its clocks back an hour in early November. Japan doesn't change its clocks, so the gap grows from 13 hours to 14."},
-    [["ソラ|「カナダの時間、おもしろいね！」", "\"Canadian time is so weird!\""]],
+    [["ソラ|『カナダの時間、おもしろいね！』", "\"Canadian time is so weird!\""]],
     [["アレックス|「ユキ、ごめん！」", "\"Yuki, I'm sorry!\""]],
     [["ユキ|「…『アレックスの時間で九時』って、私が言った。」", "\"…I'm the one who said 'nine, your time'.\""]],
     [["ユキ|「冬は、アレックスが早く起きて。」", "\"In winter, you get up early.\""]],
@@ -30,9 +30,9 @@
     [["寝てる音だけ、聞こえる。", "All I could hear was her sleeping."], ["寝ちゃったみたい。", "Looks like she fell asleep."]],
     [["アレックス|「…おやすみ。」", "\"…Good night.\""]],
     [["午後、ユキからメッセージが来た。", "In the afternoon, a message came from Yuki."], ["東京は、まだ夜だ。", "In Tokyo, it was still night."]],
-    [["ユキ|「ごめん。すぐ寝ちゃった。」", "\"Sorry. I dropped right off.\""]],
-    [["アレックス|「いいよ。次の週末は、俺が早く起きる。」", "\"It's fine. Next weekend, I'll get up early.\""]],
-    [["ユキ|「何時に？」", "\"At what time?\""]],
-    [["アレックス|「九時の、一時間前！」", "\"An hour before nine!\""], ["ユキ|「…うん、それ。」", "\"…Yes. That.\""]]
+    [["ユキ|『ごめん。すぐ寝ちゃった。』", "\"Sorry. I dropped right off.\""]],
+    [["アレックス|『いいよ。次の週末は、俺が早く起きる。』", "\"It's fine. Next weekend, I'll get up early.\""]],
+    [["ユキ|『何時に？』", "\"At what time?\""]],
+    [["アレックス|『九時の、一時間前！』", "\"An hour before nine!\""], ["ユキ|『…うん、それ。』", "\"…Yes. That.\""]]
   ]
 }

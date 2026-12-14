@@ -332,6 +332,7 @@ class StorySourceTest {
     @Test
     fun `a lesson's line is a chapter's sentence, or its end with a name or lead-in left off`() {
         assertTrue(Lessons.sameLine("今夜から朝まで？", "ケンタ|「今夜から朝まで？」"))
+        assertTrue(Lessons.sameLine("着いた！", "アレックス|『着いた！』"))
         assertTrue(Lessons.sameLine("雨、降ってるよ！", "「アレックス、雨、降ってるよ！」"))
         assertTrue(Lessons.sameLine("私、大丈夫かな。", "ソラ…私、大丈夫かな。"))
         // Cut short, or another sentence ending in the same words, it isn't the chapter's.

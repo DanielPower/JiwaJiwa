@@ -853,15 +853,15 @@ class StoryPathTest {
         }
         // The vowels and the か row are the warm-ups', so they don't count; は's and ま's rows do.
         story("trip", "four" to "あかはひふへ", "five" to "はまみむめも")
-        // The house may not grow past its pin, and the konbini has none any more.
-        story("arrival", "the-konbini" to "はひふへほ", "the-house" to "みむめもやゆよ")
+        // Narita may not grow past its pin, and the konbini has none.
+        story("arrival", "the-konbini" to "はひふへほ", "narita" to "みむめもやゆよらりれ")
         StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
             val problems = StoryCheck(tools, setOf(StoryCheck.Group.KANA_PACE)).problems.map { it.toString() }
             assertEquals(
                 listOf(
                     "trip/five: introduces 5 new kana (ま み む め も), 4 at most: reword, or use some in an earlier chapter",
                     "arrival/the-konbini: introduces 5 new kana (は ひ ふ へ ほ), 4 at most: reword, or use some in an earlier chapter",
-                    "arrival/the-house: introduces 7 new kana (み む め も や ゆ よ), 6 at most: reword, or use some in an earlier chapter",
+                    "arrival/narita: introduces 10 new kana (み む め も や ゆ よ ら り れ), 9 at most: reword, or use some in an earlier chapter",
                 ),
                 problems,
             )

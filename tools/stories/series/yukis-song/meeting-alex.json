@@ -13,7 +13,7 @@
     [["田中|「ダイチさんのドラムも、上手になりましたね。」", "\"Your drumming has improved too, Daichi.\""], ["ダイチが、泣いた。", "Daichi cried."], ["ダイチ|「田中さん、もう一度、ドラムを教えてください！」", "\"Tanaka-san, please teach me drums again!\""], ["田中|「ええ。また、スタジオに行きます。」", "\"Of course. I'll come by the studio again.\""]],
     [["ソラ|「アレックスさん、動画、撮ったよ。お母さんに送る？」", "\"Alex, I filmed it. Want me to send it to your mom?\""], ["アレックス|「送って！」", "\"Send it!\""]],
     [["すぐに、アレックスのスマホに、メッセージが来た。", "Right away, a message came to Alex's phone."]],
-    [["母|「アレックス！ユキの歌、すごくきれい！」", "\"Alex! Yuki's song is so beautiful!\""], ["母|「アレックスも、泣いてる？」", "\"Are you crying too?\""]],
+    [["母|『アレックス！ユキの歌、すごくきれい！』", "\"Alex! Yuki's song is so beautiful!\""], ["母|『アレックスも、泣いてる？』", "\"Are you crying too?\""]],
     [["アレックス|「…泣いてない。」", "\"…I'm not crying.\""], ["みんなが、笑った。", "Everyone laughed."]]
   ]
 }

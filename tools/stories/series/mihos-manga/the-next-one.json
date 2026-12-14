@@ -15,6 +15,7 @@
     [["描いているとき、また楽しくなった。", "While I was drawing, it got fun again."]],
     [["次の日、電話が来た。", "The next day, my phone rang."], ["出版社からだ。", "It was the publisher."]],
     [["佐藤|「ミホさんですか？出版社の、佐藤です。」", "\"Is this Miho? This is Sato, from the publisher.\""]],
+    {"note": "A phone call is speech, so its lines are in 「」. A text message has 『』."},
     [["佐藤|「夏に、出版社で話しましたね。」", "\"We talked at the publisher in the summer.\""], ["ミホ|「あ！あのときの！」", "\"Oh! You're the one from that day!\""]],
     [["佐藤|「私は、あの雑誌の編集者です。」", "\"I'm an editor at that magazine.\""], ["佐藤|「ミホさんのマンガ、読みました。」", "\"I've read your manga.\""]],
     [["佐藤|「明日、出版社に来られますか？」", "\"Can you come to the publisher tomorrow?\""]],
