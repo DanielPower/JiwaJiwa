@@ -115,6 +115,37 @@ class StoryCheckRulesTest {
     }
 
     @Test
+    fun `a lesson's line naming a speaker is a problem unless who says it is the lesson's point`() {
+        fun da(extra: String) = """[{"id": "da", "title": "です", "title_en": "Is", "points": ["desu"], "summary": "S", $extra
+            "parts": [["ユキ|「猫です。」", "A cat."]]}]"""
+        val chapter = story("trip", "", "a" to """"paragraphs": [[["ユキ|「猫です。」", "A cat."]]]""")
+        assertEquals(listOf("lesson-speaker" to "grammar/da"), check(Group.LESSON_PAGE, chapter, grammar = da("")).problems.filter { it.first == "lesson-speaker" })
+        assertEquals(emptyList(), check(Group.LESSON_PAGE, chapter, grammar = da(""""speaker": true,""")).problems.filter { it.first == "lesson-speaker" })
+    }
+
+    @Test
+    fun `a lesson set to lead with its own line needn't open with a chapter's`() {
+        fun da(extra: String) = """[{"id": "da", "title": "です", "title_en": "Is", "points": ["desu"], "summary": "S", $extra
+            "parts": [["犬です。", "A dog."]]}]"""
+        val chapter = story("trip", "", "a" to """"paragraphs": [[["犬だ。", "A dog."]], [["猫です。", "A cat."]]]""")
+        assertEquals(listOf("lesson-layout" to "grammar/da"), check(Group.LESSON_PAGE, chapter, grammar = da("")).problems.filter { it.first == "lesson-layout" })
+        assertEquals(emptyList(), check(Group.LESSON_PAGE, chapter, grammar = da(""""own_lead": true,""")).problems.filter { it.first == "lesson-layout" })
+    }
+
+    @Test
+    fun `a lesson opening before a chapter uses only words met before it`() {
+        // は comes in with chapter b, whose 猫 is new there: its lesson opens before b, so a line with 猫 is too soon,
+        // though b uses 猫 before the line it leads with.
+        fun wa(extra: String, line: String) = """[{"id": "da", "title": "です", "title_en": "Is", "points": ["desu"], "summary": "S", "parts": [["犬です。", "A dog."]]},
+            {"id": "wa", "title": "は", "title_en": "Topic", "points": ["wa"], "summary": "S", $extra "parts": [["$line", "E."]]}]"""
+        val trip = story("trip", "", "a" to """"paragraphs": [[["犬です。", "A dog."]]]""", "b" to """"paragraphs": [[["猫だ。", "A cat."]], [["猫は、犬？", "The cat? A dog?"]]]""")
+        fun found(grammar: String) = check(Group.WALK, trip, grammar = grammar).problems.filter { it.first == "walk-lead-words" }
+        assertEquals(listOf("walk-lead-words" to "trip/b"), found(wa("", "猫は、犬？")))
+        assertEquals(listOf("walk-lead-words" to "trip/b"), found(wa(""""own_lead": true,""", "猫は？")))
+        assertEquals(emptyList(), found(wa(""""own_lead": true,""", "犬は？")))
+    }
+
+    @Test
     fun `a lesson's unmet list needs a why`() {
         val found = check(setOf(Group.WALK, Group.LESSON_WORDS), story("trip", "", "a" to """"paragraphs": [[["猫です。", "A cat."]]]"""), grammar = unmet(""""unmet": ["猫です。"]"""))
         assertEquals(listOf("lesson-words-why" to "grammar/da"), found.problems.filter { it.first == "lesson-words-why" })

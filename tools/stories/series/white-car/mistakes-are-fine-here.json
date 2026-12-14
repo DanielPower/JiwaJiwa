@@ -4,7 +4,6 @@
   "split_from": "the-corner",
   "readings": {"角": "かど"},
   "senses": {"曲がる": 2, "急に": 2},
-  "leads": {"te-mo": "失敗しても、大丈夫です。"},
   "paragraphs": [
     [["小林さん|「失敗しても、大丈夫です。」", "\"Even if you make mistakes, it's all right.\""], ["小林さん|「ここは、教習所ですから。」", "\"This is a driving school.\""]],
     [["小林さん|「角の前で、少し止めてください。」", "\"Stop for a moment before the corner.\"", {"senses": {"前": 1}}], ["小林さん|「それから、ゆっくり進んで、曲がります。」", "\"Then go forward slowly, and turn.\""], ["小林さん|「曲がるときは、すぐ前じゃなくて、曲がる道を見てください。」", "\"When you turn, look at the road you're turning onto, not right in front of you.\"", {"senses": {"すぐ": 4, "前": 1}}], ["小林さん|「角の向こうは、見えないので、注意してください。」", "\"You can't see around a corner, so be careful.\""]],

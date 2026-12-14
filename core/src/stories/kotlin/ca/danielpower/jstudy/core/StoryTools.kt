@@ -907,8 +907,9 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
             for (id in at) {
                 val line = needs.getValue(id).leads[t.id]
                 if (line == null) {
-                    // A topic about words (counting) has no line in the text; its lesson opens with its own.
-                    appendLine("- `$id`: ${t.example?.first} (the lesson's own; no line of the text can show a topic about words)")
+                    // A topic about words (counting) has no line in the text, and one set to has none either: its lesson opens with its own.
+                    val why = if (t.ownLead) "set to (`own_lead`)" else "no line of the text can show a topic about words"
+                    appendLine("- `$id`: ${t.example?.first} (the lesson's own; $why)")
                     continue
                 }
                 val words = text.getValue(id)
@@ -947,7 +948,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         else StoryPath.leads(catalog, part, leads[id].orEmpty()).mapValues { (_, line) -> line.copy(p = line.p + from) }
         val lessons = topics.mapNotNull(catalog::topic).map { t ->
             val lead = leadLines[t.id]?.let { line ->
-                listOfNotNull(speakers.getOrNull(line.p)?.let { "$it|" }.orEmpty() + sentence(id, line), translation(id, line))
+                listOfNotNull(speakers.getOrNull(line.p)?.takeIf { t.speaker }?.let { "$it|" }.orEmpty() + sentence(id, line), translation(id, line))
             }
             ChapterTime.lesson(t, lead)
         }

@@ -278,6 +278,24 @@ class StoryPathTest {
         // A chapter can name its own.
         val named = StoryPath.leads(catalog, day, mapOf("kara-made" to "駅まで歩いた。")).getValue("kara-made")
         assertEquals("駅まで歩いた。", named.words.joinToString("") { day[named.p][it].surface })
+        // One set to lead with its own line has none from the chapter (#2139).
+        assertEquals(emptyMap(), StoryPath.leads(StoryCatalog(emptyList(), listOf(topic.copy(ownLead = true))), night))
+        // Led by a chapter's line with no speaker, the lesson shows it without its 「」, its grammar counted from the new first word.
+        val line = sentenceRanges(night[0]).first().map { night[0][it] }
+        val plain = Lessons.unquoted(line)
+        assertEquals("ケンタ、今夜から朝まで？", plain.joinToString("") { it.surface })
+        val made = plain.flatMap { it.grammar }.first { it.point.id == "made" }
+        assertEquals("まで", plain.subList(made.first, made.last + 1).joinToString("") { it.surface })
+        assertEquals(plain, Lessons.unquoted(plain))
+        // A quote that doesn't close the line stays: 「…」と言った。
+        val said = plain.take(1).map { it.copy(surface = "「", lemma = "「", kind = WordKind.PUNCTUATION, grammar = emptyList()) } + plain +
+            plain.take(1).map { it.copy(surface = "」", lemma = "」", kind = WordKind.PUNCTUATION, grammar = emptyList()) } + plain.takeLast(1)
+        assertEquals(said, Lessons.unquoted(said))
+        // Its English loses the quote marks around it too, but not ones inside it.
+        assertEquals("Yeah, beer too!", Lessons.unquotedEnglish("\"Yeah, beer too!\""))
+        assertEquals("Me too!", Lessons.unquotedEnglish("\u201CMe too!\u201D"))
+        assertEquals("Me too!", Lessons.unquotedEnglish("Me too!"))
+        assertEquals("\"Hi,\" she said, \"bye.\"", Lessons.unquotedEnglish("\"Hi,\" she said, \"bye.\""))
     }
 
     @Test
@@ -1141,7 +1159,8 @@ class StoryPathTest {
             val open = gap(StoryPath.GATE)
             assertTrue(open.ready)
             assertEquals("ba", open.lesson)
-            assertTrue("ba" in needs.leads, "its lesson leads with a line of it")
+            // It leads with its own line, in words met by then, not the chapter's 免許って (#2139).
+            assertTrue("ba" !in needs.leads, "its lesson leads with its own line")
         }
     }
 

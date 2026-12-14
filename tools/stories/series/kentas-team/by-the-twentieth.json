@@ -5,7 +5,6 @@
     {"name": "カズキ", "about": "Kenta's new junior at the game company, 22; quiet, and never asks", "voice": "man", "pitch": 0.97},
     {"name": "ノゾミ", "about": "Kenta's other new junior, 23; sure of herself, and doesn't always listen", "voice": "woman", "pitch": 1.2}
   ],
-  "leads": {"madeni": "二十日までに、お願いします。"},
   "paragraphs": [
     [["冬の、月曜日の朝。", "A Monday morning in winter."], ["会社の窓の外は、寒そうだ。", "It looked cold outside the office window."], ["ケンタは、机で、温かいコーヒーを飲んでいる。", "Kenta was at his desk with a hot coffee."]],
     [["田中さんが、来た。", "Tanaka-san came over."], ["田中|「ケンタさん、ちょっと、いいですか。」", "\"Kenta-san, do you have a moment?\""], ["ケンタ|「はい！」", "\"Yes!\""]],

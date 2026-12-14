@@ -82,7 +82,7 @@ internal class ChapterReader(
             else -> paths.savedPath()
         }
         val lead = topic?.let { leadLine(it, before, saved) }
-        // The lead line, with its speaker, English and clip, stands in for the page's first.
+        // The lead line, with its English and clip (and its speaker, where that's the point), stands in for the page's first.
         val story = if (lead == null) page else page.copy(translations = listOf(lead.line.english.orEmpty()) + page.translations.drop(1))
         val paragraphs = paragraphs(page).let { if (lead == null) it else listOf(lead.line.words) + it.drop(1) }
         val runs = topic?.let { text(Lessons.runsId(it)) }.orEmpty()
@@ -155,7 +155,12 @@ internal class ChapterReader(
     private fun leadLine(topic: GrammarTopic, before: Long?, saved: Map<String, StoryRow>): Lead? {
         val chapter = if (before != null) saved.values.firstOrNull()?.pathId else paths.grammarFirst()[topic.id]
         val at = chapter?.let { needs[it]?.leads?.get(topic.id) } ?: return null
-        return storyLine(saved, chapter, at.p, at.words)?.let { Lead(chapter, at.p, at.words, it) }
+        // A plain sentence, its English too, as the lesson's own lines are, unless who says it is the point (#2139).
+        return storyLine(saved, chapter, at.p, at.words)?.let { line ->
+            Lead(chapter, at.p, at.words, if (topic.speaker) line else line.copy(
+                speaker = null, label = null, words = Lessons.unquoted(line.words), english = line.english?.let(Lessons::unquotedEnglish),
+            ))
+        }
     }
 
     /** Kana's recordings, which come with the app, by file name. */
