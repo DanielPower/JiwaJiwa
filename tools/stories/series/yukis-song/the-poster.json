@@ -7,15 +7,15 @@
     [["ミホが、ポスターを見せてくれた。", "Miho showed us the poster."]],
     [["ステージの上に、三人がいる。", "There are three people on a stage."], ["ベースの私と、ドラムのダイチと、ギターのリン。", "Me on bass, Daichi on drums, Rin on guitar."]],
     [["三人の上は、夏の夜の空。", "Above them, a summer night sky."], ["その空に、雪が降っている。", "And snow falling from it."], ["黒い空に、白い雪。", "White snow in a black sky."]],
-    [["ユキ|「…すごい。」", "\"…Wow.\""], ["ソラ|「かっこいい！」", "\"So cool!\""], ["ミホ|「ユキの顔、かわいいでしょ？」", "\"Yuki looks cute, doesn't she?\""]],
+    [["ユキ|「…すごい。」", "\"…Wow.\""], ["ソラ|「かっこいい！」", "\"So cool!\""], ["ミホ>「ユキの顔、かわいいでしょ？」とミホが言った。", "\"Yuki looks cute, doesn't she?\" Miho said."]],
     [["ミホ|「佐藤さんにも、見てもらったよ。」", "\"I had Sato look at it too.\""]],
     [["ミホ|「『三人の音が聞こえる絵ですね』って。」", "\"She said, 'It's a picture you can hear the three of them in.'\""]],
     [["ケンタ|「ミホさん、次のマンガは？俺の話の。」", "\"Miho, how's the next manga? The one about me.\""]],
     [["ミホ|「描いてるよ。ケンタさんが寝ているページが、多い。」", "\"I'm drawing it. Lots of pages of you asleep.\""]],
-    [["ケンタ|「…俺、寝てない。」", "\"…I don't fall asleep.\""], ["ソラ|「寝てるよ。」", "\"You do.\""]],
+    [["ケンタ|「…俺、寝てない。」", "\"…I don't fall asleep.\""], ["ソラ>「寝てるよ」とソラが言った。", "\"You do,\" Sora said."]],
     [["ソラ|「僕も、できた！」", "\"Mine's done too!\"", {"senses": {"できる": "to be finished"}}], ["ソラが、チラシを見せた。", "Sora showed us the flyers."]],
     [["ミホの絵や、店の名前や、『夏の雪』。", "Miho's picture, the name of the live house, 'Summer Snow'."], ["そして、ライブの日。", "And the date of the show."]],
-    [["ユキ|「ソラが、作ってくれたの？」", "\"You made these, Sora?\""], ["ソラ|「うん。昨日の夜、ずっと作ってた。」", "\"Yeah. I was up all last night on them.\""]],
-    [["ケンタ|「ソラ、ちゃんと寝た？」", "\"Sora, did you get any sleep?\""], ["ソラ|「…ケンタさんよりは、寝たよ。」", "\"…More than you, anyway.\""]]
+    [["ユキ>「ソラが、作ってくれたの？」と聞いた。", "\"You made these, Sora?\" I asked."], ["ソラ|「うん。昨日の夜、ずっと作ってた。」", "\"Yeah. I was up all last night on them.\""]],
+    [["ケンタ>「ソラ、ちゃんと寝た？」とケンタが聞いた。", "\"Sora, did you get any sleep?\" Kenta asked."], ["ソラ|「…ケンタさんよりは、寝たよ。」", "\"…More than you, anyway.\""]]
   ]
 }

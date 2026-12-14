@@ -12,6 +12,7 @@
     {"note": "A phone call is speech, so its lines are in 「」. A text message has 『』."},
     [["ミホ|「ユキのポスターは、私が描きたい！」", "\"I want to be the one who draws your poster!\""], ["ミホ|「ライブも、絶対、見に行く！」", "\"And I'm definitely coming to the show!\""]],
     [["ユキ|「みんな、ありがとう。」", "\"Thanks, everyone.\""]],
+    {"scene": true},
     [["夜、部屋でノートを見た。", "That night, I looked at my notebook in my room."]],
     [["去年の秋に、アレックスが帰るから、作った曲。", "The song I started last autumn, because Alex was going home."]],
     [["冬のライブで、この曲を歌いたい。", "I want to sing this song at the winter show."]]

@@ -4,9 +4,11 @@
   "split_from": "after-the-show",
   "paragraphs": [
     [["ケンタ|「じゃあ、みんなで、店長の店に行こう！」", "\"Right, let's all go to the manager's shop!\""]],
+    {"scene": true},
     [["店長|「アレックス！？」", "\"Alex?!\""], ["店長|「…よく来たね。おかえり。」", "\"…You made it. Welcome back.\"", {"senses": {"よく": 3}}]],
     [["アレックス|「ただいま、店長。」", "\"I'm home, manager.\""]],
     [["それから、みんなで、店長のラーメンを食べた。", "Then we all ate the manager's ramen."]],
+    {"scene": true},
     [["夜、遅い時間。", "Late that night."], ["店の外で、アレックスと、二人で雪を見た。", "Outside the shop, Alex and I watched the snow, just the two of us."]],
     [["アレックスは、また、カナダに帰るだろう。", "He'll be going back to Canada again, I suppose."], ["でも、今夜は、ここにいる。", "But tonight, he's here."]],
     [["ユキ|「…いつ、カナダに帰るの？」", "\"…When are you going back to Canada?\""], ["アレックス|「月曜日の夜。」", "\"Monday night.\""]],

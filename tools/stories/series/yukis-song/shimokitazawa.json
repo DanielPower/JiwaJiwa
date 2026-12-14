@@ -5,7 +5,8 @@
     [["ライブの日。", "The day of the show."]],
     [["朝、ソラは、すごく早く、走って家を出た。", "In the morning, Sora ran out of the house really early."]],
     [["ユキ|「ソラ、どこか行くの？」", "\"Sora, are you going somewhere?\""], ["ソラ|「僕、ちょっと、駅に！」", "\"I've got to, um, go to the station!\""], ["ユキ|「駅？ライブは、夜だよ。」", "\"The station? The show's tonight.\""], ["ソラ|「わかってる！夜は、絶対行く！」", "\"I know! I'll definitely be there tonight!\""]],
-    [["ケンタ|「俺は、夜、田中さんと見に行く。」", "\"I'm coming to watch tonight with Tanaka-san.\""], ["ユキ|「じゃあ、先に行ってるね。」", "\"I'll go on ahead, then.\""]],
+    [["ケンタ|「俺は、夜、田中さんと見に行く。」", "\"I'm coming to watch tonight with Tanaka-san.\""], ["ユキ>「じゃあ、先に行ってるね」と言った。", "\"I'll go on ahead, then,\" I said."]],
+    {"scene": true},
     [["午後一時に、ベースを持って、家を出た。", "At one in the afternoon, I left the house with my bass."]],
     [["店は、駅から近い。", "The live house is close to the station."], ["小さい店だ。", "It's a small place."], ["すぐ、ダイチとリンも来た。", "Daichi and Rin soon arrived too."]],
     [["ダイチ|「ここが、下北沢の店！」", "\"So this is the place!\""], ["ダイチ|「リン、下北沢で、弾いたことがある？」", "\"Rin, have you ever played in Shimokitazawa?\""]],
@@ -15,10 +16,10 @@
     [["店の人|「ライブハウスで、歌ったことはありますか？」", "\"Have you played a live house before?\""]],
     [["ユキ|「オープンマイクで、一回だけ。」", "\"Once, at an open mic.\""], ["ユキ|「バンドでは、ないです。」", "\"Never with a band.\""]],
     [["ダイチ|「俺は、あります！前のバンドで。」", "\"I have! With my old band.\""]],
-    [["リン|「…私は、この店で、見たことはある。」", "\"…I've watched shows here.\""]],
+    [["リン>「…私は、この店で、見たことはある」とリンが言った。", "\"…I've watched shows here,\" Rin said."]],
     [["リン|「…私、この近くで生まれた。」", "\"…I was born near here.\""]],
     [["リン|「…子供のとき、ここで、好きなバンドを見た。」", "\"…When I was a kid, I saw a band I loved here.\""]],
     [["リン|「あのバンドみたいなバンドを、やりたかった。」", "\"I wanted to be in a band like that.\""]],
-    [["ダイチ|「リン…」", "\"Rin…\""], ["リンが、ちょっと笑った。", "Rin smiled a little.", {"senses": {"笑う": 2}}], ["リン|「…今日は、私たち。」", "\"…Today, it's us.\""]]
+    [["ダイチ>「リン…」とダイチが言った。", "\"Rin…\" Daichi said."], ["リンが、ちょっと笑った。", "Rin smiled a little.", {"senses": {"笑う": 2}}], ["リン|「…今日は、私たち。」", "\"…Today, it's us.\""]]
   ]
 }

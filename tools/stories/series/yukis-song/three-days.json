@@ -8,6 +8,7 @@
     [["ミホ|「ユキ！風邪のときは、冷たくて甘いアイス！」", "\"Yuki! When you've got a cold, you need cold, sweet ice cream!\""]],
     [["ミホ|「あと、マンガ。歌わないで、読んで。」", "\"And manga. Read instead of singing.\"", {"senses": {"あと": 5}}], ["ユキ|「…ありがとう、ミホ。」", "\"…Thanks, Miho.\""]],
     [["ミホ|「佐藤さんも、『体を大事にしてください』って。」", "\"Sato says, 'Please take care of yourself,' too.\""]],
+    {"scene": true},
     [["夜、ケンタが、ラーメンを持って帰った。", "That night, Kenta came home with ramen."]],
     [["ケンタ|「店長から。『風邪には、ラーメンがいい』って。」", "\"From the manager. He says ramen's good for a cold.\""]],
     [["ケンタ|「熱すぎない？大丈夫？」", "\"It's not too hot? You okay?\""]],
