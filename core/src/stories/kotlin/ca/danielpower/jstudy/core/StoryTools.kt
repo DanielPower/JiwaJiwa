@@ -69,8 +69,16 @@ fun main(args: Array<String>) {
         // Each library story's start, what it assumes and its room under the allowance (#684).
         val library = File(args[0], "core/build/reports/library.md")
         library.writeText(check.libraryMarkdown())
+        // English saying more than its Japanese, to read through (#2106): never a problem or a warning.
+        val extra = EnglishExtra.of(tools)
+        val extraReport = File(args[0], "core/build/reports/english-extra.md")
+        extraReport.writeText(EnglishExtra.report(extra))
         when {
-            chapter != null -> print(check.chapter(StoryCheck.pageId(chapter)))
+            chapter != null -> {
+                print(check.chapter(StoryCheck.pageId(chapter)))
+                val own = extra.filter { it.line.chapter == StoryCheck.pageId(chapter) }
+                if (own.isNotEmpty()) println("English that may say more than the Japanese:\n" + own.joinToString("\n") { "  line ${it.line.number} ${it.signal} ${it.detail}: ${it.line.japanese} ${it.line.english}" })
+            }
             else -> {
                 if (check.warnings.isNotEmpty()) println("Warnings:\n" + check.warnings.distinct().joinToString("\n"))
                 // The long chapters, worst first, as a count to watch fall as they're split (#1747).
@@ -79,6 +87,7 @@ fun main(args: Array<String>) {
                 println("Each lesson's lead line, to look over: ${leads.relativeTo(File(args[0]))}")
                 println("Where each topic goes quiet: ${gaps.relativeTo(File(args[0]))}")
                 println("Each library story's start and room to spare: ${library.relativeTo(File(args[0]))}")
+                println("%d lines whose English may say more than the Japanese: %s".format(extra.distinctBy { it.line }.size, extraReport.relativeTo(File(args[0]))))
                 println("Tightest main-line chapters, read with no side or library story:\n" + check.tightestMainLine().joinToString("\n") { "  $it" })
                 if (check.problems.isEmpty()) println("No problems.")
                 else println("Problems:\n" + check.problems.distinct().joinToString("\n"))
