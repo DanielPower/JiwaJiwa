@@ -286,7 +286,16 @@ class Reviewer(
      * whole interval on: no reading faded in three weeks (#1415). A Wrong there holds nothing. Since #1820 that card
      * unlocks only at [MasteryRules.PRODUCTION_AT], so a held card comes due for its bare test within days ([bareTestSoon]).
      */
-    fun freesReading(card: Card, correct: Boolean): Boolean = correct && card.direction == Direction.PRODUCTION
+    fun freesReading(card: Card, correct: Boolean): Boolean = correct && recalls(card)
+
+    /**
+     * Whether a Right on English → Japanese [card] was recalled, not just shown, so it counts for the word's Japanese →
+     * English card too ([produced], [freesReading]): one from review or a new card's first. A Right on its steps comes a
+     * minute after a Wrong showed the answer, so it answers only [card], and the Wrong's [retest] stands (#2103:
+     * コーヒー's Japanese → English card grew from 35.6 days to 86, with no retest).
+     */
+    private fun recalls(card: Card) =
+        card.direction == Direction.PRODUCTION && (card.state == CardState.REVIEW || card.state == CardState.NEW)
 
     /**
      * The word's Japanese → English [recognition] card after an answer to its English → Japanese [card], or null when it
@@ -311,9 +320,10 @@ class Reviewer(
      * Null when it isn't a Right or [recognition] isn't past its steps. Its mastery moves as an answer's would, but it's
      * logged as [LogKind.PRODUCED], not an answer you gave. It frees the reading for stories ([freesReading]). Never
      * brings the card sooner: a Right only grows stability, and its interval runs from today. A Wrong is [retest]'s.
+     * Only a Right from review or a new card's first ([recalls]).
      */
     fun produced(card: Card, correct: Boolean, recognition: Card, progress: WordProgress, now: Long, fuzz: Random? = null): Answer? {
-        if (!correct || card.direction != Direction.PRODUCTION || recognition.state != CardState.REVIEW) return null
+        if (!correct || !recalls(card) || recognition.state != CardState.REVIEW) return null
         require(recognition.wordId == card.wordId && recognition.direction == Direction.RECOGNITION)
         val graded = grade(recognition, progress, Rating.GOOD, now, fuzz, unlocks = false)
         return graded.copy(

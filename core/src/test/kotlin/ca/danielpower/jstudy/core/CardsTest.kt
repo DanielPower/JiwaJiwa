@@ -7,6 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -261,6 +262,44 @@ class CardsTest {
         assertNull(reviewer.produced(production, correct = true, recognition = recognition.copy(state = CardState.RELEARNING, step = 0), progress = progress, now = now))
         assertNull(reviewer.produced(recognition, correct = true, recognition = recognition, progress = progress, now = now))
         assertEquals(LogKind.PRODUCED, LogKind.of(3))
+    }
+
+    @Test
+    fun `a right on an english to japanese card's steps answers only that card, so the miss's retest stands`() {
+        // #2103: コーヒー's English → Japanese miss brought its Japanese → English card due the next morning, and the step's
+        // Right a minute later, with the answer just shown, answered that card too: 35.6 days grew to 86, and no retest.
+        val now = at("2026-10-14T12:00")
+        val tomorrow = clock.startOf(clock.dayOf(now) + 1)
+        val recognition = Card(
+            id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = 35.6, difficulty = 2.1,
+            lastReviewAt = at("2026-09-30T12:00"), dueAt = clock.startOf(clock.dayOf(now) + 25), startSource = StartSource.STORY,
+        )
+        val production = Card(id = 2, wordId = 7, direction = Direction.PRODUCTION, state = CardState.REVIEW, stability = 15.9, difficulty = 2.1, lastReviewAt = at("2026-09-30T12:00"))
+        val progress = WordProgress(7, mastery = MasteryRules.fromStability(35.6), productionUnlocked = true)
+
+        val missed = reviewer.answer(production, progress, correct = false, now = now)
+        assertEquals(CardState.RELEARNING, missed.card.state)
+        val retest = reviewer.retest(production, correct = false, recognition = recognition, now = now)!!
+        assertEquals(tomorrow, retest.dueAt)
+        val step = missed.card.dueAt
+        val stepRight = reviewer.answer(missed.card, missed.progress, correct = true, now = step, recognition = retest)
+        assertEquals(CardState.REVIEW, stepRight.card.state)
+        assertNull(reviewer.produced(missed.card, correct = true, recognition = retest, progress = missed.progress, now = step))
+        assertEquals(35.6, retest.stability, "at the old stability, not grown")
+
+        // Nor does it free a held reading: a bare test is due for that.
+        assertFalse(reviewer.freesReading(missed.card, correct = true))
+
+        // So does a new card's: its miss takes the steps, and their Right is a minute after the answer was shown.
+        val fresh = Card(id = 3, wordId = 7, direction = Direction.PRODUCTION)
+        val first = reviewer.answer(fresh, progress, correct = false, now = now, recognition = recognition).card
+        assertEquals(CardState.LEARNING, first.state)
+        assertNull(reviewer.produced(first, correct = true, recognition = recognition, progress = progress, now = first.dueAt))
+        assertFalse(reviewer.freesReading(first, correct = true))
+        // A Right from review, and a new card's first Right, seeded or not (#793), still answer it (#1820).
+        assertNotNull(reviewer.produced(production, correct = true, recognition = recognition, progress = progress, now = now))
+        assertNotNull(reviewer.produced(fresh, correct = true, recognition = recognition, progress = progress, now = now))
+        assertNotNull(reviewer.produced(fresh, correct = true, recognition = recognition.copy(startSource = StartSource.LEVEL), progress = progress, now = now))
     }
 
     @Test
