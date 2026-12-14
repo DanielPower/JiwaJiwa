@@ -108,10 +108,11 @@ object StorySource {
             meta["continues"]?.let { put("continues", it) }
             meta["continues_line"]?.let { put("continues_line", it) }
             put("after", meta["after"] ?: JsonArray(emptyList()))
+            val labels = speakerLabels(id, meta) ?: SpeakerLabels.SHOWN
             putJsonArray("chapters") {
                 for (slug in slugs) {
                     val chapterId = if ('/' in slug) slug else "$id/$slug"
-                    add(chapter(chapterId, read(File(series, "$chapterId.json")).jsonObject))
+                    add(chapter(chapterId, read(File(series, "$chapterId.json")).jsonObject, labels))
                 }
             }
             if (meta["prologue"]?.jsonPrimitive?.boolean == true) put("prologue", true)
@@ -128,12 +129,17 @@ object StorySource {
      * A chapter: its paragraphs are lists of sentences with their English, and notes (`{"note": …}`) between them.
      * A sentence's own pins ([Line.pins]) stay in tools/stories: the story tools apply them ([linePins]).
      */
-    private fun chapter(id: String, c: JsonObject): JsonObject {
+    private fun chapter(id: String, c: JsonObject, storyLabels: SpeakerLabels): JsonObject {
         require(c["plot"]?.jsonPrimitive?.content.orEmpty().isNotBlank()) { "$id: give it a one-line \"plot\"" }
         val paragraphs = ArrayList<List<Line>>()
+        val scenes = ArrayList<Int>()
         val notes = buildJsonArray {
             for (block in c.getValue("paragraphs").jsonArray) {
-                if (block is JsonObject) {
+                if (block is JsonObject && "scene" in block) {
+                    require(block.size == 1 && block.text("scene") == "true") { "$id: a scene marker is {\"scene\": true} and nothing else" }
+                    require(paragraphs.isNotEmpty()) { "$id: a scene marker goes between paragraphs; the chapter's start is a scene already" }
+                    scenes += paragraphs.size
+                } else if (block is JsonObject) {
                     // Shown from a marker after the paragraph before it, so it can't open the chapter.
                     require(paragraphs.isNotEmpty()) { "$id: a note goes after the paragraph it's about, not first" }
                     addJsonObject { put("before", paragraphs.size); put("text", block.text("note")) }
@@ -149,12 +155,21 @@ object StorySource {
             put("body", paragraphs.joinToString("\n\n") { p -> p.joinToString("") { it.jp } })
             putJsonArray("translations") { for (p in paragraphs) for (l in p) add(l.en) }
             if (notes.isNotEmpty()) put("notes", notes)
+            if (scenes.isNotEmpty()) putJsonArray("scenes") { for (p in scenes) add(p) }
             c["readings"]?.let { put("readings", it) }
             c["senses"]?.let { put("senses", it) }
             c["entries"]?.let { put("entries", it) }
             c["topic"]?.let { put("topic", it) }
             c["meets"]?.let { put("meets", it) }
+            val labels = speakerLabels(id, c) ?: storyLabels
+            if (labels != SpeakerLabels.SHOWN) put("speakerLabels", labels.id)
         }
+    }
+
+    /** The `speakerLabels` a story.json or a chapter names, or null where it's left out. */
+    private fun speakerLabels(id: String, o: JsonObject): SpeakerLabels? {
+        val named = o["speakerLabels"]?.jsonPrimitive?.content ?: return null
+        return requireNotNull(SpeakerLabels.parse(named)) { "$id: \"speakerLabels\" is $named, not one of ${SpeakerLabels.entries.joinToString { it.id }}" }
     }
 
     /**
@@ -263,7 +278,8 @@ object StorySource {
     private val LEVELS = listOf("N5", "N4", "N3", "N2", "N1")
 
     /**
-     * A paragraph's quotes marked with a speaker (ユキ|「…」), [jp] says, each go on a line of their own, and so
+     * A paragraph's quotes marked with a speaker (ユキ|「…」), [jp] says, each go on a line of their own. A sentence
+     * with a quote attributed inside it (ケンタ>「…」と…) starts one, which the narration after it carries on. So
      * does a line written wholly in 『』 (a sign, a lyric) or 「」 (a quote with no speaker): in with the
      * narration, the sentence after it would run on from its closing 』 (#912), and a quote would run on from
      * the sentence before it (#1017).
@@ -276,6 +292,7 @@ object StorySource {
                     if (run.isNotEmpty()) add(run).also { run = ArrayList() }
                     add(listOf(s))
                 } else {
+                    if (Speech.of(jp(s)).inNarration && run.isNotEmpty()) add(run).also { run = ArrayList() }
                     run += s
                 }
             }
@@ -565,7 +582,7 @@ object StorySource {
                                 ),
                             )
                         }
-                        at += l.jp.length
+                        at += if (Speech.of(l.jp).inNarration) sentence.length else l.jp.length
                     }
                 }
             }

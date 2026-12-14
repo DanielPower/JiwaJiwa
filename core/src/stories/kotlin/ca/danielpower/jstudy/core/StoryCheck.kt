@@ -47,6 +47,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         SPELLING("spelling"),
         NAME("name-unglossed", "name-unused"),
         BARE("bare-speech", "bare-narration-needless"),
+        SPEAKER("attributed-no-quote", "attributed-name", "speaker-hidden-run"),
         CAST("cast-no-voice", "cast-voice-differs", "cast-unknown-voice", "cast-premise", "cast-continues"),
         WALK(
             "walk-after", "walk-speaks-early", "walk-short", "walk-allowance", "walk-topics", "walk-gate",
@@ -163,6 +164,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
     //   spellingProblems    American English
     //   nameProblems        names.json
     //   bareSpeechProblems  lines with no speaker and no 「」 that the English gives as said or texted (#2104)
+    //   speakerProblems     quotes attributed inside narration (Name>), and runs of lines whose hidden names leave who's who unclear
     //   castProblems        voices
     //   walkProblems        each story read in order: speakers, length, new words and grammar, leads, pace, gaps
     //   namedLeadProblems   the leads chapters name
@@ -189,6 +191,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         group(Group.SPELLING) { spellingProblems() }
         group(Group.NAME) { nameProblems() }
         group(Group.BARE) { bareSpeechProblems() }
+        group(Group.SPEAKER) { speakerProblems() }
         // Anyone in a story's cast. Any other speaker is a description (店員, 男の人), fine anywhere.
         val cast = catalog.chapters.flatMap { it.second.meets.map { m -> m.name } }.toSet()
         group(Group.CAST) { castProblems(cast) }
@@ -290,6 +293,29 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
                     "or if it really is narration or a thought, add {\"narration\": true} after its English",
             )
             if (l.narration && !speech) problem("bare-narration-needless", l.chapter, "「${l.jp}」: \"narration\": true isn't needed, take it out")
+        }
+    }
+
+    private fun speakerProblems() {
+        for (page in catalog.chapters.map { it.second.story } + catalog.grammar.map { it.page }) {
+            val lines = paragraphs(page.body).map(Speech::of)
+            for (l in lines.filter { it.inNarration }) {
+                if (!QUOTE.containsMatchIn(l.text)) problem("attributed-no-quote", page.id, "「${l.text}」 is marked ${l.speaker}> but has no 「」: take the name and > off, or quote what they say")
+                // Japanese may drop the subject, or name a role (と母が言った), so this is only to look at.
+                else if (l.speaker!! !in QUOTE.replace(l.text, "")) warnings += Problem("attributed-name", page.id, "「${l.text}」 is marked ${l.speaker}> but doesn't name them: check it's them")
+            }
+            if (page.speakerLabels != SpeakerLabels.HIDDEN) continue
+            val messages = Speech.messages(Speech.speakers(page.body), lines.map { it.text })
+            val quote = lines.mapIndexed { p, l -> !l.inNarration && !messages[p] && l.text.startsWith('「') }
+            var p = 0
+            while (p < lines.size) {
+                var end = p
+                while (end < lines.size && quote[end]) end++
+                val run = lines.subList(p, end)
+                if (run.size >= HIDDEN_RUN && run.mapNotNull { it.speaker }.distinct().size >= HIDDEN_RUN)
+                    warnings += Problem("speaker-hidden-run", page.id, "${run.size} lines from ${run.mapNotNull { it.speaker }.distinct().joinToString()} with their names hidden and no narration between, from ${run.first().text}: who's who may be lost")
+                p = end + 1
+            }
         }
     }
 
@@ -536,7 +562,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
                 val gap = step.gap
                 val id = c.story.id
                 steps[id] = step
-                val early = Speech.speakers(c.story.body).filterNotNull().filter { it in cast && it !in met }.distinct()
+                val early = Speech.voices(c.story.body).filterNotNull().filter { it in cast && it !in met }.distinct()
                 if (early.isNotEmpty()) problem("walk-speaks-early", id, "${early.joinToString()} ${if (early.size == 1) "speaks" else "speak"} before they're introduced")
                 // Chapters grow as the words do; a short one now and then is fine, but not half the length of what came before.
                 val recent = walked.subList(maxOf(0, i - 5), i).map { it.needs.running }.sorted()
@@ -659,7 +685,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
                 here += c.meets.map { it.name }
                 // Anyone met on the foundation speaks here only once this story meets them again; speaking before
                 // anyone meets them is walkProblems' to say.
-                val unmet = Speech.speakers(c.story.body).filterNotNull().filter { it in cast && it in before && it !in here }.distinct()
+                val unmet = Speech.voices(c.story.body).filterNotNull().filter { it in cast && it in before && it !in here }.distinct()
                 if (unmet.isNotEmpty() && s.id !in tools.foundationSet) problem(
                     "library-speaks-unmet",
                     id,
@@ -1502,6 +1528,11 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
 
         /** #513's rule 3: at most this many new topics per 100 new words over [PACE_CHAPTERS] chapters, past the first [PACE_FREE]. */
         private const val PACE_TOPICS = 10
+        private val QUOTE = Regex("「[^」]*」")
+
+        /** Lines in a row, from this many speakers, past which hidden names leave who's who unclear. */
+        private const val HIDDEN_RUN = 3
+
         private const val PACE_CHAPTERS = 10
         private const val PACE_FREE = 11
 

@@ -42,7 +42,7 @@ internal object WordSpeech {
      * said with a word beside it. A line with no stop at all is read whole by
      * its first word, so it's never skipped.
      */
-    fun label(words: List<ReadingWord>, i: Int): AnnotatedString? {
+    fun label(words: List<ReadingWord>, i: Int, speaker: List<ReadingWord>? = null): AnnotatedString? {
         val word = words.getOrNull(i) ?: return null
         val first = words.indexOfFirst(::isStop)
         // A stop takes the punctuation after it, and the line's first stop the punctuation before it too.
@@ -54,7 +54,9 @@ internal object WordSpeech {
         val text = buildString {
             for (k in start until end) append(if (isStop(words[k])) said(words[k]) else words[k].surface.trim())
         }
-        return AnnotatedString(text.ifEmpty { word.surface }, SpanStyle(localeList = JAPANESE))
+        // A line whose speaker's name isn't drawn still says it first, on its first stop.
+        val by = speaker?.takeIf { i == first.coerceAtLeast(0) }?.let { "${name(it)}、" }.orEmpty()
+        return AnnotatedString(by + text.ifEmpty { word.surface }, SpanStyle(localeList = JAPANESE))
     }
 
     /** A word's reading: its kana, the reading of its kanji, and a particle は or へ as わ or え, so a voice says it right. */

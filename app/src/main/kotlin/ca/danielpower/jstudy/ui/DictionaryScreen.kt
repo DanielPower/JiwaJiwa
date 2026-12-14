@@ -613,7 +613,7 @@ private fun StoryUseRow(use: StoryUse, reading: StoryReading?, onOpen: () -> Uni
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (use.line != null) SayButton(Modifier.padding(start = 8.dp), "Play this line", onPlay)
+        if (use.parts.isNotEmpty()) SayButton(Modifier.padding(start = 8.dp), "Play this line", onPlay)
     }
 }
 

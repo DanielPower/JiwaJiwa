@@ -757,9 +757,10 @@ class Repository internal constructor(
         val p = paragraphs.indexOfFirst { words -> words.any { it.wordId == wordId } }.takeIf { it >= 0 } ?: return null
         val i = paragraphs[p].indexOfFirst { it.wordId == wordId }
         // Only its text is needed, not its words' entries or progress.
-        val reading = StoryReading(story, paragraphs, Speech.speakers(story.body), emptyMap(), emptyMap())
+        val reading = StoryReading(story, paragraphs, Speech.speakers(story.body), emptyMap(), emptyMap(), quoted = Speech.quoted(story.body))
         val sentence = reading.sentence(p, i) ?: return null
-        val line = Narration.lineOf(reading.narration, p, i)
+        val lines = reading.narration.indices.filter { reading.narration[it].p == p && reading.narration[it].words.first in sentence.words }
+        val recorded = if (lines.isEmpty()) emptyList() else clips(story, reading.narration)
         return StoryUse(
             series = series,
             chapter = chapter,
@@ -771,8 +772,7 @@ class Repository internal constructor(
             speaker = reading.speakers.getOrNull(p),
             label = reader.labels(story.pathId, story.body).getOrNull(p),
             translation = sentence.translation,
-            line = line?.let(reading.narration::get),
-            clip = line?.let { clips(story, reading.narration).getOrNull(it) },
+            parts = lines.map { SpokenPart(reading.narration[it], recorded.getOrNull(it)) },
         )
     }
 

@@ -88,7 +88,7 @@ object StoryAudio {
         val pages = catalog.chapters.map { (s, c) -> c.story to s.narrator } + catalog.grammar.map { it.page to null }
         val out = LinkedHashMap<String, Take>()
         for ((page, narrator) in pages) {
-            val lines = Narration.lines(tools.text.getValue(page.id), Speech.speakers(page.body))
+            val lines = Narration.lines(tools.text.getValue(page.id), Speech.speakers(page.body), Speech.quoted(page.body))
             val keys = Recordings.keys(lines, catalog.voices, cast, narrator)
             lines.forEachIndexed { i, line ->
                 val key = keys[i] ?: return@forEachIndexed

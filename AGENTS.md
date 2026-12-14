@@ -1372,6 +1372,26 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   neither is tinted; a text whose 』 comes in a later paragraph takes the
   unnamed paragraphs up to it along. TalkBack says "Text message from
   ユキ" before its words; the phone says nothing.
+- Speaker names can fade, story by story: `speakerLabels` in `story.json`,
+  `"shown"` (the default), `"first"` or `"hidden"`, and the same key in a
+  chapter's file to override it (core `SpeakerLabels`). `first` draws a
+  speaker's name on their first line of each scene, a scene starting with
+  the chapter and at each `{"scene": true}` block a writer puts between
+  paragraphs; a note doesn't start one, as most are asides mid-scene (Lesson
+  Planner). `hidden` draws none. A text
+  message always keeps its name, mark and tint, and counts as that
+  speaker's line. A hidden name takes no name column: the quote starts where
+  narration does, in the reader and in core's page model alike
+  (`PathStory.shownSpeakers`). **Holding a word or mark of a hidden line**
+  opens the sentence's card with the speaker's name over its English; a tap
+  still opens the word. TalkBack says the name before the line as ever. The
+  story text keeps `Name|`, so voices, the check and the tint don't change.
+  Lessons, the word page and the lists' previews keep their names.
+- A quote inside narration (「…」とケンタが言った。) is marked
+  `ケンタ>「…」とケンタが言った。`: drawn as narration, never a name, its 「」
+  read in Kenta's voice and the rest in the narrator's (`Narration.lines`).
+  One quoted speaker a paragraph. It's only for such a mixed sentence; a
+  `Name|「…」` line keeps its `|` even where the fade hides the name.
 - Numbers in kanji and counters are words (三, 時, 円); a number taught
   with its counter is one word (一つ, 二人, 二十歳), the rest are read a
   piece at a time. Numbers in digits are names.

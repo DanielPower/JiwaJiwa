@@ -85,6 +85,8 @@ class RepositoryFixture(
     private val alphaLines: Int = 1,
     /** A note in English after Alpha 1's paragraph, its 注 marker there to open it. */
     private val alphaNote: String? = null,
+    /** Alpha 1's `speakerLabels`, or none, which shows them. */
+    private val speakerLabels: String? = null,
     /** Story text files that can't be read, by file name. */
     private val unreadable: Set<String> = emptySet(),
     /** あ in the dictionary too ([AH]), and the entries learned as another ([LEARNED_AS]). */
@@ -224,6 +226,7 @@ class RepositoryFixture(
         fun chapter(p: Page) = JSONObject().put("id", p.id).put("title", p.title).put("body", List(lines(p.id)) { body(p) }.joinToString("\n"))
             .put("translations", JSONArray(List(lines(p.id)) { p.title }))
             .apply { if (p.id == "alpha/one" && alphaNote != null) put("notes", JSONArray(listOf(JSONObject().put("before", 1).put("text", alphaNote)))) }
+            .apply { if (p.id == "alpha/one" && speakerLabels != null) put("speakerLabels", speakerLabels) }
         fun series(id: String, title: String, pages: List<Page>, after: List<String>, prologue: Boolean = false) = JSONObject()
             .put("id", id).put("title", title).put("after", JSONArray(after)).put("prologue", prologue)
             .put("chapters", JSONArray(pages.map(::chapter)))

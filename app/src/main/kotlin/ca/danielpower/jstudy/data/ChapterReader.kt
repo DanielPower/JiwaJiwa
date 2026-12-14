@@ -24,6 +24,7 @@ import ca.danielpower.jstudy.core.Recording
 import ca.danielpower.jstudy.core.Recordings
 import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.SavedStory
+import ca.danielpower.jstudy.core.SpeakerLabels
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StepNeeds
 import ca.danielpower.jstudy.core.StoryCatalog
@@ -131,7 +132,13 @@ internal class ChapterReader(
             metReadings = store.metReadings(ids),
             cards = cardHeadings(statuses.keys.intersect(ids), words),
             grammarReadable = knewBefore + paths.grammarReadEnough(),
-        ).let { r -> r.copy(clips = clips(story, r.narration).mapIndexed { i, clip -> if (lead != null && r.narration[i].p == 0) lead.line.clip else clip }) }
+            speakerLabels = chapterOf(story)?.speakerLabels ?: SpeakerLabels.SHOWN,
+            sceneStarts = chapterOf(story)?.sceneStarts.orEmpty(),
+            quoted = Speech.quoted(story.body).let { if (lead == null) it else listOf(lead.line.quoted) + it.drop(1) },
+        ).let { r ->
+            // The lead line's paragraph is the first, so its parts are the first lines of the narration.
+            r.copy(clips = clips(story, r.narration).mapIndexed { i, clip -> if (lead != null && r.narration[i].p == 0) lead.line.parts.getOrNull(i)?.clip else clip })
+        }
     }
 
     /** The grammar topic chapter [story] shows as new on a first reading ([GrammarFirst.shownIn]). */
@@ -303,21 +310,28 @@ internal class ChapterReader(
         val story = withText(row) ?: return null
         val paragraphs = paragraphs(story)
         val words = paragraphs.getOrNull(p) ?: return null
-        val narration = Narration.lines(paragraphs, Speech.speakers(story.body)).firstOrNull { it.p == p && it.words == range } ?: return null
+        val speakers = Speech.speakers(story.body)
+        val quoted = Speech.quoted(story.body)
+        // More than one where a quote is attributed inside it.
+        val narration = Narration.lines(paragraphs, speakers, quoted).filter { it.p == p && it.words.first >= range.first && it.words.last <= range.last }
+        if (narration.isEmpty()) return null
+        val parts = narration.zip(clips(story, narration)).map { (line, clip) -> SpokenPart(line, clip) }
         val sentence = paragraphs.take(p).sumOf { sentenceRanges(it).size } + sentenceRanges(words).indexOf(range)
         val start = range.first
         val end = range.last - start
         return StoryLine(
             chapter = chapter.let { (series, c) -> "${series.title} ${c.number} · ${c.story.title}" },
-            speaker = narration.speaker,
+            speaker = speakers.getOrNull(p),
             label = labels(story.pathId, story.body).getOrNull(p),
             words = range.map { i ->
                 val w = words[i]
                 w.copy(grammar = w.grammar.map { it.copy(first = (it.first - start).coerceIn(0, end), last = (it.last - start).coerceIn(0, end)) })
             },
             english = story.translations.getOrNull(sentence),
-            text = narration.text,
-            clip = clips(story, listOf(narration)).single(),
+            text = narration.joinToString("") { it.text },
+            clip = parts.first().clip,
+            quoted = quoted.getOrNull(p),
+            parts = parts,
         )
     }
 

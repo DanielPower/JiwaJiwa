@@ -78,7 +78,7 @@ class StoryLayoutTest {
             val chapters = tools.catalog.series.flatMap { it.chapters }.map { it.story }
             for (story in chapters) {
                 val paragraphs = tools.text[story.id] ?: continue
-                val speakers = Speech.speakers(story.body)
+                val speakers = story.shownSpeakers()
                 for (size in sizes) for (scale in scales) {
                     val em = dp(size.toFloat(), scale)
                     val label = "${story.id} at $size × $scale"
@@ -123,7 +123,7 @@ class StoryLayoutTest {
         BundledStories.tools().let { tools ->
             for (story in tools.catalog.series.flatMap { it.chapters }.map { it.story }) {
                 val paragraphs = tools.text[story.id] ?: continue
-                val speakers = Speech.speakers(story.body)
+                val speakers = story.shownSpeakers()
                 // A chapter's runs turn only on the column's rows, whatever the size, and how they're placed only on
                 // which marks' ink the room under the spare cell takes, so each is set once.
                 val sets = HashMap<Pair<Boolean, Int>, Pair<List<VerticalRun>, Set<Int>>>()

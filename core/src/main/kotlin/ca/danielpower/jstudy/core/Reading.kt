@@ -128,17 +128,19 @@ fun paragraphs(text: String): List<String> = text.split('\n').map { it.trim() }.
 /**
  * A paragraph, and who says it when it's a line of dialogue. A story marks
  * the speaker with their name and a bar: ユキ|「でしょ？」. The name isn't
- * part of the text, so it's never read as a word.
+ * part of the text, so it's never read as a word. A name and ">" instead
+ * (ケンタ>「行こう」とケンタが言った。) makes it narration with a quote in it
+ * ([inNarration]): never labelled, its 「」 said in the speaker's voice.
  */
-data class Speech(val speaker: String?, val text: String) {
-    /** As a script prints it, the name straight before the quote: ユキ「でしょ？」. */
-    override fun toString() = (speaker ?: "") + text
+data class Speech(val speaker: String?, val text: String, val inNarration: Boolean = false) {
+    /** As a script prints it, the name straight before the quote: ユキ「でしょ？」. Narration is as written. */
+    override fun toString() = if (inNarration) text else (speaker ?: "") + text
 
     companion object {
         fun of(paragraph: String): Speech {
-            val bar = paragraph.indexOf('|')
-            if (bar <= 0) return Speech(null, paragraph)
-            return Speech(paragraph.substring(0, bar).trim(), paragraph.substring(bar + 1).trim())
+            val mark = paragraph.indexOfFirst { it == '|' || it == '>' }
+            if (mark <= 0) return Speech(null, paragraph)
+            return Speech(paragraph.substring(0, mark).trim(), paragraph.substring(mark + 1).trim(), inNarration = paragraph[mark] == '>')
         }
 
         /**
@@ -175,8 +177,14 @@ data class Speech(val speaker: String?, val text: String) {
         /** A story's opening paragraph, for a preview, with its speaker as a script prints it. */
         fun firstLine(text: String): String = paragraphs(text).firstOrNull()?.let { of(it).toString() }.orEmpty()
 
-        /** Each paragraph's speaker, or null for narration. */
-        fun speakers(text: String): List<String?> = paragraphs(text).map { of(it).speaker }
+        /** Each paragraph's speaker, or null for narration: who a name can be drawn over it for. */
+        fun speakers(text: String): List<String?> = paragraphs(text).map { p -> of(p).takeUnless { it.inNarration }?.speaker }
+
+        /** Who says the 「」 in each narration paragraph marked for them ([inNarration]), else null. */
+        fun quoted(text: String): List<String?> = paragraphs(text).map { p -> of(p).takeIf { it.inNarration }?.speaker }
+
+        /** Everyone with something to say in each paragraph, a line of their own or a quote in narration. */
+        fun voices(text: String): List<String?> = paragraphs(text).map { of(it).speaker }
 
         /** Each speaker in [text] once, in the order they first speak: what [labelsId]'s runs are, in order. */
         fun names(text: String): List<String> = speakers(text).filterNotNull().distinct()
@@ -264,6 +272,35 @@ data class Speech(val speaker: String?, val text: String) {
             }
             return out
         }
+    }
+}
+
+/**
+ * How a story's speaker names are drawn (story.json's or a chapter's `speakerLabels`), so later stories read as
+ * prose. The names stay in the text either way, for voices and the story check.
+ */
+enum class SpeakerLabels(val id: String) {
+    SHOWN("shown"),
+    /** On a speaker's first line of each scene. */
+    FIRST("first"),
+    HIDDEN("hidden");
+
+    /**
+     * [speakers] ([Speech.speakers]) as drawn: null where the name is left out. A text message ([messages]) always
+     * keeps its name. A new scene starts at each of [sceneStarts], where a chapter marks one.
+     */
+    fun shown(speakers: List<String?>, messages: List<Boolean>, sceneStarts: Set<Int> = emptySet()): List<String?> {
+        if (this == SHOWN) return speakers
+        val seen = HashSet<String>()
+        return speakers.mapIndexed { p, name ->
+            if (p in sceneStarts) seen.clear()
+            val first = name != null && seen.add(name)
+            name?.takeIf { messages.getOrElse(p) { false } || (this == FIRST && first) }
+        }
+    }
+
+    companion object {
+        fun parse(id: String) = entries.firstOrNull { it.id == id }
     }
 }
 

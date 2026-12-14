@@ -1145,7 +1145,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     fun play(from: Int, single: Boolean = false) = readerFlow.play(from, single)
 
     /** Only the open story's sentence at line [line], as the sentence card's play button does. */
-    fun playLine(line: Int) = readerFlow.playLine(line)
+    fun playLine(lines: IntRange) = readerFlow.playLine(lines)
 
     /** A sentence on a word's page, from its recording, or the phone's voice for its speaker. */
     fun playStoryUse(use: StoryUse) = readerFlow.playStoryUse(use)

@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -121,7 +122,7 @@ internal const val NO_TRANSLATION = "There's no translation saved for this story
  * read aloud, puts a speaker at the top that plays only it.
  */
 @Composable
-internal fun SentenceCard(translation: String?, onPlay: (() -> Unit)?) {
+internal fun SentenceCard(translation: String?, onPlay: (() -> Unit)?, speaker: (@Composable () -> Unit)? = null) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         Column(
             Modifier
@@ -130,6 +131,8 @@ internal fun SentenceCard(translation: String?, onPlay: (() -> Unit)?) {
                 .padding(start = 20.dp, end = 20.dp, top = if (onPlay != null) 40.dp else 10.dp, bottom = 10.dp),
             verticalArrangement = Arrangement.Center,
         ) {
+            // Who's speaking, where the line has no name over it.
+            speaker?.invoke()
             Text(
                 translation ?: NO_TRANSLATION,
                 fontSize = 17.sp,
@@ -154,6 +157,17 @@ internal fun SentenceCard(translation: String?, onPlay: (() -> Unit)?) {
         }
     }
 }
+
+/** The speaker of the sentence in the pane, set as the story sets a name, above its English. */
+@Composable
+internal fun SentenceSpeaker(label: List<ReadingWord>, reading: StoryReading, family: FontFamily) {
+    val style = TextStyle(fontSize = 17.sp, lineHeight = NAME_LINE, fontFamily = family)
+    Box(Modifier.testTag(SENTENCE_SPEAKER).padding(bottom = 2.dp)) {
+        SpeakerLabel(label, reading, style, 10.sp, family, speakerColor(), hangs = false)
+    }
+}
+
+internal const val SENTENCE_SPEAKER = "sentence-speaker"
 
 /**
  * A chapter's note, opened from its marker: English the reader might want

@@ -6,6 +6,7 @@ import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.Kanji
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.Setback
+import ca.danielpower.jstudy.core.SpeakerLabels
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StorySenses
 import ca.danielpower.jstudy.core.ReadingWord
@@ -69,10 +70,12 @@ data class StoryUse(
     /** The speaker's name as words, so it takes furigana or romaji as the line does. */
     val label: List<ReadingWord>? = null,
     val translation: String?,
-    /** The sentence as it's read aloud, and its recording if it has one. */
-    val line: NarrationLine?,
-    val clip: Recording?,
+    /** The sentence as it's read aloud, a part a voice, each with its recording if it has one. */
+    val parts: List<SpokenPart>,
 )
+
+/** A line of narration with its recording, null for the phone to read it. */
+data class SpokenPart(val line: NarrationLine, val clip: Recording?)
 
 /** A kanji's page: its entry and the words written with it. */
 data class KanjiDetail(
@@ -165,6 +168,11 @@ data class StoryReading(
      * level's (#1215), and those met in ten chapters since their lesson (#1240).
      */
     val grammarReadable: Set<String> = emptySet(),
+    /** How [speakers]' names are drawn, and the paragraphs a new scene starts at for it ([PathStory.speakerLabels]). */
+    val speakerLabels: SpeakerLabels = SpeakerLabels.SHOWN,
+    val sceneStarts: Set<Int> = emptySet(),
+    /** Who says the 「」 in each narration paragraph marked for them ([Speech.quoted]). */
+    val quoted: List<String?> = emptyList(),
 ) {
     private val newPoints = teaches?.points.orEmpty().toSet()
 
@@ -293,7 +301,13 @@ data class StoryReading(
         speakers.indexOf(name).takeIf { it >= 0 }?.let { labels.getOrNull(it) } ?: Speech.plainLabel(name)
 
     /** The text as sentences to read aloud. */
-    val narration: List<NarrationLine> by lazy { Narration.lines(paragraphs, speakers) }
+    val narration: List<NarrationLine> by lazy { Narration.lines(paragraphs, speakers, quoted) }
+
+    /** Each paragraph's speaker as their name is drawn over it: null for narration and for a name left out. */
+    val shownSpeakers: List<String?> by lazy { speakerLabels.shown(speakers, messages, sceneStarts) }
+
+    /** Whether paragraph [p] is a line whose speaker's name is left out, so the pane says whose it is. */
+    fun hidesName(p: Int): Boolean = speakers.getOrNull(p) != null && shownSpeakers[p] == null
 
     /** The word at [i] in paragraph [p], or in [extra] past the paragraphs. */
     fun word(p: Int, i: Int): ReadingWord? = (paragraphs.getOrNull(p) ?: extra.getOrNull(p - paragraphs.size))?.getOrNull(i)
@@ -343,6 +357,10 @@ data class StoryLine(
     val clip: Recording?,
     /** [speaker] as words, read as the chapter's text is ([Speech.labels]). */
     val label: List<ReadingWord>? = speaker?.let(Speech::plainLabel),
+    /** Who says the 「」 where it's narration with a quote in it ([Speech.quoted]). */
+    val quoted: String? = null,
+    /** [text] as it's read aloud, a part a voice, when that's more than one. */
+    val parts: List<SpokenPart> = listOf(SpokenPart(NarrationLine(0, words.indices, text, emptyList(), speaker), clip)),
 )
 
 /** The story reader's typefaces: two sans serifs and a serif, all bundled under the OFL. */

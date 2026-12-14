@@ -15,18 +15,39 @@ data class NarrationLine(val p: Int, val words: IntRange, val text: String, val 
 
 /** A story's text as sentences to read aloud, in order. */
 object Narration {
-    fun lines(paragraphs: List<List<ReadingWord>>, speakers: List<String?>): List<NarrationLine> = buildList {
+    /** [quoted] is who says the 「」 in a narration paragraph ([Speech.quoted]): each quote there is a line of theirs. */
+    fun lines(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, quoted: List<String?> = emptyList()): List<NarrationLine> = buildList {
         paragraphs.forEachIndexed { p, words ->
-            for (range in sentenceRanges(words)) {
+            val by = quoted.getOrNull(p)
+            val inQuote = if (by == null) null else inQuotes(words)
+            val ranges = sentenceRanges(words).flatMap { sentence -> if (inQuote == null) listOf(sentence) else split(sentence, inQuote) }
+            for (range in ranges) {
                 val text = StringBuilder()
                 val starts = ArrayList<Int>()
                 for (i in range) {
                     starts += text.length
                     text.append(spoken(words[i]))
                 }
-                if (text.any(::sayable)) add(NarrationLine(p, range, text.toString(), starts, speakers.getOrNull(p)))
+                val speaker = if (inQuote?.get(range.first) == true) by else speakers.getOrNull(p)
+                if (text.any(::sayable)) add(NarrationLine(p, range, text.toString(), starts, speaker))
             }
         }
+    }
+
+    /** Whether each word is inside 「」, its brackets too. */
+    private fun inQuotes(words: List<ReadingWord>): List<Boolean> {
+        var depth = 0
+        return words.map { word ->
+            val before = depth
+            depth = (depth + word.surface.count { it == '「' } - word.surface.count { it == '」' }).coerceAtLeast(0)
+            before > 0 || '「' in word.surface
+        }
+    }
+
+    /** [sentence] broken wherever it goes into a quote or out of one. */
+    private fun split(sentence: IntRange, inQuote: List<Boolean>): List<IntRange> {
+        val starts = sentence.filter { it == sentence.first || inQuote[it] != inQuote[it - 1] }
+        return starts.mapIndexed { k, from -> from..(starts.getOrNull(k + 1)?.minus(1) ?: sentence.last) }
     }
 
     /** The line holding word [i] of paragraph [p]. */

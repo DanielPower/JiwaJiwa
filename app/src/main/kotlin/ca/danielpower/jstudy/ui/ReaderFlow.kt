@@ -488,20 +488,21 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
 
     // ------------------------------------------------------------ reading aloud
 
-    /** The open story read aloud from line [from] of its narration, or only that line when [single]. */
-    fun play(from: Int, single: Boolean = false) {
+    /** The open story read aloud from line [from] of its narration, or only that line when [single] (on [through] a later one). */
+    fun play(from: Int, single: Boolean = false, through: Int? = null) {
         val state = _screen.value as? Screen.StoryReader ?: return
         val reading = state.reading
-        voice.play(reading.story.id, from, _speech.value.rate, single, spokenLines(reading.narration, reading.speakers, reading.clips))
+        voice.play(reading.story.id, from, _speech.value.rate, single, through, spokenLines(reading.narration, reading.speakers, reading.clips))
     }
 
-    /** Only the open story's sentence at line [line], as the sentence card's play button does. */
-    fun playLine(line: Int) = play(line, single = true)
+    /** Only the open story's sentence at lines [lines] of its narration, as the sentence card's play button does. */
+    fun playLine(lines: IntRange) = play(lines.first, single = true, through = lines.last)
 
     /** A sentence on a word's page, from its recording, or the phone's voice for its speaker. */
     fun playStoryUse(use: StoryUse) {
-        val line = use.line ?: return
-        voice.play(null, 0, _speech.value.rate, single = true, spokenLines(listOf(line), listOf(use.speaker), listOf(use.clip)))
+        if (use.parts.isEmpty()) return
+        val lines = use.parts.map { it.line }
+        voice.play(null, 0, _speech.value.rate, single = true, through = lines.lastIndex, lines = spokenLines(lines, lines.map { it.speaker }, use.parts.map { it.clip }))
     }
 
     /**
@@ -513,7 +514,8 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         return { voices ->
             val narrator = Voices.narrator(voices, null)
             val named = cast.map { it.first }.toSet()
-            val others = speakers.filterNotNull().distinct().filter { it !in named }.map { it to Voices.forLabel(it) }
+            // A quote attributed in narration has a speaker no paragraph is labelled with.
+            val others = (speakers + lines.map { it.speaker }).filterNotNull().distinct().filter { it !in named }.map { it to Voices.forLabel(it) }
             val voiceOf = Voices.assign(voices, narrator.name, cast + others)
             lines.mapIndexed { i, line -> SpokenLine(line.text, line.speaker?.let(voiceOf::get) ?: narrator, clips.getOrNull(i)) }
         }
@@ -523,16 +525,9 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
     fun playStoryLine(n: Int) {
         val state = _screen.value as? Screen.StoryReader ?: return
         val line = state.reading.fromStories.getOrNull(n) ?: return
-        val cast = repo.castVoices()
+        val lines = line.parts.map { it.line }
         // Not the page's own narration, so the reader marks no line of it as playing.
-        voice.play(STORY_LINE_KEY, 0, _speech.value.rate) { voices ->
-            val narrator = Voices.narrator(voices, null)
-            val spoken = line.speaker?.let { speaker ->
-                val others = if (cast.any { it.first == speaker }) emptyList() else listOf(speaker to Voices.forLabel(speaker))
-                Voices.assign(voices, narrator.name, cast + others)[speaker]
-            }
-            listOf(SpokenLine(line.text, spoken ?: narrator, line.clip))
-        }
+        voice.play(STORY_LINE_KEY, 0, _speech.value.rate, lines = spokenLines(lines, lines.map { it.speaker }, line.parts.map { it.clip }))
     }
 
     fun pausePlayback() = voice.pause()
