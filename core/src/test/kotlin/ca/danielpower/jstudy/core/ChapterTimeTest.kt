@@ -14,8 +14,10 @@ class ChapterTimeTest {
         val tools = BundledStories.tools()
         val missed = mutableListOf<String>()
         for (s in tools.catalog.series.filter { it.kind == StoryKind.FOUNDATION }) for (c in s.chapters) {
-            val shown = paragraphs(c.story.body).map(Speech::of).sumOf { it.text.length + (it.speaker?.length ?: 0) }
-            val counted = ChapterTime.pages(tools.text.getValue(c.story.id), c.story.shownSpeakers()).sum()
+            // A name the story's speakerLabels hides isn't drawn, so it isn't counted (Kenta's Village).
+            val names = c.story.shownSpeakers()
+            val shown = paragraphs(c.story.body).map(Speech::of).withIndex().sumOf { (i, it) -> it.text.length + (names[i]?.length ?: 0) }
+            val counted = ChapterTime.pages(tools.text.getValue(c.story.id), names).sum()
             if (counted != shown) missed += "${c.story.id}: $counted of $shown"
         }
         assertTrue(missed.isEmpty(), missed.joinToString("\n"))
