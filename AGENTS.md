@@ -1615,7 +1615,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   (UX's days 43-56 pass, W2). The title is in curly quotes, so "The Wait" and
   "Who Ate the Ice Cream?" read right in a sentence, and every sentence or button
   that names a one-chapter story after a verb or before "tomorrow" uses the same
-  form ("Read the story “Day Off”", "the story “Day Off” tomorrow"; `sentenceName`).
+  form ("Read the story “Day Off”", "the story “Day Off” tomorrow"; `sentenceName`),
+  capitalized where it starts a title ("The story “Day Off” tomorrow"). A title of
+  12 characters or fewer never splits inside its quotes, at any size (`quoted`).
   At large text the end page's button puts the title on a line of its own and "no
   new words" under it, and never cuts either (`endButtonLines`,
   `EasyReadButtonLayoutTest`). Not as a question once the day's time is used

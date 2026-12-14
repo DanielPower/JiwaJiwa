@@ -20,7 +20,7 @@ class EasyReadButtonTest {
 
     @Test
     fun `a one-chapter story is called a short story`() {
-        assertEquals("Read the short story “Rush Hour” · no new words", easyReadButton(entry("Rush Hour", 1)))
+        assertEquals("Read the short story “Rush\u00a0Hour” · no new words", easyReadButton(entry("Rush Hour", 1)))
     }
 
     @Test
@@ -30,6 +30,6 @@ class EasyReadButtonTest {
 
     @Test
     fun `at large text the title and no new words each start a line`() {
-        assertEquals("Read the short story\n“Day Off”\nno new words", endButtonLines(easyReadButton(entry("Day Off", 1))))
+        assertEquals("Read the short story\n“Day\u00a0Off”\nno new words", endButtonLines(easyReadButton(entry("Day Off", 1))))
     }
 }

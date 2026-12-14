@@ -262,7 +262,7 @@ class IntroPathBundledTest {
         val began = System.nanoTime()
         val broke = runCatching { walk.run() }.exceptionOrNull()
         val seconds = (System.nanoTime() - began) / 1e9
-        File(OUT, "${setup.name}.txt").apply { parentFile!!.mkdirs() }.writeText(walk.out.toString())
+        File(OUT, "${setup.name}.txt").apply { parentFile!!.mkdirs() }.writeText(plainTitles(walk.out.toString()))
         walk.problems.forEach { println("review-load: $it") }
         broke?.let { println("review-load: the walk broke off: $it") }
         runCatching { writeLoad(walk.loads, broke, seconds) }.onFailure { println("review-load: the series wasn't written: $it") }
@@ -299,7 +299,7 @@ class IntroPathBundledTest {
         BundledAssets.assume()
         val walk = Walk(setup)
         val broke = runCatching { walk.run() }.exceptionOrNull()
-        File(OUT, "${setup.name}.txt").apply { parentFile!!.mkdirs() }.writeText(walk.out.toString())
+        File(OUT, "${setup.name}.txt").apply { parentFile!!.mkdirs() }.writeText(plainTitles(walk.out.toString()))
         val md = StringBuilder("## ${setup.name}: ${setup.pace}\n\n")
         broke?.let { md.append("**The walk broke off after day ${walk.loads.lastOrNull()?.day ?: 0}:** ${it.toString().lines().first()}\n\n") }
         md.append("| day | stop | study min at stop | app min at stop | study min all day | app min all day | card answers | kana answers | chapters | new words |\n|---|---|---|---|---|---|---|---|---|---|\n")
@@ -367,14 +367,14 @@ class IntroPathBundledTest {
         val known = walk.problems.filter { p -> filed.keys.any { it in p } }
         val problems = (walk.problems - known.toSet()).toList()
         known.forEach { println("${setup.name}: known failure (${filed.entries.first { e -> e.key in it }.value}): $it") }
-        File(OUT, "${setup.name}.txt").apply { parentFile!!.mkdirs() }.writeText(walk.out.toString())
+        File(OUT, "${setup.name}.txt").apply { parentFile!!.mkdirs() }.writeText(plainTitles(walk.out.toString()))
         // The checks first: they say what's wrong, where the transcript only says what changed.
         assertEquals("${setup.name}: ${problems.size} problem(s)\n" + problems.joinToString("\n"), emptyList<String>(), problems)
         if (setup.endPages) {
             val misses = endPageMisses(walk)
             assertEquals("${misses.size} end page(s) without their main button on the first screen\n" + misses.joinToString("\n"), emptyList<String>(), misses)
         }
-        if (setup.firstDays == null) compare(setup.name, walk.out.toString())
+        if (setup.firstDays == null) compare(setup.name, plainTitles(walk.out.toString()))
         return walk
     }
 
@@ -441,6 +441,10 @@ class IntroPathBundledTest {
             )
         }
     }
+
+    /** [transcript] with a quoted title's holds ([quoted]) written as it reads, so the golden copies stay plain. */
+    private fun plainTitles(transcript: String): String =
+        Regex("“[^”\n]*”").replace(transcript) { it.value.replace('\u00a0', ' ').replace("\u2060", "") }
 
     /** The transcript against its golden copy, or written over it with -PintroPath=update. */
     private fun compare(name: String, actual: String) {
@@ -1088,7 +1092,7 @@ class IntroPathBundledTest {
                 }
                 is NextUp.Review -> "Review ${next.due} due" + (if (next.backlog) " (reviews first)" else "") +
                     (next.orRead?.let { " · or ${orKeepReadingLine(it)}" } ?: "") + waits
-                is NextUp.Done -> "Good for today" + " · ${sentenceName(next.tomorrow.item)} tomorrow" +
+                is NextUp.Done -> "Good for today" + " · ${doneTomorrow(next)}" +
                     (doneLineUnder(next, d.pace)?.let { " · " + it.replace("\n", " · ") } ?: "") + waits
                 is NextUp.Waiting -> "Waiting · ${storyChapter(next.chapter)}"
                 NextUp.AllRead -> "All read"

@@ -269,7 +269,7 @@ internal class NextContent(
     val premise: String? = null,
     /** The easy read the line under the card names, at the day's stop (#1634), over [alt]; [onTimeLeft] opens it. */
     val timeLeft: String? = null,
-    /** Whether [timeLeft] names a one-chapter story, said as "The story Day Off" ([timeLeftLine]). */
+    /** Whether [timeLeft] names a one-chapter story, said as "The story “Day Off”" ([timeLeftLine]). */
     val timeLeftStory: Boolean = false,
     val onTimeLeft: () -> Unit = {},
     /**
@@ -500,7 +500,14 @@ internal fun storyChapter(e: ChapterEntry) = ca.danielpower.jstudy.core.chapterN
  */
 internal fun sentenceName(e: ChapterEntry) = if (isOneStory(e)) "the story ${quoted(storyChapter(e))}" else storyChapter(e)
 
-internal fun quoted(title: String) = "“$title”"
+internal fun quoted(title: String): String {
+    // A short title is held whole inside its quotes at any text size: "“The / Wait”" read as two things.
+    val held = if (title.length <= HELD_TITLE) title.replace(' ', '\u00a0').replace("-", "-\u2060") else title
+    return "“$held”"
+}
+
+/** The longest title [quoted] holds: it still fits a line of the end page's button at text size 2.0 on a 320 dp phone. */
+private const val HELD_TITLE = 12
 
 /** Whether [e] is a whole story by itself, so its name is just the story's title (a warm-up's is "Warm-up 3"). */
 internal fun isOneStory(e: ChapterEntry) = e.series.single && !e.warmUp
@@ -735,7 +742,7 @@ internal fun OrLine(alt: String, weight: OrWeight = OrWeight.PLAIN, modifier: Mo
 }
 
 /**
- * The line under Good for today when there's an easy read (#1634): "Time left? The story The Wait has no new
+ * The line under Good for today when there's an easy read (#1634): "Time left? The story “The Wait” has no new
  * words.", the chapter [name] its link, after "The story" when it's a one-chapter story ([story]). The whole line takes the tap, as the "or" line does.
  */
 @Composable
@@ -744,13 +751,14 @@ internal fun TimeLeftLine(name: String, story: Boolean, onClick: () -> Unit, mod
     // At large text a chapter's number stays with its story's name, while TalkBack reads the line as written.
     val shown = if (largeText()) heldLine(name) else heldDots(name)
     val line = timeLeftLine(shown, story)
-    val start = line.indexOf(shown)
+    val drawn = if (story) quoted(shown).removeSurrounding("“", "”") else shown
+    val start = line.indexOf(drawn)
     Box(modifier.clickable(role = Role.Button, onClick = onClick).padding(horizontal = 2.dp, vertical = 4.dp)) {
         Box(Modifier.clearAndSetSemantics { text = AnnotatedString(timeLeftLine(name, story)) }) {
             Text(
                 buildAnnotatedString {
                     append(line)
-                    addStyle(link, start, start + shown.length)
+                    addStyle(link, start, start + drawn.length)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -759,9 +767,9 @@ internal fun TimeLeftLine(name: String, story: Boolean, onClick: () -> Unit, mod
     }
 }
 
-internal fun timeLeftLine(name: String, story: Boolean) = "Time left? ${if (story) "The story “$name”" else name} has no new words."
+internal fun timeLeftLine(name: String, story: Boolean) = "Time left? ${if (story) "The story ${quoted(name)}" else name} has no new words."
 
-/** Past the day's time, the short easy read under Good for today, with no question (#1882): "read the story Day Off · no new words". */
+/** Past the day's time, the short easy read under Good for today, with no question (#1882): "read the story “Day Off” · no new words". */
 internal fun shortReadLine(c: Candidate<ChapterEntry>) = "read ${sentenceName(c.item)} · no new words"
 
 /**
@@ -1050,7 +1058,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
 /** Home's Waiting card under a story that waits on [words] more words, with nothing else to read: "Waits for 1 more word · tap to see which". */
 internal fun waitingCardLine(words: Int) = "Waits for ${if (words == 1) "1 more word" else "$words more words"} · tap to see which"
 
-/** The "or" line under reviews at the day's stop (#1528): "read the story The Wait · Easy read", as the end page's quiet link names it. */
+/** The "or" line under reviews at the day's stop (#1528): "read the story “The Wait” · Easy read", as the end page's quiet link names it. */
 internal fun easyReadLine(c: Candidate<ChapterEntry>) = orReadVerb(c) + sentenceName(c.item) + " · Easy read"
 
 /**
@@ -1078,7 +1086,7 @@ private fun addedTo(e: ChapterEntry) = "Added to ${e.series.title}"
 private fun chapterName(e: ChapterEntry) = if (e.series.single && !e.warmUp) e.series.title else chapterHeading(e)
 
 /** The done card's title: tomorrow's chapter with its story, as the "or read ..." lines name it (#1401). */
-internal fun doneTomorrow(done: NextUp.Done<ChapterEntry>): String = "${sentenceName(done.tomorrow.item)} tomorrow"
+internal fun doneTomorrow(done: NextUp.Done<ChapterEntry>): String = "${sentenceName(done.tomorrow.item)} tomorrow".replaceFirstChar { it.uppercase() }
 
 /** "The interview", "Warm-up 4", or a one-chapter story's title. */
 internal fun shortName(e: ChapterEntry) = when {

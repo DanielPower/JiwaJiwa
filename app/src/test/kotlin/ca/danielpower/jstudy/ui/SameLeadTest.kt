@@ -562,7 +562,7 @@ class SameLeadTest {
         }
         vm.goHome()
         await<Screen.Home>()
-        // The chapter the line names: "Time left? The story Easy 1 has no new words.", "or read the story “Easy 1” · no new words" or "or read
+        // The chapter the line names: "Time left? The story Easy 1 has no new words.", "or read the story “Easy\u00a01” · no new words" or "or read
         // Beta: Until now". Read, not tapped: some of the fixture's chapters open a lesson its assets don't have.
         val node = compose.onNodeWithTag(HOME_STOP_WAY).fetchSemanticsNode()
         assertTrue("$state: Home's line can't be tapped", SemanticsActions.OnClick in node.config)
