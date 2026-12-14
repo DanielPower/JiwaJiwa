@@ -8,7 +8,7 @@
     [["ユキ|「…大きい声は、緊張したから？」", "\"…So you were loud because you were nervous?\""]],
     [["ダイチ|「そう！緊張しちゃったんだ！」", "\"Yep! I got nervous!\""]],
     [["私は、笑った。", "I laughed."], ["ダイチも、笑った。", "Daichi laughed too."], ["いつもの、大きい声だ。", "His usual loud laugh."]],
-    [["ユキ|「前のバンドは、有名になりたかったの？」", "\"Did your old band want to be famous?\""]],
+    [["ユキ>「前のバンドは、有名になりたかったの？」と聞いた。", "\"Did your old band want to be famous?\" I asked."]],
     [["ダイチ|「うん。いつも、勝ちたかった。有名になりたかった。」", "\"Yeah. We always wanted to win. We wanted to be famous.\""]],
     [["ダイチ|「でも、今は、有名じゃなくてもいい。」", "\"But now, I don't need to be famous.\""], ["ダイチ|「このバンドでやるのが、好きなんだ。」", "\"I just love playing in this band.\""]],
     [["ダイチ|「スタジオも、いつも俺が借りる！」", "\"I'll always rent the studio, too!\"", {"senses": {"借りる": 2}}], ["ユキ|「それは、ありがとう。」", "\"For that, thank you.\""]],

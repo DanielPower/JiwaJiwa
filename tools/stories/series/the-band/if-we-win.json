@@ -3,7 +3,7 @@
   "plot": "Over ramen after practice, Daichi explains the festival picks a winning band, and everyone says what they'd do if they won.",
   "paragraphs": [
     [["練習が終わって、三人でラーメン屋に来た。", "After practice, the three of us came to the ramen shop."]],
-    [["店長|「ユキ！こんばんは！新しい友達？」", "\"Yuki! Evening! New friends?\""]],
+    [["店長>「ユキ！こんばんは！新しい友達？」と店長が言った。", "\"Yuki! Evening! New friends?\" the manager said."]],
     [["ユキ|「バンドの友達。ダイチと、リン。」", "\"Friends from my band. Daichi and Rin.\""]],
     [["ダイチ|「こんばんは！ドラムです！」", "\"Evening! I'm the drummer!\""], ["リン|「…ギター。」", "\"…Guitar.\""]],
     [["店長|「バンドか！いいね！」", "\"A band, huh! Nice!\""]],
@@ -17,7 +17,7 @@
     [["ユキ|「…勝てる？」", "\"…Can we win?\""], ["ユキ|「負けたら？」", "\"And if we lose?\""], ["ダイチ|「また来年！」", "\"There's always next year!\""]],
     [["ダイチ|「ユキは？何したい？」", "\"What about you, Yuki? What do you want to do?\""]],
     [["私は、ちょっと考えた。", "I thought for a moment."]],
-    [["ユキ|「…動画を、カナダの友達に送りたい。」", "\"…I want to send the video to a friend in Canada.\""]],
+    [["ユキ>「…動画を、カナダの友達に送りたい」と言った。", "\"…I want to send the video to a friend in Canada,\" I said."]],
     [["ダイチ|「カナダ！いいね！じゃあ、勝つよ！」", "\"Canada! Nice! Then we're winning!\""]],
     [["リン|「…出られたら、ね。」", "\"…If we get in, that is.\"", {"senses": {"出る": 7}}]],
     [["ダイチ|「出られるよ！このバンド、一番だから！」", "\"We'll get in! This band's number one!\"", {"senses": {"出る": 7}}]],

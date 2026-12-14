@@ -5,14 +5,14 @@
   "paragraphs": [
     [["動画を送って、三日。", "Three days since we sent the video."], ["まだ、何も来ない。", "Nothing yet."]],
     [["私は、毎日、電話を見ている。", "I keep checking my phone every day."]],
-    [["ソラ|「ユキさん、また電話を見てる。」", "\"Yuki, you're looking at your phone again.\""], ["ユキ|「…見てない。」", "\"…No, I'm not.\""]],
+    [["ソラ>「ユキさん、また電話を見てる」とソラが言った。", "\"Yuki, you're looking at your phone again,\" Sora said."], ["ユキ|「…見てない。」", "\"…No, I'm not.\""]],
     [["ユキ|「もし出られなかったら…」", "\"What if we don't get in…\"", {"senses": {"出る": 7}}]],
     [["ソラ|「出られるよ！あの動画、最高だったから！」", "\"You'll get in! That video was amazing!\"", {"senses": {"出る": 7}}]],
     [["ユキ|「でも、バンドはたくさんあるから。」", "\"But there are lots of bands.\""], ["ソラ|「でも、『夏の雪』は、最高だよ。」", "\"But Summer Snow is the best.\""]],
     [["夜、電話が来た。", "That night, my phone rang."], ["ダイチだ。", "Daichi."]],
     [["ダイチ|「ユキ！！出られる！！祭り、出られる！！」", "\"Yuki!! We're in!! We're in the festival!!\"", {"senses": {"出る": 7}}]],
     [["ダイチの声が、本当に大きい。", "Daichi's voice is seriously loud."], ["ソラにも、聞こえる。", "Even Sora can hear it."]],
-    [["ソラ|「やった！ユキさん、やった！」", "\"Yes! Yuki, you did it!\""]],
+    [["ソラ>「やった！ユキさん、やった！」とソラが言った。", "\"Yes! Yuki, you did it!\" Sora said."]],
     [["ユキ|「…本当に？」", "\"…Really?\""], ["ダイチ|「うん！動画が、最高だったんだ！」", "\"Really! It was the video!\""]],
     [["ユキ|「リンは？」", "\"And Rin?\""], ["ダイチ|「電話した！リンは、『…うん』と言った！」", "\"I called her! She said, '…Mm.'\""]]
   ]

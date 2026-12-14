@@ -18,6 +18,6 @@
     [["ケンタ|「今は、絵は、きれいじゃなくてもいい。」", "\"The drawing doesn't need to be clean right now.\"", {"senses": {"きれい": 2}}]],
     [["ケンタ|「話を、最後まで描く。」", "\"Draw the story all the way to the end.\""], ["ケンタ|「最後まで描けたら、きれいにする。」", "\"Once you've drawn it to the end, then you clean it up.\"", {"senses": {"きれい": 2}}]],
     [["ケンタ|「ゲームも、そう。」", "\"Same with games.\""]],
-    [["ミホ|「ケンタさん、すごい！」", "\"Kenta, you're amazing!\""], ["ケンタ|「…仕事だから。」", "\"…It's my job.\""], ["ケンタ|「俺も、毎日、締め切り。」", "\"I've got deadlines every day too.\""]]
+    [["ミホ>「ケンタさん、すごい！」と言った。", "\"Kenta, you're amazing!\" I said."], ["ケンタ|「…仕事だから。」", "\"…It's my job.\""], ["ケンタ|「俺も、毎日、締め切り。」", "\"I've got deadlines every day too.\""]]
   ]
 }
