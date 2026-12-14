@@ -16,6 +16,6 @@
     [["ソラ|「僕も、できた！」", "\"Mine's done too!\"", {"senses": {"できる": "to be finished"}}], ["ソラが、チラシを見せた。", "Sora showed us the flyers."]],
     [["ミホの絵や、店の名前や、『夏の雪』。", "Miho's picture, the name of the live house, 'Summer Snow'."], ["そして、ライブの日。", "And the date of the show."]],
     [["ユキ>「ソラが、作ってくれたの？」と聞いた。", "\"You made these, Sora?\" I asked."], ["ソラ|「うん。昨日の夜、ずっと作ってた。」", "\"Yeah. I was up all last night on them.\""]],
-    [["ケンタ|「ソラ、ちゃんと寝た？」", "\"Sora, did you get any sleep?\""], ["ソラ|「…ケンタさんよりは、寝たよ。」", "\"…More than you, anyway.\""]]
+    [["ケンタ>「ソラ、ちゃんと寝た？」とケンタが聞いた。", "\"Sora, did you get any sleep?\" Kenta asked."], ["ソラ|「…ケンタさんよりは、寝たよ。」", "\"…More than you, anyway.\""]]
   ]
 }

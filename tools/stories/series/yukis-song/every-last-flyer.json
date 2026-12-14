@@ -11,7 +11,7 @@
     [["男の人|「ケンタさん、そのチラシ、僕にも、いいですか？」", "\"Kenta, could I have one of those too?\""], ["ケンタ|「はい！どうぞ。」", "\"Sure! Here you go.\""]],
     [["男の人>「下北沢ですか。家から近いので、行きます」とその人が言った。", "\"Shimokitazawa, huh. It's close to my place, so I'll go,\" the man said."]],
     [["田中>「皆さん、仕事に戻りましょう」と田中さんが言った。", "\"Everyone, let's get back to work,\" Tanaka-san said."], ["みんなが、チラシを持って、仕事に戻った。", "Everyone went back to work holding a flyer."]],
-    [["田中>「ケンタさんも、ライブで、何かしますか？」と田中さんが聞いた。", "\"Are you doing something at the show too, Kenta?\" Tanaka-san asked."], ["ケンタ|「えーと…一番前で、見ます。」", "\"Um… watching from the very front.\"", {"senses": {"前": 3}}]],
+    [["田中>田中さんが、「ケンタさんも、ライブで、何かしますか？」と聞いた。", "Tanaka-san asked, \"Are you doing something at the show too, Kenta?\""], ["ケンタ|「えーと…一番前で、見ます。」", "\"Um… watching from the very front.\"", {"senses": {"前": 3}}]],
     [["田中|「じゃあ、私も、一番前で。」", "\"Then I'll be at the front too.\"", {"senses": {"前": 3}}]],
     {"scene": true},
     [["夜、会社から家に帰った。", "In the evening, I came home from work."]],

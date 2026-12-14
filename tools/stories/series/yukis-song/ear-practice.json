@@ -8,7 +8,7 @@
     [["ダイチ|「スタジオに、田中さんが来てくれた！」", "\"Tanaka-san came to the studio!\""]],
     [["ダイチ|「ドラム、すごくうまい！俺、ドラムを教えてもらった！」", "\"She's an amazing drummer! She gave me a lesson!\"", {"senses": {"うまい": 1}}], ["ダイチ|「教え方も、うまいんだ！」", "\"She's a great teacher, too!\"", {"senses": {"うまい": 1}}]],
     [["リン>「…ダイチより、うまい」とリンが言った。", "\"…Better than Daichi,\" Rin said.", {"senses": {"うまい": 1}}], ["ダイチ>「…うん」とダイチが言った。", "\"…Yeah,\" Daichi said."]],
-    [["リン>「…ユキの曲、二人で練習した」とリンが言った。", "\"…The two of us practiced your songs,\" Rin said."], ["リン|「最後の言葉は？」", "\"The last words?\""]],
+    [["リン|「…ユキの曲、二人で練習した。」", "\"…The two of us practiced your songs.\""], ["リン|「最後の言葉は？」", "\"The last words?\""]],
     [["ユキ|「…まだ。」", "\"…Not yet.\""], ["ユキ|「…ちょっとだけ、歌ってもいい？」", "\"…Can I sing just a little?\""], ["リン|「…だめ。」", "\"…No.\""]],
     [["リン|「…歌わないのも、大事。」", "\"…Not singing matters too.\""], ["リン|「歌えないときは、聞いて。」", "\"When you can't sing, listen.\""], ["リン|「…耳の練習。」", "\"…Practice with your ears.\""]],
     [["二人は、アイスを食べて、帰った。", "The two of them ate ice cream and left."]],
