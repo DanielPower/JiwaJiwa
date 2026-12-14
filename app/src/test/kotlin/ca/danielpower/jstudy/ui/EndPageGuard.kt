@@ -46,12 +46,12 @@ import org.robolectric.Shadows.shadowOf
 // What the tests of chapters' end pages over the bundled stories share: IntroPathBundledTest, which walks to them,
 // and N5DoneEndPageBundledTest, which builds the foundation's last.
 
-/** The screen those tests run on: a small phone. Real text sizes need @GraphicsMode(NATIVE) too. */
-internal const val END_PHONE = "w360dp-h640dp-xxhdpi"
+/** The screen those tests run on: a typical phone of 6 inches or more (small phones aren't a target, #2137). Real text sizes need @GraphicsMode(NATIVE) too. */
+internal const val END_PHONE = "w411dp-h914dp-xxhdpi"
 
-// A small phone's reader: 360 × 640 dp, less the status bar (24 dp) and three-button navigation (48 dp).
-private const val SCREEN_WIDTH = 360
-private const val SCREEN_HEIGHT = 640 - 24 - 48
+// A typical phone's reader: 411 × 914 dp, less the status bar (24 dp) and three-button navigation (48 dp).
+private const val SCREEN_WIDTH = 411
+private const val SCREEN_HEIGHT = 914 - 24 - 48
 
 // The least of the end page left in view above its pinned button: about a quarter of that screen.
 private const val MIN_PAGE = 120f
@@ -59,8 +59,8 @@ private const val MIN_PAGE = 120f
 private val END_SHOTS = File("build/end-pages")
 
 /**
- * End pages drawn in the real reader on a small phone, to check each keeps its main button on the first screen
- * (#1495): 360 × 640 dp, less a 24 dp status bar and a 48 dp three-button navigation bar, as the reader sits inside
+ * End pages drawn in the real reader on a typical phone, to check each keeps its main button on the first screen
+ * (#1495): 411 × 914 dp, less a 24 dp status bar and a 48 dp three-button navigation bar, as the reader sits inside
  * safeDrawing, in the app's own font.
  *
  * What counts as seen: the page's main button (Next, or Review or "Good for today" when that leads) whole on the

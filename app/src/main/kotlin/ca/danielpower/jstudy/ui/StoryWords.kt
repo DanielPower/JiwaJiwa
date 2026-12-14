@@ -245,42 +245,12 @@ internal fun PageNumber(current: Int, count: Int, announce: Boolean) {
 }
 
 /**
- * Whether the reader's pane shows: over the story's text and a grammar page,
- * or wherever something is [open] in it. The stamp's page and the summary
- * have nothing to look up, so there it would only sit empty.
+ * The word pane's height, the same whether it's empty or has a word open, on a story's pages, its finish stamp's,
+ * its summary and a grammar page, so nothing under it ever moves (#2137, #2138). Large text gets a taller pane,
+ * though not as much taller, so the story keeps most of the screen. No smaller on a short phone (Daniel,
+ * 2026-12-13); its card scrolls inside.
  */
-/**
- * The word pane's height, the same whether it's empty or has a word open, so nothing under it ever moves.
- * Large text gets a taller pane, though not as much taller, so the story keeps most of the screen. A grammar
- * page keeps the usual one: it scrolls as one long page, and needs the room more (#577). It used to start as
- * a slim strip on a lesson and grow when a word opened, which pushed the lesson down and back (#895, #1016).
- * A lesson's empty pane is a strip again ([lessonStripHeight], #1832), but this full one is drawn over the lesson.
- * On a short phone it takes at most [PANE_SHARE] of the reader's height, its card scrolling inside, so large
- * text still leaves the story a few lines a page rather than one (#1576).
- */
-internal fun paneHeight(lesson: Boolean, fontScale: Float, readerHeight: Dp = Dp.Infinity): Dp =
-    minOf(if (lesson) PANE_HEIGHT else PANE_HEIGHT * fontScale.coerceIn(1f, 1.4f), readerHeight * PANE_SHARE)
-
-/**
- * A lesson's pane while nothing is open in it: a strip with one line, "Tap a word to look it up", and a little
- * room around it. At the full [paneHeight] it took a quarter of a 360 × 640 dp phone to say that (#1832).
- */
-internal fun lessonStripHeight(fontScale: Float): Dp = STRIP_LINE * fontScale.coerceAtLeast(1f) + STRIP_ROOM
-
-/**
- * What a lesson does when the open pane would cover the word that opened it, [tapTop] down the lesson's view with
- * [covered] of its top under the pane: how far to scroll back, at most [scrolled], and how far to push the lesson
- * down for the rest, which only a word in a lesson's first lines needs. (0, 0) when it's in sight.
- */
-internal fun reveal(tapTop: Float, covered: Float, scrolled: Float): Pair<Float, Float> {
-    val need = covered - tapTop
-    if (need <= 0f) return 0f to 0f
-    val back = minOf(need, scrolled)
-    return back to need - back
-}
-
-internal fun paneShown(open: Boolean, finished: Boolean, onStamp: Boolean): Boolean =
-    open || !(finished || onStamp)
+internal fun paneHeight(fontScale: Float): Dp = PANE_HEIGHT * fontScale.coerceIn(1f, 1.4f)
 
 /** Whether [word] shows its furigana ([StoryReading.showsFurigana]). */
 internal fun StoryReading.showsRuby(word: ReadingWord): Boolean = showsFurigana(word)
@@ -450,11 +420,6 @@ internal fun pageLabelHeight(): Dp {
 internal val PARAGRAPH_GAP = 16.dp
 /** Tall enough for a word's first meaning or two and its buttons; the rest scrolls. */
 private val PANE_HEIGHT = 160.dp
-private val STRIP_LINE = 20.dp
-private val STRIP_ROOM = 20.dp
-
-/** The most of the reader's height the pane takes (#1576). */
-internal const val PANE_SHARE = 0.3f
 
 /** Under the word warm-up 1 opens on its own (#843); its note is the first 注 a newcomer meets (#1292). */
 internal const val TAP_INTRO = "Tap any word to see what it means, and 注 for a note."

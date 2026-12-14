@@ -3,16 +3,10 @@ package ca.danielpower.jstudy.ui
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.animateScrollBy
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -102,8 +96,6 @@ internal fun LessonPage(
     onPlayLine: (Int) -> Unit,
     modifier: Modifier = Modifier,
     onTildeShown: () -> Unit = {},
-    covered: Dp = 0.dp,
-    focus: Pair<Int, Int>? = null,
     seen: LessonSeen? = null,
 ) {
     val reading = state.reading
@@ -252,26 +244,7 @@ internal fun LessonPage(
     val scroll = rememberScrollState()
     // At large text the page drops its Grammar tag and sits closer, for room above the fold (#1100).
     val large = largeText()
-    // An open pane is drawn over the lesson's top (#1832). Where it would cover the word just tapped or held, the
-    // lesson scrolls back to show it, and only in its first lines, with no room to scroll, moves down for it.
-    var tapY by remember { mutableFloatStateOf(Float.MAX_VALUE) }
-    var pushed by remember(topic.id) { mutableFloatStateOf(0f) }
-    val coveredPx = with(density) { covered.toPx() }
-    // From the finger to the top of the word it's on, furigana included, and a little room over that.
-    val wordRoom = with(density) { (jaSize * 2).sp.toPx() }
-    LaunchedEffect(focus, coveredPx) {
-        if (focus == null || coveredPx <= 0f) {
-            pushed = 0f
-            return@LaunchedEffect
-        }
-        val (back, down) = reveal(tapY + pushed - wordRoom, coveredPx, scroll.value.toFloat())
-        // Used once: a word opened with no tap of its own (a keyboard, switch access) moves nothing.
-        tapY = Float.MAX_VALUE
-        pushed += down
-        if (back > 0f) scroll.animateScrollBy(-back)
-    }
     var view by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    seen?.covered = coveredPx
     seen?.slop = with(density) { SEEN_SLOP.toPx() }
     // Each part of the page marked with what "Report a problem" calls it.
     fun part(name: String, pieces: List<LessonPiece> = emptyList(), text: String = ""): Modifier {
@@ -279,8 +252,7 @@ internal fun LessonPage(
         val said = if (start.isEmpty()) name else "$name “${if (start.length > SEEN_TEXT) start.take(SEEN_TEXT).trimEnd() + "…" else start}”"
         return if (seen == null) Modifier else Modifier.onGloballyPositioned { seen.parts[said] = it }
     }
-    val pushedDp = with(density) { pushed.toDp() }
-    Column(modifier.padding(top = pushedDp)) {
+    Column(modifier) {
         // Faded at the foot while there's more below, so a note under the fold reads as more to come (#995).
         Column(
             Modifier
@@ -289,10 +261,6 @@ internal fun LessonPage(
                 .onGloballyPositioned {
                     view = it
                     seen?.view = it
-                }
-                // Where a tap lands, before the word takes it, for the pane to stay clear of it.
-                .pointerInput(Unit) {
-                    awaitEachGesture { tapY = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).position.y }
                 }
                 .scrollWithFade(scroll, fade = 48.dp, keepClear = {
                     val b = button?.takeIf { it.isAttached }
@@ -429,8 +397,7 @@ private const val SEEN_TEXT = 40
  */
 internal class LessonSeen {
     var view: LayoutCoordinates? = null
-    /** How much of the view's top the open word pane covers, and the sliver of a part that doesn't count, in px. */
-    var covered = 0f
+    /** The sliver of a part that doesn't count as on screen, in px. */
     var slop = 0f
     val parts = mutableMapOf<String, LayoutCoordinates>()
 
@@ -439,7 +406,7 @@ internal class LessonSeen {
         val view = view?.takeIf { it.isAttached } ?: return emptyList()
         return parts.entries.filter { it.value.isAttached }
             .map { (name, at) -> Triple(name, view.localPositionOf(at, Offset.Zero).y, at.size.height) }
-            .filter { (_, top, height) -> top < view.size.height - slop && top + height > covered + slop }
+            .filter { (_, top, height) -> top < view.size.height - slop && top + height > slop }
             .sortedBy { it.second }
             .map { it.first }
     }

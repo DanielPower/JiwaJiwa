@@ -72,6 +72,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -220,6 +221,9 @@ internal fun PremiseAndHelp(
     }
 }
 
+/** The word pane, for the tests that hold its height (#2137, #2138). */
+internal const val READER_PANE = "reader-pane"
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
@@ -367,8 +371,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
 
     // A tap in the story that isn't on a word clears the pane.
     val tapToClear = if (anyOpen) Modifier.pointerInput(Unit) { detectTapGestures { close() } } else Modifier
-    // The reader's whole height, which the pane takes at most a share of (#1576).
-    BoxWithConstraints(Modifier.fillMaxSize()) { val readerHeight = maxHeight; Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             WashiIconButton(WashiIcons.Back, "Back", vm::storyBackPressed)
             // One height for every title, so the pane under it never moves between pages (#239).
@@ -420,10 +423,9 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 }
             }
         }
-        // Always there over the story's text or a grammar page, so it never covers them and nothing moves when it fills.
-        // Away from the text it would only sit empty, so it shows there just while something's open.
-        val pane = paneShown(anyOpen, finished = state.impact != null, onStamp = onStamp)
-        val paneHeight = paneHeight(lesson = reading.lesson != null, LocalDensity.current.fontScale, readerHeight)
+        // Always there, the same height over a story's pages, the stamp's, the summary and a grammar page, so it never
+        // covers them and nothing moves when it fills or a page turns (Daniel, 2026-12-04; #2137, #2138).
+        val paneHeight = paneHeight(LocalDensity.current.fontScale)
         // A grammar point followed from the open word's card, which takes the card's place until you go back.
         // Kept per word, so one followed in one word's card doesn't carry over to the next.
         var followed by remember(open) { mutableStateOf<GrammarPoint?>(null) }
@@ -454,17 +456,15 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
             else -> speaks?.let { Triple(open?.p, open?.i, followed?.id) } to opened
         }
         val said = announced(token, saying)
-        // A lesson's pane is a slim strip while it's empty, so it doesn't take a quarter of a small phone (#1832); a word
-        // opened there draws the full pane over the lesson's top, so the lesson never moves for a lookup (#1016).
-        val lessonShown = reading.lesson != null && state.impact == null
-        val strip = lessonStripHeight(LocalDensity.current.fontScale)
-        @Composable fun Pane(height: Dp) = Box(Modifier.fillMaxWidth().height(height).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+        Box(Modifier.fillMaxWidth().height(paneHeight).testTag(READER_PANE).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
             val o = open
             when {
                 // A warm-up is always horizontal, for the English under each sentence.
                 menu -> ReaderMenu(style, vm::setReaderStyle, direction = reading.verticalAllowed && !reading.glossed, directionNew = directionNew)
                 audio -> AudioMenu(speech, noVoice, vm::setSpeechRate)
                 openNote != null -> NoteCard(openNote, reading, style.font.family)
+                // The stamp's page and the summary have nothing to look up, so the empty pane says nothing there.
+                o == null && (onStamp || state.impact != null) -> {}
                 o == null -> {
                     // The grammar it names gets romaji over kana not practised yet, as the lesson's header does (#1174).
                     val names = reading.lesson == null && !reading.warmUp && !reading.nothingNew && reading.marksGrammar
@@ -518,12 +518,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                             Text(line, style = style, color = color, textAlign = TextAlign.Center, modifier = modifier)
                         }
                     }
-                    if (lessonShown) {
-                        // One line in the strip, with only a little room around it.
-                        Help(Modifier.align(Alignment.Center).padding(horizontal = 16.dp))
-                    } else {
-                        PremiseAndHelp(premise, movedOn, { movedOn = true }, paneHeight, modifier, short = opening?.premiseShort) { Help(it) }
-                    }
+                    PremiseAndHelp(premise, movedOn, { movedOn = true }, paneHeight, modifier, short = opening?.premiseShort) { Help(it) }
                 }
                 o.sentence -> {
                     // Its own line of the narration, when it has something to say and something to say it with.
@@ -552,10 +547,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
             // and one dot, so it covers nothing itself.
             Box(Modifier.size(1.dp).paneSpeech(said))
         }
-        if (pane && !lessonShown) {
-            Pane(paneHeight)
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         // A sequel opens in this same screen; it starts on its first page.
         key(reading.story.id) {
             val lesson = reading.lesson
@@ -563,7 +555,6 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 // Finished: the summary takes the text's place.
                 Box(Modifier.weight(1f).fillMaxWidth()) { StoryEnd(state, vm) }
             } else if (lesson != null) Box(Modifier.weight(1f).fillMaxWidth()) {
-                val covered = if (anyOpen) (paneHeight - strip).coerceAtLeast(0.dp) else 0.dp
                 LessonPage(
                     state = state,
                     topic = lesson,
@@ -579,16 +570,9 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     onRead = vm::readAfterLesson,
                     onPlayLine = vm::playStoryLine,
                     onTildeShown = vm::tildeNoteShown,
-                    modifier = Modifier.fillMaxSize().padding(top = strip + 1.dp).then(tapToClear),
-                    covered = covered,
-                    focus = open?.key,
+                    modifier = Modifier.fillMaxSize().then(tapToClear),
                     seen = lessonSeen,
                 )
-                // Taps on its blank parts stop here, not on the lesson under it.
-                Column(Modifier.fillMaxWidth().pointerInput(Unit) { detectTapGestures { } }) {
-                    Pane(if (anyOpen) paneHeight.coerceAtLeast(strip) else strip)
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                }
             } else {
                 // The word you're at, kept however the text is set: across a new size, font or direction,
                 // and the app being rebuilt for the phone's text size (#1526).
@@ -653,7 +637,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 )
             }
         }
-    } }
+    }
 }
 
 /**

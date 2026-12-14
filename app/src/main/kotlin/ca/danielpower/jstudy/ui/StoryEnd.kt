@@ -155,7 +155,8 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
         Column(
             Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { footBottom = it.boundsInWindow().bottom; pageTop = it.boundsInWindow().top; recheck() }
-                .testTag(END_PAGE).scrollWithFade(scroll, fade = 40.dp).padding(horizontal = 24.dp, vertical = 20.dp),
+                // The fade stops under the main button where that's in view, so it's never washed out (as a lesson's is, #1832).
+                .testTag(END_PAGE).scrollWithFade(scroll, fade = 40.dp, keepClear = { if (pinned) null else mainBottom - pageTop }).padding(horizontal = 24.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             val chapter = state.chapter
