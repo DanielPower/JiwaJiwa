@@ -7,7 +7,7 @@
     [["ユキ|「いくら？」", "\"How much is it?\""], ["ソラ|「えーと…三十万円です。」", "\"Um… three hundred thousand yen.\""], ["ケンタ>「高い！本当に？」とケンタが言った。", "\"That's expensive! Seriously?\" Kenta said.", {"senses": {"高い": 2}}]],
     [["ソラ|「でも、学生は、少し安いです。」", "\"But it's a little cheaper for students.\""], ["ソラ|「僕も、学生だから…」", "\"I'm a student, so…\""], ["ケンタ|「ソラは、運転しないじゃん。」", "\"You're not the one driving.\""]],
     [["ユキは、少し考えた。", "Yuki thought for a moment."], ["ユキ|「…私のお金は、十万円しかない。」", "\"…I've only got a hundred thousand.\""], ["ミホ>「十万だけ…」とミホが言った。", "\"Only a hundred thousand…\" Miho said."]],
-    [["ケンタ|「じゃあ、もっとバイトしなきゃ！」", "\"Then you'll have to work more shifts!\""], ["ユキ|「簡単に言うね。」", "\"Easy for you to say.\""]],
+    [["ケンタ>「じゃあ、もっとバイトしなきゃ！」とケンタが言った。", "\"Then you'll have to work more shifts!\" Kenta said."], ["ユキ|「簡単に言うね。」", "\"Easy for you to say.\""]],
     [["ケンタ|「でも、ユキの運転…俺、ちょっと怖いな。」", "\"But you driving… that's a little scary.\""], ["ミホ>「ケンタ！」とミホが言った。", "\"Kenta!\" Miho said."]],
     [["ケンタ|「俺も、ゲームを売るよ。少しだけど。」", "\"I'll sell some games too. It won't be much.\""], ["ミホ|「私も、少し出す！」", "\"I'll chip in a little too!\""], ["ソラ|「僕も、少しだけ。」", "\"Me too, just a little.\""]],
     [["ユキ|「みんな…ありがとう。」", "\"You guys… thank you.\""], ["ユキ|「でも、自分のお金で、行きたい。」", "\"But I want to go with my own money.\""]],
