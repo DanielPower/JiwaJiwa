@@ -3,10 +3,10 @@
   "plot": "Walking home under the spring sky, everyone wants to hear Yuki sing next time.",
   "senses": {"無理": 6},
   "paragraphs": [
-    [["夜、みんなで帰った。", "Late that night, we all walked home together."]],
+    [["夜、みんなで帰った。", "That night, we all went home together."]],
     [["ミホ|「楽しかった！」", "\"That was fun!\""], ["ケンタ|「ビール、うまかった。」", "\"The beer was good.\""]],
     [["ソラ|「ミホさんの歌も、楽しかった！」", "\"Miho's song was fun too!\""], ["ミホ|「でしょ？」", "\"Right?\""], ["ケンタ|「…うるさかった。」", "\"…It was loud.\""], ["ミホ|「ケンタさん！」", "\"Kenta!\""]],
-    [["ソラ|「ギターの人、うまかったね。」", "\"That guitar guy was good.\"", {"senses": {"うまい": 1}}], ["ユキ|「うん。ベースの人も。」", "\"Yeah. The bass player too.\""]],
+    [["ソラ|「ギターの人、うまかったね。」", "\"The guitar player was good.\"", {"senses": {"うまい": 1}}], ["ユキ|「うん。ベースの人も。」", "\"Yeah. The bass player too.\""]],
     [["ソラ|「ユキさん、次は歌って！」", "\"Yuki, sing next time!\""], ["ユキ|「無理。」", "\"No way.\""]],
     [["ミホ|「無理じゃないよ！」", "\"Of course you can!\"", {"senses": {"無理": 2}}], ["ミホ|「ユキの歌、私、聞きたい！」", "\"I want to hear you sing!\""]],
     [["ケンタ|「俺も、聞きたい。」", "\"Me too.\""]],
