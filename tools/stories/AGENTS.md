@@ -54,6 +54,16 @@ points (used, or in a lesson a chapter brings in), for the foundation, the core,
 together, and every story, with the kana prologue left out. Run
 `./gradlew -PcoreOnly=true :core:coverage` for your branch's.
 
+`:core:stories` also writes `core/build/reports/english-extra.md`: lines whose
+English may say more than their Japanese (#2106), to read through, never a
+problem or warning. Three signals: `QUOTE`, English outside the quotation marks
+of a line that's all one Japanese quote; `NAME`, a capitalized word no word of
+the line reads or glosses as, that names.json doesn't give it and isn't a cast
+name; `LENGTH`, English at least 1.6 times its story's median words a mora and 5
+words over, with 2 or more words no word of the line glosses (listed as
+"unsaid"). A line's English says what its Japanese says (natural differences
+are fine); context goes in a note. With `-Pchapter=…` that chapter's are printed.
+
 For your own branch's, run `:core:stories` (below). A pull request that
 changes the stories also gets a comment listing what moved against main, a
 chapter at a time: new words, lessons and kana, added (`+`) and removed

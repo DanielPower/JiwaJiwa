@@ -364,6 +364,10 @@ object StorySource {
         return out
     }
 
+    /** names.json: what each name that isn't one of the cast is. */
+    fun names(root: File): Map<String, String> = File(dir(root), "names.json").takeIf { it.exists() }
+        ?.let { f -> read(f).jsonObject.mapValues { it.value.jsonPrimitive.content } }.orEmpty()
+
     /**
      * British spellings and usage in the stories' English, by page (a chapter,
      * a story's story.json, grammar/<id>): the app's English is American.
