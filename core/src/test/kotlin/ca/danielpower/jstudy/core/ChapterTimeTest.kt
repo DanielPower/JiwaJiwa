@@ -15,7 +15,7 @@ class ChapterTimeTest {
         val missed = mutableListOf<String>()
         for (s in tools.catalog.series.filter { it.kind == StoryKind.FOUNDATION }) for (c in s.chapters) {
             val shown = paragraphs(c.story.body).map(Speech::of).sumOf { it.text.length + (it.speaker?.length ?: 0) }
-            val counted = ChapterTime.pages(tools.text.getValue(c.story.id), Speech.speakers(c.story.body)).sum()
+            val counted = ChapterTime.pages(tools.text.getValue(c.story.id), c.story.shownSpeakers()).sum()
             if (counted != shown) missed += "${c.story.id}: $counted of $shown"
         }
         assertTrue(missed.isEmpty(), missed.joinToString("\n"))
@@ -29,7 +29,7 @@ class ChapterTimeTest {
         val tools = BundledStories.tools()
         val walk = tools.walk(tools.catalog.series.first { it.id == "the-band" })
         val parts = listOf("the-band/daichi", "the-band/not-famous").map { id -> walk.first { it.chapter.story.id == id } }
-        assertEquals(694, parts.sumOf { ChapterTime.pages(tools.text.getValue(it.chapter.story.id), Speech.speakers(it.chapter.story.body)).sum() })
+        assertEquals(694, parts.sumOf { ChapterTime.pages(tools.text.getValue(it.chapter.story.id), it.chapter.story.shownSpeakers()).sum() })
         assertEquals(listOf(listOf("kurai-goro"), emptyList()), parts.map { it.topics })
         assertEquals(listOf("9.8", "7.4"), parts.map { "%.1f".format(tools.minutes(it.chapter.story.id, it.topics)) })
     }

@@ -17,7 +17,7 @@ class LastPageTest {
         val tools = BundledStories.tools()
         for (story in tools.catalog.series.flatMap { it.chapters }.map { it.story }) {
             val paragraphs = tools.text[story.id] ?: continue
-            val speakers = Speech.speakers(story.body)
+            val speakers = story.shownSpeakers()
             chapters++
             for ((scale, height) in listOf(1.0f to ChapterTime.PAGE_HEIGHT, 2.0f to ChapterTime.LARGE_PAGE_HEIGHT)) {
                 // The default size, 26 sp, as Android draws it with the system's text at 2.0 (StoryLayoutTest's table).

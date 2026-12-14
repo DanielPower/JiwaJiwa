@@ -453,6 +453,41 @@ class StoryCheckRulesTest {
         }
     }
 
+    @Test
+    fun `an attributed paragraph needs a quote, and not naming its speaker is only a warning`() {
+        val found = check(
+            Group.SPEAKER,
+            story(
+                "trip", "",
+                "a" to """"paragraphs": [[["ケンタ>猫だと言った。", "Kenta says it's a cat."]]]""",
+                "b" to """"paragraphs": [[["ケンタ>「ケンタ？」と聞いた。", "Someone asks for Kenta."]]]""",
+                "c" to """"paragraphs": [[["ケンタ>「猫だ」とケンタが言った。", "Kenta says it's a cat."]]]""",
+                "d" to """"paragraphs": [[["男の人>「猫だ」と男の人が言った。", "A man says it's a cat."]]]""",
+            ),
+        )
+        assertEquals(listOf("attributed-no-quote" to "trip/a"), found.problems)
+        assertEquals(listOf("attributed-name" to "trip/b"), found.warnings)
+    }
+
+    @Test
+    fun `three speakers in a row with their names hidden and no narration is a warning`() {
+        val three = """[["ユキ|「猫だ。」", "\"A cat.\""]], [["ケンタ|「犬だ。」", "\"A dog.\""]], [["ソラ|「鳥だ。」", "\"A bird.\""]]"""
+        val broken = """[["ユキ|「猫だ。」", "\"A cat.\""]], [["ケンタ|「犬だ。」", "\"A dog.\""]], [["雨だ。", "Rain."]], [["ソラ|「鳥だ。」", "\"A bird.\""]]"""
+        val two = """[["ユキ|「猫だ。」", "\"A cat.\""]], [["ケンタ|「犬だ。」", "\"A dog.\""]], [["ユキ|「鳥だ。」", "\"A bird.\""]]"""
+        val found = check(
+            Group.SPEAKER,
+            story(
+                "trip", "",
+                "a" to """"speakerLabels": "hidden", "paragraphs": [$three]""",
+                "b" to """"speakerLabels": "hidden", "paragraphs": [$broken]""",
+                "c" to """"speakerLabels": "hidden", "paragraphs": [$two]""",
+                "d" to """"speakerLabels": "first", "paragraphs": [$three]""",
+            ),
+        )
+        assertEquals(emptyList(), found.problems)
+        assertEquals(listOf("speaker-hidden-run" to "trip/a"), found.warnings)
+    }
+
     /** A check's problems and warnings as (rule, page) pairs, in the order it found them, and what the problems say. */
     private class Found(val problems: List<Pair<String, String?>>, val warnings: List<Pair<String, String?>>, val texts: List<String>)
 

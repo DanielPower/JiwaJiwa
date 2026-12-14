@@ -76,7 +76,18 @@ data class PathStory(
      * of the text, and the rest comes with the chapter's story's file when it's read ([StoryPath.split]).
      */
     val first: String = paragraphs(body).firstOrNull().orEmpty(),
-)
+    /** How its speakers' names are drawn: the chapter's own setting, else its story's. */
+    val speakerLabels: SpeakerLabels = SpeakerLabels.SHOWN,
+    /** The paragraphs a new scene starts at, for [SpeakerLabels.FIRST]: where the chapter has a scene marker. */
+    val sceneStarts: Set<Int> = emptySet(),
+) {
+    /** Each paragraph's speaker as the reader draws it: null for narration and for a name left out. */
+    fun shownSpeakers(): List<String?> {
+        val speakers = Speech.speakers(body)
+        val texts = paragraphs(body).map { Speech.of(it).text }
+        return speakerLabels.shown(speakers, Speech.messages(speakers, texts), sceneStarts)
+    }
+}
 
 /** Someone in a story, as the chapter that introduces them describes them, and how they sound. */
 data class CastMember(
@@ -810,6 +821,8 @@ object StoryPath {
                                 translations = emptyList(),
                                 teaches = topic?.let { topics[it]?.points }.orEmpty(),
                                 names = seriesNames.getValue(o.text("id")),
+                                speakerLabels = ch["speakerLabels"]?.jsonPrimitive?.content?.let(SpeakerLabels::parse) ?: SpeakerLabels.SHOWN,
+                                sceneStarts = ch["scenes"]?.jsonArray.orEmpty().mapTo(HashSet()) { it.jsonPrimitive.int },
                             ),
                             ch,
                         ),

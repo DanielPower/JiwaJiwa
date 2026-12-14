@@ -179,7 +179,7 @@ fun VerticalStory(
         val nameLengths = remember(nameParts, longestName) {
             val lengths = reading.speakers.zip(nameParts).mapNotNull { (name, parts) -> if (name == null || parts == null) null else name to parts.sumOf { it.length.toDouble() }.toFloat() }.toMap()
             // A text message's name has its phone mark under it, so its quote starts that much lower (#2117).
-            Speech.columns(reading.speakers, reading.messages, Speech.MESSAGE_MARK_DOWN, longestName) { lengths[it] ?: 0f }
+            Speech.columns(reading.shownSpeakers, reading.messages, Speech.MESSAGE_MARK_DOWN, longestName) { lengths[it] ?: 0f }
         }
         val nameRows = remember(nameLengths) { nameLengths.map { it?.let { r -> ceil(r + NAME_GAP).toInt() } } }
         val long = remember(pieces, nameLengths, nameRows, rows) {
@@ -246,7 +246,7 @@ fun VerticalStory(
         StoryPager(firsts, pageOf, place, reverse = true, startPage, shown, followPage, onFinish) { page ->
             val onPage = pages.getOrNull(page).orEmpty()
             // Speakers whose lines start on this page, by the piece their line starts with.
-            val names = onPage.filter { pieces[it].paragraphStart && reading.speakers.getOrNull(pieces[it].p) != null }
+            val names = onPage.filter { pieces[it].paragraphStart && reading.shownSpeakers.getOrNull(pieces[it].p) != null }
             // A word set a character at a time is one stop for a screen reader, on its first piece on the page.
             val heardAt = onPage.distinctBy { pieces[it].p to pieces[it].i }.toSet()
             // A screen reader would go by position, top row first, hopping
@@ -303,7 +303,7 @@ fun VerticalStory(
                                 // Before wordSpeech, which would clear it.
                                 order(n)
                                     .wordSpeech(
-                                        if (k in heardAt) WordSpeech.label(reading.paragraphs[piece.p], piece.i) else null,
+                                        if (k in heardAt) WordSpeech.label(reading.paragraphs[piece.p], piece.i, reading.labels[piece.p].takeIf { reading.hidesName(piece.p) }) else null,
                                         WordSpeech.state(unknown, reading.newGrammar(piece.p, piece.i) != null),
                                         word.tappable(), tap, hold,
                                     )

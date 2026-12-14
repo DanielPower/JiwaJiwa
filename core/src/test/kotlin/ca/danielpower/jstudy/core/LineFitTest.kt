@@ -52,7 +52,7 @@ class LineFitTest {
         val tools = BundledStories.tools()
         for (story in tools.catalog.series.flatMap { it.chapters }.map { it.story }) {
             val paragraphs = tools.text[story.id] ?: continue
-            val speakers = Speech.speakers(story.body)
+            val speakers = story.shownSpeakers()
             for (size in sizes) for (scale in scales) {
                 val em = dp(size.toFloat(), scale)
                 val rubyEm = dp(size * ChapterTime.RUBY_RATIO, scale)

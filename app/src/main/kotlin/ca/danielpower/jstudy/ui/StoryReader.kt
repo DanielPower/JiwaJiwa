@@ -92,6 +92,7 @@ import ca.danielpower.jstudy.core.HorizontalText
 import ca.danielpower.jstudy.core.TextLine
 import ca.danielpower.jstudy.core.Narration
 import ca.danielpower.jstudy.core.RubyFit
+import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.SpokenLines
 import ca.danielpower.jstudy.core.WordKind
@@ -220,6 +221,9 @@ internal fun PremiseAndHelp(
         }
     }
 }
+
+/** Paragraph [p]'s speaker, where their name isn't drawn over it ([StoryReading.hidesName]). */
+private fun StoryReading.unnamed(p: Int): List<ReadingWord>? = if (hidesName(p)) labels.getOrNull(p) else null
 
 /** The word pane, for the tests that hold its height (#2137, #2138). */
 internal const val READER_PANE = "reader-pane"
@@ -452,7 +456,10 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
             menu -> "menu" to AnnotatedString(READER_SETTINGS)
             audio -> "audio" to AnnotatedString(if (noVoice) NO_VOICE else READING_SPEED)
             noteSaid != null -> note to noteSaid
-            open?.sentence == true -> open to AnnotatedString(openSentence?.translation ?: NO_TRANSLATION)
+            open?.sentence == true -> {
+                val english = openSentence?.translation ?: NO_TRANSLATION
+                open to (open?.p?.let(reading::unnamed)?.let { buildAnnotatedString { append(WordSpeech.marked(WordSpeech.name(it))); append(", $english") } } ?: AnnotatedString(english))
+            }
             else -> speaks?.let { Triple(open?.p, open?.i, followed?.id) } to opened
         }
         val said = announced(token, saying)
@@ -522,9 +529,15 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 }
                 o.sentence -> {
                     // Its own line of the narration, when it has something to say and something to say it with.
-                    val sentenceLine = reading.narration.indexOfFirst { it.p == o.p && o.i in it.words }
-                        .takeIf { it >= 0 && !(voice.missing && reading.clips.getOrNull(it) == null) }
-                    SentenceCard(openSentence?.translation, onPlay = sentenceLine?.let { l -> { vm.playLine(l) } })
+                    // More than one where a quote is attributed inside it, each in its own voice.
+                    val words = openSentence?.words
+                    val sentenceLines = reading.narration.indices.filter { reading.narration[it].p == o.p && words != null && reading.narration[it].words.first in words }
+                        .takeIf { lines -> lines.isNotEmpty() && !(voice.missing && lines.all { reading.clips.getOrNull(it) == null }) }
+                    SentenceCard(
+                        openSentence?.translation,
+                        onPlay = sentenceLines?.let { l -> { vm.playLine(l.first()..l.last()) } },
+                        speaker = reading.unnamed(o.p)?.let { label -> { SentenceSpeaker(label, reading, style.font.family) } },
+                    )
                 }
                 // Keyed by place, so a card's own state doesn't carry over to the next word.
                 openWord != null -> key(o.p, o.i) {
@@ -942,7 +955,7 @@ internal fun HorizontalStory(
                                 next = reading.paragraphs[p].getOrNull(i + 1),
                                 previous = reading.paragraphs[p].getOrNull(i - 1),
                                 // A word broken across lines is said once, where it starts.
-                                heard = if (part != null && part.first > 0) null else WordSpeech.label(reading.paragraphs[p], i),
+                                heard = if (part != null && part.first > 0) null else WordSpeech.label(reading.paragraphs[p], i, reading.unnamed(p)),
                                 reading = reading,
                                 selected = selected == (p to i),
                                 lit = (p to i) in lit,
@@ -1097,7 +1110,7 @@ private fun lineUp(
         }.toMap()
         // A text message's name has its phone mark after it (#2117).
         val mark = with(density) { (size * NAME_RATIO).sp.toPx() } * Speech.MESSAGE_MARK
-        Speech.columns(reading.speakers, reading.messages, mark, Speech.longestName(width)) { (widths[it] ?: 0f) + space }
+        Speech.columns(reading.shownSpeakers, reading.messages, mark, Speech.longestName(width)) { (widths[it] ?: 0f) + space }
     }
     // A warm-up's sentences each start a line, with their English under them (#843): each sentence's lines.
     val sentences = if (reading.glossed) reading.paragraphs.indices.map(reading::sentencesOf) else null

@@ -152,7 +152,7 @@ object ChapterTime {
 
     /**
      * How many characters each page of [paragraphs] shows, set horizontally at [em] with furigana, [speakers] each
-     * paragraph's speaker (from [Speech.speakers]), as the reader sets it: its text, punctuation and quote marks, and
+     * paragraph's speaker as drawn ([PathStory.shownSpeakers]), as the reader sets it: its text, punctuation and quote marks, and
      * each speaker's name on the page where their line starts. Furigana isn't counted: it's a reading of a character
      * already counted.
      */

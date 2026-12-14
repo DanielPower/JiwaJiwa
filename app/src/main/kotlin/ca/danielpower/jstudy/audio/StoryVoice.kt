@@ -70,8 +70,10 @@ class StoryVoice(context: Context, private val clips: Clips) {
     private var byName: Map<String, Voice> = emptyMap()
     private var lines: List<SpokenLine> = emptyList()
     private var rate = 1f
-    // Reading one line, not on from it.
+    // Reading something brief, not on from it.
     private var single = false
+    // The last line of something brief said in more than one voice.
+    private var through: Int? = null
     // Counts each start, so callbacks from lines already stopped are ignored.
     private var run = 0
     // Asked for before the engine had started.
@@ -194,7 +196,7 @@ class StoryVoice(context: Context, private val clips: Clips) {
     /** Line [i] of run [r] has been said: on to the next, if it's still reading. */
     private fun done(r: Int, i: Int) {
         if (r != run || !_state.value.playing) return
-        if (!single && i + 1 < lines.size) {
+        if (i + 1 < lines.size && (through?.let { i < it } ?: !single)) {
             speak(i + 1)
         } else {
             unduck()
@@ -212,8 +214,11 @@ class StoryVoice(context: Context, private val clips: Clips) {
         if (_state.value.ready) block() else pending = block
     }
 
-    /** Read the [lines] made for the phone's voices, for [key], from line [from] on, or only that line when [single]. */
-    fun play(key: Long?, from: Int, rate: Float, single: Boolean = false, lines: (List<PhoneVoice>) -> List<SpokenLine>) = whenReady {
+    /**
+     * Read the [lines] made for the phone's voices, for [key], from line [from] on, or only that line when [single]:
+     * or from it [through] a later one, a sentence in more than one voice.
+     */
+    fun play(key: Long?, from: Int, rate: Float, single: Boolean = false, through: Int? = null, lines: (List<PhoneVoice>) -> List<SpokenLine>) = whenReady {
         val made = lines(_state.value.voices)
         // With no Japanese voice on the phone, only recordings can be read.
         if (_state.value.missing && made.all { it.clip == null }) return@whenReady
@@ -222,6 +227,7 @@ class StoryVoice(context: Context, private val clips: Clips) {
         this.rate = rate
         // A single line ends after itself either way, and is brief.
         this.single = single || made.size == 1
+        this.through = through?.takeIf { it > from }
         quiet()
         if (this.single) duck()
         _state.update { it.copy(key = key, playing = true) }
