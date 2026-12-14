@@ -409,6 +409,35 @@ class HorizontalTextTest {
         HorizontalText.pages(paragraphs.map { it.map { w -> FlowWord(w, 1f) } }, paragraphs.map { it.indices.map { j -> j..j } }, lineHeight, gap, pageHeight)
 
     @Test
+    fun `puts one blank line above a new scene in the middle of a page, and none at its head`() {
+        val words = listOf(listOf("あいう", "えお"), listOf("かき", "くけ"), listOf("さし", "すせ")).map { p -> p.map { FlowWord(it, 1f) } }
+        val lines = words.map { listOf(0..0, 1..1) }
+        fun pages(height: Float, scenes: Set<Int>) = HorizontalText.pages(words, lines, 10f, 0f, height, scenes)
+        fun tall(page: List<TextLine>, scenes: Set<Int>) = HorizontalText.tall(page, 10f, scenes) { 10f }
+        // Mid-page: the same lines, one line taller.
+        val mid = pages(70f, setOf(1)).single()
+        assertEquals(pages(70f, emptySet()).single(), mid)
+        assertEquals(tall(mid, emptySet()) + 10f, tall(mid, setOf(1)))
+        // It's counted: six lines fit a page of six, but not with the blank.
+        assertEquals(listOf(6), pages(60f, emptySet()).map { it.size })
+        assertEquals(listOf(4, 2), pages(60f, setOf(1)).map { it.size })
+        // At a page's head, or the head of the page it moves to, there's no blank: the pages are as without it.
+        assertEquals(pages(40f, emptySet()), pages(40f, setOf(2)))
+        assertEquals(40f, tall(pages(40f, setOf(2))[0], setOf(2)))
+        assertEquals(20f, tall(pages(40f, setOf(2))[1], setOf(2)))
+    }
+
+    @Test
+    fun `counts a new scene's blank line between a warm-up's sentences`() {
+        val lines = listOf(listOf(2), listOf(2))
+        val english = listOf(listOf(0f), listOf(0f))
+        fun pages(height: Float, scenes: Set<Int>) = HorizontalText.blockPages(lines, english, 10f, 0f, height, scenes).map { it.size }
+        assertEquals(listOf(2), pages(40f, emptySet()))
+        assertEquals(listOf(1, 1), pages(40f, setOf(1)))
+        assertEquals(listOf(2), pages(50f, setOf(1)))
+    }
+
+    @Test
     fun `fills pages with whole lines and gaps between paragraphs`() {
         // Lines 10 tall, gaps 5, pages 30: two paragraphs of two lines need 45.
         val pages = pages(listOf(listOf("あいう", "えお"), listOf("かき", "くけ")), 10f, 5f, 30f)

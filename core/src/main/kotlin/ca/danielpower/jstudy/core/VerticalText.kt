@@ -9,7 +9,8 @@ import kotlin.math.roundToInt
  * [wrapIndent] cells down the columns it runs on to. A [glued] run never
  * starts a column, like closing punctuation (a note's marker). A paragraph
  * whose first run is [named] leaves its first column empty for its speaker's
- * name, a narrow one beside the quote, which starts in the next (#2146).
+ * name, a narrow one beside the quote, which starts in the next (#2146). A paragraph whose first run starts a
+ * [scene] has a blank column before it, except at the head of a page (#2162).
  */
 class VerticalRun(
     val chars: List<String>,
@@ -18,6 +19,7 @@ class VerticalRun(
     val wrapIndent: Int = 0,
     val glued: Boolean = false,
     val named: Boolean = false,
+    val scene: Boolean = false,
 )
 
 /**
@@ -34,10 +36,12 @@ object VerticalText {
      * column of its own, and its quote starts at the top of the next. A nameless 「」 [quote] starts a cell down, as
      * paragraphs do. Both carry on [Speech.QUOTE_HANG] cells lower than they started; narration carries on at the top.
      */
-    fun storyRun(chars: List<String>, paragraphStart: Boolean, named: Boolean, quote: Boolean, glued: Boolean = false): VerticalRun {
+    fun storyRun(
+        chars: List<String>, paragraphStart: Boolean, named: Boolean, quote: Boolean, glued: Boolean = false, scene: Boolean = false,
+    ): VerticalRun {
         val indent = if (named) 0 else 1
         val wrap = if (named || quote) indent + Speech.QUOTE_HANG.roundToInt() else 0
-        return VerticalRun(chars, paragraphStart, indent = indent, wrapIndent = wrap, glued = glued, named = named)
+        return VerticalRun(chars, paragraphStart, indent = indent, wrapIndent = wrap, glued = glued, named = named, scene = scene)
     }
 
     /**
@@ -147,7 +151,8 @@ object VerticalText {
      * for the paragraph starting at that run, so a page holds more columns where it has names. A page is [capacity]
      * columns wide, part columns included. Pages break between
      * paragraphs: one that doesn't fit what's left of a page starts the next, leaving the rest of that page empty.
-     * Only a paragraph longer than a page runs on, and it breaks where [Kinsoku.pageStarts] says. Nor does a chapter
+     * Only a paragraph longer than a page runs on, and it breaks where [Kinsoku.pageStarts] says. A new scene's
+     * paragraph has a blank column before it where it's on the same page. Nor does a chapter
      * end on a short tail of a column or two ([widowless]).
      */
     fun paginate(runs: List<VerticalRun>, spots: List<VerticalSpot>, capacity: Float, name: (Int) -> Float = { 1f }): List<VerticalSpot> {
@@ -166,7 +171,11 @@ object VerticalText {
                 .map { ks -> ks.joinToString("") { runs[it].chars.joinToString("") } }
             val widths = texts.indices.map { if (it < named) units(name(k)) else UNIT }
             var start = cursor
-            if (start % page + widths.sum() > page && start % page > 0) start = (start / page + 1) * page
+            if (start % page > 0) {
+                // A scene's blank column, which a paragraph at the head of a page goes without.
+                val blank = if (runs[k].scene) UNIT else 0
+                start = if (start % page + blank + widths.sum() > page) (start / page + 1) * page else start + blank
+            }
             // A name's column is never parted from its quote's first, on a page too narrow for both.
             val starts = if (widths.sum() <= page) listOf(0) else Kinsoku.pageStarts(texts, perPage).filter { named == 0 || it != 1 }
             // Each column's new place, by its place in the paragraph.
@@ -195,8 +204,11 @@ object VerticalText {
     /** The fewest columns of text the page before a chapter's last keeps when it gives the last some: [Widows.kept]. */
     internal fun kept(perPage: Int) = Widows.kept(perPage)
 
-    /** A column, [start] units along the pages and [width] wide: its [paragraph] and [text], empty for a speaker's name. */
-    private class Column(val start: Int, val width: Int, val paragraph: Int, val text: StringBuilder = StringBuilder())
+    /**
+     * A column, [start] units along the pages and [width] wide: its [paragraph] and [text], empty for a speaker's name.
+     * The first of a new [scene] has a blank column before it where it isn't at the head of a page.
+     */
+    private class Column(val start: Int, val width: Int, val paragraph: Int, val scene: Boolean, val text: StringBuilder = StringBuilder())
 
     /**
      * [spots] with a last page that isn't a short tail (#1769): one column, or two shorter together than the
@@ -224,8 +236,9 @@ object VerticalText {
             val start = units(spots[k].at)
             chars.merge(start, run.chars.size, Int::plus)
             if (start < from) return@forEachIndexed
-            if (run.paragraphStart && run.named) columns.getOrPut(start - width) { Column(start - width, width, paragraph) }
-            columns.getOrPut(start) { Column(start, UNIT, paragraph) }.text.append(run.chars.joinToString(""))
+            val scene = run.paragraphStart && run.scene
+            if (run.paragraphStart && run.named) columns.getOrPut(start - width) { Column(start - width, width, paragraph, scene) }
+            columns.getOrPut(start) { Column(start, UNIT, paragraph, scene && !run.named) }.text.append(run.chars.joinToString(""))
         }
         val longest = chars.values.max()
         fun tail(cols: List<Column>): Boolean {
@@ -234,13 +247,15 @@ object VerticalText {
         }
         val before = columns.values.filter { it.start / pageUnits == page - 1 }
         val last = columns.values.filter { it.start / pageUnits == page }
+        // How wide columns are together on one page, with the blank columns between scenes.
+        fun wide(cols: List<Column>) = cols.sumOf { it.width } + cols.drop(1).count { it.scene } * UNIT
         val take = Widows.breakAt(
             before, last,
             text = { it.text.toString() },
             paragraph = { it.paragraph },
             tail = ::tail,
-            folds = { before.last().let { b -> b.start + b.width } + last.sumOf { it.width } <= page * pageUnits },
-            fits = { cols -> cols.sumOf { it.width } <= pageUnits },
+            folds = { before.last().let { b -> b.start + b.width } + wide(last) + (if (last.first().scene) UNIT else 0) <= page * pageUnits },
+            fits = { cols -> wide(cols) <= pageUnits },
             kept = kept(perPage),
             // Columns break between characters, not words, so a column given alone could turn the page inside one
             // (お願いしま / す。」): at least what [Kinsoku.pageStarts] carries on.
@@ -251,6 +266,7 @@ object VerticalText {
         var cursor = if (take == 0) before.last().let { it.start + it.width } else page * pageUnits
         val moved = HashMap<Int, Int>()
         for (column in if (take == 0) last else before.subList(take, before.size) + last) {
+            if (column.scene && cursor % pageUnits > 0) cursor += UNIT
             moved[column.start] = cursor
             cursor += column.width
         }

@@ -17,7 +17,7 @@ class ChapterTimeTest {
             // A name the story's speakerLabels hides isn't drawn, so it isn't counted (Kenta's Village).
             val names = c.story.shownSpeakers()
             val shown = paragraphs(c.story.body).map(Speech::of).withIndex().sumOf { (i, it) -> it.text.length + (names[i]?.length ?: 0) }
-            val counted = ChapterTime.pages(tools.text.getValue(c.story.id), names).sum()
+            val counted = ChapterTime.pages(tools.text.getValue(c.story.id), names, scenes = c.story.sceneStarts).sum()
             if (counted != shown) missed += "${c.story.id}: $counted of $shown"
         }
         assertTrue(missed.isEmpty(), missed.joinToString("\n"))
@@ -32,7 +32,7 @@ class ChapterTimeTest {
         val tools = BundledStories.tools()
         val walk = tools.walk(tools.catalog.series.first { it.id == "the-band" })
         val parts = listOf("the-band/daichi", "the-band/not-famous").map { id -> walk.first { it.chapter.story.id == id } }
-        assertEquals(706, parts.sumOf { ChapterTime.pages(tools.text.getValue(it.chapter.story.id), it.chapter.story.shownSpeakers()).sum() })
+        assertEquals(706, parts.sumOf { ChapterTime.pages(tools.text.getValue(it.chapter.story.id), it.chapter.story.shownSpeakers(), scenes = it.chapter.story.sceneStarts).sum() })
         assertEquals(listOf(listOf("kurai-goro"), emptyList()), parts.map { it.topics })
         assertEquals(listOf("10.1", "7.4"), parts.map { "%.1f".format(tools.minutes(it.chapter.story.id, it.topics)) })
     }

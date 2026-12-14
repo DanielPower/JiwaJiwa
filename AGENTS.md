@@ -1388,6 +1388,12 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   have the action "Who's speaking", which does what the hold does. The
   story text keeps `Name|`, so voices, the check and the tint don't change.
   Lessons, the word page and the lists' previews keep their names.
+- A scene marker shows as Japanese print does a new scene (#2162): one blank
+  line above its paragraph, or one blank column vertically, with no symbol,
+  whatever the story's speaker labels. No page starts or ends on the blank:
+  where a page turns there, there's none. Pagination counts it, in the reader
+  and core's page model alike (core `HorizontalText.sceneBreak`,
+  `VerticalRun.scene`), so the last-page rule does too.
 - A quote inside narration (「…」とケンタが言った。) is marked
   `ケンタ>「…」とケンタが言った。`: drawn as narration, never a name, its 「」
   read in Kenta's voice and the rest in the narrator's (`Narration.lines`).

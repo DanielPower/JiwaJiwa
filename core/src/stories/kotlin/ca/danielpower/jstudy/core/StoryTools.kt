@@ -954,7 +954,8 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         }
         // A note shows after the paragraph before it.
         val notes = story.notes.filter { it.before in from + 1..to }.map { it.text }
-        return ChapterTime.minutes(part, story.shownSpeakers().drop(from).take(to - from), notes, lessons)
+        val scenes = story.sceneStarts.filter { it in from + 1 until to }.mapTo(HashSet()) { it - from }
+        return ChapterTime.minutes(part, story.shownSpeakers().drop(from).take(to - from), notes, lessons, scenes)
     }
 
     /** Where each topic is first met ([StoryCatalog.introductions]). */
