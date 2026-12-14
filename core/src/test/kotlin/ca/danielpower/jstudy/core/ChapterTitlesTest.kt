@@ -23,4 +23,13 @@ class ChapterTitlesTest {
         if (library.isNotEmpty()) println("Library chapter titles that repeat:\n" + library.joinToString("\n") { "  " + it.line() })
         assertTrue(rest.isEmpty(), "Chapter titles that repeat:\n" + rest.joinToString("\n") { "  " + it.line() })
     }
+
+    @Test
+    fun `no chapter title names its narrator with a colon, as the app puts its story and a colon before it`() {
+        // "The Band: Yuki: The drummer" on Home's "or" line (UX's days 43-56 pass, W1): a narrator's name leads a
+        // plain phrase instead, "Yuki meets a drummer". Any colon and space does it, after a name of two words ("Miho's
+        // grandma: …") or full width ("ユキ：…") too; a time's colon ("The 4:50") doesn't.
+        val named = path.chapters.map { it.second.story }.distinctBy { it.id }.filter { Regex(""":\s|：""").containsMatchIn(it.title) }
+        assertTrue(named.isEmpty(), "Chapter titles with a name and a colon:\n" + named.joinToString("\n") { "  \"${it.title}\": ${it.id}" })
+    }
 }

@@ -88,13 +88,15 @@ only reports).
 - The lines without a name are the narrator's, and the reader's top bar shows
   the chapter's title from its first page. So when a chapter is told in the
   first person by someone other than the chapter before it, its title starts
-  with their name ("Sora: The flyers", "Kenta: My side"), and so does the
-  chapter where the usual narrator takes over again ("Yuki: The words",
-  "Alex: The manga shop"). A story's first chapter needs no name when its
-  `premise` says who tells it (Yuki's Song). Otherwise it has one when the
-  story before it on the path had another narrator ("Yuki: The drummer",
-  "Alex: First snow"), and a library story's first chapter always has one,
-  since it can be read at any time ("Sora: Right or left?"). A story told in
+  with their name in a plain phrase ("Sora hands out flyers", "Kenta's
+  side"), and so does the chapter where the usual narrator takes over again
+  ("Yuki looks for the words", "Alex finds a manga shop"). Never a colon after
+  the name: the app shows a chapter as "Story: Title", so "The Band: Yuki: The
+  drummer" read twice over (UX's days 43-56 pass, W1). A story's first chapter
+  needs no name when its `premise` says who tells it (Yuki's Song). Otherwise
+  it has one when the story before it on the path had another narrator ("Yuki
+  meets a drummer", "Alex wakes to snow"), and a library story's first chapter
+  always has one, since it can be read at any time ("Sora goes right"). A story told in
   the third person (Kenta's First Job: ケンタは、会社に来た) names no one.
   Don't add a 注 note only to say who's telling (#1478, #1488).
 - Speech is casual from the start: Alex and his friends talk the way friends

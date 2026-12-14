@@ -476,7 +476,7 @@ fun chapterName(series: PathSeries, chapter: Chapter): String = when {
     series.prologue -> "Warm-up ${chapter.number}"
     series.single -> series.title
     titledAsStory(series, chapter) -> "${series.title} ${chapter.number}"
-    // One form for every title, narrator's colon or not (#2024): "Yuki's Song: Kenta: Every last flyer".
+    // One form for every title (#2024): "Yuki's Song: Kenta's flyers run out". A title names its narrator without a colon (W1).
     else -> "${series.title}: ${chapter.story.title}"
 }
 
