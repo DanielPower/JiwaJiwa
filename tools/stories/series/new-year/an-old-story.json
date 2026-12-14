@@ -14,6 +14,6 @@
     [["ケンタ|「肉、もう一つ、食べてもいい？」", "\"Can I have another piece of meat?\""], ["ミホ|「だめ！みんなの肉！」", "\"No! That's everyone's meat!\""]],
     [["店長|「先生、今年も、店に来てくださいね。」", "\"Sensei, come by the shop again this year.\""], ["ケンタ>「…どうして、店長も、先生って呼ぶの？」とケンタが聞いた。", "\"…Why do you call him Sensei too, manager?\" Kenta asked."]],
     [["店長|「…まあ、昔の話だよ。」", "\"…Well, that's an old story.\""], ["木村さん>「昔は、よく寝ていたね」と木村さんが言った。", "\"You used to do a lot of sleeping,\" Kimura-san said.", {"senses": {"よく": 2}}], ["店長は、何も言わないで、お酒を飲んだ。", "The manager drank his sake and said nothing."]],
-    [["店長|「アレックス、月曜日に、帰るんだね。」", "\"Alex, you're heading back on Monday, then.\""], ["アレックス|「はい、月曜日の夜です。」", "\"Yes, Monday night.\""], ["店長|「また、店に来てね。」", "\"Come by the shop again.\""]]
+    [["店長>「アレックス、月曜日に、帰るんだね」と店長が言った。", "\"Alex, you're heading back on Monday, then,\" the manager said."], ["アレックス|「はい、月曜日の夜です。」", "\"Yes, Monday night.\""], ["店長|「また、店に来てね。」", "\"Come by the shop again.\""]]
   ]
 }

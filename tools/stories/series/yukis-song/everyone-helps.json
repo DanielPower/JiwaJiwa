@@ -5,8 +5,7 @@
   "senses": {"渡す": 3},
   "paragraphs": [
     [["ケンタ|「ただいま…何？ライブ？」", "\"I'm home… What? A gig?\""]],
-    [["ケンタ|「じゃあ、ポスターは、ミホさんに描いてもらおう。」", "\"Then let's get Miho to draw the poster.\""]],
-    [["ケンタ|「俺も、会社の人に、チラシを渡すよ。」", "\"And I'll hand flyers out to people at work.\""]],
+    [["ケンタ>「じゃあ、ポスターは、ミホさんに描いてもらおう。俺も、会社の人に、チラシを渡すよ」とケンタが言った。", "\"Then let's get Miho to draw the poster. And I'll hand flyers out to people at work,\" Kenta said."]],
     [["ミホに電話した。", "I called Miho."]],
     [["ミホ|「ポスター？描く！絶対、描く！来週、見せるね！」", "\"A poster? I'll draw it! Definitely! I'll show you next week!\""]],
     {"note": "A phone call is speech, so its lines are in 「」. A text message has 『』."},
