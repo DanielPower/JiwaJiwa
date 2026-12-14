@@ -4,9 +4,9 @@
   "paragraphs": [
     [["その日の午後。", "That afternoon."], ["午後も、よく晴れている。", "The afternoon was clear too."], ["木村さんの庭の椅子に、みんなが座っている。", "Everyone was sitting on the chairs in Kimura-san's garden."], ["テーブルの上には、お菓子と、花と、お茶。", "On the table were sweets, flowers and tea."], ["ユキが切った花は、明るい色で、きれいだ。", "The flowers Yuki had cut were bright and pretty."]],
     [["石井さんも、いい服を着て、来た。", "Ishii-san came too, in good clothes."], ["それから、店長も。", "And the manager."], ["ケンタは、店長に、椅子を渡した。", "Kenta handed the manager a chair."], ["店長|「先生、今日は、店が休みなので。」", "\"Sensei, the shop's closed today.\""]],
-    [["石井さん|「店長さんも、先生の生徒ですか？」", "\"Were you one of Sensei's students too?\""], ["店長|「はい。授業で、いつも寝ていた生徒です。」", "\"Yes. The one who always slept in class.\""]],
+    [["石井さん>「店長さんも、先生の生徒ですか？」と石井さんが聞いた。", "\"Were you one of Sensei's students too?\" Ishii-san asked."], ["店長|「はい。授業で、いつも寝ていた生徒です。」", "\"Yes. The one who always slept in class.\""]],
     [["店長|「石井さんは、社長なんですか。立派ですね。」", "\"You're a company president? Impressive.\""], ["石井さん|「小さい会社です。」", "\"It's a small company.\""]],
     [["店長|「僕は、小さいラーメン屋です。」", "\"And I've got a small ramen shop.\""], ["木村さん|「どっちも、立派だよ。」", "\"You've both done well.\""]],
-    [["石井さん|「仕事で、色々な所に行きました。」", "\"I've been all over for work.\""], ["石井さん|「海の近くの町も、山の町も。」", "\"Towns by the sea, towns in the mountains.\""], ["石井さん|「世界は、広いです。」", "\"The world's a big place.\""]]
+    [["石井さん>「仕事で、色々な所に行きました。」と石井さんが言った。", "\"I've been all over for work,\" Ishii-san said."], ["石井さん|「海の近くの町も、山の町も。」", "\"Towns by the sea, towns in the mountains.\""], ["石井さん|「世界は、広いです。」", "\"The world's a big place.\""]]
   ]
 }
