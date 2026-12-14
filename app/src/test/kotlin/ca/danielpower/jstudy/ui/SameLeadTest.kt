@@ -562,12 +562,12 @@ class SameLeadTest {
         }
         vm.goHome()
         await<Screen.Home>()
-        // The chapter the line names: "Time left? Easy 1 has no new words.", "or read Easy 1 · no new words" or "or read
+        // The chapter the line names: "Time left? The story Easy 1 has no new words.", "or read the story “Easy\u00a01” · no new words" or "or read
         // Beta: Until now". Read, not tapped: some of the fixture's chapters open a lesson its assets don't have.
         val node = compose.onNodeWithTag(HOME_STOP_WAY).fetchSemanticsNode()
         assertTrue("$state: Home's line can't be tapped", SemanticsActions.OnClick in node.config)
         val said = node.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ") { it.text }.replace('\u00a0', ' ')
-        val named = Regex("^Time left\\? (.+) has no new words\\.$|^or read (.+?)(?: · no new words| now)$").find(said)?.groupValues
+        val named = Regex("^Time left\\? (?:The story )?(.+) has no new words\\.$|^or read (?:the story )?(.+?)(?: · no new words| now)$").find(said)?.groupValues
             ?: return fail("$state: Home's line under Good for today is one this test doesn't know: \"$said\"")
         val home = "Read " + named[1].ifEmpty { named[2] }
         assertEquals("$state: the finish page's button opens \"$finishPage\", Home's leading line \"$home\"", finishPage, home)

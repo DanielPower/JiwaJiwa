@@ -1005,9 +1005,9 @@ Other features (all shipped):
   learns kana here reads "Word reviews", whether or not any are waiting:
   "Reviews" alone would deny the kana ones (`Summary.learnsKana`, #1197).
   Before the day's first chapter the tab says why its cards wait, "Reading
-  comes first today. These cards are for after.", or with the "Practice kana"
-  button under it "Kana and reading come first today. These cards are for
-  after." (`readsFirstLine`, UX's days 15-28 pass, W2).
+  comes first today. These cards are best after reading.", or with the "Practice kana"
+  button under it "Kana and reading come first today. These cards are best
+  after reading." (`readsFirstLine`, UX's days 15-28 pass, W2).
 - Home (Daniel, 2026-10-17, layout "Journal"): one next-step card with a
   quiet blue "or ..." line under it (`core/Home.kt` `Suggest`): reviews
   first with a backlog (`Pace.backlog`, below; "Catch up on reviews" only
@@ -1069,8 +1069,8 @@ Other features (all shipped):
   grained 済 and no button, naming tomorrow's chapter ("Good for today ·
   Kenta's Village 6 tomorrow"), as the end page's Good for today said one
   tap before (#1528); an open chapter with nothing new is then the quiet
-  line under either card: under the reviews "or read The Wait · Easy
-  read", under Good for today "Time left? The Wait has no new words."
+  line under either card: under the reviews "or read the story “The Wait” · Easy
+  read", under Good for today "Time left? The story “The Wait” has no new words."
   (#1634, below). Read's "Next on your path" leads with the chapter you're
   on there, as the end page's Next does, not that easy read (#1662: at the
   foundation's end it put The Wait over The Letter). With no open chapter to stop before, an
@@ -1603,16 +1603,27 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   Next outlined under it (`DayStop.endPageLine`). Past the day's time they're
   Keep reviewing, a quiet link under Good for today, as before. Wherever there's an easy
   read, both screens say why it's fine (#1634, words by Lesson Planner): under
-  Home's Good for today, "Time left? The Wait has no new words."; on the end
-  page, an outlined "Read The Wait · no new words" with "Reading what you know
+  Home's Good for today, "Time left? The story “The Wait” has no new words."; on the end
+  page, an outlined "Read the short story “The Wait” · no new words" with "Reading what you know
   helps it stick." right under it, so the fold never leaves the line alone over
   a button out of sight (#1947), which takes Next's button, Next staying as a quiet link under
   it when it's another chapter. One offer, from one rule (`Suggest.easyRead`):
   another story's chapter with nothing new, else the one you're on when it has
-  no new words and no lesson. Not as a question once the day's time is used
+  no new words and no lesson. In those lines a one-chapter story is named as a
+  story ("or read the story “Day Off”", the button "the short story “Day Off”"), as "or
+  read Day Off" read as an instruction; a chapter of a longer one is named as ever
+  (UX's days 43-56 pass, W2). The title is in curly quotes, so "The Wait" and
+  "Who Ate the Ice Cream?" read right in a sentence, and every sentence or button
+  that names a one-chapter story after a verb or before "tomorrow" uses the same
+  form ("Read the story “Day Off”", "the story “Day Off” tomorrow"; `sentenceName`),
+  capitalized where it starts a title ("The story “Day Off” tomorrow"). A title of
+  12 characters or fewer never splits inside its quotes, at any size (`quoted`).
+  At large text the end page's button puts the title on a line of its own and "no
+  new words" under it, and never cuts either (`endButtonLines`,
+  `EasyReadButtonLayoutTest`). Not as a question once the day's time is used
   (#1882, `DayStop.easyRead`): "Time left?" under "A full day's study." asked
   about time just said to be gone. There Home's Good for today offers it as a plain
-  "or" line, "or read Day Off · no new words", over "or keep reviewing" and "or
+  "or" line, "or read the story “Day Off” · no new words", over "or keep reviewing" and "or
   read … now", only when it's a short read (at most 5 minutes at your pace,
   `Candidate.short`, `NextUp.Done.shortRead`; Lesson Planner), and the finish page
   keeps Next with no easy read. With none, the end page keeps Next as its button,
@@ -1658,7 +1669,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   reviewing), and the others' links aren't bold (`doneOrLead`, #1946): both read one rule,
   core `DayStop.stopButton` (#1967), so past the day's time, where the finish page keeps Next
   on its button, Home's "or read … now" leads over a short easy read. Nothing is ever
-  locked by it. The meter says only what the day gave, "4 new words today" ("1 new word today", "No new words today"), with no bar, on the Read tab and the finish page alike, before the day's stop and after it (`Pace.todayLine`): the limit is an upper bound, not a target (#1993, JWJ Orchestrator), and "3 of about 20" read as falling short on days the day's time ends at 3 to 6, as "2 of about 20" after a full day did (#1753); the Read tab's heading for chapters with nothing new is "Easy reads" and Home's card "Next · Easy read", so neither contradicts "That's 21 new today" above it. An open chapter with nothing new is called "Easy read" everywhere it's labelled: Home, the Read cards, the story page, the end page's links and the reader's empty pane (#1131, JWJ Orchestrator); only a line under a grammar lesson says "no new words".
+  locked by it. The meter says only what the day gave, "4 new words today" ("1 new word today", "No new words today"), with no bar, on the Read tab and the finish page alike, before the day's stop and after it (`Pace.todayLine`; the finish page says it as one label, "Today: 4 new words", so it isn't a second count beside "Your words · New 3", W3): the limit is an upper bound, not a target (#1993, JWJ Orchestrator), and "3 of about 20" read as falling short on days the day's time ends at 3 to 6, as "2 of about 20" after a full day did (#1753); the Read tab's heading for chapters with nothing new is "Easy reads" and Home's card "Next · Easy read", so neither contradicts "That's 21 new today" above it. An open chapter with nothing new is called "Easy read" everywhere it's labelled: Home, the Read cards, the story page, the end page's links and the reader's empty pane (#1131, JWJ Orchestrator); only a line under a grammar lesson says "no new words".
   Unlocked production cards in reviews fill what's left of the limit. Before the
   day's first chapter, the words the chapter Home leads with will start come first
   (`Repository.firstReadWords`, #1800): reading comes first, so Home's morning count,

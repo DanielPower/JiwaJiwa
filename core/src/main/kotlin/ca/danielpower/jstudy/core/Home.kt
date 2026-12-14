@@ -121,7 +121,7 @@ sealed interface NextUp<out T> {
         val easyRead: Candidate<T>? get() = orRead.takeIf { it.easy && button == StopButton.EASY_READ }
 
         /**
-         * Past the day's time, the easy read offered as a plain "or" line with no question, "or read Day Off · no new
+         * Past the day's time, the easy read offered as a plain "or" line with no question, "or read the story “Day Off” · no new
          * words": lighter than tomorrow's chapter, which brings new words. Only a short one ([Candidate.short]); with
          * none, nothing (#1882, Lesson Planner).
          */

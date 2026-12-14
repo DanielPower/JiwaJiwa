@@ -803,7 +803,7 @@ class ScreenSemanticsTest {
         compose.waitForIdle()
         val end = composed as Screen.StoryReader
         // The day is done, so the meter says what it gave, not a count against the guide (#1753).
-        compose.onNodeWithText("3 new words today").assertExists()
+        compose.onNodeWithText("TODAY: 3 NEW WORDS").assertExists()
         compose.onNodeWithText("3 new words is enough for one day. They'll stick better after a night's sleep.").assertExists()
         compose.onNodeWithText(GOOD_FOR_TODAY).assertExists()
         // Never a lock: Next still opens the chapter.
@@ -825,7 +825,7 @@ class ScreenSemanticsTest {
         }
         compose.waitForIdle()
         val end = composed as Screen.StoryReader
-        compose.onNodeWithText("3 new words today").assertExists()
+        compose.onNodeWithText("TODAY: 3 NEW WORDS").assertExists()
         compose.onNodeWithText("3 of about 5 words today").assertDoesNotExist()
         compose.onNodeWithText(
             "3 new words is enough for one day. The next chapter would take you past about 5 new words today. They'll stick better after a night's sleep.",
