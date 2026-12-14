@@ -5,7 +5,7 @@
     [["次の日の夜、三人でスタジオに来た。", "The next evening, the three of us came to a studio."], ["ダイチが借りたスタジオだ。", "Daichi rented it.", {"senses": {"借りる": 2}}], ["駅の前の、小さいビルにある。", "It's in a small building in front of the station.", {"senses": {"前": 1}}]],
     [["ダイチ|「今夜は、ここで練習！」", "\"Tonight, we practice here!\""], ["リン|「…暑い。」", "\"…It's hot.\""]],
     [["スタジオは、本当に暑い。", "The studio really is hot."], ["夏だから。", "It's summer, after all."]],
-    [["ダイチ>「じゃあ、『雪』から！」とダイチが言った。", "\"Okay, 'Snow' first!\" Daichi said."]],
+    [["ダイチ|「じゃあ、『雪』から！」", "\"Okay, 'Snow' first!\""]],
     [["ダイチ|「リン、この曲、できる？」", "\"Rin, can you play this one?\""], ["リン|「…公園で、やったでしょ。」", "\"…We did it in the park.\""]],
     [["ダイチ|「ユキ、歌える？」", "\"Yuki, ready to sing?\""], ["ユキ|「…歌える。」", "\"…I can.\""]],
     [["ダイチのドラムだ。", "Then Daichi's drums."], ["大きい音だ。", "Loud."], ["私の声より、大きい。", "Louder than my voice."]],
