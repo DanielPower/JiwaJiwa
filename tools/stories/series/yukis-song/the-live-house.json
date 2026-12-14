@@ -12,7 +12,7 @@
     [["リン|「…下北沢？」", "\"…Shimokitazawa?\""], ["ダイチ|「小さい店だけど、有名な店だよ！」", "\"It's a small place, but it's famous!\""]],
     [["リン|「…すごい。」", "\"…Wow.\""], ["リンの顔が、うれしそうだ。", "Rin looked pleased."]],
     [["リン|「チケットは、いくら？」", "\"How much are tickets?\""], ["ダイチ|「一人、千円！安いから、お客さん、たくさん来るよ！」", "\"A thousand yen each! They're cheap, so lots of people will come!\"", {"senses": {"一人": 1}}]],
-    [["ユキ|「でも、動画は、誰が店に送ったの？」", "\"But who sent them the video?\""]],
+    [["ユキ>「でも、動画は、誰が店に送ったの？」と私が聞いた。", "\"But who sent them the video?\" I asked."]],
     [["ダイチ|「ソラだよ！ソラが、送ってくれたんだって。」", "\"Sora! Apparently Sora sent it.\""]]
   ]
 }
