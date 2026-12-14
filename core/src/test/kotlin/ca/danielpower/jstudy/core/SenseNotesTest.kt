@@ -3,6 +3,7 @@ package ca.danielpower.jstudy.core
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class SenseNotesTest {
     private val ore = listOf(listOf("I", "me"))
@@ -269,6 +270,69 @@ class SenseNotesTest {
         val voice = StoryGloss(deru, pinnedSense = 12, note = SenseNotes.byWord[1338240], others = notes)
         assertEquals("to come out (a voice)", voice.brief())
         assertEquals(listOf("to come out (a voice)"), voice.paneGlosses(12))
+    }
+
+    @Test
+    fun `beginner words keep to the sense the stories use in the pane`() {
+        // The Student's read (#2118): スーパー's "telop", 暖かい's "having enough money", だんだん's "stairs", 右's "the
+        // above (in vertical writing)" and ううん's "oof", whose 2 led as "Here:" so its numbers skipped it; and the
+        // foundation's other N5 words whose pane showed an archaic, slang or specialist sense.
+        BundledStories.tools().let { tools ->
+            val alone = mapOf(
+                1066710L to "supermarket", // スーパー
+                1586420L to "warm; mild; (pleasantly) hot", // 暖かい
+                1597350L to "gradually; by degrees; little by little; more and more; increasingly", // 段々
+                1171010L to "right (the side); right-hand side", // 右
+                1290800L to "left (the side); left-hand side", // 左
+                2002400L to "no (casual)", // ううん
+                1499320L to "room; chamber", // 部屋
+                1521400L to "I; me (male, gentle)", // 僕
+                1000320L to "over there; there; that place; yonder; you-know-where", // あそこ
+                1258330L to "dog", // 犬
+                1537370L to "vegetable", // 野菜
+                1249900L to "older brother (usually my own)", // 兄
+                1581930L to "younger brother; little brother; kid brother", // 弟
+            )
+            for ((id, line) in alone) {
+                assertEquals(listOf(null to line), tools.cardGloss(id).paneLines().map { (n, g) -> n to g.joinToString("; ") }, "word $id")
+            }
+            for (id in listOf(1321900L, 1175140L, 1576900L, 1093450L, 1483740L, 1593710L, 1295510L, 1500940L, 1188760L, 1538160L, 1006970L)) {
+                assertEquals(1, tools.cardGloss(id).paneLines().size, "word $id: ${tools.cardGloss(id).paneLines()}")
+            }
+        }
+    }
+
+    @Test
+    fun `音 keeps to sound, but for the lines that mean a musical note`() {
+        BundledStories.tools().let { tools ->
+            // Three lines mean a musical note (#2118): each pins it, which the pane leads with.
+            for (chapter in listOf("yukis-song/just-in-time", "yukis-song/the-song", "handle-with-care/the-piano")) {
+                val uses = tools.text.getValue(chapter).flatten().filter { it.surface == "音" && it.linePin }
+                assertEquals(listOf(1), uses.map { it.sense }.distinct(), chapter)
+            }
+            val note = StoryGloss(tools.lexicon.senseGlosses(1576900), pinnedSense = 1, note = SenseNotes.byWord[1576900])
+            assertEquals(listOf("(musical) note"), note.paneLines().first().second)
+            assertEquals(listOf(null to listOf("sound; noise")), tools.cardGloss(1576900).paneLines().map { (n, g) -> n to listOf(g.joinToString("; ")) })
+        }
+    }
+
+    @Test
+    fun `a line can give a form English of its own, as the car key's 走ってきた, came running`() {
+        BundledStories.tools().let { tools ->
+            val word = tools.text.getValue("kentas-village/what-to-bring").flatten().single { it.surface == "走ってきた" }
+            assertEquals(0, word.sense)
+            assertEquals("came running", word.own)
+            assertEquals(null, word.gloss)
+            assertEquals(true, word.linePin)
+            val gloss = StoryGloss(tools.lexicon.senseGlosses(word.wordId!!), pinnedSense = word.sense, pin = word.own)
+            assertEquals(null to listOf("came running"), gloss.paneLines(alone = word.linePin).first())
+            // Its card and the chapter's end page keep "to run": the end page lists a word by its first use's sense
+            // and gloss, which the line's English isn't.
+            assertEquals("to run", tools.cardGloss(word.wordId!!).brief())
+            val first = StorySenses.firstUses(tools.text.getValue("kentas-village/what-to-bring")).getValue(word.wordId!!)
+            assertEquals(StorySenses.Use(0, null), first)
+            assertEquals("to run", StoryGloss(tools.lexicon.senseGlosses(word.wordId!!), pinnedSense = first.sense, pin = first.gloss).brief())
+        }
     }
 
     @Test

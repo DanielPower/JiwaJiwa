@@ -131,6 +131,15 @@ class StoryPathTest {
     private val topics = StoryCatalog(emptyList(), listOf(topic("wa", "wa"), topic("da", "desu"), topic("to", "to")))
 
     @Test
+    fun `a topic met before a point joined it counts that point met too`() {
+        // ～たらいいな joined ～たら's topic after learners had met it (#2118): no chapter asks for its lesson again.
+        val catalog = StoryCatalog(emptyList(), listOf(topic("tara", "tara", "tara-ii"), topic("da", "desu")))
+        assertEquals(setOf("tara", "tara-ii", "wa"), catalog.wholeTopics(setOf("tara", "wa")))
+        assertEquals(emptySet(), catalog.wholeTopics(emptySet()))
+        assertTrue(StoryPath.gap(needs("早く来たらいいな。"), { true }, catalog.wholeTopics(setOf("tara")), catalog).grammar.none { it.startsWith("tara") })
+    }
+
+    @Test
     fun `a chapter opens with one topic you haven't met, whose lesson comes before it, but not two`() {
         val story = needs("猫は犬です。")
         val none = StoryPath.gap(story, { true }, emptySet(), topics)

@@ -187,8 +187,9 @@ data class StoryReading(
     fun paneSenses(entry: Word, word: ReadingWord? = null): List<Pair<Int?, List<String>>> {
         // A word read as an entry it isn't learned as (一緒 for 一緒に, #1362) shows that entry's own senses, which no pin is for.
         val own = word?.entry != null && entry.id == word.entry
-        val meant = if (own) entry.meaning(null, null) else entry.meaning(word?.sense, word?.gloss)
-        val alone = word?.linePin == true && word.gloss != null
+        // A line's English of its own for the form (走ってきた, "came running", #2118) is shown here alone.
+        val meant = if (own) entry.meaning(null, null) else entry.meaning(word?.sense, word?.own ?: word?.gloss)
+        val alone = word?.linePin == true && (word.own ?: word.gloss) != null
         return if (warmUp) listOfNotNull(meant.meanings.sense).map { null to meant.meanings.paneGlosses(it) } else meant.paneSenses(alone = alone)
     }
 

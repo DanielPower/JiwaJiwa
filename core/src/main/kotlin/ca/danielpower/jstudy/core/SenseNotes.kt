@@ -56,7 +56,7 @@ object SenseNotes {
     /** By word id. */
     val byWord: Map<Long, Note> = mapOf(
         1311110L to Note(0, listOf("I", "me"), "polite; casual for women"), // 私
-        1521400L to Note(0, listOf("I", "me"), "male, gentle"), // 僕
+        1521400L to Note(0, listOf("I", "me"), "male, gentle", alone = true), // 僕, not "you" (to a boy) or "manservant" (#2118)
         1576870L to Note(0, listOf("I", "me"), "male, casual"), // 俺
         1311125L to Note(0, listOf("I", "me"), "female, casual"), // あたし
         2015370L to Note(0, listOf("I", "me"), "old man"), // わし
@@ -114,7 +114,7 @@ object SenseNotes {
         1381390L to Note(0, listOf("blue", "azure"), "an adjective", "blue"), // 青い
         1381380L to Note(0, listOf("blue", "azure"), "the color, a noun", "blue"), // 青
         // "usually": a narrator says ケンタの兄 of someone else's brother too.
-        1249900L to Note(0, listOf("older brother", "elder brother"), "usually my own", "older brother"), // 兄
+        1249900L to Note(0, listOf("older brother", "elder brother"), "usually my own", "older brother", alone = true), // 兄, not "brother-in-law": the foundation means Kenta's own (#2118)
         1001830L to Note(0, listOf("older brother", "elder brother"), "usually someone else's", "older brother"), // お兄さん
         1307630L to Note(0, listOf("older sister", "elder sister"), "usually my own", "older sister"), // 姉
         1001990L to Note(0, listOf("older sister", "elder sister"), "usually someone else's", "older sister"), // お姉さん
@@ -155,7 +155,7 @@ object SenseNotes {
         // Both read あつい; 熱い's "(to the touch)" is the dictionary's own.
         1343460L to Note(0, listOf("hot", "warm"), "weather", "hot"), // 暑い, without the "warm" 暖かい asks
         // Not "narrow", which 狭い asks: a narrow road is 細い道 or 狭い道.
-        1295510L to Note(0, listOf("thin", "slender"), "long and slim", "thin"), // 細い
+        1295510L to Note(0, listOf("thin", "slender"), "long and slim", "thin", alone = true), // 細い, not billiards slang "unlucky" (#2118)
         1475480L to Note(0, listOf("thin (of an object)"), "flat, like paper", "thin"), // 薄い
         // They differ by distance as well as register (あちら is polite あっち, そっち casual そちら), so each says both.
         1483185L to Note(0, listOf("that way", "that direction", "over there"), "casual", "that way; over there"), // あっち
@@ -208,12 +208,12 @@ object SenseNotes {
         1001090L to Note(0, listOf("yes", "yeah", "uh huh"), "casual", "yeah"), // うん
         1010080L to Note(0, listOf("yes", "that is correct"), "polite", "yes"), // はい
         1583250L to Note(0, listOf("no"), "polite"), // いいえ
-        2002400L to Note(1, listOf("nuh-uh", "no"), "casual", "no"), // ううん
+        2002400L to Note(1, listOf("nuh-uh", "no"), "casual", "no", alone = true), // ううん: every story use is "no", not "um" or "oof" (#2118)
         1269060L to Note(0, listOf("morning", "a.m."), "before noon", "a.m."), // 午前
         1237680L to Note(0, listOf("narrow", "confined", "small"), "a room or space", "narrow"), // 狭い
         1163940L to Note(0, listOf("a little", "a bit", "slightly"), "casual", "a little"), // ちょっと
         1198180L to Note(0, listOf("to meet", "to encounter", "to see"), null, "to meet"), // 会う
-        1321900L to Note(0, listOf("photograph", "photo", "picture"), null, "photo"), // 写真
+        1321900L to Note(0, listOf("photograph", "photo", "picture"), null, "photo", alone = true), // 写真, not the obsolete "movie" (#2118)
         1202270L to Note(0, listOf("picture", "drawing", "painting"), "drawn or painted", "picture"), // 絵
         1239700L to Note(0, listOf("composition", "piece of music", "song"), "a piece of music", "song"), // 曲
         1193180L to Note(0, listOf("song", "singing"), null), // 歌
@@ -262,14 +262,14 @@ object SenseNotes {
         1606560L to Note(0, listOf("to understand"), null), // わかる
         1580640L to Note(0, listOf("person"), null), // 人
         1407460L to Note(0, listOf("many"), null), // 多い
-        1175140L to Note(0, listOf("railway station", "train station"), null, "train station"), // 駅
+        1175140L to Note(0, listOf("railway station", "train station"), null, "train station", alone = true), // 駅, not a pre-modern "staging post" (#2118)
         1443530L to Note(0, listOf("train"), null), // 電車
         1302680L to Note(0, listOf("mountain"), null), // 山
         1295060L to Note(0, listOf("excuse me", "pardon me", "I'm sorry"), null, "excuse me; I'm sorry"), // すみません
         1288810L to Note(0, listOf("here"), null), // ここ
         1577140L to Note(0, listOf("where"), null), // どこ
         2820690L to Note(0, listOf("good"), null), // いい
-        1499320L to Note(0, listOf("room"), null), // 部屋
+        1499320L to Note(0, listOf("room"), null, alone = true), // 部屋, not a sumo "stable" (#2118)
         1203250L to Note(0, listOf("outside"), null), // 外
         2846370L to Note(0, listOf("best regards", "pleased to meet you"), null, "pleased to meet you"), // よろしく
         1002610L to Note(0, listOf("belly", "abdomen", "stomach"), null, "stomach"), // お腹
@@ -309,7 +309,7 @@ object SenseNotes {
         1207250L to Note(1, listOf("anticipation", "looking forward to"), null, "looking forward to"), // 楽しみ
         1341000L to Note(0, listOf("spring"), null), // 春
         1273270L to Note(0, listOf("(public) park"), null, "park"), // 公園
-        1593710L to Note(0, listOf("cherry tree", "cherry blossom"), null, "cherry blossom"), // 桜
+        1593710L to Note(0, listOf("cherry tree", "cherry blossom"), null, "cherry blossom", alone = true), // 桜, not "light pink" or "shill" (#2118)
         1157170L to Note(0, listOf("to do"), null), // する
         1540170L to Note(0, listOf("friend"), null), // 友達
         1303490L to Note(0, listOf("to fall (e.g. blossoms, leaves)"), "blossoms or leaves", "to fall"), // 散る
@@ -317,7 +317,7 @@ object SenseNotes {
         1260720L to Note(1, listOf("healthy", "well"), "in health", "well"), // 元気
         1371260L to Note(0, listOf("water (esp. cool or cold)"), null, "water"), // 水
         1604130L to Note(0, listOf("festival"), null), // 祭り
-        1000320L to Note(0, listOf("there", "over there"), null, "over there"), // あそこ
+        1000320L to Note(0, listOf("there", "over there"), null, "over there", alone = true), // あそこ, not "genitals" (#2118)
         1375610L to Note(0, listOf("to become"), null), // なる
         1245290L to Note(0, listOf("sky"), null), // 空
         1198550L to Note(0, listOf("company"), null), // 会社
@@ -341,13 +341,13 @@ object SenseNotes {
         1390990L to Note(0, listOf("washing machine"), null), // 洗濯機
         1420470L to Note(0, listOf("to know"), null), // 知る
         1100240L to Note(0, listOf("band (group of musicians)"), null, "band"), // バンド
-        1483740L to Note(0, listOf("to get tired"), null), // 疲れる
+        1483740L to Note(0, listOf("to get tired"), null, alone = true), // 疲れる, not the archaic "to starve" (#2118)
         1004880L to Note(0, listOf("this sort of", "this kind of"), null, "this kind of"), // こんな
         1576150L to Note(3, listOf("by oneself", "alone"), null, "alone"), // 一人
         1250750L to Note(0, listOf("honorific"), null, "polite language"), // 敬語
         1011710L to Note(0, listOf("look!"), null), // ほら
         1327190L to Note(0, listOf("hand"), null), // 手
-        1093450L to Note(0, listOf("notebook"), null), // ノート
+        1093450L to Note(0, listOf("notebook"), null, alone = true), // ノート, not a "(musical) note" (#2118)
         1415870L to Note(0, listOf("a lot"), null), // たくさん
         1597890L to Note(0, listOf("to make"), null), // 作る
         90000001L to Note(0, listOf("open mic (night)"), null, "open mic"), // オープンマイク
@@ -394,7 +394,7 @@ object SenseNotes {
         1259210L to Note(0, listOf("to show"), null), // 見せる
         1419370L to Note(0, listOf("to play (a stringed or keyboard instrument)"), "an instrument", "to play"), // 弾く
         1088890L to Note(0, listOf("drum", "drums"), null, "drums"), // ドラム
-        1576900L to Note(0, listOf("sound"), null), // 音
+        1576900L to Note(0, listOf("sound"), null, alone = true), // 音, not "fame" (#2118)
         1353320L to Note(0, listOf("skillful"), null, "good at"), // 上手
         1579350L to Note(0, listOf("three"), null), // 三
         1591150L to Note(0, listOf("to be heard"), null), // 聞こえる
@@ -408,7 +408,7 @@ object SenseNotes {
         1562350L to Note(0, listOf("to talk"), null), // 話す
         1395620L to Note(0, listOf("(not) at all"), null), // 全然
         1386840L to Note(0, listOf("absolutely", "definitely"), null, "definitely"), // 絶対
-        1188760L to Note(0, listOf("when"), null), // いつ
+        1188760L to Note(0, listOf("when"), null, alone = true), // いつ, not the dated "normal times" (#2118)
         1539040L to Note(0, listOf("tender", "kind"), null, "kind"), // 優しい
         1213060L to Note(0, listOf("sweat"), null), // 汗
         1430610L to Note(0, listOf("immediately", "at once", "right away"), null, "right away"), // すぐ
@@ -483,7 +483,7 @@ object SenseNotes {
         // すいか's, go by Gloss.tidy's rule for every word (#1785). すし's definition would stay by that rule, after
         // its own name in romaji, but every learner knows sushi.
         1467640L to Note(0, listOf("cat (esp. the domestic cat, Felis catus)", "feline"), null, "cat", alone = true, replaces = true), // 猫
-        1258330L to Note(0, listOf("dog (Canis (lupus) familiaris)", "canine"), null, "dog", replaces = true), // 犬
+        1258330L to Note(0, listOf("dog (Canis (lupus) familiaris)", "canine"), null, "dog", replaces = true, alone = true), // 犬, not "snitch" or "loser" (#2118)
         1595650L to Note(0, listOf("sushi", "range of dishes made with vinegared rice combined with fish, vegetables, egg, etc."), null, "sushi", replaces = true), // 寿司
         1579840L to Note(0, listOf("ten"), null), // 十
         1160790L to Note(0, listOf("one"), null), // 一
@@ -522,7 +522,7 @@ object SenseNotes {
         1432680L to Note(0, listOf("painful"), null), // 痛い
         1583720L to Note(0, listOf("(common) cold"), null, "a cold"), // 風邪
         1490220L to Note(0, listOf("hospital"), null), // 病院
-        1538160L to Note(0, listOf("medicine"), null), // 薬
+        1538160L to Note(0, listOf("medicine"), null, alone = true), // 薬, not "glaze" (#2118)
         1213400L to Note(0, listOf("sweet-tasting", "sweet"), null, "sweet"), // 甘い
         1599400L to Note(0, listOf("to get better"), null), // 治る
         1604890L to Note(0, listOf("eye"), null), // 目
@@ -576,8 +576,8 @@ object SenseNotes {
         1179330L to Note(0, listOf("wife"), "usually someone else's"), // 奥さん
         1218380L to Note(0, listOf("dangerous"), null), // 危ない
         1390020L to Note(0, listOf("river"), null), // 川
-        1171010L to Note(0, listOf("right"), "the side"), // 右
-        1290800L to Note(0, listOf("left"), "the side"), // 左
+        1171010L to Note(0, listOf("right"), "the side", alone = true), // 右, not "the above (in vertical writing)" (#2118)
+        1290800L to Note(0, listOf("left"), "the side", alone = true), // 左, as 右
         1580600L to Note(0, listOf("straight (ahead)"), "ahead", "straight"), // まっすぐ
         1444680L to Note(0, listOf("to cross over"), null, "to cross"), // 渡る
         1103090L to Note(0, listOf("bread"), null), // パン
@@ -595,7 +595,7 @@ object SenseNotes {
         1376470L to Note(0, listOf("to clear up", "to clear away", "to be sunny"), null, "to be sunny"), // 晴れる
         1534520L to Note(0, listOf("tree"), null), // 木
         1194500L to Note(0, listOf("flower"), null), // 花
-        1586420L to Note(0, listOf("warm"), null), // 暖かい
+        1586420L to Note(0, listOf("warm"), null, alone = true), // 暖かい, not "having enough money" (#2118)
         1222840L to Note(0, listOf("season"), null), // 季節
         1012550L to Note(0, listOf("hello (e.g. on phone)"), "on the phone", "hello"), // もしもし
         1603990L to Note(0, listOf("town"), null), // 町
@@ -605,13 +605,16 @@ object SenseNotes {
         1157070L to Note(0, listOf("chair"), null), // 椅子
         1384830L to Note(0, listOf("to cut"), null), // 切る
         1532350L to Note(0, listOf("light", "bright"), null, "bright"), // 明るい
-        1500940L to Note(0, listOf("clothes (esp. Western clothes)"), null, "clothes"), // 服
+        1500940L to Note(0, listOf("clothes (esp. Western clothes)"), null, "clothes", alone = true), // 服, not a counter for doses (#2118)
         1002430L to Note(0, listOf("tea (esp. green or barley)"), null, "tea"), // お茶
         1370760L to Note(0, listOf("to blow (of the wind)"), null, "to blow"), // 吹く
         2015610L to Note(0, listOf("soon"), null), // もうすぐ
         1378860L to Note(0, listOf("life"), null, "daily life"), // 生活
-        1597350L to Note(0, listOf("gradually"), null), // 段々
+        1597350L to Note(0, listOf("gradually"), null, alone = true), // 段々, not "stairs" (#2118)
         1323080L to Note(0, listOf("car"), null), // 車
+        1537370L to Note(0, listOf("vegetable"), null, alone = true), // 野菜, not its slang sense (#2118)
+        1006970L to Note(0, listOf("that", "it"), null, alone = true), // それ, not "then" or the archaic "there" (#2118)
+        1066710L to Note(0, listOf("supermarket"), null, alone = true), // スーパー, not "telop" or "superheterodyne" (#2118)
         1172830L to Note(1, listOf("driving (a vehicle)"), null, "driving"), // 運転する
         1352320L to Note(0, listOf("to raise"), null), // 上げる
         1533130L to Note(0, listOf("license"), null), // 免許
@@ -661,7 +664,7 @@ object SenseNotes {
         1560670L to Note(0, listOf("corridor", "hallway"), null, "hallway"), // 廊下
         1215230L to Note(0, listOf("space (between)"), "between", "space"), // 間
         1514840L to Note(0, listOf("grave"), null), // 墓
-        1581930L to Note(0, listOf("younger brother"), null), // 弟
+        1581930L to Note(0, listOf("younger brother"), null, alone = true), // 弟, as 兄 (#2118)
         1173720L to Note(0, listOf("movie"), null), // 映画
         1538440L to Note(0, listOf("to dance (orig. a hopping dance)"), null, "to dance"), // 踊る
         1468060L to Note(1, listOf("age"), null), // 年

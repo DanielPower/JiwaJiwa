@@ -569,9 +569,9 @@ internal class StoryPathStore(
         store.setValues(mapOf(SavedKeys.GRAMMAR_READS to reads.entries.sortedBy { it.key }.joinToString(",") { "${it.key}:${it.value}" }))
     }
 
-    /** Grammar points you've been taught, or said you knew. */
+    /** Grammar points you've been taught, or said you knew: each topic whole, with any point added to it since (#2118). */
     fun seenGrammar(): Set<String> =
-        store.getValue(SavedKeys.GRAMMAR_SEEN)?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
+        catalog.wholeTopics(store.getValue(SavedKeys.GRAMMAR_SEEN)?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty())
 
     /**
      * Marks [topic]'s points seen, and the study day it was learned, unless it already has one. Its

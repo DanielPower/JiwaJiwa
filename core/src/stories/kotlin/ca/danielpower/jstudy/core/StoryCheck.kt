@@ -404,6 +404,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
                     problem("line-gloss-ambiguous", pin.page, "$where: ${lexicon.describe(id)} has the gloss ${pin.asSense.label} in senses ${found.joinToString(" and ")}; pin the sense's number")
                 pin.gloss == null && found.isEmpty() ->
                     problem("line-no-sense", pin.page, "$where: ${lexicon.describe(id)} has no sense ${pin.number} (it has ${lexicon.senseCount(id)}, counting from 1)")
+                pin.en != null -> Unit // English of its own, which no use shows without the pin (#2118).
                 else -> {
                     // What each use shows without the line's pin: a repair's sense, else the stories' pin, else the first sense.
                     val needless = pin.uses.values.all { was ->
