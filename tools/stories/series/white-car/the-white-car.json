@@ -5,7 +5,7 @@
   "paragraphs": [
     [["桜の季節が、終わった。", "The cherry blossom season was over."], ["土曜日の夜、ダイチとリンが、家に来た。", "One Saturday night, Daichi and Rin came over to the house."]],
     [["ダイチ>「みんな、聞いて！夏に、ライブがある！」とダイチが言った。", "\"Everyone, listen! We've got a gig this summer!\" Daichi said."], ["ダイチ|「海の近くの、大きな祭り！」", "\"A big festival by the sea!\""], ["ダイチ|「お客さんも、たくさん来るよ！」", "\"Lots of people are coming!\""]],
-    [["ミホ>「すごい！どこの海？」とミホが聞いた。", "\"Amazing! Which beach?\" Miho asked."], ["リン>「…東京から、ちょっと遠い町。」とリンが答えた。", "\"…A town a ways from Tokyo,\" Rin answered."], ["リン>「…海、楽しみ。」とリンが言った。", "\"…I can't wait to see the sea,\" Rin said."]],
+    [["ミホ>「すごい！どこの海？」とミホが聞いた。", "\"Amazing! Which beach?\" Miho asked."], ["リン>「…東京から、ちょっと遠い町。」とリンが答えた。", "\"…A town a ways from Tokyo,\" Rin answered."], ["リン|「…海、楽しみ。」", "\"…I can't wait to see the sea.\""]],
     [["ユキ>「電車で行く？」とユキが聞いた。", "\"Do we go by train?\" Yuki asked."], ["ダイチ|「俺のドラム、電車は無理だよ。重いし、大きいし。」", "\"My drums can't go on a train. They're heavy, and they're big.\"", {"senses": {"無理": 2}}]],
     [["リン|「…じゃあ、車だね。」", "\"…A car, then.\""]],
     [["みんな、静かになった。", "Everyone went quiet."]],
