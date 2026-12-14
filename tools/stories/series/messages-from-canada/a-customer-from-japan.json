@@ -4,8 +4,8 @@
   "senses": {"お客さん": 2},
   "split_from": "the-new-job",
   "paragraphs": [
-    [["アレックス|『今日、日本の人が、お客さんで来たよ。』", "\"A Japanese guy came in as a customer today.\""]],
-    [["アレックス|『「東京のラーメンと、同じ！」って。』", "\"He said, 'Just like ramen in Tokyo!'\""]],
+    [["アレックス|『今日、日本の人が、お客さんで来たよ。』", "\"Someone from Japan came in as a customer today.\""]],
+    [["アレックス|『「東京のラーメンと、同じ！」って。』", "\"They said, 'Just like ramen in Tokyo!'\""]],
     [["ミホ|『すごい！』", "\"Amazing!\""], ["ユキ|『店長が、ちょっとうれしい顔。』", "\"The manager looks a little pleased.\""]],
     [["ソラ|『その店、行きたい！』", "\"I want to go to that shop!\""], ["アレックス|『来て！』", "\"Come!\""]],
     [["ソラ|『…でも、カナダまでは、高い。』", "\"…But getting to Canada is expensive.\"", {"senses": {"高い": 2}}]],
