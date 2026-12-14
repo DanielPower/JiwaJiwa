@@ -1699,7 +1699,6 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val measurer = rememberTextMeasurer()
                 val chipText = MaterialTheme.typography.bodyMedium.copy(fontFamily = Gothic)
-                val chipMeaning = MaterialTheme.typography.labelSmall
                 val density = LocalDensity.current
                 var items = d.recent
                 val shown = if (expanded) {
@@ -1727,10 +1726,7 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                             is RecentItem.NewWord -> wordWidth(item)
                             is RecentItem.NewGrammar -> {
                                 val pieces = romajiPieces(item.label, d.unreadKana)
-                                val pattern = if (pieces == null) width(item.label) else pieceWidth(pieces)
-                                // Its English sits under it, as wide as the chip lets it be before it wraps.
-                                val meaning = measurer.measure(inSentence(item.topic.titleEn), chipMeaning).size.width + chrome
-                                maxOf(pattern, minOf(meaning, constraints.maxWidth.toFloat()))
+                                if (pieces == null) width(item.label) else pieceWidth(pieces)
                             }
                         }
                         // Grammar keeps to one row, so the words just met always have room (#1398); the rest wait behind +N.
@@ -1768,7 +1764,6 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                             indigo.copy(alpha = 0.08f).compositeOver(MaterialTheme.colorScheme.surfaceContainerLow),
                             unread = d.unreadKana,
                             reserve = reserve,
-                            meaning = inSentence(item.topic.titleEn),
                             spoken = WordSpeech.grammarName(item.topic.title, inSentence(item.topic.titleEn)),
                         ) { vm.openGrammar(item.pageId) }
                     }
@@ -1852,8 +1847,7 @@ internal fun Chip(
     reserve: Boolean = false,
     /** A word: drawn as its [RecentItem.NewWord.pieces], furigana over its kanji and romaji over its unpractised kana (#1290). */
     word: RecentItem.NewWord? = null,
-    /** A grammar topic's English, under its pattern (#1381); [spoken] is the pair as a screen reader says it. */
-    meaning: String? = null,
+    /** A grammar topic's pattern with its English as a screen reader says it (#1381). The chip shows the pattern alone (#2099). */
     spoken: AnnotatedString? = null,
     modifier: Modifier = Modifier,
     /** Null for a chip that's only part of a bigger button. */
@@ -1880,12 +1874,6 @@ internal fun Chip(
             // Said as written, not a kana at a time.
             RomajiText(AnnotatedString(text), unread, style.copy(fontFamily = fontFamily, color = color))
         }
-        if (meaning != null) Text(
-            meaning,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
     }
 }
 
