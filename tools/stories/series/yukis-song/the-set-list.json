@@ -15,7 +15,7 @@
     [["ケンタ|「ダイチさんから、メッセージ。『泣いた！』って。」", "\"Daichi messaged me. 'I cried!'\""]],
     [["ケンタ|「俺も、聞きたい。」", "\"I want to hear it too.\""], ["ユキ|「ライブで。」", "\"At the show.\""]],
     [["ソラが、スマホを見て、笑っている。", "Sora was looking at his phone and grinning.", {"senses": {"笑う": 2}}]],
-    [["ユキ>「ソラ、何？」と私が聞いた。", "\"Sora, what is it?\" I asked."], ["ソラ|「…秘密！」", "\"…It's a secret!\""]],
+    [["ユキ>「ソラ、何？」と聞いた。", "\"Sora, what is it?\" I asked."], ["ソラ|「…秘密！」", "\"…It's a secret!\""]],
     [["ソラは、部屋に戻った。", "Sora went back to his room."], ["ちょっと変だ。", "He's acting a bit strange."]],
     {"scene": true},
     [["夜。", "Night."], ["隣の部屋から、ソラの声が聞こえた。", "I could hear Sora's voice from the next room."]],

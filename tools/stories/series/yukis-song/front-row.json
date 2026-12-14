@@ -14,7 +14,7 @@
     [["ユキ|「ソラが送ってくれたから、歌えるんだよ。」", "\"We get to sing because you sent it.\""]],
     [["ソラ|「…うん。」", "\"…Okay.\""]],
     [["ケンタが、仕事から帰った。", "Kenta came home from work."], ["ケンタ|「ただいま…何？みんな、静かだね。」", "\"I'm home… What? You're all quiet.\""]],
-    [["ユキ>「お客さんが、少ないんだって」と私が言った。", "\"They say hardly anyone's booked,\" I said."]],
+    [["ユキ>「お客さんが、少ないんだって」と言った。", "\"They say hardly anyone's booked,\" I said."]],
     [["ケンタ|「…会社のみんな、『行く』って言ってたけど。」", "\"…Everyone at work said they'd come, though.\""]],
     [["ケンタ|「でも、田中さんは、もう、買ったよ。」", "\"But Tanaka-san's already bought hers.\""]],
     [["ケンタ|「ダイチさんのドラムを、一番前で見たいって。」", "\"She says she wants to watch Daichi's drumming from the very front.\"", {"senses": {"前": 3}}]],
