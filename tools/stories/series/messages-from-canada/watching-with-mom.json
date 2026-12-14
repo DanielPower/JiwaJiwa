@@ -9,7 +9,7 @@
     [["母|「ユキさん、歌うのが上手ね。」", "\"Yuki's a good singer.\""]],
     [["アレックス|「去年は、人の前で歌うのが、好きじゃなかった。」", "\"Last year, she didn't like singing in front of people.\"", {"senses": {"前": 5}}]],
     [["アレックス|「でも、今は、好きだと思う。」", "\"But I think she likes it now.\""]],
-    [["母|「いい顔で、歌ってる。」", "\"She looks happy when she sings.\""]],
+    [["母>「いい顔で、歌ってる」と母が言った。", "\"She looks happy when she sings,\" Mom said."]],
     [["ユキにメッセージを送った。", "I messaged Yuki."]],
     [["アレックス|『ユキ！祭りの動画、見た！』", "\"Yuki! I watched the festival video!\""]],
     [["ユキ|『…見たの？』", "\"…You watched it?\""], ["アレックス|『見た！母と一緒に！』", "\"I did! With my mom!\""]],
@@ -21,6 +21,7 @@
     [["アレックス|『うるさいのが、いい！』", "\"Loud is good!\""], ["ダイチ|『やった！』", "\"Yes!\""]],
     [["ダイチ|『リンも、「ありがとう」って。』", "\"Rin says thanks too.\""]],
     [["ダイチ|『リンは、ちょっと恥ずかしいって。』", "\"Rin says it's a bit embarrassing.\""]],
+    {"scene": true},
     [["寝る前に、もう一回、動画を見た。", "Before bed, I watched the video one more time."]],
     [["夏の東京の夜。", "A summer night in Tokyo."], ["花火の音。", "The sound of fireworks."]],
     [["その夜、俺も、あの公園にいたかった。", "I wished I'd been in that park that night too."]]

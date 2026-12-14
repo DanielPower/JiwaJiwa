@@ -7,6 +7,7 @@
     [["ケンタ|『アレックス、起きてる？ゲーム、する？』", "\"Alex, you up? Want to play a game?\""]],
     [["アレックス|『起きてる！する！』", "\"I'm up! Let's play!\""]],
     [["カナダは朝。", "Morning in Canada."], ["東京は夜。", "Night in Tokyo."]],
+    {"scene": true},
     [["コーヒーを作ってから、ケンタとゲームで遊んだ。", "I made a coffee, then played games with Kenta."]],
     [["ケンタ|「アレックス、下手になった。」", "\"Alex, you've gotten worse.\""]],
     {"note": "Talk on a call, here a voice chat over the game, is speech, so its lines are in 「」. A text message has 『』."},

@@ -29,6 +29,7 @@
     [["アレックス|「…ユキ？」", "\"…Yuki?\""]],
     [["寝てる音だけ、聞こえる。", "All I could hear was her sleeping."], ["寝ちゃったみたい。", "Looks like she fell asleep."]],
     [["アレックス|「…おやすみ。」", "\"…Good night.\""]],
+    {"scene": true},
     [["午後、ユキからメッセージが来た。", "In the afternoon, a message came from Yuki."], ["東京は、まだ夜だ。", "In Tokyo, it was still night."]],
     [["ユキ|『ごめん。すぐ寝ちゃった。』", "\"Sorry. I dropped right off.\""]],
     [["アレックス|『いいよ。次の週末は、俺が早く起きる。』", "\"It's fine. Next weekend, I'll get up early.\""]],

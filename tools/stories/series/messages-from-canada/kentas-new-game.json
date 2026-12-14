@@ -5,8 +5,8 @@
   "split_from": "morning-game",
   "paragraphs": [
     [["ユキ|「ケンタ、ソラ、うるさい。」", "\"Kenta, Sora, you're too loud.\""]],
-    [["ソラ|「ユキさん、起きてた！？ごめん！」", "\"Yuki, you're awake?! Sorry!\""], ["ユキ|「この家は、全部聞こえる。」", "\"You can hear everything in this house.\""]],
-    [["アレックス|「ユキも、遊ぼう！」", "\"Yuki, come and play!\""], ["ユキ|「…寝る。」", "\"…I'm going to sleep.\""]],
+    [["ソラ|「ユキさん、起きてた！？ごめん！」", "\"Yuki, you're awake?! Sorry!\""], ["ユキ>「この家は、全部聞こえる」とユキが言った。", "\"You can hear everything in this house,\" Yuki said."]],
+    [["アレックス|「ユキも、遊ぼう！」", "\"Yuki, come and play!\""], ["ユキ>「…寝る」とユキが言った。", "\"…I'm going to sleep,\" Yuki said."]],
     [["ケンタ|「アレックス、俺の会社の新しいゲーム、春に出る。」", "\"Alex, my company's new game comes out in spring.\"", {"senses": {"出る": "to be published"}}]],
     [["アレックス|「おめでとう！ケンタの名前も、出る？」", "\"Congratulations! Is your name in it?\"", {"senses": {"出る": "to show"}}]],
     [["ケンタ|「…出る。最後に、ちょっとだけ。」", "\"…It is. Just a little, at the end.\"", {"senses": {"出る": "to show"}}]],
@@ -18,6 +18,6 @@
     [["ケンタ|「…うん。」", "\"…Yeah.\""], ["ケンタ|「でも、隣の部屋のほうが、いい。」", "\"But next door was better.\""]],
     [["アレックス|「…うん。」", "\"…Yeah.\""]],
     [["カナダの朝が、終わった。", "Morning in Canada was over."], ["東京は、もう寝る時間だ。", "In Tokyo, it was time for bed."]],
-    [["ケンタ|「また遊ぼう。」", "\"Let's play again.\""], ["アレックス|「また週末！」", "\"Next weekend!\""]]
+    [["ケンタ>「また遊ぼう」とケンタが言った。", "\"Let's play again,\" Kenta said."], ["アレックス|「また週末！」", "\"Next weekend!\""]]
   ]
 }

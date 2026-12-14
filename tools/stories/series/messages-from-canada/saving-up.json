@@ -10,6 +10,7 @@
     [["母|「友達と、外で遊ばないの？」", "\"Don't you go out with your friends?\""]],
     [["アレックス|「家で料理するのが、好きだから。」", "\"I like cooking at home.\""]],
     [["母|「…そう？」", "\"…Is that so?\""]],
+    {"scene": true},
     [["週末の夜、ソラからメッセージが来た。", "One weekend night, a message came from Sora."]],
     [["ソラ|『アレックスさん、週末は何をした？』", "\"Alex, what did you do this weekend?\""]],
     [["アレックス|『仕事。あと、料理。』", "\"Work. And cooking.\"", {"senses": {"あと": 5}}]],
