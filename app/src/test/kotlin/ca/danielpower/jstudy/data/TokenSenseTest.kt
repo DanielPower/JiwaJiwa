@@ -120,6 +120,21 @@ class TokenSenseTest {
     }
 
     @Test
+    fun `a line's English of its own for a whole form leads the pane, as the car key's 走ってきた, came running`() {
+        // The てくる lesson's line (#2118): the pane reads "Here: came running" over 走る's senses, its card "to run".
+        val run = Sense(emptyList(), listOf("to run"), null)
+        val drive = Sense(emptyList(), listOf("to run (of a vehicle)", "to drive", "to travel", "to move", "to sail"), null)
+        val hashiru = Word(1402540, "走る", "はしる", false, null, 5, listOf(run, drive), storySenseIndex = 0)
+        val use = ReadingWord(
+            "走ってきた", "走る", "はしってきた", WordKind.WORD, hashiru.id, listOf("toward now", "past"), listOf(Ruby("走", "はし"), Ruby("ってきた", null)),
+            sense = 0, gloss = "came running", linePin = true,
+        )
+        val r = StoryReading(story = SavedStory(1, "ch1", "The car key", "マルが、すぐに走ってきた。"), paragraphs = listOf(listOf(use)), words = mapOf(hashiru.id to hashiru), statuses = emptyMap())
+        assertEquals(listOf(null to listOf("came running"), 0 to run.glosses, 1 to drive.glosses), r.paneSenses(hashiru, use))
+        assertEquals("to run", hashiru.briefGloss())
+    }
+
+    @Test
     fun `a word with no repaired use is shown as before`() {
         val r = reading(listOf(dekita(friend = false)), listOf(tomodachi, dekita(friend = true)))
         assertEquals(null, r.senses[dekiru.id])

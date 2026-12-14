@@ -305,6 +305,8 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         val paragraph: Int? = null,
         val uses: Map<Int, ReadingWord> = emptyMap(),
         val use: Int? = null,
+        /** English of the pin's own for the form as written ([StorySource.LinePin.en]), shown in place of a gloss. */
+        val en: String? = null,
     ) {
         /** The pin as a chapter's would be, to check it the same way. */
         val asSense get() = SensePin(page, text, number, words, gloss)
@@ -313,7 +315,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     /** Every line pin, placed in its chapter. StoryCheck says what's wrong with them. */
     val linePins: List<LinePin> by lazy {
         StorySource.linePins(root).map { pin ->
-            val base = LinePin(pin.chapter, pin.sentence, pin.text, pin.number, pin.gloss, emptySet(), false, use = pin.use)
+            val base = LinePin(pin.chapter, pin.sentence, pin.text, pin.number, pin.gloss, emptySet(), false, use = pin.use, en = pin.en)
             val paragraph = entryPinned[pin.chapter]?.getOrNull(pin.paragraph) ?: return@map base
             val starts = paragraph.runningFold(0) { at, w -> at + w.surface.length }
             val joined = paragraph.joinToString("") { it.surface }
@@ -338,7 +340,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         val pinned = linePins.flatMap { pin ->
             val sense = pinnedSenses(pin.asSense).singleOrNull()
             if (sense == null || pin.page in warmUps) emptyList()
-            else pin.uses.keys.map { Triple(pin.page to pin.paragraph!!, it, sense - 1 to pin.gloss) }
+            else pin.uses.keys.map { Triple(pin.page to pin.paragraph!!, it, sense - 1 to (pin.en ?: pin.gloss)) }
         }.groupBy({ it.first }, { it.second to it.third })
         entryPinned.mapValues { (page, paragraphs) ->
             paragraphs.mapIndexed { p, words ->

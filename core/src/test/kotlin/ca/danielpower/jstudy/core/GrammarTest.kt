@@ -190,6 +190,28 @@ class GrammarTest {
     }
 
     @Test
+    fun `くる and いく after a て form say only what their lesson teaches, toward here or away`() {
+        // A beginner reads the pane before the lesson's More, which has the rest (#2118).
+        val kuru = Grammar.points.single { it.id == "te-kuru" }
+        val iku = Grammar.points.single { it.id == "te-iku" }
+        assertEquals("(do and) come; toward here", kuru.meaning)
+        assertEquals("(do and) go; away from here", iku.meaning)
+        for (p in listOf(kuru, iku)) {
+            for (untaught in listOf("start to", "go on", "continu")) assertTrue(untaught !in p.meaning + " " + p.note, "${p.id}: $untaught")
+        }
+    }
+
+    @Test
+    fun `～たらいいな is a wish, and どうしたらいい still asks what to do`() {
+        assertEquals(listOf("ga", "tara-ii"), points("暖かい季節が、早く来たらいいな。").filter { it != "ku-adverb" })
+        assertTrue("tara-ii" in points("勝ったらいいね。"))
+        // Without な or ね, ～たらいい is "should", which the たら lesson doesn't call a wish.
+        assertEquals(listOf("tara"), points("どうしたらいい？").filter { it == "tara" || it == "tara-ii" })
+        val wish = reader.words("早く来たらいいな。").single { it.lemma == "来る" }.grammar.map { it.point }
+        assertEquals(listOf("I hope; it'd be nice if"), wish.map { it.meaning })
+    }
+
+    @Test
     fun `と after a plain verb is when or if, after a noun or a quote it isn't`() {
         for (text in listOf("この橋を渡ると、村です。", "山に登ると、村が見える。", "夏になると、川で泳いだ。", "ボタンを押すと、ベッドが動く。", "暗くなると、危ない。")) {
             assertTrue("to-if" in points(text), "$text: ${points(text)}")

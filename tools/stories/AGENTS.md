@@ -232,6 +232,11 @@ only reports).
   pane and on the end page (出る of a voice, 声が出ない, is pinned to sense
   13, the dictionary's "to be produced"), give the sense a wording in
   `SenseNotes.otherSenses` ("to come out (a voice)"); cards never use it.
+  Where the line's form means more than any sense says, give it English of
+  its own, as a lesson's `run_senses` does: `{"senses": {"走ってきた":
+  {"sense": 1, "en": "came running"}}}` (the てくる lesson's line, #2118).
+  The pane leads with it as "Here:", over the word's senses; cards keep
+  their own sense.
 - Notes are rare: an aid for the odd spot where the reader needs cultural
   context the dialogue doesn't make clear, or an exception in the language
   explained. Most chapters have none. A note goes after the paragraph it's

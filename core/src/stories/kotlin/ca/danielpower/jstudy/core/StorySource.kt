@@ -482,9 +482,11 @@ object StorySource {
 
     /**
      * A chapter's sentence: `[Japanese, English]`, then optionally the sentence's own pins, `{"senses": {…}}`
-     * shaped as a chapter's (#888): a word on the line to a sense's number or one of its glosses.
+     * shaped as a chapter's (#888): a word on the line to a sense's number or one of its glosses, or to a sense
+     * with English of its own for the whole form as written, `{"sense": 1, "en": "came running"}` (#2118), as a
+     * lesson's `run_senses` gives it.
      */
-    private class Line(val jp: String, val en: String, val pins: Map<String, JsonPrimitive>)
+    private class Line(val jp: String, val en: String, val pins: Map<String, JsonElement>)
 
     private fun line(page: String, e: JsonElement): Line {
         val parts = e.jsonArray
@@ -493,10 +495,11 @@ object StorySource {
         val own = parts.getOrNull(2) ?: return Line(jp, en, emptyMap())
         require(own is JsonObject && own.keys == setOf("senses")) { "$page: a line's third part is {\"senses\": {word: sense}}: $e" }
         val senses = own.getValue("senses") as? JsonObject
-        require(senses != null && senses.isNotEmpty() && senses.values.all { it is JsonPrimitive && (it.isString || it.content.toIntOrNull() != null) }) {
-            "$page: a line's \"senses\" pins a word on it to a sense's number or one of its glosses, as a chapter's do: $e"
+        fun own(v: JsonElement) = v is JsonObject && v.keys == setOf("sense", "en") && v.getValue("sense").jsonPrimitive.content.toIntOrNull() != null
+        require(senses != null && senses.isNotEmpty() && senses.values.all { (it is JsonPrimitive && (it.isString || it.content.toIntOrNull() != null)) || own(it) }) {
+            "$page: a line's \"senses\" pins a word on it to a sense's number, one of its glosses or {\"sense\": n, \"en\": \"…\"}, as a chapter's do: $e"
         }
-        return Line(jp, en, senses.mapValues { it.value as JsonPrimitive })
+        return Line(jp, en, senses)
     }
 
     /**
@@ -504,9 +507,10 @@ object StorySource {
      * as written or its dictionary form, to a sense's [number] (from 1) or one of its glosses, [gloss]. The
      * line is [sentence], without its speaker, [at] characters into the chapter's read paragraph [paragraph].
      * It covers every use of the word on the line, or with [use] only that one, counted from 1: written `前#1`,
-     * for a line that means two senses of a word (#1629).
+     * for a line that means two senses of a word (#1629). With [en], the pane shows that English of its own for the
+     * use, in sense [number] (#2118): 走ってきた, "came running".
      */
-    data class LinePin(val chapter: String, val paragraph: Int, val at: Int, val sentence: String, val text: String, val number: Int?, val gloss: String?, val use: Int? = null)
+    data class LinePin(val chapter: String, val paragraph: Int, val at: Int, val sentence: String, val text: String, val number: Int?, val gloss: String?, val use: Int? = null, val en: String? = null)
 
     /** Every chapter's line pins, in reading order. */
     fun linePins(root: File): List<LinePin> = buildList {
@@ -523,7 +527,15 @@ object StorySource {
                         for ((written, pin) in l.pins) {
                             val use = written.substringAfter('#', "").toIntOrNull()
                             val word = if (use == null) written else written.substringBefore('#')
-                            add(LinePin(id, paragraph, maxOf(0, at - lead), sentence.trim(), word, pin.takeUnless { it.isString }?.content?.toInt(), pin.takeIf { it.isString }?.content, use))
+                            val own = pin as? JsonObject
+                            val plain = pin as? JsonPrimitive
+                            add(
+                                LinePin(
+                                    id, paragraph, maxOf(0, at - lead), sentence.trim(), word,
+                                    own?.getValue("sense")?.jsonPrimitive?.content?.toInt() ?: plain?.takeUnless { it.isString }?.content?.toInt(),
+                                    plain?.takeIf { it.isString }?.content, use, own?.getValue("en")?.jsonPrimitive?.content,
+                                ),
+                            )
                         }
                         at += l.jp.length
                     }

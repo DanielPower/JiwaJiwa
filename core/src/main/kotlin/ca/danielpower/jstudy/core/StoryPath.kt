@@ -414,6 +414,14 @@ data class StoryCatalog(
     fun topicOf(point: String): GrammarTopic? = byPoint[point]
 
     /**
+     * [seen] grammar points with every point of a topic any of them is in: a topic is met whole, by its lesson or
+     * a reading level, so a point added to a topic later (～たらいいな to ～たら, #2118) is met by whoever met the topic,
+     * not asked of them again as a lesson.
+     */
+    fun wholeTopics(seen: Set<String>): Set<String> =
+        if (seen.isEmpty()) seen else seen + seen.mapNotNull(::topicOf).distinct().flatMap { it.points }
+
+    /**
      * The topic [lesson] chapter [id] brings in, shown as new there as you
      * read it: only on a first reading ([read] holds the chapters you've
      * finished), and not a topic you knew before reading ([knew] holds those

@@ -525,7 +525,7 @@
     ]
   },
   {
-    "id": "tara", "title": "～たら", "title_en": "If, when", "points": ["tara"], "early": true,
+    "id": "tara", "title": "～たら", "title_en": "If, when", "points": ["tara", "tara-ii"], "early": true,
     "summary": "～たら, a verb's past form with ら added, says \"if\" or \"when\": 勝ったら, if we win. It's the everyday way to say \"if\".",
     "parts": [
       ["もし勝ったら、どうする？", "What do we do if we win?"],
