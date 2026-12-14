@@ -252,6 +252,8 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     // The reader's place on the page showing, so a turn can clear the pane, and whether it's the stamp's page.
     var placeNow by remember(reading.story.id) { mutableStateOf<Pair<Int, Int>?>(null) }
     var onStamp by remember(reading.story.id) { mutableStateOf(false) }
+    // The page showing and how many, from 0, for "Report a problem" (#2098).
+    var pageNow by remember(reading.story.id) { mutableStateOf<Pair<Int, Int>?>(null) }
     // Asked for the help, looked a word up or turned the page: the pane's premise then makes way for it (#1438, #1723).
     var movedOn by remember(reading.story.id) { mutableStateOf(false) }
     DisposableEffect(reading.story.id) { onDispose { vm.stopPlayback() } }
@@ -335,6 +337,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     val pageShown = { page: Int, pages: Int, first: Pair<Int, Int>?, at: Pair<Int, Int>?, chars: Int ->
         vm.readerAt(page, pages, at, chars)
         pageFirst = first
+        pageNow = page to pages
         // The place only moves when the page is turned, not when new text sizes number the pages afresh (#1526).
         val turned = placeNow != null && placeNow != at
         if (turned) movedOn = true
@@ -350,6 +353,13 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         onStamp = page == pages - 1
     }
     val anyOpen = open != null || note != null || menu || audio
+    // "Report a problem" (#2098): at the end of the reading-aloud bar, so it takes nothing from the title; on the end
+    // page, which has no bar and no text to set, in the gear's place.
+    val report: @Composable () -> Unit = {
+        ReportButton(vm, leadsInto = state.then?.storyId?.takeIf { reading.lesson != null }) {
+            readerFeedback(state, pageNow?.first, pageNow?.second, open?.let { it.p to it.i }, open?.sentence == false, pageFirst)
+        }
+    }
     BackHandler(enabled = anyOpen, onBack = close)
 
     // A tap in the story that isn't on a word clears the pane.
@@ -387,7 +397,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     if (!lessonLarge) Text(englishBeside(lesson.titleEn), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            CompositionLocalProvider(LocalContentColor provides if (menu) MaterialTheme.colorScheme.primary else LocalContentColor.current) {
+            if (state.impact != null) report() else CompositionLocalProvider(LocalContentColor provides if (menu) MaterialTheme.colorScheme.primary else LocalContentColor.current) {
                 Box {
                     WashiIconButton(WashiIcons.Settings, READER_SETTINGS, {
                         open = null
@@ -635,6 +645,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         menu = false
                         audio = !audio
                     },
+                    end = report,
                 )
             }
         }
@@ -644,10 +655,10 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
 /**
  * The bar under the story for reading it aloud: the speed on the left, which
  * opens its menu in the pane, and play in the middle. Sentences play on by
- * themselves; tapping one moves there.
+ * themselves; tapping one moves there. [end] goes at the right ("Report a problem").
  */
 @Composable
-internal fun PlaybackBar(playing: Boolean, rate: Float, open: Boolean, onPlay: () -> Unit, onMenu: () -> Unit) {
+internal fun PlaybackBar(playing: Boolean, rate: Float, open: Boolean, onPlay: () -> Unit, onMenu: () -> Unit, end: @Composable () -> Unit = {}) {
     val scheme = MaterialTheme.colorScheme
     val tint = if (open) scheme.primary else scheme.onSurface
     HorizontalDivider(color = scheme.outlineVariant)
@@ -682,7 +693,7 @@ internal fun PlaybackBar(playing: Boolean, rate: Float, open: Boolean, onPlay: (
                 modifier = Modifier.size(16.dp),
             )
         }
-        Spacer(Modifier.weight(1f))
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { end() }
     }
 }
 

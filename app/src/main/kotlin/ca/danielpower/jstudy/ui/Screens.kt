@@ -175,7 +175,7 @@ fun App(vm: AppViewModel, screen: Screen) {
                     is Screen.ReviewTab -> ReviewTabScreen(screen.summary, screen.pace, screen.readOn, screen.readsFirst, vm)
                     is Screen.Review -> ReviewScreen(
                         screen,
-                        ReviewActions(vm::reveal, vm::toggleFurigana, vm::answer, vm::sayWord, vm::openWord, vm::closeReview, vm::undoLast),
+                        ReviewActions(vm::reveal, vm::toggleFurigana, vm::answer, vm::sayWord, vm::openWord, vm::closeReview, vm::undoLast) { ReportButton(vm) { cardFeedback(screen) } },
                     )
                     is Screen.Waiting -> WaitingScreen(screen, vm)
                     is Screen.Done -> DoneScreen(
@@ -801,6 +801,8 @@ internal class ReviewActions(
     val openWord: (Long) -> Unit,
     val close: () -> Unit,
     val undo: () -> Unit,
+    /** "Report a problem" in the top bar, given the view model (#2098); none in a test that has no view model. */
+    val report: (@Composable () -> Unit)? = null,
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -834,6 +836,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f).testTag(REVIEW_HEADER),
             )
+            actions.report?.invoke()
             WashiIconButton(WashiIcons.Undo, "Undo", actions.undo, enabled = state.canUndo)
         }
         SittingBar(state.progress, Modifier.padding(horizontal = 20.dp), count = false)
