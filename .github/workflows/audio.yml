@@ -12,12 +12,13 @@ name: Record story audio
 # It's run by hand, apart from the release: until a line's clip is uploaded,
 # the app reads it in the phone's voice.
 # Each recording costs money: a run stops before going over $5, unless it's
-# run by hand with a higher limit.
+# given a higher limit.
 #
 # Needs the FISH_API_KEY, SPACES_ACCESS_KEY_ID and SPACES_SECRET_ACCESS_KEY
 # secrets, and the SPACES_BUCKET and SPACES_REGION variables.
 
-# Manual only (Daniel, 2026-12-13): recording waits for the final foundation text; Fish Audio is not topped up until then.
+# Manual only (Daniel, 2026-12-13): recording waits for the final foundation
+# text; Fish Audio is not topped up until then.
 on:
   workflow_dispatch:
     inputs:
