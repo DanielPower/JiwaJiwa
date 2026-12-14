@@ -499,7 +499,8 @@ class ScreenSemanticsTest {
 
     /** Turns to the finish stamp, as a reader does, and waits for the end page. */
     private fun finishFromTheText() {
-        compose.onRoot().performTouchInput { swipeLeft() }
+        // By the link, as a swipe at the middle of this short test window can land on the pane.
+        compose.onNodeWithText("Finish", substring = true).performClick()
         compose.waitForIdle()
         vm.finishStory()
         compose.waitUntil(5_000) {
@@ -510,18 +511,19 @@ class ScreenSemanticsTest {
     }
 
     @Test
-    fun `a finish page stays as it was when the app is rebuilt, with no word pane over it (#1701)`() {
+    fun `a finish page stays as it was when the app is rebuilt, with no word in its pane (#1701)`() {
         val restoration = StateRestorationTester(compose)
         start(extras = true, setContent = restoration::setContent)
         // Warm-up 1, whose first word opens on its own, and a story's chapter.
         for (id in listOf("warm/one", "alpha/one")) {
             openWarmUp(id)
             finishFromTheText()
-            assertTrue("$id: no word pane on the finish page", !shows(TAP_INTRO) && !shows("Full entry"))
+            compose.onNodeWithTag(READER_PANE, useUnmergedTree = true).assertExists()
+            assertTrue("$id: a word in the finish page's pane", !shows(TAP_INTRO) && !shows("Full entry"))
             // A new theme or text size rebuilds the activity, keeping the view model.
             restoration.emulateSavedInstanceStateRestore()
             compose.waitForIdle()
-            assertTrue("$id: no word pane after a rebuild", !shows(TAP_INTRO) && !shows("Full entry"))
+            assertTrue("$id: a word in the pane after a rebuild", !shows(TAP_INTRO) && !shows("Full entry"))
             vm.storyBackPressed()
             await<Screen> { it !is Screen.StoryReader }
         }

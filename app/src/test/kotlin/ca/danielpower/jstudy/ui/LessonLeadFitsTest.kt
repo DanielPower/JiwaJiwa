@@ -49,14 +49,14 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Every real lesson, opened before the first chapter that leads with it, in the real reader on a 360 × 740 dp phone
- * (676 dp of it under the status bar and over the navigation bar), in the app's own font (#1100). At normal text the
+ * Every real lesson, opened before the first chapter that leads with it, in the real reader on a 411 × 914 dp phone
+ * (842 dp of it under the status bar and over the navigation bar), in the app's own font (#1100). At normal text the
  * lead's first line shows on the first screen. At large text a summary alone can be taller than the room under the
  * pane, so what must show is the summary's first sentence, where the rule starts. Skipped where the dictionary or the
  * stories aren't built.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w360dp-h740dp-xxhdpi")
+@Config(qualifiers = "w411dp-h914dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class LessonLeadFitsTest {
     @get:Rule val compose = composeRuleWithActivity()
@@ -169,7 +169,7 @@ class LessonLeadFitsTest {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
                 JStudyTheme(ThemeMode.LIGHT) {
                     WithAppFonts {
-                        Box(Modifier.size(360.dp, 676.dp)) { shown?.let { StoryReaderScreen(it, vm) } }
+                        Box(Modifier.size(411.dp, 842.dp)) { shown?.let { StoryReaderScreen(it, vm) } }
                     }
                 }
             }

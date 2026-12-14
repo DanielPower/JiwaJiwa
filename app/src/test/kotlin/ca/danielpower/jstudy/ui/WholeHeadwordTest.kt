@@ -77,7 +77,7 @@ internal fun ComposeContentTestRule.headwordProblems(words: List<Pair<ReadingWor
         shown?.let { (word, reading, scale) ->
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
                 MaterialTheme { WithGothic {
-                    Box(Modifier.width(NARROWEST).height(paneHeight(lesson = false, fontScale = scale))) {
+                    Box(Modifier.width(NARROWEST).height(paneHeight(fontScale = scale))) {
                         WordCard(word, reading, emptySet(), {}, {}, {}, {}, null, {})
                     }
                 } }
