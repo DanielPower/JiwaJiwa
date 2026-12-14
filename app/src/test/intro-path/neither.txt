@@ -476,7 +476,7 @@ Day 24
     Home: Good for today · New Housemate: The way home tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 3 cards · or read New Housemate: The way home now
     Read New Housemate 16 · The way home (new-housemate/the-way-home): 3 new cards: 楽しい 次 無理; furigana on 22 of 36; romaji over 3 kana not practised (ビ ベ プ)
     Home: Good for today · New Housemate: Next time tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 6 cards · or read New Housemate: Next time now
-    Read New Housemate 17 · Next time (new-housemate/next-time): lesson ～と思う / ～と; 3 new cards: 最高 思う たぶん; furigana on 25 of 38; romaji over 1 kana not practised (プ)
+    Read New Housemate 17 · Next time (new-housemate/next-time): lesson ～と思う / ～と; 3 new cards: 最高 思う たぶん; furigana on 27 of 40; romaji over 1 kana not practised (プ)
     Home: Good for today · New Housemate: Kenta's day off tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 9 cards · or read New Housemate: Kenta's day off now
   19:00
     Home: Kana practice · Quick kana check · 6 kana to check · About 1 minute · or read The Last Night: Packing first
@@ -488,13 +488,13 @@ Day 25
     Home: Kana practice · Kana check, then 5 new · 13 kana · About 3 minutes · or read New Housemate: Kenta's day off first
     Kana: new kana バ ビ ブ ベ ボ, 28 asked, 0 missed; done page: 5 learned, 13 checked, offers 5 more
     Home: next New Housemate 18 · Kenta's day off (2 new words) · or review 47 due
-    Read New Housemate 18 · Kenta's day off (new-housemate/kentas-day-off): 2 new cards: 忙しい 去年; furigana on 29 of 40; romaji over 1 kana not practised (ダ)
+    Read New Housemate 18 · Kenta's day off (new-housemate/kentas-day-off): 2 new cards: 忙しい 去年; furigana on 31 of 42; romaji over 1 kana not practised (ダ)
     Home: Review 36 due (reviews first) · or keep reading New Housemate: Night singing
-    Reviews: 41 right, 10 wrong; good for today at the day's time, 3 left
-    Home: Good for today · New Housemate: Night singing tomorrow · or read The Last Night: Packing · no new words · or read New Housemate: Night singing now
-    Read New Housemate 19 · Night singing (new-housemate/practice): lesson ～中; 2 new cards: 毎日 練習; furigana on 28 of 44; romaji over 1 kana not practised (プ)
+    Reviews: 40 right, 10 wrong; good for today at the day's time, 3 left
+    Home: Good for today · New Housemate: Night singing tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 3 cards · or read New Housemate: Night singing now
+    Read New Housemate 19 · Night singing (new-housemate/practice): lesson ～中; 2 new cards: 毎日 練習; furigana on 30 of 46; romaji over 1 kana not practised (プ)
     Home: Good for today · New Housemate: The sign-up tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 5 cards · or read New Housemate: The sign-up now
-    Read New Housemate 20 · The sign-up (new-housemate/the-sign-up): 3 new cards: 書く いいえ 字; furigana on 25 of 49; romaji over 1 kana not practised (プ)
+    Read New Housemate 20 · The sign-up (new-housemate/the-sign-up): 3 new cards: 書く いいえ 字; furigana on 26 of 50; romaji over 1 kana not practised (プ)
     Home: Good for today · New Housemate: Yuki is angry tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 8 cards · or read New Housemate: Yuki is angry now
   19:00
     Home: Kana practice · Quick kana check · 5 kana to check · About 1 minute · or read The Last Night: Packing first
@@ -506,54 +506,54 @@ Day 26
     Home: Kana practice · Kana check, then 6 new · 13 kana · About 4 minutes · or read New Housemate: Yuki is angry first
     Kana: new kana ぎゃ ぎゅ ぎょ びゃ びゅ びょ, 31 asked, 0 missed; done page: 6 learned, 13 checked, offers 3 more
     Home: lesson New Housemate 21 · Yuki is angry (3 new words, lesson ～とき) · or review 39 due
-    Read New Housemate 21 · Yuki is angry (new-housemate/yuki-is-angry): lesson ～とき; 3 new cards: なんで 怒る バカ; furigana on 29 of 46; romaji over 0 kana not practised
+    Read New Housemate 21 · Yuki is angry (new-housemate/yuki-is-angry): lesson ～とき; 3 new cards: なんで 怒る バカ; furigana on 31 of 48; romaji over 0 kana not practised
     Home: Review 31 due (reviews first) · or keep reading New Housemate: A call from Canada
-    Reviews: 35 right, 9 wrong; good for today at the day's time, 1 left
-    Home: Good for today · New Housemate: A call from Canada tomorrow · or read The Last Night: Packing · no new words · or read New Housemate: A call from Canada now
-    Read New Housemate 22 · A call from Canada (new-housemate/a-call-from-canada): 0 new cards; furigana on 3 of 24; romaji over 1 kana not practised (ダ)
-    Home: Good for today · New Housemate: A video for Canada tomorrow · or read The Last Night: Packing · no new words · or read New Housemate: A video for Canada now
-    Read New Housemate 23 · A video for Canada (new-housemate/send-me-a-video): 3 new cards: 動画 送る 緊張する; furigana on 15 of 27; romaji over 0 kana not practised
-    Home: Good for today · New Housemate: The day before tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 4 cards · or read New Housemate: The day before now
+    Reviews: 34 right, 8 wrong; good for today at the day's time, 4 left
+    Home: Good for today · New Housemate: A call from Canada tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 4 cards · or read New Housemate: A call from Canada now
+    Read New Housemate 22 · A call from Canada (new-housemate/a-call-from-canada): 0 new cards; furigana on 5 of 26; romaji over 1 kana not practised (ダ)
+    Home: Good for today · New Housemate: A video for Canada tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 4 cards · or read New Housemate: A video for Canada now
+    Read New Housemate 23 · A video for Canada (new-housemate/send-me-a-video): 3 new cards: 動画 送る 緊張する; furigana on 16 of 28; romaji over 0 kana not practised
+    Home: Good for today · New Housemate: The day before tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 7 cards · or read New Housemate: The day before now
   19:00
     Home: Kana practice · Quick kana check · 6 kana to check · About 1 minute · or read The Last Night: Packing first
     Kana: 6 asked, 0 missed; done page: 0 learned, 6 checked
-    Home: Good for today · New Housemate: The day before tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 4 cards · or read New Housemate: The day before now
+    Home: Good for today · New Housemate: The day before tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 7 cards · or read New Housemate: The day before now
   End of day 26: kana 22 learning, 138 clear; 203 words started
 Day 27
   09:00
     Home: Kana practice · Kana check, then 5 new · 16 kana · About 4 minutes · or read New Housemate: The day before first
     Kana: new kana ダ ヂ ヅ デ ド, 31 asked, 0 missed; done page: 5 learned, 16 checked, offers 5 more
-    Home: lesson New Housemate 24 · The day before (3 new words, lesson ～前に / ～た後で / ～てから) · or review 34 due
-    Read New Housemate 24 · The day before (new-housemate/the-day-before): lesson ～前に / ～た後で / ～てから; 3 new cards: 忘れる 久しぶり 前; furigana on 38 of 53; romaji over 1 kana not practised (プ)
-    Home: Review 29 due (reviews first) · or keep reading New Housemate: On stage
-    Reviews: 34 right, 8 wrong; done, 1 learning left for later
-    Home: next New Housemate 25 · On stage (3 new words)
-    Read New Housemate 25 · On stage (new-housemate/on-stage): 3 new cards: 出る ステージ 笑う; furigana on 28 of 51; romaji over 1 kana not practised (ジ)
-    Home: Good for today · New Housemate: Snow in summer tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 4 cards · or read New Housemate: Snow in summer now
+    Home: lesson New Housemate 24 · The day before (3 new words, lesson ～前に / ～た後で / ～てから) · or review 38 due
+    Read New Housemate 24 · The day before (new-housemate/the-day-before): lesson ～前に / ～た後で / ～てから; 3 new cards: 忘れる 久しぶり 前; furigana on 40 of 55; romaji over 1 kana not practised (プ)
+    Home: Review 33 due (reviews first) · or keep reading New Housemate: On stage
+    Reviews: 33 right, 8 wrong; good for today at the day's time, 7 left
+    Home: Good for today · New Housemate: On stage tomorrow · or read The Last Night: Packing · no new words · or read New Housemate: On stage now
+    Read New Housemate 25 · On stage (new-housemate/on-stage): 3 new cards: 出る ステージ 笑う; furigana on 30 of 53; romaji over 1 kana not practised (ジ)
+    Home: Good for today · New Housemate: Snow in summer tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 10 cards · or read New Housemate: Snow in summer now
     Read New Housemate 26 · Snow in summer (new-housemate/snow-in-summer): lesson だけ; 3 new cards: 終わる 静か 少し; furigana on 34 of 53; romaji over 0 kana not practised
-    Home: Good for today · New Housemate: The new photo tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 7 cards · or read New Housemate: The new photo now
+    Home: Good for today · New Housemate: The new photo tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 13 cards · or read New Housemate: The new photo now
   19:00
     Home: Kana practice · Quick kana check · 5 kana to check · About 1 minute · or read The Last Night: Packing first
     Kana: 5 asked, 0 missed; done page: 0 learned, 5 checked
-    Home: Good for today · New Housemate: The new photo tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 7 cards · or read New Housemate: The new photo now
+    Home: Good for today · New Housemate: The new photo tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 13 cards · or read New Housemate: The new photo now
   End of day 27: kana 22 learning, 143 clear; 212 words started
 Day 28
   09:00
     Home: Kana practice · Kana check, then 3 new · 12 kana · About 3 minutes · or read New Housemate: The new photo first
     Kana: new kana ぴゃ ぴゅ ぴょ, 21 asked, 0 missed; done page: 3 learned, 12 checked
-    Home: next New Housemate 27 · The new photo (3 new words) · or review 47 due
+    Home: next New Housemate 27 · The new photo (3 new words) · or review 46 due
     Read New Housemate 27 · The new photo (new-housemate/the-next-song): 3 new cards: そんな よく そこ; furigana on 9 of 33; romaji over 2 kana not practised (プ ジ)
     Home: Review 45 due (reviews first) · or keep reading New Housemate: The next song
-    Reviews: 46 right, 12 wrong; good for today at the day's time, 6 left
-    Home: Good for today · New Housemate: The next song tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 6 cards · or read New Housemate: The next song now
-    Read New Housemate 28 · The next song (new-housemate/yukis-next-song): 3 new cards: その 自分 持つ; furigana on 19 of 32; romaji over 0 kana not practised
-    Home: Good for today · Kenta's First Job: Tanaka-san tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 9 cards · or read Kenta's First Job: Tanaka-san now
-    Read Kenta's First Job 1 · Tanaka-san (kentas-first-job/tanaka-san): 3 new cards: 机 始める ありがとうございます; furigana on 16 of 40; romaji over 0 kana not practised
-    Home: Good for today · Kenta's First Job: Lunch tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 12 cards · or read Kenta's First Job: Lunch now
+    Reviews: 46 right, 12 wrong; good for today at the day's time, 8 left
+    Home: Good for today · New Housemate: The next song tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 8 cards · or read New Housemate: The next song now
+    Read New Housemate 28 · The next song (new-housemate/yukis-next-song): 3 new cards: その 自分 持つ; furigana on 20 of 32; romaji over 0 kana not practised
+    Home: Good for today · Kenta's First Job: Tanaka-san tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 11 cards · or read Kenta's First Job: Tanaka-san now
+    Read Kenta's First Job 1 · Tanaka-san (kentas-first-job/tanaka-san): 3 new cards: 机 始める ありがとうございます; furigana on 17 of 42; romaji over 0 kana not practised
+    Home: Good for today · Kenta's First Job: Lunch tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 14 cards · or read Kenta's First Job: Lunch now
   19:00
     Home: Kana practice · Quick kana check · 3 kana to check · About 1 minute · or read The Last Night: Packing first
     Kana: 3 asked, 0 missed; done page: 0 learned, 3 checked
-    Home: Good for today · Kenta's First Job: Lunch tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 12 cards · or read Kenta's First Job: Lunch now
+    Home: Good for today · Kenta's First Job: Lunch tomorrow · or read The Last Night: Packing · no new words · or keep reviewing · 14 cards · or read Kenta's First Job: Lunch now
   End of day 28: kana 19 learning, 149 clear; 221 words started
 
 First reading hidden in a story on day 9
