@@ -593,7 +593,8 @@ class Repository internal constructor(
             // An English → Japanese answer can change the word's Japanese → English card: a Right answers it and frees its
             // reading for stories (#1820, #1415), a Wrong brings it due at the next rollover (#1751). Undo puts it back.
             val recognition = if (card.direction == Direction.PRODUCTION) recognitionCard(card.wordId) else null
-            // A Right answers the Japanese → English card too, moving the word's mastery (#1820), and is logged apart.
+            // A Right answers the Japanese → English card too, moving the word's mastery (#1820), and is logged apart; not
+            // one on the card's steps, just after a Wrong showed the answer, so the Wrong's retest stands (#2103).
             val produced = recognition?.let { reviewer.produced(card, answer.log.correct, it, answer.progress, now, random) }
             produced?.let { store.saveProgress(db, it.progress) }
             val producedLogId = produced?.let { store.insertLog(db, it.log) }
