@@ -809,6 +809,8 @@ internal fun KanaDonePage(step: KanaStep.Done, onSay: (String) -> Unit, onClose:
             kanaDoneLine(step)?.let {
                 Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            // The one milestone the checks don't show: there are no more new kana (#2108).
+            kanaCourseLine(step)?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
             // Today's new kana up here, where they're seen without scrolling: katakana comes in the stories'
             // order, so their rows are often far down the chart (#1434).
             val newRows = step.chart.state.newTodayRows(step.chart.today)
@@ -857,6 +859,10 @@ internal fun kanaDoneLine(step: KanaStep.Done): String? = listOfNotNull(
     kanaCheckLine(step.laterAt)?.let { "$it." },
     KanaCounts.CLEAR_HINT.takeIf { step.chart.state.toLearn.none { step.chart.state.stage(it) == KanaStage.CLEAR } },
 ).joinToString(" ").takeIf { it.isNotEmpty() }
+
+/** Said under the done page's counts the day the last new kana comes in ([KanaState.lastNewKanaOn]). */
+internal fun kanaCourseLine(step: KanaStep.Done): String? =
+    "That's every new kana. From now on, checks just keep them fresh.".takeIf { step.chart.state.lastNewKanaOn(step.chart.today) }
 
 /** The script a chart opens on, the done page's and the Dictionary's alike ([KanaState.chartScript], #1990). */
 internal fun kanaChartScript(chart: KanaChart): Script = chart.state.chartScript(chart.today)

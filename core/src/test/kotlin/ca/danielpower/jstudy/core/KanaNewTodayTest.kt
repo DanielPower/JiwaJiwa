@@ -2,6 +2,8 @@ package ca.danielpower.jstudy.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** Today's new kana as the kana done page lays them out above the chart (#1434). */
 class KanaNewTodayTest {
@@ -12,6 +14,28 @@ class KanaNewTodayTest {
 
     private fun rows(progress: Map<String, KanaProgress>, known: KanaKnown = KanaKnown.NONE) =
         KanaState(known, progress).newTodayRows(day)
+
+    @Test
+    fun `the last new kana are in only on the day they arrive`() {
+        // A hiragana reader learns katakana alone: everything but the last set, weeks ago.
+        val toLearn = KanaState(KanaKnown.HIRAGANA, emptyMap()).toLearn
+        val last = KanaState(KanaKnown.HIRAGANA, emptyMap()).sets.last().kana
+        val before = met((toLearn - last.toSet()).joinToString(" "), on = day - 1)
+        fun ends(progress: Map<String, KanaProgress>, on: Long = day) = KanaState(KanaKnown.HIRAGANA, progress).lastNewKanaOn(on)
+
+        assertFalse(ends(before))
+        assertFalse(ends(before + met(last.dropLast(1).joinToString(" "))), "one still to meet")
+        val all = before + met(last.joinToString(" "))
+        assertTrue(ends(all))
+        // "I know these" clears them the same day, which is still the day they came in.
+        assertTrue(ends(before + met(last.joinToString(" "), stage = KanaStage.CLEAR)))
+        assertFalse(ends(all, on = day + 1))
+    }
+
+    @Test
+    fun `someone who reads both scripts never has a last new kana`() {
+        assertFalse(KanaState(KanaKnown.BOTH, emptyMap()).lastNewKanaOn(day))
+    }
 
     @Test
     fun `today's new kana come a row of the chart at a time, in the course's order`() {
