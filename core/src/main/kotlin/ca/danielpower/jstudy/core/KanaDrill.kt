@@ -259,6 +259,11 @@ data class KanaCounts(
     val awaySlack: Int = -1,
     /** The name of the one set a sitting brings in, "Katakana · the vowels", or null with none or several (#1327). */
     val setName: String? = null,
+    /**
+     * The day back's new kana don't fit the day's time left, so they come tomorrow, whole ([KanaState.away], #2134): Home
+     * says so where it would have named them.
+     */
+    val newTomorrow: Boolean = false,
 ) {
     val due get() = new + check
 
@@ -684,14 +689,31 @@ data class KanaState(
     private fun lapsed(today: Long): Boolean = lapseFor(today)?.let { !it.settled(before = today + 1) } ?: false
 
     /**
-     * [sets] as many as fit the day's time left on the day back once it's read, after its checks ([KanaDayBack.setFits],
-     * #2072); all of them on any other day.
+     * [sets] on the day back once it's read: all of them when they fit the day's time left after its checks and the word
+     * cards after ([newFits]), else none, so they come whole tomorrow (#2072, #2134); all of them on any other day.
      */
-    private fun fitting(today: Long, sets: List<KanaSet>): List<KanaSet> {
-        val b = back?.takeIf { dayBack(today) && readOn == today } ?: return sets
-        val checks = due(today, Long.MAX_VALUE).size
-        var kana = 0
-        return sets.withIndex().takeWhile { (i, set) -> kana += newIn(set).size; b.setFits(checks, kana, i + 1) }.map { it.value }
+    private fun fitting(today: Long, sets: List<KanaSet>): List<KanaSet> =
+        if (sets.isEmpty() || back?.takeIf { dayBack(today) && readOn == today } == null || newFits(today, sets)) sets else emptyList()
+
+    /**
+     * Whether the day back's new kana come today (#2134): decided once, as its first sitting after reading starts
+     * ([KanaDayBack.newFits], saved with that sitting's first answer), so the count Home named is the one the sitting
+     * teaches, however the checks' time turns out. Until then, from the time left now ([KanaDayBack.setFits]). The
+     * day's sets come whole or not at all: rows are taught as a unit (#1374), and 3 of a promised 7 read as a miss.
+     */
+    private fun newFits(today: Long, sets: List<KanaSet>): Boolean {
+        val b = back ?: return true
+        return b.newFits ?: b.setFits(due(today, Long.MAX_VALUE).size, sets.sumOf { newIn(it).size }, sets.size)
+    }
+
+    /**
+     * The day back's decision, for saving with the first answer once it's read: whether today's sets fit the time left,
+     * as [newFits] makes it before it's saved. Null on any other day, before reading, once decided, or with no set left.
+     */
+    fun backNewDecision(today: Long): Boolean? {
+        val b = back?.takeIf { dayBack(today) && readOn == today && it.newFits == null } ?: return null
+        val sets = setsFor(today).takeIf { it.isNotEmpty() } ?: return null
+        return b.setFits(due(today, Long.MAX_VALUE).size, sets.sumOf { newIn(it).size }, sets.size)
     }
 
     /** The day back once it's read, with no time left today for its next set (#2072): it comes another day. */
@@ -874,6 +896,7 @@ data class KanaState(
         laterAt = laterChecks(today, now, tomorrow).minOrNull(),
         sets = if (setOpens(today, now) || setHeld(today, now)) todaysSets(today).size else 0,
         setName = todaysSets(today).singleOrNull()?.takeIf { setOpens(today, now) }?.let(KanaCourse::setName),
+        newTomorrow = newTomorrow(today, now),
     ).let { counts -> awayHeld(today, now)?.let { (sets, checks, slack) ->
         counts.copy(awayHeld = sets.sumOf { newIn(it).size }, awaySets = sets.size, awayChecks = checks, awaySlack = slack)
     } ?: counts }
@@ -881,17 +904,31 @@ data class KanaState(
     /**
      * After a break, today's sets the sitting would go on to ([SittingPlan.awayHeld]), how many of the break's
      * kana not back yet are checked today, and how many of those it can miss with the sets still opening
-     * ([KanaLapse.settled]). Null on any other day, or with nothing new left to learn.
+     * ([KanaLapse.settled]). Null on any other day, or with nothing new left to learn. Never sets the day back's time
+     * won't take ([fitting]): Home named 7 that a sitting with room for 3 never brought (#2134).
      */
     private fun awayHeld(today: Long, now: Long): Triple<List<KanaSet>, Int, Int>? {
         if (!away(today) || backFirst(today) || backFull(today)) return null
-        val lapse = lapseFor(today) ?: return null
         val sets = setsFor(today).takeIf { it.isNotEmpty() } ?: return null
+        val (checks, slack) = lapseSlack(today, now) ?: return null
+        return Triple(sets, checks, slack)
+    }
+
+    /** The break's kana not back yet among today's checks, and how many of them can be missed with its new kana still opening. */
+    private fun lapseSlack(today: Long, now: Long): Pair<Int, Int>? {
+        val lapse = lapseFor(today) ?: return null
         val unsettled = lapse.kana.filter { t -> lapse.firstRight[t].orEmpty().none { it in lapse.day..today } }
         val due = due(today, now).toSet()
         val checks = unsettled.count { it in due }
-        return Triple(sets, checks, lapse.kana.size / 4 - (unsettled.size - checks))
+        return checks to lapse.kana.size / 4 - (unsettled.size - checks)
     }
+
+    /**
+     * Whether the day back, read, has new kana the day's time won't take ([backFull]), that would otherwise come today:
+     * not while the break's checks can't bring its kana back today, as then nothing says they come tomorrow (#2134).
+     */
+    private fun newTomorrow(today: Long, now: Long): Boolean =
+        !backFirst(today) && backFull(today) && (!lapsed(today) || (lapseSlack(today, now)?.second ?: -1) >= 0)
 
     /** When each kana introduced [today] is next checked, for those still to come before [tomorrow]. */
     private fun laterChecks(today: Long, now: Long, tomorrow: Long): List<Long> = toLearn.mapNotNull { t ->
@@ -935,6 +972,11 @@ data class KanaDayBack(
     val pace: SittingPace = SittingPace.DEFAULT,
     /** Seconds the word cards the sitting goes on to after the kana take ([SittingPace.seconds]): a set must leave room for them (#2088). */
     val reviewSeconds: Double = 0.0,
+    /**
+     * Whether today's new kana come, as decided when the first sitting after reading began ([KanaState.backNewDecision]),
+     * or null before then (#2134).
+     */
+    val newFits: Boolean? = null,
 ) {
     fun checks(due: List<String>, read: Boolean, checked: Int = 0): List<String> = when {
         !read && chapter != null -> chapter.filter { it in due }.take((BEFORE_READING - checked).coerceAtLeast(0))

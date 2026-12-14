@@ -112,6 +112,11 @@ internal object SavedKeys {
     const val KANA_LESSONS = "kana_lessons"
     /** The kana a break left overdue, saved before that day's first answer: `day:kana kana` (`KanaLapse`, #1247). */
     const val KANA_LAPSE = "kana_lapse"
+    /**
+     * Whether the day back's new kana come today, decided with the first answer after its chapter: `day:1` or `day:0`
+     * (`KanaDayBack.newFits`, #2134), so Home's count and the sitting's set stay one decision.
+     */
+    const val KANA_BACK_NEW = "kana_back_new"
 
     // Reminder.
     const val REMINDER_ENABLED = "reminder_enabled"

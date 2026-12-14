@@ -170,6 +170,41 @@ class KanaDayBackTest {
     }
 
     @Test
+    fun `after reading, the day's sets come whole or wait whole for tomorrow, and Home's count says which`() {
+        // #2134: room for ま's row but not や's after it. Home named both rows' 8, and the sitting taught ま's 5 alone.
+        val today = day + 3
+        val sixRows = KanaCourse.sets.take(6).flatMap { it.kana }
+        val known = sixRows.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day, lastDay = day, lastMillis = 1000) }
+        val back = KanaLapse(today, sixRows.toSet(), sixRows.associateWith { setOf(today) })
+        fun s(left: Double?, decided: Boolean? = null) =
+            KanaState(KanaKnown.NONE, known, kanaDays = setOf(day, today), lapse = back, readOn = today, back = KanaDayBack(chapter, left, newFits = decided))
+        val sets = s(null).todaysSets(today)
+        assertEquals(listOf(listOf("ま", "み", "む", "め", "も"), listOf("や", "ゆ", "よ")), sets.map { it.kana })
+        val pace = SittingPace.DEFAULT
+        val checks = s(null).due(today, noon(today)).size * pace.checkSeconds
+        val first = checks + pace.newKanaSeconds(5, 1) + 1
+        // Room for the first set alone: neither comes, and Home names none but says they come tomorrow.
+        assertTrue(s(first).todaysSets(today).isEmpty())
+        val counts = s(first).counts(today, noon(today))
+        assertEquals(0, counts.new + counts.thenNew)
+        assertTrue(counts.newTomorrow)
+        assertEquals(KanaOffer.Kind.LATER, s(first).offer(today, 5).kind)
+        // Room for both: both, named, and nothing for tomorrow.
+        val both = checks + pace.newKanaSeconds(8, 2) + 1
+        assertEquals(sets, s(both).todaysSets(today))
+        assertFalse(s(both).counts(today, noon(today)).newTomorrow)
+        // Decided as the first sitting after reading began, it holds whatever the time left says later.
+        assertEquals(true, s(both).backNewDecision(today))
+        assertEquals(false, s(first).backNewDecision(today))
+        assertEquals(null, s(first, decided = true).backNewDecision(today), "decided once")
+        assertEquals(sets, s(0.0, decided = true).todaysSets(today))
+        assertTrue(s(both + 600, decided = false).todaysSets(today).isEmpty())
+        // Once the first set is in, the second still comes: the day's sets were promised together.
+        val inFirst = known + sets[0].kana.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = today, lastDay = today, lastMillis = 1000) }
+        assertEquals(listOf(sets[1]), s(0.0, decided = true).copy(progress = inFirst).todaysSets(today))
+    }
+
+    @Test
     fun `with nothing to read there's no chapter to wait for`() {
         val today = day + 3
         assertEquals(state().due(today, noon(today)), state(KanaDayBack(chapter = null)).due(today, noon(today)))
