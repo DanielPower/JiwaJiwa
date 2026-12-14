@@ -153,22 +153,22 @@ Day 10
     Reviews: 3 right, 1 wrong; waits 10 min for 1 learning
     Home: next The Share House 8 · Game night (1 new word)
     Read The Share House 8 · Game night (share-house/game-night): 1 new card: 負ける; furigana on 2 of 12
-    Home: Review 1 due (reviews first) · or keep reading The Share House: Kenta: My side
+    Home: Review 1 due (reviews first) · or keep reading The Share House: Kenta's side
     Reviews: 3 right, 0 wrong; done
-    Home: next The Share House 9 · Kenta: My side (1 new word)
-    Read The Share House 9 · Kenta: My side (kentas-side/kentas-side): 1 new card: 俺; furigana on 5 of 19
-    Home: Review 1 due (reviews first) · or keep reading The Share House: Alex: The manga shop
+    Home: next The Share House 9 · Kenta's side (1 new word)
+    Read The Share House 9 · Kenta's side (kentas-side/kentas-side): 1 new card: 俺; furigana on 5 of 19
+    Home: Review 1 due (reviews first) · or keep reading The Share House: Alex finds a manga shop
     Reviews: 1 right, 0 wrong; done, 1 learning left for later
-    Home: next The Share House 10 · Alex: The manga shop (0 new words)
+    Home: next The Share House 10 · Alex finds a manga shop (0 new words)
   19:00
-    Home: next The Share House 10 · Alex: The manga shop (0 new words) · or review 1 due
+    Home: next The Share House 10 · Alex finds a manga shop (0 new words) · or review 1 due
     Reviews (from the "or" line): 0 right, 1 wrong; waits 1 min for 1 learning
-    Home: next The Share House 10 · Alex: The manga shop (0 new words) · or review 1 due
+    Home: next The Share House 10 · Alex finds a manga shop (0 new words) · or review 1 due
   End of day 10: 961 words started
 Day 11
   09:00
-    Home: next The Share House 10 · Alex: The manga shop (0 new words) · or review 3 due
-    Read The Share House 10 · Alex: The manga shop (share-house/the-manga-shop): 0 new cards; furigana on 0 of 13
+    Home: next The Share House 10 · Alex finds a manga shop (0 new words) · or review 3 due
+    Read The Share House 10 · Alex finds a manga shop (share-house/the-manga-shop): 0 new cards; furigana on 0 of 13
     Home: Review 3 due (reviews first) · or keep reading The Share House: Miho's pick
     Reviews: 4 right, 0 wrong; done
     Home: next The Share House 11 · Miho's pick (0 new words)
@@ -289,11 +289,11 @@ Day 17
     Reviews: 6 right, 1 wrong; done, 1 learning left for later
     Home: lesson New Housemate 1 · The new guy (0 new words, lesson ～んだ / ～の？)
     Read New Housemate 1 · The new guy (new-housemate/the-new-guy): lesson ～んだ / ～の？; 0 new cards; furigana on 5 of 32
-    Home: next New Housemate 2 · Sora: Alex's room (0 new words)
+    Home: next New Housemate 2 · Sora gets Alex's room (0 new words)
   19:00
-    Home: Review 1 due (reviews first) · or keep reading New Housemate: Sora: Alex's room
+    Home: Review 1 due (reviews first) · or keep reading New Housemate: Sora gets Alex's room
     Reviews: 1 right, 0 wrong; done
-    Home: next New Housemate 2 · Sora: Alex's room (0 new words)
+    Home: next New Housemate 2 · Sora gets Alex's room (0 new words)
   End of day 17: 972 words started
 
 First reading hidden in a story on day 1

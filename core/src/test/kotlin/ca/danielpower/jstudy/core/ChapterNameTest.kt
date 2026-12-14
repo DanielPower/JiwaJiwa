@@ -33,9 +33,9 @@ class ChapterNameTest {
 
     @Test
     fun `a title naming its narrator reads after its story with the same colon as any other`() {
-        val flyer = story("Yuki's Song", "The live house", "Kenta: Every last flyer")[1]
-        assertEquals("Yuki's Song: Kenta: Every last flyer", chapterName(flyer))
-        assertEquals("Kenta: Every last flyer", flyer.tag)
+        val flyer = story("Yuki's Song", "The live house", "Kenta's flyers run out")[1]
+        assertEquals("Yuki's Song: Kenta's flyers run out", chapterName(flyer))
+        assertEquals("Kenta's flyers run out", flyer.tag)
     }
 
     @Test

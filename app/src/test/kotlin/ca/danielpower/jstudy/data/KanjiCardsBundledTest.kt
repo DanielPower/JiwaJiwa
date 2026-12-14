@@ -38,7 +38,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * A word the stories write in kanji is asked in kanji on its Japanese → English card (#2021): 痛い, read in Spring Next
- * Door 3, and 飛行機, in Sora: The box. The scenario tester's notes had them as kana because a screen reader reads a
+ * Door 3, and 飛行機, in Sora hears from Alex. The scenario tester's notes had them as kana because a screen reader reads a
  * word with its furigana showing as its reading alone ([ca.danielpower.jstudy.ui.FuriganaText]). Below known the card
  * shows their furigana; from known, while a story holds the reading, the front is the bare test that lets it go.
  */
