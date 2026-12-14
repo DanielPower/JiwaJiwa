@@ -212,12 +212,14 @@ private fun PagesAt(
 }
 
 /**
- * The page number under a story's [count] pages, the stamp's page last: it
- * counts only the pages of text, so a chapter of one page reads "1 / 1" by
- * its "Finish" link, and the stamp's page has none.
+ * Page [current] (from 0) of a story's [count] pages, the stamp's page last, as the reader numbers it: the page and
+ * how many there are, counting only the pages of text, so a chapter of one page is 1 of 1. The stamp's page, the
+ * Finish page, has no number. The counter under the pages and "Report a problem" (#2130) both say this.
  */
-internal fun pageLabel(current: Int, count: Int): String? =
-    if (current < count - 1) "${current + 1} / ${count - 1}" else null
+internal fun pageNumbers(current: Int, count: Int): Pair<Int, Int>? = if (current < count - 1) current + 1 to count - 1 else null
+
+/** [pageNumbers] under the pages: "1 / 4". */
+internal fun pageLabel(current: Int, count: Int): String? = pageNumbers(current, count)?.let { (page, of) -> "$page / $of" }
 
 /**
  * [pageLabel] under the pages, which a screen reader hears as "Page 2 of 5" when the page turns: a turn
@@ -227,11 +229,12 @@ internal fun pageLabel(current: Int, count: Int): String? =
 @Composable
 internal fun PageNumber(current: Int, count: Int, announce: Boolean) {
     val label = pageLabel(current, count)
+    val numbers = pageNumbers(current, count)
     Box(
         Modifier.fillMaxHeight().widthIn(min = 1.dp).clearAndSetSemantics {
-            if (label != null) {
+            if (label != null && numbers != null) {
                 text = AnnotatedString(label)
-                contentDescription = "Page ${current + 1} of ${count - 1}"
+                contentDescription = "Page ${numbers.first} of ${numbers.second}"
                 if (announce) liveRegion = LiveRegionMode.Polite
             }
         },

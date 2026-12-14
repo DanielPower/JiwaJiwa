@@ -255,6 +255,8 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     var onStamp by remember(reading.story.id) { mutableStateOf(false) }
     // The page showing and how many, from 0, for "Report a problem" (#2098).
     var pageNow by remember(reading.story.id) { mutableStateOf<Pair<Int, Int>?>(null) }
+    // A lesson has no pages: the report names the parts of it on screen (#2130).
+    val lessonSeen = remember(reading.story.id) { LessonSeen() }
     // Asked for the help, looked a word up or turned the page: the pane's premise then makes way for it (#1438, #1723).
     var movedOn by remember(reading.story.id) { mutableStateOf(false) }
     DisposableEffect(reading.story.id) { onDispose { vm.stopPlayback() } }
@@ -358,7 +360,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     // page, which has no bar and no text to set, in the gear's place.
     val report: @Composable () -> Unit = {
         ReportButton(vm, leadsInto = state.then?.storyId?.takeIf { reading.lesson != null }) {
-            readerFeedback(state, pageNow?.first, pageNow?.second, open?.let { it.p to it.i }, open?.sentence == false, pageFirst)
+            readerFeedback(state, pageNow?.first, pageNow?.second, open?.let { it.p to it.i }, open?.sentence == false, pageFirst, lessonSeen.onScreen())
         }
     }
     BackHandler(enabled = anyOpen, onBack = close)
@@ -580,6 +582,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     modifier = Modifier.fillMaxSize().padding(top = strip + 1.dp).then(tapToClear),
                     covered = covered,
                     focus = open?.key,
+                    seen = lessonSeen,
                 )
                 // Taps on its blank parts stop here, not on the lesson under it.
                 Column(Modifier.fillMaxWidth().pointerInput(Unit) { detectTapGestures { } }) {

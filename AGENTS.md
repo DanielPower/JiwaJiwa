@@ -949,13 +949,18 @@ Other features (all shipped):
   notification permission until they turn it on. With the reminder on and
   notifications off, Settings says so and links to the app's notification
   settings (2026-10-19).
-- "Report a problem" (#2098): a flag in quiet ink on Home (beside the gear), the review card (beside Undo) and the
+- "Report a problem" (#2098): a flag in quiet ink on Home (beside the gear), the review card (beside Close, apart from Undo, #2130) and the
   reader: at the right of the reading-aloud bar for a chapter, its word pane and a lesson, so it takes nothing from
   the chapter title (`ChapterTitleTest`'s header), and in the gear's place on the end page. It opens a prefilled GitHub new-issue page in the browser
-  (core `Feedback`): the issue form `.github/ISSUE_TEMPLATE/feedback.yml`, which adds the `feedback` label, its "What's
-  wrong?" box empty and its context field filled by id (app version and commit, screen, story, chapter, page and line
+  (core `Feedback`), in the default browser, never the GitHub app. Where you were goes in the plain `body=` param, as a
+  "What's wrong?" heading to type under and a code block (app version and commit, screen, story, chapter, page and line
   with its text, the open word with its reading and sense, the lesson and the chapter it leads into, or the card, the
-  learner's study day and kana setting).
+  learner's study day and kana setting): the first reports from a phone lost an issue form's fields (#2137, #2138,
+  #2130). The label comes from `.github/ISSUE_TEMPLATE/report.md`, as GitHub adds a template's labels for anyone while a
+  `labels=` param answers 404 to someone who can't label; `feedback.yml` is the form for filing by hand.
+  The page is the reader's counter's own (`pageNumbers`, #2130); the Finish page says "Screen: Finish page" with no page
+  or line, and a lesson, which has no pages, lists the parts on screen (app `LessonSeen`). The flag alone read like "mark
+  for later", so holding it says "Report a problem" in a toast.
   No token, no network call. The URL stays under 8,000 characters: the line text and sense are cut, never the location.
 - Manual backup/restore only (`jiwajiwa-<date>.jstudy`, a copy of the progress
   DB). No automatic backups. Settings shows the last save's date, kept in
