@@ -10,9 +10,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -116,9 +119,21 @@ class ReaderPaneHeightTest {
         compose.onNodeWithText("Finish", substring = true).performClick()
         compose.waitForIdle()
         assertEquals("the stamp's page", expected, pane())
+        assertNothingToStopOn("the stamp's page")
         vm.finishStory()
         vm.await<Screen.StoryReader>(WHERE, "its summary") { it.impact != null }
         assertEquals("the summary", expected, pane())
+        assertNothingToStopOn("the summary")
+    }
+
+    /** The blank pane gives a screen reader nothing to land on. */
+    private fun assertNothingToStopOn(where: String) {
+        val inside = compose.onAllNodes(hasAnyAncestor(hasTestTag(READER_PANE)), useUnmergedTree = true).fetchSemanticsNodes()
+        val heard = inside.filter { node ->
+            listOf(SemanticsProperties.Text, SemanticsProperties.ContentDescription, SemanticsProperties.Focused, SemanticsActions.OnClick)
+                .any { it in node.config }
+        }
+        assertEquals("$where: what the empty pane says", emptyList<Any>(), heard.map { it.config })
     }
 
     /** Looks up the first word: a story's is a button, a lesson's line offers each as an action (#676). */
