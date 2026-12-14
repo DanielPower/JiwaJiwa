@@ -13,7 +13,7 @@
     [["田中|「はい。会社の新しいゲームです。朝から夜まで、お願いします。」", "\"Yes. The company's new game. From morning till night, please.\""]],
     [["ケンタ|「仕事で、ゲーム…！」", "\"Games, for work…!\""], ["田中|「仕事ですよ、ケンタさん。」", "\"It is work, Kenta.\""]],
     [["田中|「やり方は、わかりますか？」", "\"Do you know how to play?\""], ["ケンタ|「はい！ゲームは、毎日やっています！」", "\"Yes! I play games every day!\""]],
-    [["夜。", "Night."], ["田中|「今日は、ここまでです。ケンタさんは、帰ってください。」", "\"That's it for today. You go on home, Kenta.\""]],
+    [["夜。", "Night."], ["田中>「今日は、ここまでです。ケンタさんは、帰ってください」と田中さんが言った。", "\"That's it for today. You go on home, Kenta,\" Tanaka said."]],
     [["田中|「明日も、頑張りましょう。」", "\"Let's work hard tomorrow too.\""], ["ケンタ|「はい！ありがとうございます！」", "\"Yes! Thank you very much!\""]],
     [["ケンタは帰った。", "Kenta went home."], ["田中さんは、まだ仕事中だ。", "Tanaka is still at work."]]
   ]

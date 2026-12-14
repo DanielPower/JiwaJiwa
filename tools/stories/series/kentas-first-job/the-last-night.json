@@ -5,7 +5,7 @@
   "paragraphs": [
     [["夏だ。", "Summer."], ["新しいゲームが出る前の夜だ。", "The night before the new game comes out.", {"senses": {"出る": "to be published"}}]],
     [["会社には、ケンタと田中さんがいる。", "Kenta and Tanaka are at the office."]],
-    [["ケンタ|「田中さん！問題です！」", "\"Tanaka-san! There's a problem!\""], ["田中|「何ですか？」", "\"What is it?\""]],
+    [["ケンタ>「田中さん！問題です！」とケンタが言った。", "\"Tanaka-san! There's a problem!\" Kenta said."], ["田中|「何ですか？」", "\"What is it?\""]],
     [["ゲームの最後で、キャラが空に飛ぶ。", "At the end of the game, the character flies off into the sky."]],
     [["ケンタ|「このキャラ、また空に飛びます。」", "\"This character is flying off into the sky again.\""], ["田中|「…問題ですね。」", "\"…That is a problem.\""]],
     [["田中|「ケンタさん、ご飯は食べましたか？」", "\"Kenta, have you eaten?\""], ["ケンタ|「…まだです。」", "\"…Not yet.\""]],
@@ -13,7 +13,7 @@
     [["会社に戻って、コンビニのラーメンを食べた。", "Back at the office, they ate konbini ramen."], ["田中|「…おいしいですね。」", "\"…It's good.\""], ["ケンタ|「おいしいです。」", "\"It is.\""]],
     [["田中|「ケンタさんは、帰ってもいいですよ。」", "\"You can go home, Kenta.\""]],
     [["ケンタ|「帰りません。」", "\"I'm not going home.\""], ["ケンタ|「一緒にやりましょう。」", "\"Let's do it together.\""]],
-    [["田中さんは、ちょっとケンタを見た。", "Tanaka looked at Kenta for a moment."], ["田中|「…ありがとうございます。」", "\"…Thank you.\""]],
+    [["田中さんは、ちょっとケンタを見た。", "Tanaka looked at Kenta for a moment."], ["田中>「…ありがとうございます」と田中さんが言った。", "\"…Thank you,\" Tanaka said."]],
     [["ケンタと田中さんは、朝まで仕事をした。", "Kenta and Tanaka worked until morning."]],
     [["朝だ。", "Morning."], ["キャラは、もう空に飛ばない。", "The character doesn't fly into the sky any more."]],
     [["ケンタ|「…終わりました！」", "\"…It's done!\""], ["田中|「終わりましたね。」", "\"It's done.\""]],

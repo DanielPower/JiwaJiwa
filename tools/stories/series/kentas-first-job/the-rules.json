@@ -12,14 +12,14 @@
     [["ケンタ|「あのー…友達にも、ですか？」", "\"Um… not even friends?\""], ["田中|「はい。友達にも、です。」", "\"Yes. Not even friends.\""]],
     [["田中|「ケンタさん。」", "\"Kenta.\""], ["ケンタ|「はい！」", "\"Yes!\""]],
     [["田中|「仕事中に、寝ないでください。」", "\"Please don't sleep during work.\""], ["ケンタ|「…すみません。」", "\"…Sorry.\""]],
-    [["お昼だ。", "Lunchtime."], ["田中|「ケンタさん、お昼を食べに行きませんか？」", "\"Kenta, would you like to go get lunch?\""]],
+    [["お昼だ。", "Lunchtime."], ["田中>「ケンタさん、お昼を食べに行きませんか？」と田中さんが聞いた。", "\"Kenta, would you like to go get lunch?\" Tanaka asked."]],
     [["ケンタ|「今日は、いいです。仕事をします。」", "\"I'll pass today. I'll keep working.\""]],
     {"note": "いいです, \"it's fine\", can also turn something down politely: \"I'm fine without it.\""},
     [["田中|「朝は、食べましたか？」", "\"Did you eat this morning?\""], ["ケンタ|「…朝も、食べないで会社に来ました。」", "\"…I came in without eating this morning, too.\""]],
     [["田中|「食べないで仕事をしてはいけません。」", "\"You mustn't work without eating.\""]],
     [["田中|「行きましょう。」", "\"Let's go.\""], ["ケンタ|「…はい。」", "\"…Okay.\""]],
     [["ラーメンは、うまかった。", "The ramen was delicious."]],
-    [["田中|「ケンタさん、いつも、夜まで頑張っていますね。」", "\"Kenta, you're always working till night.\""], ["ケンタ|「…はい。」", "\"…Yes.\""]],
+    [["田中>「ケンタさん、いつも、夜まで頑張っていますね」と田中さんが言った。", "\"Kenta, you're always working till night,\" Tanaka said."], ["ケンタ|「…はい。」", "\"…Yes.\""]],
     [["田中|「ケンタさん、今夜は、寝てくださいね。」", "\"Kenta, tonight, please get some sleep.\""], ["ケンタ|「…はい。」", "\"…Yes.\""]]
   ]
 }
