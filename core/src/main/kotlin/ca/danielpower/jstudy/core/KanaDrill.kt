@@ -356,6 +356,13 @@ data class KanaState(
     }
 
     /**
+     * Whether the last of your new kana came in on [today]: none is left to meet, and the latest were first
+     * practised then, "I know these" too. The done page says so that day, and no day after (#2108).
+     */
+    fun lastNewKanaOn(today: Long): Boolean =
+        toLearn.none { stage(it) == KanaStage.NEW } && toLearn.any { progress[it]?.introducedDay == today }
+
+    /**
      * Every kana practised so far, the latest day's first and in the course's order within a day: Home's progress
      * before any word is started (#1447). Kana the learner said they could read at setup aren't counted.
      */

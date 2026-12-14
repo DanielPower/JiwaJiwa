@@ -595,6 +595,10 @@ version 9 deleted the old kana cards):
   the chapter (the `kana_back_new` value, `KanaDayBack.newFits`), so the
   count Home named is the one the sitting teaches however the checks'
   time turns out: Home had named 7 and the sitting taught 3.
+- The day the last of your new kana comes in, that day's kana done pages
+  say "That's every new kana. From now on, checks just keep them fresh."
+  (#2108, core `KanaState.lastNewKanaOn`, worked out, not saved; nothing on
+  Home, and never after that day).
 - A set's intro has "I know these" beside Practice: each kana is asked once, a
   quick right one is clear and a slow or missed one goes back to ordinary
   practice (`KanaSession.checkKnown`). Under it, small, "One quick check each. Slow or

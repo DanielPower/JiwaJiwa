@@ -51,12 +51,12 @@ class KanaDonePageTest {
 
     private val done = KanaStep.Done(learned = 5, checked = 12, chart = katakanaDay, laterAt = LATER, more = 5, cardsNext = 0)
 
-    private fun show(fontScale: Float) {
+    private fun show(fontScale: Float, step: KanaStep.Done = done) {
         compose.setContent {
             WithDefaultFonts {
                 CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                     JStudyTheme(ThemeMode.LIGHT) {
-                        KanaDonePage(done, onSay = {}, onClose = {}, onMain = {}, onMore = {})
+                        KanaDonePage(step, onSay = {}, onClose = {}, onMain = {}, onMore = {})
                     }
                 }
             }
@@ -74,6 +74,28 @@ class KanaDonePageTest {
         val clear = KanaChart(KanaState(KanaKnown.NONE, met("あ", on = today - 30, stage = KanaStage.CLEAR)), today)
         assertEquals("1 new kana.", kanaDoneLine(done.copy(learned = 1, checked = 0, laterAt = null, chart = clear)))
         assertNull(kanaDoneLine(done.copy(learned = 0, checked = 0, laterAt = null, chart = clear)))
+    }
+
+    /** A hiragana reader with every katakana met, the latest ones on [last]. */
+    private fun allMet(last: Long): KanaStep.Done {
+        val state = KanaState(KanaKnown.HIRAGANA, emptyMap())
+        val latest = state.sets.last().kana.toSet()
+        val progress = state.toLearn.associateWith {
+            KanaProgress(it, KanaStage.LEARNING, introducedDay = if (it in latest) last else today - 30)
+        }
+        return done.copy(chart = KanaChart(KanaState(KanaKnown.HIRAGANA, progress), today))
+    }
+
+    @Test
+    fun `the day the last new kana comes in, the page says so`() {
+        show(2f, allMet(last = today))
+        compose.onNodeWithText("That's every new kana. From now on, checks just keep them fresh.").assertExists()
+    }
+
+    @Test
+    fun `the line isn't there before the last new kana, or after its day`() {
+        assertNull(kanaCourseLine(done))
+        assertNull(kanaCourseLine(allMet(last = today - 1)))
     }
 
     @Test
