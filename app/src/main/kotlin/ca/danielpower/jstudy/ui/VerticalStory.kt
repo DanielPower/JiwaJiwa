@@ -186,7 +186,7 @@ fun VerticalStory(
             val runs = pieces.map { piece ->
                 val named = reading.shownSpeakers.getOrNull(piece.p) != null
                 val quote = Speech.opensQuote(reading.paragraphs[piece.p])
-                VerticalText.storyRun(piece.chars, piece.paragraphStart, named, quote, glued = piece.note)
+                VerticalText.storyRun(piece.chars, piece.paragraphStart, named, quote, glued = piece.note, scene = piece.p in reading.sceneStarts)
             }
             VerticalText.paginate(runs, VerticalText.place(runs, rows, foot), capacity) { k -> nameWidths[pieces[k].p] / (colWidth + gap) }
         }

@@ -192,6 +192,24 @@ class VerticalTextTest {
     }
 
     @Test
+    fun `puts one blank column before a new scene in the middle of a page, and none at its head`() {
+        fun runs(scene: Int?) = List(3) { p ->
+            "あい".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 0, scene = i == 0 && p == scene) }
+        }.flatten()
+        fun cols(scene: Int?, perPage: Float) =
+            VerticalText.paginate(runs(scene), VerticalText.place(runs(scene), 3), perPage).filterIndexed { k, _ -> k % 2 == 0 }.map { it.col }
+        // Mid-page: one column is left blank before the second paragraph.
+        assertEquals(listOf(0, 1, 2), cols(null, 5f))
+        assertEquals(listOf(0, 2, 3), cols(1, 5f))
+        // The blank is counted: three paragraphs fit three columns, but not with it.
+        assertEquals(listOf(0, 1, 2), cols(null, 3f))
+        assertEquals(listOf(0, 2, 3), cols(1, 3f))
+        // At a page's head there's none, nor where the blank is what moves the paragraph on.
+        assertEquals(listOf(0, 1, 2), cols(2, 2f))
+        assertEquals(listOf(0, 1, 2), cols(1, 1f))
+    }
+
+    @Test
     fun `gives a speaker's name a column of its own, its quote starting at the top of the next`() {
         val runs = "「あいうえ」".mapIndexed { i, c -> VerticalText.storyRun(listOf(c.toString()), i == 0, named = true, quote = true) }
         val spots = VerticalText.place(runs, 4)

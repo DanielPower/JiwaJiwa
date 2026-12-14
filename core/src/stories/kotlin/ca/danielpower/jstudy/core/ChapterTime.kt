@@ -163,16 +163,16 @@ object ChapterTime {
      * How many characters each page of [paragraphs] shows, set horizontally at [em] with furigana, [speakers] each
      * paragraph's speaker as drawn ([PathStory.shownSpeakers]), as the reader sets it: its text, punctuation and quote marks, and
      * each speaker's name on the page where their line starts. Furigana isn't counted: it's a reading of a character
-     * already counted.
+     * already counted. A paragraph in [scenes] starts a new scene, after a blank line ([PathStory.sceneStarts]).
      */
-    fun pages(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float = DEFAULT_SIZE): List<Int> {
+    fun pages(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float = DEFAULT_SIZE, scenes: Set<Int> = emptySet()): List<Int> {
         if (paragraphs.isEmpty()) return emptyList()
         val wrapped = wrap(paragraphs, flows(paragraphs, em, ruby = true), speakers, em, ruby = true)
         val flows = wrapped.map { it.first.words }
         val lines = wrapped.map { it.second.lines }
         val named = HashSet<Int>()
         val names = { p: Int -> nameHeight(speakers.getOrNull(p).orEmpty(), em) }
-        return HorizontalText.pages(flows, lines, lineHeight(em), PARAGRAPH_GAP, PAGE_HEIGHT, names).map { page ->
+        return HorizontalText.pages(flows, lines, lineHeight(em), PARAGRAPH_GAP, PAGE_HEIGHT, scenes, names).map { page ->
             page.sumOf { line ->
                 val name = speakers.getOrNull(line.paragraph)?.takeIf { named.add(line.paragraph) }
                 line.words.sumOf { flows[line.paragraph][it].text.length } + (name?.length ?: 0)
@@ -184,14 +184,16 @@ object ChapterTime {
     fun minutes(pages: List<Int>): Double = pages.sumOf { it * SECONDS_PER_CHAR + SECONDS_PER_PAGE } / 60
 
     /** Minutes for a beginner to read [paragraphs], [speakers] each one's speaker. */
-    fun minutes(paragraphs: List<List<ReadingWord>>, speakers: List<String?>): Double = minutes(pages(paragraphs, speakers))
+    fun minutes(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, scenes: Set<Int> = emptySet()): Double =
+        minutes(pages(paragraphs, speakers, scenes = scenes))
 
     /**
      * Minutes for a beginner to read a chapter in one sitting: its pages, the [notes] it shows (each a tap on its 注
      * away), and [lessons], each lesson that opens before it ([lesson]).
      */
-    fun minutes(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, notes: List<String>, lessons: List<List<String>>): Double =
-        minutes(paragraphs, speakers) + (notes + lessons.flatten()).sumOf(::seconds) / 60
+    fun minutes(
+        paragraphs: List<List<ReadingWord>>, speakers: List<String?>, notes: List<String>, lessons: List<List<String>>, scenes: Set<Int> = emptySet(),
+    ): Double = minutes(paragraphs, speakers, scenes) + (notes + lessons.flatten()).sumOf(::seconds) / 60
 
     /** Whether [c] is Japanese as the reader counts it: kana, kanji, and Japanese punctuation and marks (～ 「 」 、). */
     fun japanese(c: Int) = c in 0x3000..0x30ff || c in 0x3400..0x4dbf || c in 0x4e00..0x9fff || c in 0xff00..0xffef

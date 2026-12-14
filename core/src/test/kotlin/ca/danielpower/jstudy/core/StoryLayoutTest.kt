@@ -85,10 +85,10 @@ class StoryLayoutTest {
                         val furigana = if (ruby) " with furigana" else ""
                         for (height in heights(scale)) {
                             val where = "$label, ${height.toInt()} dp tall$furigana"
-                            horizontal(paragraphs, speakers, em, rubyEm, ruby, height, where)?.let { problems += "$where, horizontal: $it" }
+                            horizontal(paragraphs, speakers, story.sceneStarts, em, rubyEm, ruby, height, where)?.let { problems += "$where, horizontal: $it" }
                         }
                         for (height in verticalHeights(scale)) {
-                            vertical(paragraphs, speakers, size.toFloat(), scale, ruby, height)?.let { problems += "$label, ${height.toInt()} dp tall$furigana, vertical: $it" }
+                            vertical(paragraphs, speakers, story.sceneStarts, size.toFloat(), scale, ruby, height)?.let { problems += "$label, ${height.toInt()} dp tall$furigana, vertical: $it" }
                         }
                     }
                     // A beginner just past the warm-ups reads romaji over most kana, which breaks lines elsewhere: the
@@ -96,7 +96,7 @@ class StoryLayoutTest {
                     // to bite, at 2.0.
                     if (scale == 2.0f) for (height in heights(scale)) {
                         val where = "$label, ${height.toInt()} dp tall with romaji"
-                        horizontal(paragraphs, speakers, em, rubyEm, true, height, where, unread = warmUp)?.let { problems += "$where, horizontal: $it" }
+                        horizontal(paragraphs, speakers, story.sceneStarts, em, rubyEm, true, height, where, unread = warmUp)?.let { problems += "$where, horizontal: $it" }
                     }
                 }
             }
@@ -126,7 +126,7 @@ class StoryLayoutTest {
                         for (height in tall) {
                             val foot = (height + pagePadding) / cell - (rows + 1)
                             val (lone, hangs) = layouts.getOrPut(Triple(ruby, rows, marks.count { Kinsoku.inkDepth(it) <= foot })) {
-                                val runs = sets.getOrPut(ruby) { verticalRuns(paragraphs, speakers, ruby) }
+                                val runs = sets.getOrPut(ruby) { verticalRuns(paragraphs, speakers, story.sceneStarts, ruby) }
                                 val spots = placed(runs, rows, cell, height)
                                 // A column that starts with a mark that can't start one (#1818) or holds only opening brackets,
                                 // and each run whose last cell is below the spare one: that cell's row and its mark.
@@ -160,6 +160,7 @@ class StoryLayoutTest {
     private fun horizontal(
         paragraphs: List<List<ReadingWord>>,
         speakers: List<String?>,
+        scenes: Set<Int>,
         em: Float,
         rubyEm: Float,
         ruby: Boolean,
@@ -178,7 +179,7 @@ class StoryLayoutTest {
         }
         val lineHeight = ChapterTime.lineHeight(em, rubyEm)
         val names = { p: Int -> ChapterTime.nameHeight(speakers.getOrNull(p).orEmpty(), em, rubyEm, ruby) }
-        val pages = HorizontalText.pages(flows, lines, lineHeight, paragraphGap, height, names)
+        val pages = HorizontalText.pages(flows, lines, lineHeight, paragraphGap, height, scenes, names)
         pages.indexOfFirst { it.last().words.isEmpty() }.takeIf { it >= 0 }?.let { return "page ${it + 1} ends on a speaker's name" }
         // A last page of one line, or two shorter than a line, turned a page for almost nothing (#1758), where the page
         // before could fold it back or give it a paragraph and keep Widows.kept lines, a name over its quote among
@@ -192,7 +193,7 @@ class StoryLayoutTest {
                 tail.sumOf { line -> line.words.sumOf { flows[line.paragraph][it].width.toDouble() } } < width - spoken[tail.first().paragraph].wrap
         }
         fun fits(page: List<TextLine>, gap: Float) =
-            HorizontalText.tall(page, lineHeight, names) + page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } * gap <= height
+            HorizontalText.tall(page, lineHeight, scenes, names) + page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } * gap <= height
         fun show(page: List<TextLine>) = texts(page).joinToString(" / ") { text(flows[it.paragraph], it.words) }
         if (pages.size > 1 && short(pages.last())) {
             val before = pages[pages.size - 2]
@@ -213,7 +214,7 @@ class StoryLayoutTest {
             if (before.size < minOf(floor, maxOf(2, perPage / 2)) && opens) {
                 val gaps = before.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } + 1
                 val both = before + lines[next.paragraph].map { TextLine(next.paragraph, it) }
-                if (HorizontalText.tall(both, lineHeight, names) + gaps * paragraphGap <= height) {
+                if (HorizontalText.tall(both, lineHeight, scenes, names) + gaps * paragraphGap <= height) {
                     return "the page before its last keeps only ${show(before)}"
                 }
             }
@@ -259,13 +260,13 @@ class StoryLayoutTest {
      * The first column or page that starts with closing punctuation, or a chapter that ends on a short tail (#1769), as the
      * vertical reader sets it on each of [phones].
      */
-    private fun vertical(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, size: Float, scale: Float, ruby: Boolean, height: Float): String? {
+    private fun vertical(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, scenes: Set<Int>, size: Float, scale: Float, ruby: Boolean, height: Float): String? {
         // VerticalStory's cells: 1.15 of the text and of its furigana, each in its own sp, and 0.45 of a cell between columns.
         val cell = dp(size * 1.15f, scale)
         val rubyCell = dp(size * rubyRatio * 1.15f, scale)
         val gap = cell * 0.45f
         val rows = ((height / cell).toInt() - 1).coerceAtLeast(4)
-        val runs = verticalRuns(paragraphs, speakers, ruby)
+        val runs = verticalRuns(paragraphs, speakers, scenes, ruby)
         val placed = placed(runs, rows, cell, height)
         for ((n, phone) in phones.withIndex()) {
             val capacity = ((phone - 2 * pagePadding + gap) / (cell + rubyCell + gap)).coerceAtLeast(1f)
@@ -293,7 +294,7 @@ class StoryLayoutTest {
     }
 
     /** The runs VerticalStory sets a chapter in. */
-    private fun verticalRuns(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, ruby: Boolean): List<VerticalRun> =
+    private fun verticalRuns(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, scenes: Set<Int>, ruby: Boolean): List<VerticalRun> =
         paragraphs.flatMapIndexed { p, words ->
             var start = true
             words.flatMap { word ->
@@ -301,7 +302,7 @@ class StoryLayoutTest {
                     val chars = part.base.codePoints().toArray().map { String(Character.toChars(it)) }.filter { it.isNotBlank() }
                     val pieces = if (ruby && part.ruby != null) listOf(chars) else chars.map { listOf(it) }
                     pieces.filter { it.isNotEmpty() }.map { piece ->
-                        VerticalText.storyRun(piece, start, speakers.getOrNull(p) != null, Speech.opensQuote(words)).also { start = false }
+                        VerticalText.storyRun(piece, start, speakers.getOrNull(p) != null, Speech.opensQuote(words), scene = start && p in scenes).also { start = false }
                     }
                 }
             }
@@ -345,10 +346,13 @@ class StoryLayoutTest {
         val paragraph = HashMap<Int, Int>()
         val widths = HashMap<Int, Int>()
         val built = HashMap<Int, StringBuilder>()
+        // The first column of each new scene, which has a blank one before it except at the head of a page (#2162).
+        val scenes = HashSet<Int>()
         var p = -1
         runs.forEachIndexed { k, run ->
             if (run.paragraphStart || k == 0) p++
             val at = (spots[k].at * 1000).roundToInt()
+            if (run.paragraphStart && run.scene) scenes += if (run.named) at - (name(k) * 1000).roundToInt() else at
             if (run.paragraphStart && run.named) {
                 val width = (name(k) * 1000).roundToInt()
                 paragraph[at - width] = p
@@ -362,7 +366,7 @@ class StoryLayoutTest {
         val text = built.mapValues { it.value.toString() }
         val longest = text.values.maxOf { it.codePointCount(0, it.length) }
         fun page(n: Int) = paragraph.keys.filter { it / pageUnits == n }.sorted()
-        fun room(cols: Collection<Int>) = cols.sumOf { widths.getValue(it) } <= pageUnits
+        fun room(cols: Collection<Int>) = cols.sumOf { widths.getValue(it) } + cols.drop(1).count { it in scenes } * 1000 <= pageUnits
         fun words(cols: List<Int>) = cols.mapNotNull { text[it] }
         fun tail(cols: List<Int>) = words(cols).let { Widows.tail(it.size, it.sumOf { t -> t.codePointCount(0, t.length) }.toDouble(), longest.toDouble(), perPage) }
         val before = page(pages - 2)

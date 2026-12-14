@@ -110,7 +110,7 @@ only reports).
 - **Speaker names** can fade. `"speakerLabels": "first"` shows a name on the
   speaker's first line of each scene. A scene starts with the chapter and at
   each `{"scene": true}` you put between paragraphs where the time or place
-  changes; a note doesn't start one. `"hidden"` shows none. Set it in `story.json`, or in a chapter's file
+  changes; a note doesn't start one. The reader shows each as a blank line (a blank column vertically), in any chapter, so put one only where the reader should see a break. `"hidden"` shows none. Set it in `story.json`, or in a chapter's file
   to override that. Keep writing `Name|「…」` either way: the name is still what
   picks the voice, and holding the line in the app says who spoke. Texts
   (`Name|『…』`) always show their sender. In a `hidden` chapter the check

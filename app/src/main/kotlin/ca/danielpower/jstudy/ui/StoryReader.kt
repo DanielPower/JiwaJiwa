@@ -792,8 +792,9 @@ internal fun HorizontalStory(
             // A warm-up page holds each sentence whole with its English under it (#1572): on a short phone at large
             // text it's set smaller until it does, at most to SPLIT_SHRINK of its size; past that a sentence breaks
             // between its lines, at the largest size where a line and its English fit a page.
-            if (!reading.glossed) paginate(lines, gap, height)
-            else HorizontalText.fitGlossed(size, MIN_GLOSSED_SIZE, size * SPLIT_SHRINK, { s -> paginate(linesAt(s), gap, height) }, whole = { !it.split && it.fits }, fits = { it.fits })
+            val scenes = reading.sceneStarts
+            if (!reading.glossed) paginate(lines, gap, height, scenes)
+            else HorizontalText.fitGlossed(size, MIN_GLOSSED_SIZE, size * SPLIT_SHRINK, { s -> paginate(linesAt(s), gap, height, scenes) }, whole = { !it.split && it.fits }, fits = { it.fits })
         }
         val size = laid.lines.size
         val rubySize = laid.lines.rubySize
@@ -841,9 +842,11 @@ internal fun HorizontalStory(
             Column(Modifier.fillMaxSize().padding(horizontal = PAGE_PADDING_H, vertical = padding)) {
                 val shownLines = pages.getOrNull(page).orEmpty()
                 // At large text a page's gaps may close up to fit another line (#1532).
-                val pageGap = with(density) { (if (blocks == null) HorizontalText.pageGap(shownLines, lineHeight, gap, height) { nameHeights[it] } else gap).toDp() }
+                val pageGap = with(density) { (if (blocks == null) HorizontalText.pageGap(shownLines, lineHeight, gap, height, reading.sceneStarts) { nameHeights[it] } else gap).toDp() }
                 shownLines.forEachIndexed { n, line ->
                     if (n > 0 && shownLines[n - 1].paragraph != line.paragraph) Spacer(Modifier.height(pageGap))
+                    // A new scene's blank line, which a page never starts with (#2162).
+                    if (n > 0 && HorizontalText.sceneBreak(shownLines[n - 1], line, reading.sceneStarts)) Spacer(Modifier.height(lineDp))
                     val message = reading.messages.getOrElse(line.paragraph) { false }
                     // A speaker's name has a short row of its own above its line (#2146), so it draws a little into the
                     // line under it, whose top is room for furigana. A text message's draws up into the space above
@@ -916,7 +919,7 @@ internal fun HorizontalStory(
                             val p = line.paragraph
                             val last = line.words.last >= flows[p].lastIndex
                             val next = shownLines.getOrNull(n + 1)
-                            val carries = last && next != null && next.paragraph == p + 1 && reading.messages.getOrElse(p + 1) { false } && reading.speakers.getOrNull(p + 1) == null
+                            val carries = last && next != null && next.paragraph == p + 1 && next.paragraph !in reading.sceneStarts && reading.messages.getOrElse(p + 1) { false } && reading.speakers.getOrNull(p + 1) == null
                             val below = when {
                                 carries -> pageGap + MESSAGE_TINT_JOIN
                                 last -> MESSAGE_TINT_FOOT
@@ -1153,21 +1156,21 @@ private fun lineUp(
 }
 
 /** [lines] broken into pages [height] tall, with [gap] between paragraphs. */
-private fun paginate(lines: Lines, gap: Float, height: Float): Laid {
+private fun paginate(lines: Lines, gap: Float, height: Float, scenes: Set<Int>): Laid {
     val flows = lines.flows
     val set = lines.set
     val nameHeights = lines.nameHeights
     val blocks = lines.blocks
     val glosses = lines.glosses
     val lineHeight = lines.lineHeight
-    val pages = if (blocks == null) HorizontalText.pages(flows, set.map { it.lines }, lineHeight, gap, height) { nameHeights[it] }
+    val pages = if (blocks == null) HorizontalText.pages(flows, set.map { it.lines }, lineHeight, gap, height, scenes) { nameHeights[it] }
     else {
         val english = blocks.mapIndexed { p, sentenceLines ->
             sentenceLines.sentences.map { block -> block.lastOrNull()?.let { glosses[p to it.last]?.second } ?: 0f }
         }
         // A name's row, a paragraph's first line, is shorter than a line of text.
         val short = { p: Int -> if (set[p].lines.firstOrNull()?.isEmpty() == true) lineHeight - nameHeights[p] else 0f }
-        HorizontalText.blockPages(blocks.map { b -> b.sentences.map { it.size } }, english, lineHeight, gap, height, short).map { page ->
+        HorizontalText.blockPages(blocks.map { b -> b.sentences.map { it.size } }, english, lineHeight, gap, height, scenes, short).map { page ->
             page.flatMap { part -> blocks[part.paragraph].sentences[part.sentence].slice(part.lines).map { TextLine(part.paragraph, it) } }
         }
     }
@@ -1178,7 +1181,7 @@ private fun paginate(lines: Lines, gap: Float, height: Float): Laid {
     // Each page's lines, the English under any that end a sentence and the gaps between paragraphs, within the page,
     // with a pixel spare for the line's rounding and the English's.
     val fits = blocks == null || pages.all { page ->
-        HorizontalText.tall(page, lineHeight) { nameHeights[it] } +
+        HorizontalText.tall(page, lineHeight, scenes) { nameHeights[it] } +
             page.sumOf { line -> (glosses[line.paragraph to line.words.last]?.second ?: 0f).toDouble() } +
             page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } * gap <= height - 2f
     }

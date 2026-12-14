@@ -855,7 +855,8 @@ object HorizontalText {
      * name's row, [short] less than [lineHeight].
      */
     fun blockPages(
-        lines: List<List<Int>>, english: List<List<Float>>, lineHeight: Float, gap: Float, pageHeight: Float, short: (Int) -> Float = { 0f },
+        lines: List<List<Int>>, english: List<List<Float>>, lineHeight: Float, gap: Float, pageHeight: Float, scenes: Set<Int> = emptySet(),
+        short: (Int) -> Float = { 0f },
     ): List<List<SentencePart>> {
         val pages = ArrayList<List<SentencePart>>()
         var page = ArrayList<SentencePart>()
@@ -870,7 +871,7 @@ object HorizontalText {
                 val under = english[p][s]
                 val cut = if (s == 0) short(p) else 0f
                 val whole = count * lineHeight + under - cut
-                val space = if (page.isEmpty() || s > 0) 0f else gap
+                val space = if (page.isEmpty() || s > 0) 0f else gap + if (p in scenes) lineHeight else 0f
                 if (page.isNotEmpty() && y + space + whole > pageHeight) turn() else y += space
                 if (y + whole <= pageHeight || count <= 1) {
                     page += SentencePart(p, s, 0 until count)
@@ -920,19 +921,33 @@ object HorizontalText {
 
     /**
      * The gap drawn between paragraphs on [page], of [pages]' [gap]: all of it
-     * where the page's lines leave room, else what they leave, shared between its gaps. [nameHeight] as [pages]'.
+     * where the page's lines leave room, else what they leave, shared between its gaps. [scenes] and [nameHeight] as
+     * [pages]'.
      */
-    fun pageGap(page: List<TextLine>, lineHeight: Float, gap: Float, pageHeight: Float, nameHeight: (Int) -> Float = { lineHeight }): Float {
+    fun pageGap(
+        page: List<TextLine>, lineHeight: Float, gap: Float, pageHeight: Float, scenes: Set<Int> = emptySet(),
+        nameHeight: (Int) -> Float = { lineHeight },
+    ): Float {
         val gaps = page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph }
         if (gaps == 0) return gap
-        return ((pageHeight - tall(page, lineHeight, nameHeight)) / gaps).coerceIn(0f, gap)
+        return ((pageHeight - tall(page, lineHeight, scenes, nameHeight)) / gaps).coerceIn(0f, gap)
     }
 
-    /** How tall [lines] are together: each [lineHeight], but a speaker's name row (a line of no words) [nameHeight] of its paragraph. */
-    fun tall(lines: List<TextLine>, lineHeight: Float, nameHeight: (Int) -> Float): Float {
+    /**
+     * Whether a blank line goes between [before] and [line], next to each other on a page: [line] starts one of the
+     * [scenes] (#2162). A page's first line has none before it, so no page starts or ends on the blank.
+     */
+    fun sceneBreak(before: TextLine, line: TextLine, scenes: Set<Int>) = before.paragraph != line.paragraph && line.paragraph in scenes
+
+    /**
+     * How tall [lines] are together: each [lineHeight], but a speaker's name row (a line of no words) [nameHeight] of
+     * its paragraph, with a blank line before each of the [scenes] that starts among them ([sceneBreak]).
+     */
+    fun tall(lines: List<TextLine>, lineHeight: Float, scenes: Set<Int> = emptySet(), nameHeight: (Int) -> Float): Float {
         var names = 0f
         var rows = 0
         for (line in lines) if (line.words.isEmpty()) names += nameHeight(line.paragraph) else rows++
+        if (scenes.isNotEmpty()) rows += lines.zipWithNext().count { (a, b) -> sceneBreak(a, b, scenes) }
         return rows * lineHeight + names
     }
 
@@ -948,10 +963,11 @@ object HorizontalText {
      * taller than a page runs on too, and breaks where [Kinsoku.pageStarts]
      * says, from the lines' text in [words]. Every page holds at least one line. A paragraph's empty first
      * line is its speaker's name above the quote ([story]), [nameHeight] of its paragraph tall, and stays with it.
+     * A paragraph in [scenes] starts a new scene, with a blank line above it except at the head of a page (#2162).
      */
     fun pages(
         words: List<List<FlowWord>>, paragraphs: List<List<IntRange>>, lineHeight: Float, gap: Float, pageHeight: Float,
-        nameHeight: (Int) -> Float = { lineHeight },
+        scenes: Set<Int> = emptySet(), nameHeight: (Int) -> Float = { lineHeight },
     ): List<List<TextLine>> {
         val perPage = (pageHeight / lineHeight).toInt().coerceAtLeast(1)
         val large = perPage <= LARGE_TEXT_LINES
@@ -960,7 +976,7 @@ object HorizontalText {
         val pages = ArrayList<List<TextLine>>()
         var page = ArrayList<TextLine>()
         var gaps = 0
-        val y = { tall(page, lineHeight, nameHeight) + gaps * least }
+        val y = { tall(page, lineHeight, scenes, nameHeight) + gaps * least }
         fun turn() {
             pages += page
             page = ArrayList()
@@ -969,16 +985,18 @@ object HorizontalText {
         paragraphs.forEachIndexed { p, lines ->
             if (lines.isEmpty()) return@forEachIndexed
             val texts = { lines.map { r -> r.joinToString("") { words[p][it].text } } }
-            val whole = tall(lines.map { TextLine(p, it) }, lineHeight, nameHeight)
+            val whole = tall(lines.map { TextLine(p, it) }, lineHeight, nameHeight = nameHeight)
             var starts = if (lines.size <= perPage || whole <= pageHeight) listOf(0) else Kinsoku.pageStarts(texts(), perPage)
             if (page.isNotEmpty()) {
-                if (y() + least + whole <= pageHeight) {
+                // The room above the paragraph on this page: a gap, and a scene's blank line.
+                val space = least + if (p in scenes) lineHeight else 0f
+                if (y() + space + whole <= pageHeight) {
                     gaps++
                 } else {
                     // What's left of the page takes the paragraph's first lines when enough fit (large text, #955),
                     // else it starts the next page.
-                    val left = pageHeight - y() - least
-                    val room = lines.indices.takeWhile { n -> tall(lines.take(n + 1).map { TextLine(p, it) }, lineHeight, nameHeight) <= left }.size
+                    val left = pageHeight - y() - space
+                    val room = lines.indices.takeWhile { n -> tall(lines.take(n + 1).map { TextLine(p, it) }, lineHeight, nameHeight = nameHeight) <= left }.size
                     val head = if (large && room >= Kinsoku.MIN_HEAD) Kinsoku.headBreak(texts(), room) else null
                     if (head != null) {
                         gaps++
@@ -998,7 +1016,7 @@ object HorizontalText {
             }
         }
         if (page.isNotEmpty()) pages += page
-        return widowless(pages, words, lineHeight, gap, least, pageHeight, perPage, nameHeight)
+        return widowless(pages, words, lineHeight, gap, least, pageHeight, perPage, scenes, nameHeight)
     }
 
     /**
@@ -1009,14 +1027,14 @@ object HorizontalText {
      */
     private fun widowless(
         pages: List<List<TextLine>>, words: List<List<FlowWord>>, lineHeight: Float, gap: Float, least: Float, pageHeight: Float, perPage: Int,
-        nameHeight: (Int) -> Float,
+        scenes: Set<Int>, nameHeight: (Int) -> Float,
     ): List<List<TextLine>> {
         if (pages.size < 2) return pages
         val longest = pages.flatten().maxOf { width(it, words) }
         val before = pages[pages.size - 2]
         val last = pages.last()
         fun fits(page: List<TextLine>, between: Float) =
-            tall(page, lineHeight, nameHeight) + page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } * between <= pageHeight
+            tall(page, lineHeight, scenes, nameHeight) + page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } * between <= pageHeight
         val take = Widows.breakAt(
             before, last,
             text = { line -> line.words.joinToString("") { words[line.paragraph][it].text } },

@@ -68,10 +68,10 @@ class LineFitTest {
                     val lineHeight = ChapterTime.lineHeight(em, rubyEm)
                     for (height in heights(scale)) {
                         val names = { p: Int -> ChapterTime.nameHeight(speakers.getOrNull(p).orEmpty(), em, rubyEm, ruby) }
-                        val pages = HorizontalText.pages(flows, spoken.map { it.lines }, lineHeight, ChapterTime.PARAGRAPH_GAP, height, names)
+                        val pages = HorizontalText.pages(flows, spoken.map { it.lines }, lineHeight, ChapterTime.PARAGRAPH_GAP, height, story.sceneStarts, names)
                         pages.withIndex().firstOrNull { (_, page) ->
-                            page.size > 1 && HorizontalText.tall(page, lineHeight, names) + page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } *
-                                HorizontalText.pageGap(page, lineHeight, ChapterTime.PARAGRAPH_GAP, height, names) > height + 0.5f
+                            page.size > 1 && HorizontalText.tall(page, lineHeight, story.sceneStarts, names) + page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } *
+                                HorizontalText.pageGap(page, lineHeight, ChapterTime.PARAGRAPH_GAP, height, story.sceneStarts, names) > height + 0.5f
                         }?.let { (k, page) -> problems += "$where, ${height.toInt()} dp tall: page ${k + 1} of ${page.size} lines overflows" }
                     }
                 }
