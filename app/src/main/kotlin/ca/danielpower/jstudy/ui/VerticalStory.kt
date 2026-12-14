@@ -254,9 +254,11 @@ fun VerticalStory(
             // instead, each speaker's name just before their line.
             val order = { n: Int -> Modifier.semantics { traversalIndex = 2f * n + 1 } }
             // A text message's columns on this page, each with the rows its pieces take, for the tint behind them (#2117).
-            val tints = onPage.filter { reading.messages.getOrElse(pieces[it].p) { false } }
-                .groupBy { pieces[it].p to spots[it].col }
-                .map { (key, ks) -> Triple(key.second, ks.minOf { spots[it].row }, ks.maxOf { spots[it].row + pieces[it].chars.size }) }
+            val tints = remember(onPage, spots) {
+                onPage.filter { reading.messages.getOrElse(pieces[it].p) { false } }
+                    .groupBy { pieces[it].p to spots[it].col }
+                    .map { (key, ks) -> Triple(key.second, ks.minOf { spots[it].row }, ks.maxOf { spots[it].row + pieces[it].chars.size }) }
+            }
             Layout(
                 modifier = Modifier.fillMaxSize().padding(PAGE_PADDING).semantics { isTraversalGroup = true },
                 content = {

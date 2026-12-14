@@ -217,6 +217,8 @@ class ReadingTest {
     fun `a text whose closing bracket comes in a later paragraph takes the lines up to it along`() {
         val text = "ユキ|『あのね。\n明日、来る？』\nラーメンが来た。\nユキ|『またね。』"
         assertEquals(listOf(true, true, false, true), Speech.messages(text))
+        // Left open, it takes the narration after it along, until a named line.
+        assertEquals(listOf(true, true, false), Speech.messages("ユキ|『あのね。\nラーメンが来た。\nアレックス|「何？」"))
         // A name or a line after the 』 ends it.
         assertEquals(listOf(true, false), Speech.messages("ユキ|『あのね。\nアレックス|「何？」"))
     }

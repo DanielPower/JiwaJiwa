@@ -53,6 +53,12 @@ class TextMessageTest {
     private fun draw(content: @Composable () -> Unit) = compose.setContent { WithAppFonts { Box(Modifier.size(360.dp, 600.dp)) { content() } } }
 
     @Test
+    fun `a sender's name is said by its reading, as a speaker's is`() {
+        val sister = listOf(ReadingWord("姉", "姉", "あね", WordKind.WORD, 1, emptyList(), listOf(Ruby("姉", "あね"))))
+        assertEquals("Text message from あね", WordSpeech.messageFrom(sister).text)
+    }
+
+    @Test
     fun `only the named line in double brackets is a text message`() {
         assertEquals(listOf(true, false, false), reading.messages)
     }
