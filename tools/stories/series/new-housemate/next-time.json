@@ -10,14 +10,14 @@
     [["ユキ|「そう？」", "\"You think so?\""]],
     [["ソラ|「うん。ユキさんの雪の曲、僕は好きだよ。」", "\"Yeah. I love your snow song.\""]],
     [["ユキ|「雪の曲は、私も好き。」", "\"I like the snow song too.\""], ["ユキ|「でも、マイクは…ちょっと。」", "\"But a mic… I don't know.\"", {"senses": {"ちょっと": 6}}]],
-    [["ケンタさんが来た。", "Kenta came in."], ["ケンタ|「おはよう…ユキが歌う？」", "\"Morning… Yuki's singing?\""]],
+    [["ケンタさんが来た。", "Kenta came in."], ["ケンタ>「おはよう…ユキが歌う？」とケンタさんが聞いた。", "\"Morning… Yuki's singing?\" Kenta asked."]],
     [["ソラ|「うん！ユキさんが『次は歌う』と言った！」", "\"Yeah! Yuki said she'll sing next time!\""]],
     [["ケンタ|「いいね。」", "\"Nice.\""]],
     [["ユキ|「ケンタは、ミホの歌、どうだった？」", "\"Kenta, what did you think of Miho's song?\""], ["ケンタ|「うるさかった。」", "\"Loud.\""], ["ケンタ|「…最高だった。」", "\"…Great, though.\""]],
     [["ケンタ|「でも、ユキは冬も、『来年は歌う』と言ったよ。」", "\"But Yuki said 'next year I'll sing' back in winter too.\""]],
     [["ユキ|「…言った。」", "\"…I did.\""]],
     [["ソラ|「じゃあ、次は本当に歌って！」", "\"Then this time, really sing!\""]],
-    [["ユキ|「次は、歌うと思う。たぶん。」", "\"Next time, I think I'll sing. Probably.\""]],
+    [["ユキ>「次は、歌うと思う。たぶん」とユキさんが言った。", "\"Next time, I think I'll sing. Probably,\" Yuki said."]],
     [["ケンタ|「たぶん…」", "\"Probably…\""], ["ソラ|「たぶん…」", "\"Probably…\""]]
   ]
 }
