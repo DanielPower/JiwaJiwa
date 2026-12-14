@@ -27,4 +27,9 @@ class EasyReadButtonTest {
     fun `a chapter of a longer story is named by its story and title, and no more`() {
         assertEquals("Read Spring Again: Part 3 · no new words", easyReadButton(entry("Spring Again", 8, 3)))
     }
+
+    @Test
+    fun `at large text the story's title stays on one line`() {
+        assertEquals("Read the short story Day\u00a0Off · no new words", holdStoryTitle(easyReadButton(entry("Day Off", 1))))
+    }
 }

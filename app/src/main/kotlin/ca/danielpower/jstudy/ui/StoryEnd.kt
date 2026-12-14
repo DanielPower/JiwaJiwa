@@ -495,11 +495,16 @@ internal fun leadReviewLabel(review: Pace?, minutes: Int?) =
 /** The end page's reviews past the day's time ([DayStop.keepReviewing], #1412). */
 private fun keepLabel(review: Pace) = review.keepReviewingLabel ?: KEEP_REVIEWING
 
-/** A button's label on the end page, which may wrap at large text. */
+/** A button's label on the end page, which may wrap at large text, a short story's title kept whole ([holdStoryTitle]). */
 @Composable
 private fun ButtonLine(label: String) {
-    HeldLine(label) { shown, _ -> Text(shown, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+    HeldLine(label, hold = { holdStoryTitle(heldLine(it)) }) { shown, _ -> Text(shown, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
 }
+
+/** "the short story Day Off" never wraps inside its title at large text; a long title still may. */
+internal fun holdStoryTitle(label: String) = label.replace(SHORT_STORY_TITLE) { it.value.replace(' ', '\u00a0') }
+
+private val SHORT_STORY_TITLE = Regex("(?<=the short story )[^·]{1,20}(?=[ \u00a0]·)")
 
 /** A quiet way on under the end page's buttons: text alone, underlined in ink, or with [quiet] in the quieter ink. */
 @Composable
