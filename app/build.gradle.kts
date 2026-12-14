@@ -244,6 +244,14 @@ findProperty("reviewLoad")?.let { mode ->
     tasks.withType<Test>().configureEach { systemProperty("jstudy.reviewLoad", mode.toString()) }
 }
 // -PloadDays=60 walks the gauge further, by hand, to see where the review load goes (#1412).
+// -PkanaMiss=0.2:7 has the gauge's learner miss that share of kana questions, drawn from that seed (#2109), by hand.
+findProperty("kanaMiss")?.let { miss ->
+    tasks.withType<Test>().configureEach { systemProperty("jstudy.kanaMiss", miss.toString()) }
+}
+// -PslowKana=check (nightly.yml) walks a learner slow at kana on to day 70, checking kana after the course (#2109).
+findProperty("slowKana")?.let { mode ->
+    tasks.withType<Test>().configureEach { systemProperty("jstudy.slowKana", mode.toString()) }
+}
 findProperty("loadDays")?.let { days ->
     tasks.withType<Test>().configureEach { systemProperty("jstudy.loadDays", days.toString()) }
 }

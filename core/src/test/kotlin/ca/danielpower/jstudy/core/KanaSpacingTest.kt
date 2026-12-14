@@ -21,28 +21,38 @@ class KanaSpacingTest {
 
     private fun at(day: Long, hour: Int) = LocalDate.ofEpochDay(day).atTime(hour, 0).atZone(zone).toInstant().toEpochMilli()
 
-    /** One simulated day: the kana answers it took, the new kana it brought in, and kana still to bring in at its end. */
-    class Day(val answers: Int, val brought: Int, val left: Int)
+    /**
+     * One simulated day: the kana answers it took, the new kana it brought in, kana still to bring in at its end, the
+     * longest any kana due by its end had waited past the day its check fell due, and the kana missed at their first
+     * ask that day and those asked at all.
+     */
+    class Day(val answers: Int, val brought: Int, val left: Int, val waited: Int = 0, val missed: Set<String> = emptySet(), val asked: Set<String> = emptySet())
 
     /**
      * A learner who practises every day, as Home offers it: the morning's checks and the day's sets, then the late
-     * checks in the evening. Every answer is quick and right, but the first sight of each new set's first kana, missed.
+     * checks in the evening. Every answer is quick and right, but the first sight of each new set's first kana, missed,
+     * and with [missRate] any question missed at that rate, drawn from [seed] (#2109).
      */
-    private fun simulate(known: KanaKnown, days: Int): List<Day> {
+    private fun simulate(known: KanaKnown, days: Int, missRate: Double = 0.0, seed: Int = 0): List<Day> {
+        val draws = Random(seed)
         var state = KanaState(known, emptyMap())
         val out = ArrayList<Day>()
         for (n in 1..days) {
             val day = first + n - 1
             var answers = 0
             var brought = 0
+            val missed = HashSet<String>()
+            val asked = HashSet<String>()
             fun sit(now: Long, sets: List<KanaSet>) {
                 val fresh = sets.flatMap { state.newIn(it) }
                 val s = KanaSession(state, day, now, fresh.map { KanaCourse.unit(it)!! }, random = Random(n), lateCheck = { KanaRules.lateCheckAt(it, clock) })
-                var missed = false
+                var firstMissed = false
                 while (true) {
                     val q = s.next() ?: break
-                    val miss = !missed && q.unit.text == fresh.firstOrNull() && s.progress(q.unit.text).stage == KanaStage.NEW
-                    if (miss) missed = true
+                    val firstSight = !firstMissed && q.unit.text == fresh.firstOrNull() && s.progress(q.unit.text).stage == KanaStage.NEW
+                    if (firstSight) firstMissed = true
+                    val miss = firstSight || draws.nextDouble() < missRate
+                    if (asked.add(q.unit.text) && miss) missed += q.unit.text
                     answers++
                     s.answer(q, if (miss) q.options.first { it != q.answer } else q.answer, 1500, now)
                 }
@@ -56,7 +66,16 @@ class KanaSpacingTest {
             }
             sit(at(day, 9), state.todaysSets(day))
             sit(at(day, 19), emptyList())
-            out += Day(answers, brought, state.toLearn.count { state.stage(it) == KanaStage.NEW })
+            val waited = state.toLearn.mapNotNull { t ->
+                val p = state.progress[t] ?: return@mapNotNull null
+                val due = when (p.stage) {
+                    KanaStage.NEW -> null
+                    KanaStage.LEARNING -> if (p.introducedDay == day) null else p.checkDue ?: ((p.lastDay ?: day) + 1)
+                    KanaStage.CLEAR -> p.checkDue
+                }
+                due?.takeIf { it <= day }?.let { (day - it).toInt() }
+            }.maxOrNull() ?: 0
+            out += Day(answers, brought, state.toLearn.count { state.stage(it) == KanaStage.NEW }, waited, missed, asked)
         }
         return out
     }
@@ -77,6 +96,28 @@ class KanaSpacingTest {
         for (known in listOf(KanaKnown.NONE, KanaKnown.HIRAGANA)) {
             val week7 = simulate(known, 49).drop(42)
             assertTrue(week7.map { it.answers }.average() <= 20, "$known: " + week7.map { it.answers })
+        }
+    }
+
+    @Test
+    fun `after the course a learner who misses 1 in 5 answers about 20 kana a day, and the kana held back still come back`() {
+        // #2109: such a learner had 27 to 42 on the days after the last set, and one slow at first 40 a day, every day.
+        // Each learner's own course: a hiragana reader's ends with katakana's last set.
+        for (known in listOf(KanaKnown.NONE, KanaKnown.HIRAGANA)) for (seed in 1..5) {
+            val days = simulate(known, 60, missRate = 0.2, seed = seed)
+            val after = days.drop(days.lastSet()).take(14)
+            val answers = after.map { it.answers }
+            val what = "$known, seed $seed"
+            assertTrue(answers.average() <= 22, "$what: $answers")
+            // A day that misses about twice the usual share, each miss asked again with a kana between, is under 32.
+            assertTrue(answers.all { it <= 32 }, "$what: $answers")
+            // Kana held back wait their turn, the longest waiting first: none waits more than 5 days past its due day.
+            assertTrue(after.all { it.waited <= 5 }, "$what, waited: " + after.map { it.waited })
+            // A kana missed is the first to come back: asked again within 2 days.
+            for ((i, day) in after.withIndex()) {
+                if (i + 2 >= after.size) break
+                for (k in day.missed) assertTrue(k in after[i + 1].asked || k in after[i + 2].asked, "$what: $k missed on day ${i + 1} after the course, not back by day ${i + 3}")
+            }
         }
     }
 
@@ -161,6 +202,53 @@ class KanaSpacingTest {
         val after = state.copy(progress = state.progress + credited)
         assertTrue(after.readCredits(listOf("た", "ま"), today).isEmpty())
         assertNotNull(credited["ま"])
+    }
+
+    @Test
+    fun `once the course is over, a learning kana read untapped counts as a quick day when its check is due`() {
+        // #2109: a slow but right reader's practice answers rarely come under 3 s, so reading moves their kana on.
+        val today = first + 60
+        val learned = KanaState(KanaKnown.NONE, emptyMap()).toLearn.associateWith { clearKana(it, today + 30) }
+        fun learning(text: String, due: Long?, passDays: Int = 0) =
+            KanaProgress(text, KanaStage.LEARNING, introducedDay = first, passDays = passDays, lastDay = today - 4, checkDue = due, lastMillis = 4000)
+        val state = KanaState(
+            KanaKnown.NONE,
+            learned + listOf(learning("か", today - 6), learning("き", today, passDays = 1), learning("く", today + 1), learning("け", null))
+                .associateBy { it.text },
+        )
+        assertTrue(state.courseOver(today))
+        val credited = state.readCredits(listOf("か", "き", "く", "け"), today).associateBy { it.text }
+        // Due, however long the cap held it: a quick day. Not one not due yet, nor one missed at its last check.
+        assertEquals(setOf("か", "き"), credited.keys)
+        assertEquals(KanaStage.LEARNING, credited.getValue("か").stage)
+        assertEquals(today + KanaRules.LEARNING_GAP, credited.getValue("か").checkDue)
+        assertEquals(KanaStage.CLEAR, credited.getValue("き").stage)
+        // Once credited it isn't due, so a second chapter that day doesn't count it again.
+        assertTrue(state.copy(progress = state.progress + credited).readCredits(listOf("か", "き"), today).isEmpty())
+        // During the course, practice gives learning kana their quick days.
+        val during = state.copy(progress = state.progress + ("こ" to KanaProgress("こ", KanaStage.LEARNING, introducedDay = today, lastDay = today)))
+        assertTrue(during.readCredits(listOf("か"), today).isEmpty())
+    }
+
+    @Test
+    fun `once the course is over, a day checks at most 15 kana, the ones missed first, then the longest waiting`() {
+        val today = first + 60
+        val all = KanaState(KanaKnown.NONE, emptyMap()).toLearn
+        // 20 clear kana due, the first fell due 20 days ago and each one after a day later, and 3 missed yesterday.
+        val due = all.take(20).withIndex().associate { (i, t) -> t to clearKana(t, today - 20 + i) }
+        val missed = all.drop(20).take(3).associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = first, passDays = 0, lastDay = today - 1, lastMillis = 1500) }
+        val rest = all.drop(23).associateWith { clearKana(it, today + 30) }
+        val state = KanaState(KanaKnown.NONE, due + missed + rest)
+        val now = at(today, 9)
+        val checks = state.due(today, now)
+        assertEquals(KanaRules.CHECKS_AFTER_COURSE, checks.size)
+        assertEquals(missed.keys + all.take(12), checks.toSet())
+        // A second sitting that day gets only what's left of the 15.
+        val done = checks.take(10).associateWith { state.progress.getValue(it).copy(lastDay = today) }
+        assertEquals(5, state.copy(progress = state.progress + done).due(today, now).size)
+        // The day of the last new set, the course isn't over yet: every check due is asked.
+        val lastSet = state.copy(progress = state.progress + (all.last() to KanaProgress(all.last(), KanaStage.LEARNING, introducedDay = today, lastDay = today)))
+        assertEquals(23, lastSet.due(today, now).size)
     }
 
     private companion object {

@@ -66,18 +66,20 @@ internal class KanaStore(
         }
     }
 
-    /** What kana practice would ask now, or null once every kana is clear. */
     /** Your pace over the last [SittingPace.DAYS] days of answers (#927). */
     fun sittingPace(now: Long): SittingPace {
         val since = clock().dayOf(now) - SittingPace.DAYS
         return SittingPace.measure(store.kanaAnswers(since), store.cardAnswers(since))
     }
 
+    /**
+     * What kana practice would ask now, or null once every kana is clear and none has a check today. A clear kana's
+     * check still comes when it falls due after that, offered and counted as any day's (#2132).
+     */
     fun kanaCounts(now: Long, state: KanaState = kanaState()): KanaCounts? {
-        if (state.done) return null
         val clock = clock()
         val today = clock.dayOf(now)
-        return state.counts(today, now, clock.startOf(today + 1))
+        return state.counts(today, now, clock.startOf(today + 1)).takeUnless { state.done && it.check == 0 }
     }
 
     /**
@@ -113,27 +115,38 @@ internal class KanaStore(
 
     /**
      * The kana in [words], read in a chapter at [now] without a tap: a clear one whose check falls due within a few days
-     * counts as checked ([KanaState.readCredits], #2049).
+     * counts as checked ([KanaState.readCredits], #2049), and once the course is over, a learning one whose check is
+     * due counts as a quick day (#2109), which can make it clear.
      */
     fun readKana(words: Collection<String>, now: Long) {
-        val credits = kanaState().readCredits(words, clock().dayOf(now))
-        if (credits.isNotEmpty()) store.creditKana(credits)
+        store.writing {
+            val before = kanaState()
+            val credits = before.readCredits(words, clock().dayOf(now))
+            if (credits.isNotEmpty()) {
+                store.creditKana(credits)
+                keepMilestones(before, clock().dayOf(now))
+            }
+        }
     }
 
     fun saveKana(result: KanaResult, now: Long, millis: Long) {
         store.writing {
             val before = kanaState()
-            val wasDone = before.done
             val day = clock().dayOf(now)
             // A day's first answer: what a break left overdue can't be told from the progress after it (#1247).
             before.lapsedOn(day).takeIf { it.isNotEmpty() }?.let { store.setValues(mapOf(SavedKeys.KANA_LAPSE to KanaLapse.format(day, it))) }
             store.saveKana(result.progress, now, day, result.correct, millis)
-            // Hiragana's own milestone, kept once reached (#2051).
-            if (store.getValue(SavedKeys.HIRAGANA_CLEAR_DAY) == null && before.known == KanaKnown.NONE && kanaState().hiraganaClear) {
-                store.setValues(mapOf(SavedKeys.HIRAGANA_CLEAR_DAY to day.toString()))
-            }
-            if (!wasDone && kanaState().done) store.setValues(mapOf(SavedKeys.KANA_CLEAR_DAY to day.toString()))
+            keepMilestones(before, day)
         }
+    }
+
+    /** Hiragana's own milestone (#2051) and the course's, kept the [day] they're first reached since [before]. */
+    private fun keepMilestones(before: KanaState, day: Long) {
+        val after = kanaState()
+        if (store.getValue(SavedKeys.HIRAGANA_CLEAR_DAY) == null && before.known == KanaKnown.NONE && after.hiraganaClear) {
+            store.setValues(mapOf(SavedKeys.HIRAGANA_CLEAR_DAY to day.toString()))
+        }
+        if (!before.done && after.done) store.setValues(mapOf(SavedKeys.KANA_CLEAR_DAY to day.toString()))
     }
 
     /**
