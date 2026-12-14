@@ -4,8 +4,8 @@
   "readings": {"家": "うち"},
   "meets": [{"name": "ユキ", "about": "lives in the share house, makes coffee, plays bass", "voice": "woman"}],
   "paragraphs": [
-    [["ユキ|『着いた？』", "A message from Yuki: \"Landed?\""]],
-    [["アレックス|『着いた！』", "\"Landed!\" I write back."]],
+    [["ユキ|『着いた？』", "\"Landed?\""]],
+    [["アレックス|『着いた！』", "\"Landed!\""]],
     {"note": "A name with 『』 is a text message, here from Yuki, who lives in the share house Alex is moving into."},
     [["ユキ|『家、わかる？』", "\"Can you find our place?\""]],
     [["アレックス|『わかる、わかる！』", "\"Sure, sure!\""]]
