@@ -147,6 +147,8 @@ class IntroPathBundledTest {
         val known: Map<String, String> = emptyMap(),
         /** How fast this learner reads and answers, on the walk's clock, which the app times (#1694). */
         val pace: WalkPace = WalkPace.BEGINNER,
+        /** How this learner misses kana and how long they take ([KanaLearner], #2109): "0.2:7" or "tester:1"; -PkanaMiss by hand. */
+        val kanaLearner: String? = null,
     ) {
         /**
          * The day katakana's first set comes for a daily learner who stops at each day's stop ([KanaState.scriptOn],
@@ -280,6 +282,43 @@ class IntroPathBundledTest {
     }
 
     /**
+     * Kana after the course for a learner who misses often and is slow at first (#2109), with -PslowKana=check (nightly,
+     * a few minutes): JWJ Returning Student's fresh42n learner ([KanaLearner], "tester"), whose answers come under 3 s on
+     * fewer than 1 in 5 until a kana has had 10, so about 115 kana are still learning when the course ends. On main they
+     * had about 33 kana answers a day after it, 34 to 54 on the first days. From the day after the last set a day checks at
+     * most 15 ([KanaRules.CHECKS_AFTER_COURSE]), and a learning kana read untapped counts as a quick day, so they clear by
+     * reading too: about 18 answers a day, and the longest a due kana waits holds at 4 to 5 days (Lesson Planner: at most
+     * 8, and falling by day 70).
+     */
+    @Test
+    fun `kana after the course for a learner slow at first`() {
+        assumeTrue("the slow kana learner's walk runs nightly, with -PslowKana=check", System.getProperty("jstudy.slowKana") == "check")
+        BundledAssets.assume()
+        val setup = Setup("slow-kana", KanaKnown.NONE, missEachSet = true, fadesBy = null, firstDays = 70, gauge = true, kanaLearner = "tester:1")
+        val walk = Walk(setup)
+        val broke = runCatching { walk.run() }.exceptionOrNull()
+        File(OUT, "${setup.name}.txt").apply { parentFile!!.mkdirs() }.writeText(walk.out.toString())
+        broke?.let { throw AssertionError("slow-kana: the walk broke off: $it", it) }
+        val loads = walk.loads
+        val last = loads.last { it.kanaSets > 0 }.day
+        val after = loads.filter { it.day > last }
+        val summary = after.joinToString(" ") { "${it.day}:${it.kanaAnswers}/${it.kanaLearning}/w${it.kanaWaited}" }
+        println("slow-kana: last set on day $last; day:answers/learning/waited $summary")
+        assertTrue("slow-kana: the walk ended ${after.size} days after the last set: $summary", after.size >= 28)
+        val twoWeeks = after.take(14)
+        assertTrue("slow-kana: about 20 kana answers a day at most in the two weeks after the last set: $summary", twoWeeks.map { it.kanaAnswers }.average() <= 20)
+        assertTrue("slow-kana: no due kana waits more than 8 days: $summary", after.all { it.kanaWaited <= 8 })
+        assertTrue("slow-kana: the longest wait falls by day 70: $summary", after.last().kanaWaited < after.maxOf { it.kanaWaited })
+        // Still clearing, with reading's credit: about 46 left learning in the two weeks (37 to 56; main, with 33 answers a
+        // day, about 61). Lesson Planner: a fair price for the lighter day, as the rest keep coming round.
+        val cleared = loads.first { it.day == last }.kanaLearning - twoWeeks.last().kanaLearning
+        assertTrue("slow-kana: $cleared kana left learning in the two weeks after the last set: $summary", cleared >= 30)
+        // The walk's own checks assume Home's miss rates, which this learner's misses and slow answers are not, so its
+        // problems (Home's time for a kana sitting, a first chapter late behind a long one) are printed, not failed on.
+        walk.problems.forEach { println("slow-kana: $it") }
+    }
+
+    /**
      * Where the day's time stops each tester's learner (#1694), with -PtesterPace=write, by hand: JWJ Returning
      * Student's, who reads both kana at 150 characters a minute, over 21 days, and JWJ Student's, who reads hiragana, as
      * a beginner reads, over 14. Each reads to the day's stop, as the first days' learners do; the table gives the
@@ -332,20 +371,21 @@ class IntroPathBundledTest {
     private fun writeLoad(loads: List<Walk.DayLoad>, broke: Throwable?, seconds: Double) {
         val pace = SittingPace.DEFAULT
         fun min(s: Double) = "%.1f".format(s / 60)
-        val head = listOf("day", "due", "carried in", "card answers", "card wrong", "carried out", "card min", "kana answers", "kana min", "review min", "app min", "study min", "first chapter at", "stop", "stop at", "new words", "chapters", "characters")
+        val head = listOf("day", "due", "carried in", "card answers", "card wrong", "carried out", "card min", "kana answers", "kana min", "review min", "app min", "study min", "first chapter at", "stop", "stop at", "new words", "chapters", "characters", "reading min", "kana learning", "kana clear", "kana waited")
         val rows = loads.map { l ->
             val cards = l.cardAnswers * pace.cardSeconds
             val kana = l.kanaAnswers * pace.kanaSeconds + l.kanaSets * SittingPace.SET_PAGES_SECONDS
-            listOf("${l.day}", "${l.due}", "${l.carriedIn}", "${l.cardAnswers}", "${l.cardWrong}", "${l.carriedOut}", min(cards), "${l.kanaAnswers}", min(kana), min(cards + kana), "%.1f".format(l.appMinutes), "%.1f".format(l.minutes), l.firstReadAt?.let { "%.1f".format(it) + if (l.pile) " (pile)" else "" } ?: "", l.stop?.name?.lowercase()?.replace('_', ' ') ?: "", l.stopMinutes?.let { "%.1f".format(it) } ?: "", "${l.newWords}", "${l.chapters}", "${l.characters}")
+            listOf("${l.day}", "${l.due}", "${l.carriedIn}", "${l.cardAnswers}", "${l.cardWrong}", "${l.carriedOut}", min(cards), "${l.kanaAnswers}", min(kana), min(cards + kana), "%.1f".format(l.appMinutes), "%.1f".format(l.minutes), l.firstReadAt?.let { "%.1f".format(it) + if (l.pile) " (pile)" else "" } ?: "", l.stop?.name?.lowercase()?.replace('_', ' ') ?: "", l.stopMinutes?.let { "%.1f".format(it) } ?: "", "${l.newWords}", "${l.chapters}", "${l.characters}", min(l.readSeconds), "${l.kanaLearning}", "${l.kanaClear}", "${l.kanaWaited}")
         }
         val dir = File(LOAD_OUT).apply { mkdirs() }
+        System.getProperty("jstudy.kanaMiss")?.let { File(dir, "review-load-kana-miss-${it.replace(':', '-')}.csv").writeText((listOf(head) + rows).joinToString("") { r -> r.joinToString(",").replace(" ", "_") + "\n" }) }
         File(dir, "review-load.csv").writeText((listOf(head) + rows).joinToString("") { it.joinToString(",").replace(" ", "_") + "\n" })
         val md = buildString {
             append("# Review load over a from-zero learner's first ${loads.size} days (#1412)\n\n")
             append("One learner (Neither kana, no level) reading to each day's stop, every fifth card Wrong and one miss in each new kana set. ")
             append("\"due\" is Home's count before the day's first sitting; \"carried in\" the word cards due before that day began, left by the days before, and \"carried out\" those due before the next began, left at the day's end, as a sitting ends at the day's time (#1412); answers count re-asks; minutes are at Home's default rates ")
             append("(%.1f s a card answer, %.1f s a kana question, %.0f s a new kana set's pages); \"app min\" is the whole day as the app counts it, its answers and pages as timed and capped (#1694), ".format(pace.cardSeconds, pace.kanaSeconds, SittingPace.SET_PAGES_SECONDS))
-            append("which once something's read stops the day at %d minutes (#1655); \"study min\" is the walk's own time studying (a beginner's reading, 1.2 s a character and 10 s a page, a minute a lesson, 10 s a card and 4 s a kana); \"first chapter at\" is the app's minutes when the day's first chapter opened, \"(pile)\" on a day whose reviews due would take half of it, when it must be by %.0f (#1412); \"stop\" says which stop came first and \"stop at\" the walk's study minutes then. The walk took %.0f s.\n\n".format(StudySettings().dayMinutes, FIRST_READ_BY, seconds))
+            append("which once something's read stops the day at %d minutes (#1655); \"study min\" is the walk's own time studying (a beginner's reading, 1.2 s a character and 10 s a page, a minute a lesson, 10 s a card and 4 s a kana); \"first chapter at\" is the app's minutes when the day's first chapter opened, \"(pile)\" on a day whose reviews due would take half of it, when it must be by %.0f (#1412); \"stop\" says which stop came first and \"stop at\" the walk's study minutes then; \"reading min\" is the walk's own time on chapter pages; \"kana learning\" and \"kana clear\" are at the day's end, and \"kana waited\" the most days a kana still due had waited past the day its check fell due (#2109). The walk took %.0f s.\n\n".format(StudySettings().dayMinutes, FIRST_READ_BY, seconds))
             broke?.let { append("**The walk broke off after day ${loads.lastOrNull()?.day ?: 0}:** ${it.toString().lines().first()}\n\n") }
             append("| ${head.joinToString(" | ")} |\n|${head.joinToString("") { "---|" }}\n")
             for (r in rows) append("| ${r.joinToString(" | ")} |\n")
@@ -597,6 +637,12 @@ class IntroPathBundledTest {
             var newWords = 0
             var chapters = 0
             var characters = 0
+            /** Kana learning and clear at the day's end, and the longest a kana still due had waited (#2109). */
+            var kanaLearning = 0
+            var kanaClear = 0
+            var kanaWaited = 0
+            /** The walk's own seconds reading chapters' pages, at its pace. */
+            var readSeconds = 0.0
             /** Why the day's stop came ([stopWhy]), and the minutes today's practice took as the app counts them (#1655). */
             var stop: StopReason? = null
             var appMinutes = 0.0
@@ -615,6 +661,12 @@ class IntroPathBundledTest {
         /** Each review sitting: Home's minutes for it when it started, the walk's minutes in it, answers, and how it ended. */
         val sittings = mutableListOf<WalkSitting>()
         private var load: DayLoad? = null
+
+        /**
+         * -PkanaMiss=0.2:7 (by hand, with the gauge): every kana question is missed at that rate, drawn from that seed, as a
+         * learner who misses often (#2109). Off, kana are missed only as [Setup.missEachSet] says.
+         */
+        private val kanaMiss: KanaLearner? = (setup.kanaLearner ?: System.getProperty("jstudy.kanaMiss"))?.split(":")?.let { (rate, seed) -> KanaLearner(rate, seed.toLong()) }
         private var firstLook = false
 
         private fun line(s: String) {
@@ -788,6 +840,21 @@ class IntroPathBundledTest {
             val learning = kana.toLearn.count { kana.stage(it) == KanaStage.LEARNING }
             val clear = kana.toLearn.count { kana.stage(it) == KanaStage.CLEAR }
             val words = repo.wordStatuses().values.count { it.state != CardState.NEW }
+            load?.let { l ->
+                val today = repo.clock().dayOf(t)
+                l.kanaLearning = learning
+                l.kanaClear = clear
+                // The longest a kana still due has waited past the day its check fell due (#2109).
+                l.kanaWaited = kana.toLearn.mapNotNull { k ->
+                    val p = kana.progress[k] ?: return@mapNotNull null
+                    val due = when (p.stage) {
+                        KanaStage.NEW -> null
+                        KanaStage.LEARNING -> if (p.introducedDay == today) null else p.checkDue ?: ((p.lastDay ?: today) + 1)
+                        KanaStage.CLEAR -> p.checkDue
+                    }
+                    due?.takeIf { it <= today }?.let { (today - it).toInt() }
+                }.maxOrNull() ?: 0
+            }
             line("  End of day $day: " + listOfNotNull("kana $learning learning, $clear clear".takeIf { kana.toLearn.isNotEmpty() }, "$words words started").joinToString("; "))
             if (setup.firstDays != null) {
                 if (pileToday && chaptersToday == 0) lateRead("the day opened with a pile of reviews, and no chapter was read (#1412)")
@@ -1237,6 +1304,7 @@ class IntroPathBundledTest {
             pages.forEachIndexed { n, c ->
                 vm.readerAt(n, pages.size + 1, null, c)
                 spend(((c * pace.readSecondsPerChar + pace.pageSeconds) * 1000).toLong())
+                load?.let { it.readSeconds += c * pace.readSecondsPerChar + pace.pageSeconds }
             }
             vm.readerAt(pages.size, pages.size + 1, null, 0)
         }
@@ -1474,9 +1542,10 @@ class IntroPathBundledTest {
                     }
                     is KanaStep.Ask -> {
                         val q = step.question
-                        val wrong = miss && step.fresh
-                        if (wrong) miss = false
-                        spend(1_500)
+                        val (drawn, millis) = kanaMiss?.answer(q.unit.text) ?: (false to 1_500L)
+                        val wrong = (miss && step.fresh) || drawn
+                        if (miss && step.fresh) miss = false
+                        spend(millis)
                         vm.answerKana(if (wrong) q.options.first { it != q.answer } else q.answer)
                         settle()
                         val answered = vm.screen.value as? Screen.Kana ?: return out.also { problem("answering kana went to ${vm.screen.value::class.simpleName}") }
@@ -1489,7 +1558,8 @@ class IntroPathBundledTest {
                         // At Home's first rates ([SittingPace.DEFAULT]): about 4 s a kana, 5 s more to read a miss's answer, so
                         // the time today's practice took, which can stop the day (#1655), is a beginner's. The question's
                         // own 1.5 s keeps it quick (KanaRules' 3 s).
-                        spend(((pace.kanaSeconds - 1.5 + if (wrong) SittingPace.MISS_SECONDS else 0.0) * 1000).toLong())
+                        // At least a second on the answer before going on, as the app holds a tap that comes sooner.
+                        spend(((maxOf(1.0, pace.kanaSeconds - millis / 1000.0) + if (wrong) SittingPace.MISS_SECONDS else 0.0) * 1000).toLong())
                         vm.nextKana()
                         settle()
                         s = vm.screen.value
@@ -1756,4 +1826,28 @@ private fun logName(e: ChapterEntry) = when {
     e.warmUp -> "Warm-up ${e.chapter.number}"
     e.series.single -> e.series.title
     else -> "${e.series.title} ${e.chapter.number}"
+}
+
+/**
+ * A learner who misses kana (#2109), for the gauge by hand: "0.2" misses that share of questions, each answered quickly
+ * (1.5 s); "tester" is JWJ Returning Student's fresh42n learner, whose misses and answer times go by how often the kana
+ * has been answered (0.30 at first to 0.08 after 8, 0.12 more for a lookalike; about 5 s at first to 2.8 s after 10).
+ */
+private class KanaLearner(private val rate: String, seed: Long) {
+    private val rng = java.util.Random(seed)
+    private val seen = HashMap<String, Int>()
+
+    fun answer(text: String): Pair<Boolean, Long> {
+        val n = seen.getOrDefault(text, 0)
+        seen[text] = n + 1
+        if (rate != "tester") return (rng.nextDouble() < rate.toDouble()) to 1_500L
+        val base = if (n == 0) 0.30 else if (n <= 2) 0.22 else if (n <= 7) 0.15 else 0.08
+        val p = minOf(0.5, base + if (LOOKS.any { g -> text.any { it in g } }) 0.12 else 0.0)
+        val mean = if (n < 4) 5.0 else if (n < 10) 4.0 else 2.8
+        return (rng.nextDouble() < p) to (maxOf(1.5, rng.nextGaussian() + mean) * 1000).toLong()
+    }
+
+    private companion object {
+        val LOOKS = listOf("あお", "ぬめ", "ねれわ", "るろ", "さき", "はほ", "いり", "こに", "まほ", "ちさ", "シツ", "ソン", "クケタ", "ウフ", "ノメ", "コユ", "ヌス", "アマ", "ミモ")
+    }
 }

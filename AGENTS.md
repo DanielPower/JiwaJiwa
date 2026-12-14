@@ -70,7 +70,7 @@ python3 tools/dictionary/build_dictionary.py   # needed before assembling an APK
 | `test.yml` (Tests) | every PR, every push to main | core tests, app unit tests, dictionary tests and the workflow scripts' tests (`.github/scripts`), as separate checks |
 | `guard.yml` (Guard pull request) | every PR, and again when its description is edited | fails in seconds if the PR deletes a test (under `src/test` or `src/androidTest`, or a `test_*.py` or `*_test.py`) and its description has no line starting `Deletes tests:` saying why; or deletes or renames a chapter file (`tools/stories/series/*/*.json`, whose path is the id saved progress keeps) and has no line starting `Removes chapters:`; warns on app `ui/` files the description doesn't name |
 | `check.yml` (Check pull request) | every PR, or by hand on any branch | builds the dictionary, runs the core tests with it (so `StoryPathTest` checks the stories, which it skips in Tests) and the app's bundled-stories tests (`*BundledTest`, `LessonLeadFitsTest`, with `-Pbundled=required`, so they fail rather than skip without the built stories; `IntroPathBundledTest` walks a new learner from setup through Summer to Snow (New Housemate from zero, checking katakana names and words read as kana by their day) and, with `-PintroPath=check` here only, compares it with `app/src/test/intro-path/`, rewritten with `-PintroPath=update`, #1267; each chapter's end page on that walk, and a few again with the day's new-word limit reached, must show its main button, in place or pinned, on the first screen of a 360 × 640 dp phone at text size 1.0 and 2.0, #1495, #1503, screens of misses in `app/build/end-pages`; the rest of the foundation is checked nightly, but for the page that finishes it, which `N5DoneEndPageBundledTest` builds without the walk and holds to the same rule, #1523), checks that a finish page and Home lead with the same thing at, short of and past the day's new words, with a review backlog and while the path waits on words (`SameLeadTest`, #1541), and builds the release + debug APKs; attaches the debug APK (app id `com.crispyumbrella.jiwajiwa.debug`, installs next to the real app as "Jiwa Jiwa Debug") and comments on the PR with a link to it (a run started by hand updates its branch's PR comment too) |
-| `nightly.yml` (Check every finish page) | every night, or by hand | walks `IntroPathBundledTest`'s learner on to Kenta's Village (`-PendPages=all`) and checks every foundation chapter's end page as above (#1504); beside it (`-PfirstDays=check`, about 50 s, so not in Check) two from-zero learners walk days 1 to 7 to each day's soft stop, one reading on past it, and one learner for each of setup's other ways in (Hiragana only, Both, Both at N5) to the stop: no stop shows before a chapter is read that day (#1655), the stop holds on Home and every finish page for the rest of the day, new kana stay within the day's allowance (twice it reading on; none reading both), Home's first card each morning gives a time, katakana starts on day 7 from zero (the day after plain hiragana and っ), day 1 knowing hiragana, never knowing both, chapters open in order; a third job (`-PreviewLoad=write`) walks the learner who stops on to day 30 as a gauge of review load (#1412): each day's due cards, answers, minutes at Home's rates and as the app timed them against the walk's own (its learners read a page at a time at a beginner's 1.2 s a character, #1694), new words and chapters, in its `review-load` artifact and the run's summary; the series never fails, but the walk does when the day's stop shows before a chapter is read that day, when, once shown, it's gone from a later finish page or Home that day, when Home gives another reason for it than the finish page (#1649), when a finish page at it doesn't lead with Good for today with Next still under it (drawn, #1620, #1634), when a day that opened with a pile of reviews (due that would take half the day) starts its first chapter past 10 minutes of the day at Home's rates, or reads none (#1412, the first-week walks too, `FIRST_READ_BY`), when a review sitting runs more than a card past the day's time (the walk never keeps reviewing, #1412; its series has each day's cards carried in and out), or when the walk breaks off; a failure of any of the three jobs on main opens an issue for it, or comments on the one already open |
+| `nightly.yml` (Check every finish page) | every night, or by hand | walks `IntroPathBundledTest`'s learner on to Kenta's Village (`-PendPages=all`) and checks every foundation chapter's end page as above (#1504); beside it (`-PfirstDays=check`, about 50 s, so not in Check) two from-zero learners walk days 1 to 7 to each day's soft stop, one reading on past it, and one learner for each of setup's other ways in (Hiragana only, Both, Both at N5) to the stop: no stop shows before a chapter is read that day (#1655), the stop holds on Home and every finish page for the rest of the day, new kana stay within the day's allowance (twice it reading on; none reading both), Home's first card each morning gives a time, katakana starts on day 7 from zero (the day after plain hiragana and っ), day 1 knowing hiragana, never knowing both, chapters open in order; the review-load job also walks a learner slow at kana (`-PslowKana=check`, fresh42n's, #2109) on past the kana course to day 70, failing if kana after it average over 20 answers a day for two weeks, a due kana waits over 8 days or the wait isn't falling by day 70, or fewer than 30 kana leave learning in those two weeks; a third job (`-PreviewLoad=write`) walks the learner who stops on to day 30 as a gauge of review load (#1412): each day's due cards, answers, minutes at Home's rates and as the app timed them against the walk's own (its learners read a page at a time at a beginner's 1.2 s a character, #1694), new words and chapters, in its `review-load` artifact and the run's summary; the series never fails, but the walk does when the day's stop shows before a chapter is read that day, when, once shown, it's gone from a later finish page or Home that day, when Home gives another reason for it than the finish page (#1649), when a finish page at it doesn't lead with Good for today with Next still under it (drawn, #1620, #1634), when a day that opened with a pile of reviews (due that would take half the day) starts its first chapter past 10 minutes of the day at Home's rates, or reads none (#1412, the first-week walks too, `FIRST_READ_BY`), when a review sitting runs more than a card past the day's time (the walk never keeps reviewing, #1412; its series has each day's cards carried in and out), or when the walk breaks off; a failure of any of the three jobs on main opens an issue for it, or comments on the one already open |
 | `audio.yml` (Record story audio) | by hand only (Daniel, 2026-12-13: recording waits for the final foundation text) | records the clips the audio bucket lacks with Fish Audio and uploads them (stops over $5 unless given a higher limit); a new line plays in the phone's voice until its clip is up |
 | `release.yml` | pushes to main that change more than `.md` files, or by hand on main | tests and builds, sends the signed bundle to Google Play internal testing (with `PLAY_SERVICE_ACCOUNT_JSON` and the signing secrets; `PLAY_RELEASE_STATUS` variable, "What's new" is the PR title), then publishes a GitHub release `v0.1.<run number>` (versionCode is ten times that, plus the attempt) |
 | `story-docs.yml` (Publish story reports) | pushes to main that change the stories, core or the dictionary, or by hand | writes the story summaries and coverage report and force-pushes them to the `generated-docs` branch, keeping only its `coverage/` |
@@ -532,11 +532,17 @@ version 9 deleted the old kana cards):
   done kana practice is a small part of the day: a from-zero learner's,
   whose last set comes on day 38, falls to about 14 answers a day after it,
   from about 26, and to about 10 in week 7, from 20 (`KanaSpacingTest`).
+  They go on once every kana is clear (#2132): a check that falls due is
+  offered and counted as any day's, on Home's kana card, the Review tab's
+  Kana section and badge and in practice (its "All … kana clear" only with
+  none due), under the cap after the course below, and a day without kana
+  is then no break (`KanaState.dayBack`), as checks are weeks apart
+  (`KanaAllClearTest`; until then `kanaCounts` went null for good).
   A clear kana read untapped in a chapter counts as its check, quick and
   right, when that falls due within 3 days either way (`KanaState.readCredits`,
   `KanaRules.READ_CREDIT_DAYS`, as #1820's read credit; no answer logged,
-  not one asked that day); learning kana never are, their quick days come
-  from practice. A missed check costs one day (draft, 2026-10-20): back to
+  not one asked that day); during the course learning kana never are, their
+  quick days come from practice. A missed check costs one day (draft, 2026-10-20): back to
   Learning, one quick day from Clear again, its next gap a step shorter.
   No migration: a kana whose weekly checks had ended keeps none. A day checks at most 40 kana last answered slowly or missed
   (`KanaRules.DAILY_CHECKS`, #842), counting every check done or due that
@@ -550,6 +556,27 @@ version 9 deleted the old kana cards):
   `KanaCounts.held`, #927); reading never waits, as kana not practised
   yet have romaji over them (Lesson Planner, #842: 40 is the lowest cap at which a reader answering
   half quickly clears about as many kana by day 21 as with no cap, 95).
+  From the day after a learner's own last new kana (Hiragana only: their
+  last katakana set; `KanaState.courseOver`), a day checks at most 15 kana,
+  every check counted, done ones too (`KanaRules.CHECKS_AFTER_COURSE`,
+  #2109, JWJ Orchestrator, Lesson Planner): with each miss asked again in
+  the sitting, about 20 answers for a learner who misses 1 in 5, a ceiling,
+  not a target. More due wait for a later day, kana missed at their last
+  check first (learning with no day set for their next check; they're the
+  ones slipping, back the next day as #2049 promised), then the longest
+  waiting, then the slowest. And then a learning kana read untapped in a
+  chapter whose check is due, however long the cap held it, counts as a
+  quick day, once a day, not one asked that day nor one missed at its last
+  check, no answer logged (`KanaState.readCredits`): reading a kana is the
+  skill the course is for, and a slow but right reader gives no quick
+  answers to clear on. A learner who missed about 1 in 5 and was quick on
+  fewer than 1 in 5 answers until a kana had 10 (JWJ Returning Student's
+  fresh42n) answered about 33 kana a day in the two weeks after the
+  course, 34 to 54 on its first days; now about 18, the longest a due kana
+  waits holding at 4 to 5 days, clearing about 3.3 a day against 4.3, a
+  fair price for the lighter day (Lesson Planner; the nightly's
+  `-PslowKana=check` walk holds the wait to 8 and at least 30 cleared in
+  the two weeks, `KanaSpacingTest` a quick learner's wait to 5).
   After a break (#1247): kana whose check fell due before today, with a
   whole study day since the last with kana answered, are a lapse (core
   `KanaState.lapsedOn`, saved before the day's first answer as the

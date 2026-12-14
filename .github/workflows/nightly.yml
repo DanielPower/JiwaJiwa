@@ -10,7 +10,8 @@ name: Check every finish page
 # N5) walks it to each day's stop. Each
 # job that fails opens or updates an issue of its own. A third walks the first of them on to day 30 and keeps
 # each day's review load as the review-load artifact (#1412); the numbers are a gauge that never fails, but the
-# walk's checks of the day's stop do.
+# walk's checks of the day's stop do. Beside it, a learner slow at kana walks on past the kana course to day 70,
+# checking that kana checks stay about 20 answers a day and the kana held back still come back (#2109).
 
 on:
   schedule:
@@ -137,6 +138,12 @@ jobs:
       - name: Walk a new learner's first month
         run: ./gradlew -Pbundled=required -PreviewLoad=write :app:testDebugUnitTest --tests '*IntroPathBundledTest.review load*'
 
+      # A learner who misses kana often and is slow at first, on past the kana course to day 70 (#2109): kana checks
+      # stay about 20 answers a day, and the kana they hold back still come back.
+      - name: Walk a learner slow at kana past the course
+        if: always()
+        run: ./gradlew -Pbundled=required -PslowKana=check :app:testDebugUnitTest --tests '*IntroPathBundledTest.kana after the course*'
+
       - name: Show the series
         if: always()
         run: cat app/build/review-load/review-load.md >> "$GITHUB_STEP_SUMMARY" || echo "No series was written." >> "$GITHUB_STEP_SUMMARY"
@@ -148,6 +155,7 @@ jobs:
           path: |
             app/build/review-load
             app/build/intro-path/review-load.txt
+            app/build/intro-path/slow-kana.txt
           if-no-files-found: ignore
           retention-days: 90
 

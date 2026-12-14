@@ -60,6 +60,17 @@ data class KanaProgress(
     }
 }
 
+/**
+ * A learning kana after a quick, right day on [today]: one step towards clear, its next check [KanaRules.LEARNING_GAP]
+ * days on, or clear after [KanaRules.CLEAR_DAYS] of them. Clear again after a missed check, its checks carry on from the
+ * gap it stepped back to.
+ */
+fun KanaProgress.quickDay(today: Long): KanaProgress {
+    val days = passDays + 1
+    return if (days >= KanaRules.CLEAR_DAYS) copy(stage = KanaStage.CLEAR, passDays = days, checkDue = today + KanaRules.clearGap(checks))
+    else copy(passDays = days, checkDue = today + KanaRules.LEARNING_GAP)
+}
+
 object KanaRules {
     /** Right answers in the sitting a kana is introduced, spread out. */
     const val FIRST_RIGHTS = 3
@@ -109,6 +120,13 @@ object KanaRules {
      * by each day's new kana. The 3-second rule for clear stays as it was.
      */
     const val DAILY_CHECKS = 40
+
+    /**
+     * Kana checked at most a day once the course is over (#2109): with a miss's retry each, about 20 answers for a learner
+     * who misses 1 in 5 (16 + 4), and fewer for one who misses less. 20 is a ceiling, not a target: the rest carry to a
+     * later day ([KanaState.courseOver]).
+     */
+    const val CHECKS_AFTER_COURSE = 15
 
     /**
      * With more than this many kana last answered slowly or missed, a day's new sets wait until that day's
@@ -415,19 +433,29 @@ data class KanaState(
     val unread: Set<String> by lazy { toLearn.filter { stage(it) == KanaStage.NEW }.toSet() }
 
     /**
-     * The clear kana in [words], read in a chapter on [today] without a tap, whose checks a read counts for
-     * ([KanaRules.READ_CREDIT_DAYS], #2049), each as it is after: a quick check, its next further off. Not one asked
-     * today, and once credited its next check is weeks away, so another chapter that day doesn't count it again.
-     * Learning kana aren't credited: their quick days come from practice.
+     * The kana in [words], read in a chapter on [today] without a tap, whose checks a read counts for, each as it is
+     * after. A clear one whose check falls due within [KanaRules.READ_CREDIT_DAYS] either way (#2049): a quick check,
+     * its next further off. Once the course is over ([courseOver], #2109), a learning one whose check is due, however
+     * long the day's cap has held it back: a quick day, as reading a kana untapped is the skill the course is for, and
+     * the evidence a slow but right reader gives, whose practice answers rarely come under 3 s. Not one missed at its
+     * last check, which practice brings back first, nor one asked today; and once credited its next check is days or
+     * weeks away, so another chapter that day doesn't count it again. During the course learning kana aren't credited:
+     * their quick days come from practice, which comes before the day's reading.
      */
-    fun readCredits(words: Collection<String>, today: Long): List<KanaProgress> =
-        words.flatMap { KanaCourse.unitsIn(it) }.map { it.text }.distinct().mapNotNull { text ->
+    fun readCredits(words: Collection<String>, today: Long): List<KanaProgress> {
+        val over = courseOver(today)
+        return words.flatMap { KanaCourse.unitsIn(it) }.map { it.text }.distinct().mapNotNull { text ->
             val p = progress[text] ?: return@mapNotNull null
-            if (stage(text) != KanaStage.CLEAR || p.stage != KanaStage.CLEAR || p.lastDay == today) return@mapNotNull null
+            if (p.lastDay == today || KanaCourse.unit(text)?.let { known.covers(it.script) } != false) return@mapNotNull null
             val due = p.checkDue ?: return@mapNotNull null
-            if (due > today + KanaRules.READ_CREDIT_DAYS || due < today - KanaRules.READ_CREDIT_DAYS) return@mapNotNull null
-            (p.checks + 1).let { n -> p.copy(checks = n, checkDue = today + KanaRules.clearGap(n)) }
+            when (p.stage) {
+                KanaStage.CLEAR -> (p.checks + 1).takeIf { due in today - KanaRules.READ_CREDIT_DAYS..today + KanaRules.READ_CREDIT_DAYS }
+                    ?.let { n -> p.copy(checks = n, checkDue = today + KanaRules.clearGap(n)) }
+                KanaStage.LEARNING -> p.takeIf { over && due <= today }?.quickDay(today)
+                KanaStage.NEW -> null
+            }
         }
+    }
 
     /** Kana that aren't clear yet, whose romaji a word's pane shows. */
     val unclear: Set<String> by lazy { toLearn.filter { stage(it) != KanaStage.CLEAR }.toSet() }
@@ -632,6 +660,7 @@ data class KanaState(
     /** [due] as the schedule has it, before the [dayBack] picks from it. */
     private fun scheduled(today: Long, now: Long): List<String> {
         val all = toLearn.filter { isDue(it, today, now) }
+        if (courseOver(today)) return afterCourse(all, today)
         val pool = all.filter { t ->
             val p = progress.getValue(t)
             p.introducedDay != today && p.lastMillis != null && p.lastMillis >= KanaRules.QUICK_MILLIS
@@ -643,6 +672,35 @@ data class KanaState(
             .take(room)
             .toSet()
         return all.filter { it !in pool || it in picked }
+    }
+
+    /**
+     * Whether [today] is after the kana course (#2109): every kana to learn practised, the last of them on an earlier
+     * day. From then on the day's checks are about 20 answers ([afterCourse]).
+     */
+    fun courseOver(today: Long): Boolean =
+        toLearn.isNotEmpty() && toLearn.all { t -> progress[t]?.let { it.stage != KanaStage.NEW && (it.introducedDay ?: today) < today } == true }
+
+    /**
+     * [all] of today's checks once the course is over (#2109): at most [KanaRules.CHECKS_AFTER_COURSE] a day, counting
+     * the checks done today, so a learner who misses often has about 20 answers, each miss's retry among them; the rest
+     * wait for a later day. Kana missed at their last check come first (learning, with no later day set for their next
+     * check), as they're the ones slipping and come back the next day; there are never more than the day before's checks
+     * missed, so they can't crowd out the rest. Then the longest waiting, so each kana held back gets its turn, then the
+     * slowest.
+     */
+    private fun afterCourse(all: List<String>, today: Long): List<String> {
+        val room = (KanaRules.CHECKS_AFTER_COURSE - checkedOn(today)).coerceAtLeast(0)
+        if (all.size <= room) return all
+        val picked = all
+            .sortedWith(
+                compareBy<String> { progress.getValue(it).let { p -> p.stage != KanaStage.LEARNING || p.checkDue != null } }
+                    .thenBy { dueDay(it, today) ?: today }
+                    .thenByDescending { progress.getValue(it).lastMillis ?: 0L },
+            )
+            .take(room)
+            .toSet()
+        return all.filter { it in picked }
     }
 
     /** Kana given a day's check on [today]: asked today, but met before it. */
@@ -730,9 +788,11 @@ data class KanaState(
      * The day back after a break (#2001): two or more whole study days since the last with kana answered, as Home's welcome
      * back counts them ([Suggest.AWAY_DAYS]). Reading comes first: until the day's first chapter is read, no new kana come
      * from any way in ([away]), and practice checks only the kana that chapter uses ([KanaDayBack]). Someone who practises
-     * every other day never has one, and someone who comes every third day gets new kana once they've read.
+     * every other day never has one, and someone who comes every third day gets new kana once they've read. Never once
+     * every kana is clear: their checks are weeks apart, so days with no kana are no break (#2132).
      */
     fun dayBack(today: Long): Boolean {
+        if (done) return false
         val last = kanaDays.filter { it < today }.maxOrNull() ?: return false
         return today - last >= Suggest.AWAY_DAYS
     }
@@ -1235,15 +1295,7 @@ class KanaSession(
             Kind.DUE -> {
                 if (firstAsk) {
                     p = when {
-                        quick -> {
-                            val days = p.passDays + 1
-                            // Clear again after a missed check, its checks carry on from the gap it stepped back to.
-                            if (days >= KanaRules.CLEAR_DAYS) {
-                                p.copy(stage = KanaStage.CLEAR, passDays = days, checkDue = today + KanaRules.clearGap(p.checks))
-                            } else {
-                                p.copy(passDays = days, checkDue = today + KanaRules.LEARNING_GAP)
-                            }
-                        }
+                        quick -> p.quickDay(today)
                         // Right but slow: no step towards clear, but its next check is further off (#927).
                         correct -> p.copy(checkDue = today + KanaRules.slowGap(p.checkDue, p.lastDay))
                         else -> p.copy(passDays = 0, checkDue = null)
