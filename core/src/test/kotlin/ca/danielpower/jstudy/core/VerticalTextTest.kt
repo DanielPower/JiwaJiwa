@@ -117,36 +117,19 @@ class VerticalTextTest {
         // is left below the spare one, at some page heights, it reached into the page number's row (#1847).
         val runs = paragraph("「", "大丈夫", "？", "」", indent = 3, wrapIndent = 4)
         assertEquals(listOf(VerticalSpot(0, 3), VerticalSpot(0, 4), VerticalSpot(0, 7), VerticalSpot(0, 8)), VerticalText.place(runs, 7, foot = 0.45f))
-        // There nothing can go on with it, so the name is set apart and the quote has a column to itself.
-        val (set, spots) = VerticalText.placeNamed(runs, 7, foot = 0.44f) { it == 0 }
-        assertEquals(true, set.first().apart)
-        assertEquals(listOf(VerticalSpot(1, 1), VerticalSpot(1, 2), VerticalSpot(1, 5), VerticalSpot(1, 6)), spots)
+        // There it starts the next column instead, with what's before it.
+        assertEquals(1, VerticalText.place(runs, 7, foot = 0.44f).last().col)
         // A 、 reaches less far down, so it hangs where a 」 can't.
         val comma = paragraph("「", "大丈夫", "？", "、", indent = 3, wrapIndent = 4)
         assertEquals(VerticalSpot(0, 8), VerticalText.place(comma, 7, foot = 0.4f).last())
     }
 
     @Test
-    fun `sets a speaker's name apart when its quote's column beside it would keep only an opening bracket`() {
-        // 『飛行機』っ goes on with the small っ, which can't hang, and only 「 stays beside the name (#1848). Set apart, the
-        // name has a column of its own and the quote starts a cell down the next, with nothing moved on.
-        val runs = paragraph("「", "飛行機", "』", "っ", indent = 3, wrapIndent = 3)
-        assertEquals(listOf("「", "飛行機』っ"), columns("", 7, runs))
-        val (set, spots) = VerticalText.placeNamed(runs, 7, foot = 1f) { it == 0 }
-        assertEquals(true, set.first().apart)
-        assertEquals(listOf(VerticalSpot(1, 1), VerticalSpot(1, 2), VerticalSpot(1, 5), VerticalSpot(1, 6)), spots)
-    }
-
-    @Test
-    fun `sets a speaker's name apart when only 「『 would stay beside it`() {
-        // Sora's Secret at the largest text: 飛行機』 went on with っ, leaving 「『 beside ユキ.
-        val runs = paragraph("「", "『", "飛行機", "』", "っ", "て", indent = 2, wrapIndent = 3)
-        val (set, spots) = VerticalText.placeNamed(runs, 7, foot = 1f) { it == 0 }
-        assertEquals(true, set.first().apart)
-        val columns = spots.indices.groupBy { spots[it].col }.toSortedMap().mapValues { (_, ks) -> ks.joinToString("") { set[it].chars.joinToString("") } }
-        assertEquals(mapOf(1 to "「『飛行機』っ", 2 to "て"), columns)
-        // A paragraph with no name beside it is left as it is.
-        assertEquals(runs, VerticalText.placeNamed(runs, 7, foot = 1f) { false }.first)
+    fun `starts a named quote at the top, a nameless one and narration a cell down, and hangs a quote's later columns a cell lower`() {
+        fun run(named: Boolean, quote: Boolean) = VerticalText.storyRun(listOf("「"), paragraphStart = true, named = named, quote = quote)
+        assertEquals(0 to 1, run(named = true, quote = true).let { it.indent to it.wrapIndent })
+        assertEquals(1 to 2, run(named = false, quote = true).let { it.indent to it.wrapIndent })
+        assertEquals(1 to 0, run(named = false, quote = false).let { it.indent to it.wrapIndent })
     }
 
     @Test
@@ -182,7 +165,7 @@ class VerticalTextTest {
     /** Places paragraphs one character per run, paginates them and reads back each column, by column number. */
     private fun paged(paragraphs: List<String>, rows: Int, perPage: Int): Map<Int, String> {
         val runs = paragraphs.flatMap { text -> text.mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 0) } }
-        val spots = VerticalText.paginate(runs, VerticalText.place(runs, rows), perPage)
+        val spots = VerticalText.paginate(runs, VerticalText.place(runs, rows), perPage.toFloat())
         return spots.indices.groupBy { spots[it].col }.mapValues { (_, ks) -> ks.joinToString("") { runs[it].chars[0] } }
     }
 
@@ -203,28 +186,49 @@ class VerticalTextTest {
         val runs = "あいうえお".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 0) } +
             "かきくけこ".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 0) } +
             VerticalRun(listOf("注"), glued = true)
-        val spots = VerticalText.paginate(runs, VerticalText.place(runs, 3), 3)
+        val spots = VerticalText.paginate(runs, VerticalText.place(runs, 3), 3f)
         // The second paragraph would straddle the page, so it starts page two with its marker.
         assertEquals(listOf(3, 3, 3, 4, 4, 4), spots.drop(5).map { it.col })
     }
 
     @Test
-    fun `gives a name set apart a column of its own, its quote set as speech in the next`() {
-        // A long name's quote starts a cell down the column after the name's and wraps two cells down, never at the
-        // top where it would read as narration (#1752).
-        val runs = "「あいうえ」".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 1, wrapIndent = 2, apart = true) }
-        val spots = VerticalText.place(runs, 5)
-        assertEquals(listOf(VerticalSpot(1, 1), VerticalSpot(1, 2), VerticalSpot(1, 3), VerticalSpot(1, 4), VerticalSpot(2, 2), VerticalSpot(2, 3)), spots)
+    fun `gives a speaker's name a column of its own, its quote starting at the top of the next`() {
+        val runs = "「あいうえ」".mapIndexed { i, c -> VerticalText.storyRun(listOf(c.toString()), i == 0, named = true, quote = true) }
+        val spots = VerticalText.place(runs, 4)
+        assertEquals(listOf(VerticalSpot(1, 0), VerticalSpot(1, 1), VerticalSpot(1, 2), VerticalSpot(1, 3), VerticalSpot(2, 1), VerticalSpot(2, 2)), spots)
     }
 
     @Test
-    fun `keeps a name set apart on its quote's page`() {
+    fun `fits more columns on a page where a name's column is narrow`() {
+        // Three lines of one column each, named: at full width two names fill the page, at 0.4 of a column two lines do
+        // with room to spare, so five columns hold all three.
+        val runs = List(3) { "「あ」".mapIndexed { i, c -> VerticalText.storyRun(listOf(c.toString()), i == 0, named = true, quote = true) } }.flatten()
+        val placed = VerticalText.place(runs, 4)
+        assertEquals(listOf(0, 0, 1), VerticalText.paginate(runs, placed, 5f).filterIndexed { k, _ -> k % 3 == 0 }.map { it.col / 5 })
+        val narrow = VerticalText.paginate(runs, placed, 5f) { 0.4f }.filterIndexed { k, _ -> k % 3 == 0 }
+        assertEquals(listOf(0, 0, 0), narrow.map { it.col / 5 })
+        assertEquals(listOf(0.4f, 1.8f, 3.2f), narrow.map { it.at })
+    }
+
+    @Test
+    fun `uses the part of a column a page has over its whole ones for a narrow name`() {
+        // Four named lines of 1.4 columns each: a page 5.8 wide holds all four, one 5 wide only three, and the last
+        // page rule then gives the fourth a second.
+        val runs = List(4) { "「あ」".mapIndexed { i, c -> VerticalText.storyRun(listOf(c.toString()), i == 0, named = true, quote = true) } }.flatten()
+        val placed = VerticalText.place(runs, 4)
+        val pages = { capacity: Float -> VerticalText.paginate(runs, placed, capacity) { 0.4f }.filterIndexed { k, _ -> k % 3 == 0 }.map { it.page } }
+        assertEquals(listOf(0, 0, 1, 1), pages(5f))
+        assertEquals(listOf(0, 0, 0, 0), pages(5.8f))
+    }
+
+    @Test
+    fun `keeps a named quote on its quote's page`() {
         // Three columns a page: narration fills two, and the name's column and the quote's would straddle the page,
         // so both start page two.
         val narration = "あいうえお".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 0) }
-        val quote = "「かき」".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 1, wrapIndent = 2, apart = true) }
+        val quote = "「かき」".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 1, wrapIndent = 2, named = true) }
         val runs = narration + quote
-        val spots = VerticalText.paginate(runs, VerticalText.place(runs, 3), 3)
+        val spots = VerticalText.paginate(runs, VerticalText.place(runs, 3), 3f)
         // The quote's first column is the page's second, the name's the first.
         assertEquals(listOf(4, 4, 5, 5), spots.drop(5).map { it.col })
     }
@@ -265,16 +269,16 @@ class VerticalTextTest {
         )
     }
 
-    /** Places [paragraphs] one character per run, then [quote] as a name set apart's, paginates them and reads each run's column. */
+    /** Places [paragraphs] one character per run, then [quote] as a named quote's, paginates them and reads each run's column. */
     private fun pagedQuote(paragraphs: List<String>, quote: String, perPage: Int): List<Int> {
         val runs = paragraphs.flatMap { text -> text.mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 0) } } +
-            quote.mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 1, wrapIndent = 2, apart = true) }
-        return VerticalText.paginate(runs, VerticalText.place(runs, 3), perPage).map { it.col }
+            quote.mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 1, wrapIndent = 2, named = true) }
+        return VerticalText.paginate(runs, VerticalText.place(runs, 3), perPage.toFloat()).map { it.col }
     }
 
     @Test
     fun `keeps three columns on the page before, or two at four columns a page or for a one-column tail`() {
-        // Two paragraphs of two columns, then a name set apart and its quote's one column on a page of their own.
+        // Two paragraphs of two columns, then a named quote and its quote's one column on a page of their own.
         // At four columns a page, two is half a page: the second paragraph goes with the quote. At five too, as the
         // tail is a single column, and two kept is two fifths of a page (#2067).
         assertEquals(listOf(0, 0, 0, 1, 1, 4, 4, 4, 5, 5, 7, 7, 7), pagedQuote(listOf("あいうえお", "かきくけこ"), "「さ」", 4))
@@ -284,16 +288,16 @@ class VerticalTextTest {
     }
 
     @Test
-    fun `moves a name set apart with its quote to the last page`() {
+    fun `moves a named quote with its quote to the last page`() {
         // Five columns a page: narration, then a name's column and its quote's fill page one, and the last
         // paragraph's column would be a page alone. The name goes with its quote, never left ending the page.
         val narration = "あいうえおかきくけ".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 0) }
-        val quote = "「こ」".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 1, wrapIndent = 2, apart = true) }
+        val quote = "「こ」".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 1, wrapIndent = 2, named = true) }
         val last = "さしす".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 0) }
         val runs = narration + quote + last
         // Placed, the name has column 3 and the quote column 4, filling page one.
         assertEquals(listOf(4, 4, 4, 5, 5, 5), VerticalText.place(runs, 3).drop(9).map { it.col })
-        val spots = VerticalText.paginate(runs, VerticalText.place(runs, 3), 5)
+        val spots = VerticalText.paginate(runs, VerticalText.place(runs, 3), 5f)
         // The quote's column is page two's second, the name's its first, and the narration stays on page one.
         assertEquals(listOf(0, 0, 0, 1, 1, 1, 2, 2, 2), spots.take(9).map { it.col })
         assertEquals(listOf(6, 6, 6, 7, 7, 7), spots.drop(9).map { it.col })
@@ -305,6 +309,6 @@ class VerticalTextTest {
         // moves a paragraph on only when it doesn't fit, so this is the shared rule's fold, set by hand.
         val runs = listOf("あいう", "えおか", "きく").flatMap { text -> text.mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 0) } }
         val spots = listOf(0, 0, 0, 1, 1, 1, 4, 4).mapIndexed { k, col -> VerticalSpot(col, listOf(0, 1, 2, 0, 1, 2, 0, 1)[k]) }
-        assertEquals(listOf(0, 0, 0, 1, 1, 1, 2, 2), VerticalText.widowless(runs, spots, 4).map { it.col })
+        assertEquals(listOf(0, 0, 0, 1, 1, 1, 2, 2), VerticalText.widowless(runs, spots, 4f).map { it.col })
     }
 }

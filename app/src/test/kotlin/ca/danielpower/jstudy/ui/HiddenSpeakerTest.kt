@@ -33,8 +33,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * A chapter whose speaker names are hidden: no name is drawn, a screen reader still says who speaks before the line,
- * and holding a word of it names the speaker in the pane over the line's English. A tap opens the word as ever.
+ * A chapter whose speaker names are hidden: no name is drawn or said, and holding a word of the line, or a screen
+ * reader's "Who's speaking" action on it, names the speaker in the pane over its English. A tap opens the word as ever.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h914dp-xhdpi")
@@ -90,7 +90,9 @@ class HiddenSpeakerTest {
 
         // The name's own stop, drawn over or above the line.
         assertEquals("the name drawn", if (hidden) 0 else 1, said { it == "ユキ" }.size)
-        assertEquals("the speaker said before the first word", hidden, said { it.startsWith("ユキ、") }.size == 1)
+        assertEquals("no word says the speaker", emptyList<String>(), said { it.startsWith("ユキ、") })
+        val asks = SemanticsMatcher("asks who's speaking") { it.asks() != null }
+        assertEquals("the action on a hidden line's words only", hidden, compose.onAllNodes(asks).fetchSemanticsNodes().isNotEmpty())
 
         val story = SemanticsMatcher("a story word") { it.config.getOrNull(SemanticsActions.OnClick)?.label == WordSpeech.LOOK_UP }
         compose.onAllNodes(story).onFirst().performSemanticsAction(SemanticsActions.OnClick)
@@ -101,12 +103,22 @@ class HiddenSpeakerTest {
         compose.waitForIdle()
         assertEquals("the speaker over the line's English", if (hidden) 1 else 0, speakerInPane())
         if (hidden) {
+            // Closed by the tap, then asked for again by the action.
+            compose.onAllNodes(story).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+            compose.waitForIdle()
+            assertEquals(0, speakerInPane())
+            compose.runOnUiThread { compose.onAllNodes(asks).onFirst().fetchSemanticsNode().asks()!!.action() }
+            compose.waitForIdle()
+            assertEquals("the action names the speaker", 1, speakerInPane())
             val inPane = compose.onAllNodes(hasAnyAncestor(hasTestTag(SENTENCE_SPEAKER)), useUnmergedTree = true).fetchSemanticsNodes()
             assertTrue("names ユキ: $inPane", inPane.any { "ユキ" in it.words() })
             val announced = compose.onAllNodes(hasContentDescription("ユキ", substring = true), useUnmergedTree = true).fetchSemanticsNodes()
             assertTrue("the pane's announcement names ユキ", announced.isNotEmpty() || said { "ユキ" in it && "Alpha" !in it }.isNotEmpty())
         }
     }
+
+    private fun androidx.compose.ui.semantics.SemanticsNode.asks() =
+        config.getOrNull(SemanticsActions.CustomActions)?.firstOrNull { it.label == WordSpeech.WHO_SPEAKS }
 
     private fun speakerInPane() = compose.onAllNodes(hasTestTag(SENTENCE_SPEAKER), useUnmergedTree = true).fetchSemanticsNodes().size
 

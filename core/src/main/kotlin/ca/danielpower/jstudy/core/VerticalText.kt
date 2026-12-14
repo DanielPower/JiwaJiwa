@@ -1,14 +1,15 @@
 package ca.danielpower.jstudy.core
 
+import kotlin.math.roundToInt
+
 /**
  * Characters set together in vertical text, such as a kanji run with its
  * furigana, which shouldn't break across columns. A paragraph's first run
  * says where the paragraph starts: [indent] cells down its first column, and
  * [wrapIndent] cells down the columns it runs on to. A [glued] run never
  * starts a column, like closing punctuation (a note's marker). A paragraph
- * whose first run is [apart] leaves its first column empty for its speaker's
- * name, too long to sit at the top of the quote's own column ([Speech.nameAbove]), and
- * the quote starts in the next (#1752).
+ * whose first run is [named] leaves its first column empty for its speaker's
+ * name, a narrow one beside the quote, which starts in the next (#2146).
  */
 class VerticalRun(
     val chars: List<String>,
@@ -16,14 +17,29 @@ class VerticalRun(
     val indent: Int = 1,
     val wrapIndent: Int = 0,
     val glued: Boolean = false,
-    val apart: Boolean = false,
+    val named: Boolean = false,
 )
 
-/** A run's column (0 is the first, rightmost one) and the row its first character sits in. */
-data class VerticalSpot(val col: Int, val row: Int)
+/**
+ * A run's column (0 is the first, rightmost one) and the row its first character sits in. [VerticalText.paginate]
+ * also gives how far along the pages the column is ([at], in columns: not a whole number past a speaker's name column,
+ * which is narrower), its [page], and how far [along] that page it is; [col] is then [at] rounded down.
+ */
+data class VerticalSpot(val col: Int, val row: Int, val at: Float = col.toFloat(), val page: Int = 0, val along: Float = at)
 
 /** Line breaking for vertical text, following the usual Japanese rules (kinsoku shori). */
 object VerticalText {
+    /**
+     * A run of a story's paragraph as the reader sets it (#2146). A [named] line has its speaker's name in a narrow
+     * column of its own, and its quote starts at the top of the next. A nameless 「」 [quote] starts a cell down, as
+     * paragraphs do. Both carry on [Speech.QUOTE_HANG] cells lower than they started; narration carries on at the top.
+     */
+    fun storyRun(chars: List<String>, paragraphStart: Boolean, named: Boolean, quote: Boolean, glued: Boolean = false): VerticalRun {
+        val indent = if (named) 0 else 1
+        val wrap = if (named || quote) indent + Speech.QUOTE_HANG.roundToInt() else 0
+        return VerticalRun(chars, paragraphStart, indent = indent, wrapIndent = wrap, glued = glued, named = named)
+    }
+
     /**
      * Where each run goes, given how many cells fit down a column. One more
      * cell below that is kept for a hanging 、 or 。, a closing mark carried
@@ -46,8 +62,8 @@ object VerticalText {
         runs.forEachIndexed { k, run ->
             if (run.paragraphStart) {
                 if (k > 0) col++
-                // A name set apart has the paragraph's first column to itself.
-                if (run.apart) col++
+                // A speaker's name has the paragraph's first column to itself.
+                if (run.named) col++
                 // Paragraphs start one cell down, as in print, unless they say otherwise.
                 row = run.indent
                 wrapRow = run.wrapIndent
@@ -82,7 +98,7 @@ object VerticalText {
                 }
                 if (start == k && closing(run)) {
                     // That cell is taken, by the ！ of 大丈夫！？」 or the 』 of 『飛行機』って, in a column too short for
-                    // all it can't part, under a speaker's name. A 」 or 。 hangs a cell lower where the page's bottom
+                    // all it can't part. A 」 or 。 hangs a cell lower where the page's bottom
                     // padding takes its ink, which is in the top of its cell: at 34 × 2.0 a 418 dp page has 19.5 dp
                     // there, a dp short of a 」's in the deepest font, so it moves on there.
                     val text = run.chars.joinToString("")
@@ -109,34 +125,6 @@ object VerticalText {
     }
 
     /**
-     * [place], with a speaker's name set apart ([VerticalRun.apart], #1752) wherever its quote, set beside it, would
-     * keep only opening brackets in a column (「『 beside the name, or a 『 alone further on), which reads as a name
-     * or a column with a stray bracket (#1848); or would start a column with a mark that can't start one, as where a
-     * 」 can't hang because the page's bottom padding doesn't take its ink and nothing can go on with it (#1847). A
-     * column of its own gives the quote a whole column's room. [named] says which paragraphs, by their first run,
-     * have a name beside them. The runs as set, and their spots.
-     */
-    fun placeNamed(runs: List<VerticalRun>, rows: Int, foot: Float, named: (Int) -> Boolean): Pair<List<VerticalRun>, List<VerticalSpot>> {
-        val spots = place(runs, rows, foot)
-        val cramped = runs.indices.filter { k -> runs[k].paragraphStart && !runs[k].apart && named(k) && cramped(runs, spots, k) }.toSet()
-        if (cramped.isEmpty()) return runs to spots
-        // A paragraph's layout starts afresh in its own column, so setting these apart moves no other's breaks.
-        val apart = runs.mapIndexed { k, run ->
-            if (k in cramped) VerticalRun(run.chars, paragraphStart = true, indent = 1, wrapIndent = 2, glued = run.glued, apart = true) else run
-        }
-        return apart to place(apart, rows, foot)
-    }
-
-    /** Whether the paragraph starting at run [k] has a column of only opening brackets, or starts one after its first with a closing mark. */
-    private fun cramped(runs: List<VerticalRun>, spots: List<VerticalSpot>, k: Int): Boolean {
-        var end = k + 1
-        while (end < runs.size && !runs[end].paragraphStart) end++
-        val columns = (k until end).groupBy { spots[it].col }.values
-        if (columns.any { ks -> ks.all { j -> runs[j].chars.all { it in Kinsoku.OPENING } } }) return true
-        return (k + 1 until end).any { j -> spots[j].col != spots[j - 1].col && runs[j].chars.first() in Kinsoku.CLOSING }
-    }
-
-    /**
      * The latest run of column [col] before run [k] that may start a column and leaves some of it behind, with
      * runs from it to [k] that fit in [room] cells (the next column's, its spare cell too), or null.
      */
@@ -155,82 +143,104 @@ object VerticalText {
     private fun closing(run: VerticalRun) = run.chars.all { it in Kinsoku.CLOSING }
 
     /**
-     * Moves [place]'s columns on to pages of [perPage] columns: column `c`
-     * goes on page `c / perPage`. Pages break between paragraphs: one that
-     * doesn't fit what's left of a page starts the next, leaving the rest of
-     * that page empty. Only a paragraph longer than a page runs on, and it
-     * breaks where [Kinsoku.pageStarts] says. Nor does a chapter end on a
-     * short tail of a column or two ([widowless]).
+     * Moves [place]'s columns on to pages [capacity] columns wide. A speaker's name column is [name] of a column wide,
+     * for the paragraph starting at that run, so a page holds more columns where it has names. A page is [capacity]
+     * columns wide, part columns included. Pages break between
+     * paragraphs: one that doesn't fit what's left of a page starts the next, leaving the rest of that page empty.
+     * Only a paragraph longer than a page runs on, and it breaks where [Kinsoku.pageStarts] says. Nor does a chapter
+     * end on a short tail of a column or two ([widowless]).
      */
-    fun paginate(runs: List<VerticalRun>, spots: List<VerticalSpot>, perPage: Int): List<VerticalSpot> {
+    fun paginate(runs: List<VerticalRun>, spots: List<VerticalSpot>, capacity: Float, name: (Int) -> Float = { 1f }): List<VerticalSpot> {
         val moved = spots.toMutableList()
-        var shift = 0
+        val page = pageUnits(capacity)
+        val perPage = page / UNIT
+        var cursor = 0
         var k = 0
         while (k < runs.size) {
             var end = k + 1
             while (end < runs.size && !runs[end].paragraphStart) end++
-            // A name set apart is an empty column before the quote's, which no page may end on.
-            val name = if (runs[k].apart) 1 else 0
-            val first = spots[k].col - name
-            val texts = List(name) { "" } + (k until end).groupBy { spots[it].col - first }.toSortedMap().values
+            // A speaker's name is an empty column before the quote's, which no page may end on.
+            val named = if (runs[k].named) 1 else 0
+            val first = spots[k].col - named
+            val texts = List(named) { "" } + (k until end).groupBy { spots[it].col - first }.toSortedMap().values
                 .map { ks -> ks.joinToString("") { runs[it].chars.joinToString("") } }
-            var start = first + shift
-            if (start % perPage + texts.size > perPage && start % perPage > 0) start = (start / perPage + 1) * perPage
-            val starts = if (texts.size <= perPage) listOf(0) else Kinsoku.pageStarts(texts, perPage)
+            val widths = texts.indices.map { if (it < named) units(name(k)) else UNIT }
+            var start = cursor
+            if (start % page + widths.sum() > page && start % page > 0) start = (start / page + 1) * page
+            // A name's column is never parted from its quote's first, on a page too narrow for both.
+            val starts = if (widths.sum() <= page) listOf(0) else Kinsoku.pageStarts(texts, perPage).filter { named == 0 || it != 1 }
             // Each column's new place, by its place in the paragraph.
-            val cols = texts.indices.map { j ->
+            val places = texts.indices.map { j ->
                 val piece = starts.indexOfLast { it <= j }
-                start + piece * perPage + j - starts[piece]
+                start + piece * page + widths.subList(starts[piece], j).sum()
             }
-            for (i in k until end) moved[i] = VerticalSpot(cols[spots[i].col - first], spots[i].row)
-            shift = cols.last() - (first + texts.size - 1)
+            for (i in k until end) moved[i] = at(spots[i], places[spots[i].col - first], page)
+            cursor = places.last() + widths.last()
             k = end
         }
-        return widowless(runs, moved, perPage)
+        return widowless(runs, moved, capacity, name)
     }
+
+    /** Positions along the pages are counted in thousandths of a column, so they add up exactly. */
+    private const val UNIT = 1000
+
+    private fun units(columns: Float) = (columns * UNIT).roundToInt()
+
+    /** A page's width, rounded down so its columns never add up to more than it, and never under one column. */
+    private fun pageUnits(capacity: Float) = (capacity * UNIT).toInt().coerceAtLeast(UNIT)
+
+    private fun at(spot: VerticalSpot, units: Int, page: Int) =
+        VerticalSpot(units / UNIT, spot.row, units / UNIT.toFloat(), units / page, units % page / UNIT.toFloat())
 
     /** The fewest columns of text the page before a chapter's last keeps when it gives the last some: [Widows.kept]. */
     internal fun kept(perPage: Int) = Widows.kept(perPage)
 
-    /** A column of a page, by its [col]: its [paragraph] and [text], empty for a name set apart. */
-    private class Column(val col: Int, val paragraph: Int, val text: StringBuilder = StringBuilder())
+    /** A column, [start] units along the pages and [width] wide: its [paragraph] and [text], empty for a speaker's name. */
+    private class Column(val start: Int, val width: Int, val paragraph: Int, val text: StringBuilder = StringBuilder())
 
     /**
      * [spots] with a last page that isn't a short tail (#1769): one column, or two shorter together than the
      * chapter's longest. [Widows.breakAt] decides, in columns, as horizontal pages do in lines: the tail folds back
-     * where the page before has the empty columns for it, else that page gives it paragraphs or columns. Vertical
+     * where the page before has the room for it, else that page gives it paragraphs or columns. Vertical
      * pages have no paragraph gaps to close, and [paginate] moves a paragraph on only when it doesn't fit, so in
-     * practice the page before gives. A name set apart moves with its quote, as no break comes after it.
+     * practice the page before gives. A speaker's name, [name] of a column wide, moves with its quote, as no break
+     * comes after it.
      */
-    internal fun widowless(runs: List<VerticalRun>, spots: List<VerticalSpot>, perPage: Int): List<VerticalSpot> {
-        val page = (spots.maxOfOrNull { it.col } ?: return spots) / perPage
+    internal fun widowless(runs: List<VerticalRun>, spots: List<VerticalSpot>, capacity: Float, name: (Int) -> Float = { 1f }): List<VerticalSpot> {
+        val pageUnits = pageUnits(capacity)
+        val perPage = pageUnits / UNIT
+        val page = units(spots.maxOfOrNull { it.at } ?: return spots) / pageUnits
         if (page == 0) return spots
-        val from = (page - 1) * perPage
+        val from = (page - 1) * pageUnits
         val columns = sortedMapOf<Int, Column>()
         val chars = HashMap<Int, Int>()
         var paragraph = -1
+        var width = UNIT
         runs.forEachIndexed { k, run ->
-            if (run.paragraphStart || k == 0) paragraph++
-            val col = spots[k].col
-            chars.merge(col, run.chars.size, Int::plus)
-            if (col < from) return@forEachIndexed
-            if (run.paragraphStart && run.apart) columns.getOrPut(col - 1) { Column(col - 1, paragraph) }
-            columns.getOrPut(col) { Column(col, paragraph) }.text.append(run.chars.joinToString(""))
+            if (run.paragraphStart || k == 0) {
+                paragraph++
+                width = if (run.named) units(name(k)) else 0
+            }
+            val start = units(spots[k].at)
+            chars.merge(start, run.chars.size, Int::plus)
+            if (start < from) return@forEachIndexed
+            if (run.paragraphStart && run.named) columns.getOrPut(start - width) { Column(start - width, width, paragraph) }
+            columns.getOrPut(start) { Column(start, UNIT, paragraph) }.text.append(run.chars.joinToString(""))
         }
         val longest = chars.values.max()
         fun tail(cols: List<Column>): Boolean {
             val text = cols.filter { it.text.isNotEmpty() }
-            return Widows.tail(text.size, text.sumOf { chars.getValue(it.col) }.toDouble(), longest.toDouble(), perPage)
+            return Widows.tail(text.size, text.sumOf { chars.getValue(it.start) }.toDouble(), longest.toDouble(), perPage)
         }
-        val before = columns.values.filter { it.col / perPage == page - 1 }
-        val last = columns.values.filter { it.col / perPage == page }
+        val before = columns.values.filter { it.start / pageUnits == page - 1 }
+        val last = columns.values.filter { it.start / pageUnits == page }
         val take = Widows.breakAt(
             before, last,
             text = { it.text.toString() },
             paragraph = { it.paragraph },
             tail = ::tail,
-            folds = { before.last().col + last.size < page * perPage },
-            fits = { it.size <= perPage },
+            folds = { before.last().let { b -> b.start + b.width } + last.sumOf { it.width } <= page * pageUnits },
+            fits = { cols -> cols.sumOf { it.width } <= pageUnits },
             kept = kept(perPage),
             // Columns break between characters, not words, so a column given alone could turn the page inside one
             // (お願いしま / す。」): at least what [Kinsoku.pageStarts] carries on.
@@ -238,8 +248,12 @@ object VerticalText {
             half = perPage / 2,
         ) ?: return spots
         // The columns that move, each to its new place: on after the page before's last, or from the last page's start.
-        val moved = if (take == 0) last.withIndex().associate { (j, c) -> c.col to before.last().col + 1 + j }
-        else (before.subList(take, before.size) + last).withIndex().associate { (j, c) -> c.col to page * perPage + j }
-        return spots.map { spot -> moved[spot.col]?.let { spot.copy(col = it) } ?: spot }
+        var cursor = if (take == 0) before.last().let { it.start + it.width } else page * pageUnits
+        val moved = HashMap<Int, Int>()
+        for (column in if (take == 0) last else before.subList(take, before.size) + last) {
+            moved[column.start] = cursor
+            cursor += column.width
+        }
+        return spots.map { spot -> moved[units(spot.at)]?.let { at(spot, it, pageUnits) } ?: spot }
     }
 }

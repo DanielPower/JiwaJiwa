@@ -506,6 +506,8 @@ internal fun StoryWord(
     places: List<RubyPlace>? = null,
     /** Only these of its pieces as a word too wide for a line breaks ([RubyPiece.parts], [WideWords]): its share of one line. */
     part: IntRange? = null,
+    /** Its line's speaker isn't named on screen ([StoryReading.hidesName]). */
+    unnamed: Boolean = false,
 ) {
     val unknown = !plain && reading.isUnknown(word)
     val indigo = MaterialTheme.colorScheme.secondary
@@ -529,7 +531,7 @@ internal fun StoryWord(
         drawLine(cueColor, Offset(0f, y), Offset(this.size.width, y), strokeWidth = 1.dp.toPx())
     }
     modifier = modifier
-        .wordSpeech(heard, WordSpeech.state(unknown, newGrammar != null), word.tappable(), onTap, onHold)
+        .wordSpeech(heard, WordSpeech.state(unknown, newGrammar != null), word.tappable(), onTap, onHold, unnamed)
         .storyWordGestures(onTap, onHold)
     val whole = reading.pieces(word, next, previous)
     val split = part?.let { wordParts(whole, showRuby) }

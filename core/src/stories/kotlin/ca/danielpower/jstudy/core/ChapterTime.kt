@@ -33,7 +33,7 @@ object ChapterTime {
     /** RUBY_RATIO. */
     const val RUBY_RATIO = 10f / 22f
 
-    /** NAME_RATIO and NAME_GAP: a speaker's name, and the space after it, in ems. */
+    /** NAME_RATIO and NAME_GAP: a speaker's name, and the space after it where a lesson sets it beside its quote, in ems. */
     const val NAME_RATIO = 0.7f
     const val NAME_GAP = 0.25f
 
@@ -112,19 +112,19 @@ object ChapterTime {
 
     /**
      * [flows] with each word too wide for its line on a page [width] wide in pieces, as the reader breaks it ([WideWords]): each piece's box as [flows] estimates a word's, the furigana
-     * [rubyEm], with romaji over [unread] kana. [columns] are the paragraphs' speakers' names, as [Speech.columns] sets them. Each with its
-     * lines, as [WideWords.spoken] sets them (it may put a name above a word that fits whole only there).
+     * [rubyEm], with romaji over [unread] kana. [speakers] are each paragraph's speaker as drawn. Each with its lines,
+     * as [WideWords.story] sets them.
      */
     fun wrap(
         paragraphs: List<List<ReadingWord>>,
         flows: List<List<FlowWord>>,
-        columns: List<Float?>,
+        speakers: List<String?>,
         em: Float,
         ruby: Boolean,
         rubyEm: Float = em * RUBY_RATIO,
         unread: Set<String> = emptySet(),
         width: Float = WIDTH,
-    ): List<Pair<SplitFlow, SpokenLines>> = flows.mapIndexed { p, flow ->
+    ): List<Pair<SplitFlow, StoryLines>> = flows.mapIndexed { p, flow ->
         val words = paragraphs[p]
         fun pieces(i: Int): List<RubyPiece> {
             val word = words[i]
@@ -139,7 +139,7 @@ object ChapterTime {
             val tight = wide + reading.codePointCount(0, reading.length) * RubyFit.TIGHT_SPACING * rubyEm
             return piece.box(textWidth(piece.base, em).roundToInt(), wide.roundToInt(), ruby, tight.roundToInt())
         }
-        WideWords.spoken(flow, width, columns.getOrNull(p) ?: 0f, em, margin = 24f) { i ->
+        WideWords.story(flow, width, em, speakers.getOrNull(p) != null, Speech.opensQuote(words), margin = 24f) { i ->
             val parts = wordParts(pieces(i), ruby)
             val after = words.getOrNull(i + 1)?.let { RubyFit.after(pieces(i + 1).firstOrNull()?.let(::box)) } ?: 0f
             val fit = RubyFit.word(parts.map(::box), em, after)
@@ -151,6 +151,15 @@ object ChapterTime {
     fun lineHeight(em: Float, rubyEm: Float = em * RUBY_RATIO) = rubyEm * 1.2f + em * 1.5f
 
     /**
+     * The height of the short row a speaker's [name] has above its line, as the reader sets it (#2146): the name, and
+     * furigana over it where it has kanji and [ruby] shows.
+     */
+    fun nameHeight(name: String, em: Float, rubyEm: Float = em * RUBY_RATIO, ruby: Boolean = true): Float {
+        val kanji = name.any { it in '\u4e00'..'\u9fff' }
+        return em * NAME_RATIO * Speech.NAME_ROW + if (ruby && kanji) rubyEm * 1.2f else 0f
+    }
+
+    /**
      * How many characters each page of [paragraphs] shows, set horizontally at [em] with furigana, [speakers] each
      * paragraph's speaker as drawn ([PathStory.shownSpeakers]), as the reader sets it: its text, punctuation and quote marks, and
      * each speaker's name on the page where their line starts. Furigana isn't counted: it's a reading of a character
@@ -158,15 +167,12 @@ object ChapterTime {
      */
     fun pages(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float = DEFAULT_SIZE): List<Int> {
         if (paragraphs.isEmpty()) return emptyList()
-        val messages = Speech.messagesIn(speakers, paragraphs)
-        val columns = Speech.columns(speakers.take(paragraphs.size), messages, em * NAME_RATIO * Speech.MESSAGE_MARK, Speech.longestName(WIDTH)) {
-            textWidth(it, em * NAME_RATIO) + em * NAME_GAP
-        }
-        val wrapped = wrap(paragraphs, flows(paragraphs, em, ruby = true), columns, em, ruby = true)
+        val wrapped = wrap(paragraphs, flows(paragraphs, em, ruby = true), speakers, em, ruby = true)
         val flows = wrapped.map { it.first.words }
         val lines = wrapped.map { it.second.lines }
         val named = HashSet<Int>()
-        return HorizontalText.pages(flows, lines, lineHeight(em), PARAGRAPH_GAP, PAGE_HEIGHT).map { page ->
+        val names = { p: Int -> nameHeight(speakers.getOrNull(p).orEmpty(), em) }
+        return HorizontalText.pages(flows, lines, lineHeight(em), PARAGRAPH_GAP, PAGE_HEIGHT, names).map { page ->
             page.sumOf { line ->
                 val name = speakers.getOrNull(line.paragraph)?.takeIf { named.add(line.paragraph) }
                 line.words.sumOf { flows[line.paragraph][it].text.length } + (name?.length ?: 0)

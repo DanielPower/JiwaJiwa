@@ -208,70 +208,28 @@ data class Speech(val speaker: String?, val text: String, val inNarration: Boole
             listOf(ReadingWord(name, name, Kana.toHiragana(name), WordKind.NAME, null, emptyList(), listOf(Ruby(name, null))))
 
         /**
-         * The most of a line, or of a vertical column, a speaker's name takes
-         * beside its quote, with the gap after it: モモのばあちゃん left her
-         * words half the page (#1184).
-         */
-        const val MAX_NAME = 0.375f
-
-        /**
          * A text message's phone mark after its sender's name in horizontal text, with the gap before it, in ems of
-         * the name (#2117): the name column is that much wider, as the mark goes beside the name.
+         * the name (#2117), on the name's row, or in a lesson's name column, that much wider.
          */
         const val MESSAGE_MARK = 0.8f
 
-        /** The same mark under the name at the top of a vertical column, in cells: the quote starts that much lower. */
+        /** The same mark under the name in a vertical name column, in cells. */
         const val MESSAGE_MARK_DOWN = 0.9f
 
         /**
-         * The longest a speaker's name, with [gap] after it, may be beside its
-         * quote in a line or column [room] long. Every layout decides with
-         * this (#1184).
+         * How tall the short row a speaker's name has above its line is, in ems of the name (#2146): less than the
+         * name's own line, so it sits close over its quote, into the empty top of the line under it.
          */
-        fun longestName(room: Float, gap: Float = 0f): Float = room * MAX_NAME - gap
-
-        /** Whether a name [name] long goes above its quote, in a line or column [room] long; see [longestName]. */
-        fun nameAbove(name: Float, room: Float, gap: Float = 0f): Boolean = name > longestName(room, gap)
+        const val NAME_ROW = 1.07f
 
         /**
-         * For each paragraph, the widest speaker name in its run of dialogue:
-         * the paragraphs around it with speakers, unbroken by narration. A
-         * run's quotes all start in line, and a long name only widens its own
-         * run. Null for narration. A name wider than [max] ([longestName])
-         * widens nothing: its paragraph gets its own width, so a page knows
-         * to set it apart, and the others line up without it (#1184).
+         * How far a quote's wrapped lines are indented, in characters: a named line's and a nameless 「」 quote's
+         * alike (#2146), so speech without a name never reads as narration. Daniel may change it after using it.
          */
-        fun columns(speakers: List<String?>, max: Float = Float.MAX_VALUE, width: (String) -> Float): List<Float?> =
-            columnsOf(speakers.map { it?.let(width) }, max)
+        const val QUOTE_HANG = 1f
 
-        /**
-         * [columns] with each text message's name ([messages]) wider by [mark], its phone mark and the gap before it
-         * ([MESSAGE_MARK] of the name's size across, [MESSAGE_MARK_DOWN] cells down), as the reader draws it (#2117).
-         */
-        fun columns(speakers: List<String?>, messages: List<Boolean>, mark: Float, max: Float = Float.MAX_VALUE, width: (String) -> Float): List<Float?> =
-            columnsOf(speakers.mapIndexed { p, name -> name?.let { width(it) + if (messages.getOrElse(p) { false }) mark else 0f } }, max)
-
-        /**
-         * [columns] from each paragraph's own name width, null for narration: a text message's name is wider by
-         * its phone mark than the same speaker's spoken line's (#2117).
-         */
-        fun columnsOf(names: List<Float?>, max: Float = Float.MAX_VALUE): List<Float?> {
-            val out = MutableList<Float?>(names.size) { null }
-            var start = 0
-            while (start < names.size) {
-                if (names[start] == null) {
-                    start++
-                    continue
-                }
-                var end = start
-                while (end < names.size && names[end] != null) end++
-                val widths = (start until end).map { names[it]!! }
-                val widest = widths.filter { it <= max }.maxOrNull()
-                for (i in start until end) out[i] = widths[i - start].let { if (it > max) it else widest }
-                start = end
-            }
-            return out
-        }
+        /** Whether a paragraph's [words] open a 「」 quote, named or not. */
+        fun opensQuote(words: List<ReadingWord>): Boolean = words.firstOrNull()?.surface?.startsWith('「') == true
     }
 }
 

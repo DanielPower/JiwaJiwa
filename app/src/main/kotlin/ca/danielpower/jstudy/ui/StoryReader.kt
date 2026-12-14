@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -94,7 +95,7 @@ import ca.danielpower.jstudy.core.Narration
 import ca.danielpower.jstudy.core.RubyFit
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Speech
-import ca.danielpower.jstudy.core.SpokenLines
+import ca.danielpower.jstudy.core.StoryLines
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.box
 import ca.danielpower.jstudy.core.romajiPieces
@@ -805,14 +806,12 @@ internal fun HorizontalStory(
         val splits = laid.lines.splits
         val partBoxes = laid.lines.partBoxes
         val flows = laid.lines.flows
-        val nameColumns = laid.lines.nameColumns
+        val nameHeights = laid.lines.nameHeights
         val blocks = laid.lines.blocks
-        val spoken = laid.lines.spoken
+        val set = laid.lines.set
         val glossStyle = laid.lines.glossStyle
         val glosses = laid.lines.glosses
         val pages = laid.pages
-        // The English starts where its sentence does: past a speaker's name set beside the quote, or a character in under it.
-        val glossStart = { p: Int -> nameColumns[p]?.let { spoken[p].firstStart(it, charWidth) } ?: 0f }
         val nameColor = speakerColor()
         val lineDp = with(density) { lineHeight.toDp() }
         // Lines are ranges of their paragraph's items, which are its words but for a word too wide for a line, in pieces.
@@ -842,42 +841,38 @@ internal fun HorizontalStory(
             Column(Modifier.fillMaxSize().padding(horizontal = PAGE_PADDING_H, vertical = padding)) {
                 val shownLines = pages.getOrNull(page).orEmpty()
                 // At large text a page's gaps may close up to fit another line (#1532).
-                val pageGap = with(density) { (if (blocks == null) HorizontalText.pageGap(shownLines, lineHeight, gap, height) else gap).toDp() }
+                val pageGap = with(density) { (if (blocks == null) HorizontalText.pageGap(shownLines, lineHeight, gap, height) { nameHeights[it] } else gap).toDp() }
                 shownLines.forEachIndexed { n, line ->
                     if (n > 0 && shownLines[n - 1].paragraph != line.paragraph) Spacer(Modifier.height(pageGap))
+                    val message = reading.messages.getOrElse(line.paragraph) { false }
+                    // A speaker's name has a short row of its own above its line (#2146), so it draws a little into the
+                    // line under it, whose top is room for furigana. A text message's draws up into the space above
+                    // instead, as under it its bubble's tint would cover the phone's foot.
+                    val tall = if (line.words.isEmpty()) {
+                        Modifier.height(with(density) { nameHeights[line.paragraph].toDp() }).wrapContentHeight(if (message) Alignment.Bottom else Alignment.Top, unbounded = true)
+                    } else {
+                        Modifier.height(lineDp)
+                    }
                     // Unbounded, so a hanging 」 is drawn past the edge rather than squeezed.
-                    Row(Modifier.height(lineDp).wrapContentWidth(Alignment.Start, unbounded = true), verticalAlignment = Alignment.Bottom) {
-                        val column = nameColumns[line.paragraph]
-                        val message = reading.messages.getOrElse(line.paragraph) { false }
-                        // Set above its quote, the name has a line of its own, and the quote starts a character in under it.
-                        val quote = spoken[line.paragraph]
-                        val above = quote.above
-                        if (column != null) {
-                            val start = line.words.first == 0
-                            if (line.words.isEmpty() || (start && !above)) {
-                                val label = reading.labels[line.paragraph].orEmpty()
-                                val width = if (above) Modifier else Modifier.width(with(density) { column.toDp() })
-                                if (message) {
-                                    // A text message's name has a phone after it, centred on the text's line (#2117).
-                                    Row(width, verticalAlignment = Alignment.Bottom) {
-                                        SpeakerLabel(label, reading, nameStyle, rubySize.sp, family, nameColor, heard = WordSpeech.messageFrom(label))
-                                        val name = with(density) { (size * NAME_RATIO).sp.toDp() }
-                                        Box(
-                                            Modifier.padding(start = name * (Speech.MESSAGE_MARK - PHONE_HEIGHT * PHONE_ASPECT))
-                                                .height(with(density) { (size.sp.toPx() * TEXT_LINE.value).toDp() }),
-                                            contentAlignment = Alignment.Center,
-                                        ) { PhoneMark(nameColor, name * PHONE_HEIGHT) }
-                                    }
-                                } else {
-                                    SpeakerLabel(label, reading, nameStyle, rubySize.sp, family, nameColor, width)
-                                }
+                    Row(tall.wrapContentWidth(Alignment.Start, unbounded = true), verticalAlignment = Alignment.Bottom) {
+                        if (line.words.isEmpty()) {
+                            val label = reading.labels[line.paragraph].orEmpty()
+                            if (message) {
+                                // A text message's name has a phone after it, centred on the name's line (#2117).
+                                SpeakerLabel(label, reading, nameStyle, rubySize.sp, family, nameColor, heard = WordSpeech.messageFrom(label))
+                                val name = with(density) { (size * NAME_RATIO).sp.toDp() }
+                                Box(
+                                    Modifier.padding(start = name * (Speech.MESSAGE_MARK - PHONE_HEIGHT * PHONE_ASPECT))
+                                        .height(with(density) { (size * NAME_RATIO).sp.toDp() * NAME_ROW_LINE.value }),
+                                    contentAlignment = Alignment.Center,
+                                ) { PhoneMark(nameColor, name * PHONE_HEIGHT) }
                             } else {
-                                // A wrapped line carries on a character further in than the quote's start, so it never
-                                // reads as narration (#1752).
-                                val indent = if (start) quote.firstStart(column, charWidth) else quote.wrapStart(column, charWidth)
-                                Spacer(Modifier.width(with(density) { indent.toDp() }))
+                                SpeakerLabel(label, reading, nameStyle, rubySize.sp, family, nameColor)
                             }
                         }
+                        val start = set[line.paragraph].start(line.words)
+                        // A quote that wraps carries on a character further in, so it never reads as narration (#1752).
+                        if (!line.words.isEmpty() && start > 0f) Spacer(Modifier.width(with(density) { start.toDp() }))
                         // How each word is drawn beside its neighbours on the line (#1170, #1217), and which of its romaji
                         // are set tight. Lines are broken without it, so it moves no line or page.
                         // The words the line draws, each whole or the pieces of it on the line, with their boxes.
@@ -885,19 +880,14 @@ internal fun HorizontalStory(
                         val segmentBoxes = { (i, part): Pair<Int, IntRange?> ->
                             if (part == null) boxes[line.paragraph][i] else partBoxes[line.paragraph].getValue(i).slice(part)
                         }
-                        val drawn = remember(boxes, flows, line, column, quote, width) {
+                        val drawn = remember(boxes, flows, line, start, width) {
                             val p = line.paragraph
                             val words = segments.filter { it.first < boxes[p].size }
-                            // A name set above its quote has a line of its own, with no words.
+                            // A speaker's name has a row of its own, with no words.
                             if (words.isEmpty()) return@remember emptyList()
                             // Whether the line ends with its paragraph's note marker, after its words.
                             val marked = words.size < segments.size
                             // The room left past the line's last word, where its reading may move (never past a note's marker).
-                            val start = when {
-                                column == null -> 0f
-                                line.words.first == 0 -> quote.firstStart(column, charWidth)
-                                else -> quote.wrapStart(column, charWidth)
-                            }
                             val room = if (marked) 0f else width - start - line.words.sumOf { flows[p][it].width.toDouble() }.toFloat() - flows[p][line.words.last].overhang
                             val (last, lastPart) = words.last()
                             // The bare kana after the line's last word, which its last reading may overhang: the next word's,
@@ -955,7 +945,7 @@ internal fun HorizontalStory(
                                 next = reading.paragraphs[p].getOrNull(i + 1),
                                 previous = reading.paragraphs[p].getOrNull(i - 1),
                                 // A word broken across lines is said once, where it starts.
-                                heard = if (part != null && part.first > 0) null else WordSpeech.label(reading.paragraphs[p], i, reading.unnamed(p)),
+                                heard = if (part != null && part.first > 0) null else WordSpeech.label(reading.paragraphs[p], i),
                                 reading = reading,
                                 selected = selected == (p to i),
                                 lit = (p to i) in lit,
@@ -975,17 +965,18 @@ internal fun HorizontalStory(
                                 limit = side.limit,
                                 tight = tight,
                                 part = part,
+                                unnamed = reading.hidesName(p),
                             )
                         }
                         }
                     }
                     // A warm-up sentence's English, read after its words, in the quiet colour.
-                    line.words.takeIf { !it.isEmpty() }?.let { glosses[line.paragraph to it.last] }?.let { (english, _) ->
+                    line.words.takeIf { !it.isEmpty() }?.let { glosses[line.paragraph to it.last] }?.let { (english, _, start) ->
                         Text(
                             english,
                             style = glossStyle,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = with(density) { glossStart(line.paragraph).toDp() }, bottom = GLOSS_GAP),
+                            modifier = Modifier.padding(start = with(density) { start.toDp() }, bottom = GLOSS_GAP),
                         )
                     }
                 }
@@ -993,6 +984,9 @@ internal fun HorizontalStory(
         }
     }
 }
+
+/** A speaker's name's line in its own row: tight, so it sits close over its quote. */
+private val NAME_ROW_LINE = 1.2.em
 
 /** The story broken into lines at one text size and width. */
 private class Lines(
@@ -1010,12 +1004,13 @@ private class Lines(
     val partBoxes: List<Map<Int, List<RubyBox>>>,
     /** [splits]' flows: each line is a range of their items. */
     val flows: List<List<FlowWord>>,
-    val nameColumns: List<Float?>,
+    /** How tall each paragraph's speaker's name row is, where it has one. */
+    val nameHeights: List<Float>,
     val blocks: List<SentenceLines>?,
-    val spoken: List<SpokenLines>,
+    val set: List<StoryLines>,
     val glossStyle: TextStyle,
-    /** Each sentence's English, by its paragraph and last word, with how tall it's drawn. */
-    val glosses: Map<Pair<Int, Int>, Pair<String, Float>>,
+    /** Each sentence's English, by its paragraph and last word, with how tall it's drawn and where it starts. */
+    val glosses: Map<Pair<Int, Int>, Triple<String, Float, Float>>,
 )
 
 /** The story's [lines] broken into pages: what [HorizontalStory] draws. */
@@ -1094,29 +1089,20 @@ private fun lineUp(
     val boxes = measured.boxes
     val afters = measured.afters
     val charWidth = measured.charWidth
-    // Script style: a line of dialogue starts with its speaker's name, and the
-    // quotes in a run of dialogue all start in line, after its widest name.
-    // A quote that wraps carries on a character further in. A long name goes
-    // above its quote instead (#1184).
-    // The name keeps the text's line height, so it sits on about the same baseline.
-    val nameStyle = TextStyle(fontSize = (size * NAME_RATIO).sp, lineHeight = NAME_LINE, fontFamily = family)
+    // Script style: a line of dialogue has its speaker's name on a short row above it (#2146), and a quote that
+    // wraps carries on a character further in, named or not.
+    val nameStyle = TextStyle(fontSize = (size * NAME_RATIO).sp, lineHeight = NAME_ROW_LINE, fontFamily = family)
     val lineHeight = with(density) { rubySize.sp.toPx() * RUBY_LINE.value + size.sp.toPx() * TEXT_LINE.value }
-    val nameColumns = run {
-        val space = with(density) { (size * NAME_GAP).sp.toPx() }
-        val rubyStyle = storyText(rubySize.sp, family)
-        // A name with furigana or romaji over it is as wide as the wider of each piece and its reading.
-        val widths = reading.speakers.zip(reading.labels).mapNotNull { (name, label) ->
-            if (name == null || label == null) null else name to reading.labelWidth(label, measurer, nameStyle, rubyStyle)
-        }.toMap()
-        // A text message's name has its phone mark after it (#2117).
-        val mark = with(density) { (size * NAME_RATIO).sp.toPx() } * Speech.MESSAGE_MARK
-        Speech.columns(reading.shownSpeakers, reading.messages, mark, Speech.longestName(width)) { (widths[it] ?: 0f) + space }
+    val named = reading.paragraphs.indices.map { reading.shownSpeakers.getOrNull(it) != null }
+    // The name, and its furigana or romaji where any piece of it shows one.
+    val nameHeights = reading.paragraphs.indices.map { p ->
+        val reads = reading.labels.getOrNull(p)?.let(reading::labelPieces)?.any { it.second } == true
+        with(density) { (size * NAME_RATIO).sp.toPx() * Speech.NAME_ROW + if (reads) rubySize.sp.toPx() * RUBY_LINE.value else 0f }
     }
     // A warm-up's sentences each start a line, with their English under them (#843): each sentence's lines.
     val sentences = if (reading.glossed) reading.paragraphs.indices.map(reading::sentencesOf) else null
     // A word too wide for a line of its own breaks inside it, at the page's size, rather than run off the screen
     // (#1346) or be drawn smaller than the lines round it (#2022): its pieces measured as StoryWord draws them.
-    // A quote too narrow beside its name (large text, a narrow phone) has the name on a line above it.
     val partBoxes = reading.paragraphs.map { HashMap<Int, List<RubyBox>>() }
     val laidOut = measured.flows.mapIndexed { p, flow ->
         val words = reading.paragraphs[p]
@@ -1135,16 +1121,16 @@ private fun lineUp(
             val fit = RubyFit.word(pieces, charWidth, afters[p].getOrElse(i + 1) { 0f })
             parts.mapIndexed { n, part -> FlowWord(part.base, fit.widths[n].toFloat(), overhang = if (n == parts.lastIndex) flow[i].overhang else 0f) }
         }
-        val column = nameColumns[p] ?: 0f
-        if (sentences == null) WideWords.spoken(flow, width, column, charWidth, margin, parts).let { (split, lines) -> split to (lines to null) }
-        else WideWords.sentences(flow, sentences[p].map { it.words }, width, column, charWidth, margin, parts).let { (split, set) ->
-            split to (SpokenLines(set.sentences.flatten(), set.above, set.level) to set)
+        val quote = Speech.opensQuote(words)
+        if (sentences == null) WideWords.story(flow, width, charWidth, named[p], quote, margin, parts).let { (split, set) -> split to (set to null) }
+        else WideWords.sentences(flow, sentences[p].map { it.words }, width, charWidth, named[p], quote, margin, parts).let { (split, set) ->
+            split to (StoryLines(set.sentences.flatten(), set.wrap) to set)
         }
     }
     val splits = laidOut.map { it.first }
     val flows = splits.map { it.words }
     val blocks = sentences?.let { laidOut.map { it.second.second!! } }
-    val spoken = laidOut.map { it.second.first }
+    val set = laidOut.map { it.second.first }
     val glossStyle = glossStyle(body, size)
     val glossGap = with(density) { GLOSS_GAP.toPx() }
     val glosses = if (sentences == null || blocks == null) emptyMap() else buildMap {
@@ -1152,16 +1138,16 @@ private fun lineUp(
             all.forEachIndexed { k, sentence ->
                 val english = sentence.translation ?: return@forEachIndexed
                 val last = blocks[p].sentences[k].lastOrNull()?.takeIf { !it.isEmpty() }?.last ?: return@forEachIndexed
-                // The English starts where its sentence does: past a speaker's name set beside the quote, or a character in under it.
-                val start = nameColumns[p]?.let { spoken[p].firstStart(it, charWidth) } ?: 0f
+                // The English starts where its sentence does: at the margin, or in with its quote's later lines.
+                val start = blocks[p].sentences[k].firstOrNull { !it.isEmpty() }?.let(set[p]::start) ?: 0f
                 val room = (width - start).roundToInt().coerceAtLeast(1)
                 val tall = measurer.measure(english, glossStyle, constraints = Constraints(maxWidth = room)).size.height + glossGap
-                put(p to last, english to tall)
+                put(p to last, Triple(english, tall, start))
             }
         }
     }
     return Lines(
-        size, rubySize, markerWidth, nameStyle, charWidth, lineHeight, boxes, afters, splits, partBoxes, flows, nameColumns, blocks, spoken,
+        size, rubySize, markerWidth, nameStyle, charWidth, lineHeight, boxes, afters, splits, partBoxes, flows, nameHeights, blocks, set,
         glossStyle, glosses,
     )
 }
@@ -1169,16 +1155,19 @@ private fun lineUp(
 /** [lines] broken into pages [height] tall, with [gap] between paragraphs. */
 private fun paginate(lines: Lines, gap: Float, height: Float): Laid {
     val flows = lines.flows
-    val spoken = lines.spoken
+    val set = lines.set
+    val nameHeights = lines.nameHeights
     val blocks = lines.blocks
     val glosses = lines.glosses
     val lineHeight = lines.lineHeight
-    val pages = if (blocks == null) HorizontalText.pages(flows, spoken.map { it.lines }, lineHeight, gap, height)
+    val pages = if (blocks == null) HorizontalText.pages(flows, set.map { it.lines }, lineHeight, gap, height) { nameHeights[it] }
     else {
         val english = blocks.mapIndexed { p, sentenceLines ->
             sentenceLines.sentences.map { block -> block.lastOrNull()?.let { glosses[p to it.last]?.second } ?: 0f }
         }
-        HorizontalText.blockPages(blocks.map { b -> b.sentences.map { it.size } }, english, lineHeight, gap, height).map { page ->
+        // A name's row, a paragraph's first line, is shorter than a line of text.
+        val short = { p: Int -> if (set[p].lines.firstOrNull()?.isEmpty() == true) lineHeight - nameHeights[p] else 0f }
+        HorizontalText.blockPages(blocks.map { b -> b.sentences.map { it.size } }, english, lineHeight, gap, height, short).map { page ->
             page.flatMap { part -> blocks[part.paragraph].sentences[part.sentence].slice(part.lines).map { TextLine(part.paragraph, it) } }
         }
     }
@@ -1189,7 +1178,8 @@ private fun paginate(lines: Lines, gap: Float, height: Float): Laid {
     // Each page's lines, the English under any that end a sentence and the gaps between paragraphs, within the page,
     // with a pixel spare for the line's rounding and the English's.
     val fits = blocks == null || pages.all { page ->
-        page.sumOf { line -> (lineHeight + (glosses[line.paragraph to line.words.last]?.second ?: 0f)).toDouble() } +
+        HorizontalText.tall(page, lineHeight) { nameHeights[it] } +
+            page.sumOf { line -> (glosses[line.paragraph to line.words.last]?.second ?: 0f).toDouble() } +
             page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } * gap <= height - 2f
     }
     return Laid(lines, pages, split, fits)

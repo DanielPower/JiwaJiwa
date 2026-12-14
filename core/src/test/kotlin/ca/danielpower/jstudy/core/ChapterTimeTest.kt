@@ -24,7 +24,7 @@ class ChapterTimeTest {
     }
 
     @Test
-    fun `Daichi, split from 17·5 minutes, is about 9·8 with its lesson, and Not famous 7·4`() {
+    fun `Daichi, split from 17·5 minutes, is about 9·9 with its lesson, and Not famous 7·4`() {
         // Whole, the JWJ Student timed it at 17.6 (10 pages and the くらい / ごろ lesson before it); the pages alone, 7
         // of them on a page too tall, without its 82 characters of speakers' names or the lesson, came to 13.4. It was
         // split in two (#1747): its 694 characters are the two parts', and the lesson stays with the first.
@@ -33,6 +33,6 @@ class ChapterTimeTest {
         val parts = listOf("the-band/daichi", "the-band/not-famous").map { id -> walk.first { it.chapter.story.id == id } }
         assertEquals(694, parts.sumOf { ChapterTime.pages(tools.text.getValue(it.chapter.story.id), it.chapter.story.shownSpeakers()).sum() })
         assertEquals(listOf(listOf("kurai-goro"), emptyList()), parts.map { it.topics })
-        assertEquals(listOf("9.8", "7.4"), parts.map { "%.1f".format(tools.minutes(it.chapter.story.id, it.topics)) })
+        assertEquals(listOf("9.9", "7.4"), parts.map { "%.1f".format(tools.minutes(it.chapter.story.id, it.topics)) })
     }
 }
