@@ -1420,12 +1420,15 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   nothing more; a chapter can name another in its `leads`. It's shown
   plain, as the lesson's own lines are, with no speaker's name or 「」:
   "Yuki says" added nothing (#2139, Daniel), but where who says it is the
-  point, polite or casual, a topic keeps it (`"speaker": true`: です /
-  ます / か, the manager's やりますか). A topic whose chapter's lines would
-  pull the eye off the point leads with its own line everywhere
-  (`"own_lead": true`: は, as Tokyo's are all 下北沢, a hard name on a
-  first meeting; 日本は、きれい！). A lesson's examples use words met before
-  it opens and the shortest sentence that shows the point. Opened again
+  point, polite or casual, a topic can keep it (`"speaker": true`; none
+  does today). A topic whose chapter's lines use a word the learner hasn't
+  met, or a hard name (Tokyo's は lines are all 下北沢), leads with its own
+  line everywhere (`"own_lead": true`: 18 of the foundation's lessons,
+  は's 日本は、きれい！, ～たら's 雨が降ったら、どうする？), the chapter's line
+  under More after "In this chapter:". Not だ, before which nothing is
+  known, nor ～たい, before which no verb fits. A lesson's examples use
+  words met before it opens and the shortest sentence that shows the
+  point. Opened again
   later, it leads with the line from the chapter you met it in
   (`grammar_first`, below). From the Grammar list before it's met, or met
   through your reading level, it's the first of the lesson's `parts`,

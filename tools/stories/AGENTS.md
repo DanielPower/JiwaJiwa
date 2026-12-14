@@ -678,14 +678,17 @@ lesson has the same shape, so a reader always knows where to look:
    one of a chapter's that brings it in.
    The app shows the lead line plain, as the lesson's own lines are: no
    speaker's name and no 「」 (#2139: "Yuki says" added nothing). Where
-   who says it is the point (polite or casual: the manager's やりますか in
-   です / ます / か), set `"speaker": true` to keep the name. A lesson's own
-   lines never name a speaker unless it's set; the check fails one.
-   Where every line the chapter has for the topic would pull the eye off
-   it (は before Tokyo, whose lines are all 下北沢, a hard name on a
-   first meeting), set `"own_lead": true`: the lesson opens with its own
-   first line before every chapter, a short sentence in words met before
-   it opens (日本は、きれい！), and the first-line rule above doesn't apply.
+   who says it is the point (polite or casual), set `"speaker": true` to
+   keep the name. A lesson's own lines never name a speaker unless it's
+   set; the check fails one.
+   Where the chapter's line uses a word the learner hasn't met before the
+   lesson opens, or a hard name (は before Tokyo, whose lines are all
+   下北沢), set `"own_lead": true`: the lesson opens with its own first
+   line before every chapter, the shortest natural sentence that shows the
+   point in words met before it opens (日本は、きれい！), and the
+   first-line rule above doesn't apply. Put the chapter's line under More
+   after a note, "In this chapter:", where it helps. A chapter's `leads`
+   for such a topic is a problem: there's no lead to name.
    A lesson can open before any chapter that can bring its topic in on some
    walk, and that chapter's lead line can use any of its points, so
    the part above More shows every point such a lead line uses (#575; only

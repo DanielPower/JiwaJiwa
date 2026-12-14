@@ -1150,7 +1150,8 @@ class StoryPathTest {
             val open = gap(StoryPath.GATE)
             assertTrue(open.ready)
             assertEquals("ba", open.lesson)
-            assertTrue("ba" in needs.leads, "its lesson leads with a line of it")
+            // It leads with its own line, in words met by then, not the chapter's 免許って (#2139).
+            assertTrue("ba" !in needs.leads, "its lesson leads with its own line")
         }
     }
 

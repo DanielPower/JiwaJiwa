@@ -210,12 +210,13 @@ data class GrammarTopic(
     val formsEn: List<String>? = null,
     /**
      * Opens with its own first line before every chapter, never the chapter's ([StoryPath.leads]): where the
-     * chapter's lines would pull the eye off the point, as は's before Tokyo, 下北沢は、わかる？, did (#2139).
+     * chapter's lines would pull the eye off the point with a word not met yet or a hard name, as は's before
+     * Tokyo, 下北沢は、わかる？, did (#2139).
      */
     val ownLead: Boolean = false,
     /**
-     * A chapter's line it leads with keeps its speaker's name, as who says it is the point: polite or casual (the
-     * manager's やりますか). Every other lesson shows the line plain, with no name or quote marks (#2139).
+     * A chapter's line it leads with keeps its speaker's name, as who says it is the point: polite or casual.
+     * Every other lesson shows the line plain, with no name or quote marks (#2139).
      */
     val speaker: Boolean = false,
 ) {
