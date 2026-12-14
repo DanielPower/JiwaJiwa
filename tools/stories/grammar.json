@@ -32,8 +32,7 @@
     "summary": "だ ends a sentence that says what something is, among friends: 日本だ, it's Japan. Politely, it's です.",
     "parts": [
       ["日本だ。", "It's Japan."],
-      "だ comes last, like \"is\" at the end of the sentence.",
-      ["ついに、日本だ！", "Japan, at last!"]
+      "だ comes last, like \"is\" at the end of the sentence."
     ],
     "more": [
       "Friends often drop だ, and a question usually leaves it off: 成田？, Narita?",
@@ -57,15 +56,16 @@
     ]
   },
   {
-    "id": "wa", "title": "は", "title_en": "As for…", "points": ["wa"],
+    "id": "wa", "title": "は", "title_en": "As for…", "points": ["wa"], "own_lead": true,
     "summary": "は marks what you're talking about. It's written は but said \"wa\". On its own with a rising voice, it asks \"what about…?\"",
     "parts": [
-      ["下北沢は、わかる？", "And Shimokitazawa? Can you find it?"],
+      ["日本は、きれい！", "Japan is beautiful!"],
       "The topic comes first, then は, then what you say about it.",
-      ["東京は、ビルが高い。", "In Tokyo, the buildings are tall."]
+      ["駅は、わかる？", "And the station? Can you find it?"]
     ],
     "more": [
       "は and が often share a sentence: は is what you're talking about, が what's true of it.",
+      ["東京は、人が多い。", "Tokyo is crowded."],
       "が picks out the one thing a sentence is about, and a question word (who, what) takes が, never は.",
       "は also sets one thing against others: ビルは高い, the buildings, at least, are tall."
     ]
@@ -154,17 +154,17 @@
   },
   {
     "id": "mo", "title": "も", "title_en": "Too, also", "points": ["mo"],
-    "summary": "も means \"too\" or \"also\", in place of は, が or を: これも, this too.",
+    "summary": "も means \"too\" or \"also\", in place of は, が or を: 私も, me too.",
     "parts": [
       ["うん、ビールも！", "Yeah, beer too!"],
-      ["これも！", "This one too!"]
+      ["私も！", "Me too!"]
     ],
     "more": [
       "After a question word, with a negative, も means \"no…\": nothing, nobody, nowhere."
     ]
   },
   {
-    "id": "masu", "title": "です / ます / か", "title_en": "Polite speech and questions", "forms_en": ["polite \"is\"", "polite verb ending", "question"], "points": ["masu", "ka"],
+    "id": "masu", "title": "です / ます / か", "title_en": "Polite speech and questions", "forms_en": ["polite \"is\"", "polite verb ending", "question"], "points": ["masu", "ka"], "speaker": true,
     "run_senses": {"お願いする": {"sense": 1, "en": "to ask (a favor)"}},
     "unmet": ["お願いする", "行きます"],
     "unmet_why": "A set phrase, お願いします, taken apart; and 行きます, as ～たい showed 行きたい, so ます is seen on the same form.",

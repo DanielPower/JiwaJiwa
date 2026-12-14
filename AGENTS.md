@@ -1413,11 +1413,19 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   shape: summary, a line with its English, a forms table for patterns that
   change a word, at most two notes and three lines, and the rest folded
   under "More on …". Before a chapter, the line is that chapter's lead
-  line, in place of the first of `parts`, with its speaker, English and
-  clip, picked at build time (the lesson's own line where the chapter has
+  line, in place of the first of `parts`, with its English and clip,
+  picked at build time (the lesson's own line where the chapter has
   it, else its shortest sentence using the topic) and written with the
   chapter's needs in `stories/needs.bin`, so opening a lesson reads
-  nothing more; a chapter can name another in its `leads`. Opened again
+  nothing more; a chapter can name another in its `leads`. It's shown
+  plain, as the lesson's own lines are, with no speaker's name or 「」:
+  "Yuki says" added nothing (#2139, Daniel), but where who says it is the
+  point, polite or casual, a topic keeps it (`"speaker": true`: です /
+  ます / か, the manager's やりますか). A topic whose chapter's lines would
+  pull the eye off the point leads with its own line everywhere
+  (`"own_lead": true`: は, as Tokyo's are all 下北沢, a hard name on a
+  first meeting; 日本は、きれい！). A lesson's examples use words met before
+  it opens and the shortest sentence that shows the point. Opened again
   later, it leads with the line from the chapter you met it in
   (`grammar_first`, below). From the Grammar list before it's met, or met
   through your reading level, it's the first of the lesson's `parts`,

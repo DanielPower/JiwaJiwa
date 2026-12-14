@@ -41,7 +41,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         PAIR("pair-ambiguous", "pair-twice", "pair-empty", "pair-gloss-pinned", "pair-sense", "pair-alike"),
         LESSON_PAGE(
             "page-sentences", "page-unexplained", "lesson-no-point", "lesson-unused", "lesson-layout",
-            "lesson-note-no-entry", "lesson-misread", "lesson-skip-line",
+            "lesson-note-no-entry", "lesson-misread", "lesson-skip-line", "lesson-speaker",
         ),
         NOTE("note-no-entry", "note-reading", "note-no-reading"),
         SPELLING("spelling"),
@@ -442,6 +442,9 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
             for (id in t.points.filter { grammarPoint(it) == null }) problem("lesson-no-point", t.page.id, "no grammar point $id")
             if (tools.introductions[t.id].isNullOrEmpty()) problem("lesson-unused", t.page.id, "no chapter uses it")
             lesson(t)?.let { problem("lesson-layout", t.page.id, it) }
+            // A lesson's lines are plain sentences: a name before one is for a lesson about who says it (#2139).
+            for (line in paragraphs(t.page.body).filter { !t.speaker && Speech.of(it).speaker != null })
+                problem("lesson-speaker", t.page.id, "its line $line names a speaker; write it plain, or set \"speaker\": true where who says it is the point (polite or casual)")
             for (run in tools.runs.getValue(Lessons.runsId(t))) {
                 for (w in run.filter { it.kind == WordKind.WORD && it.wordId == null }) problem("lesson-note-no-entry", t.page.id, "${w.lemma} in its notes isn't in the dictionary")
                 misread(t, run, unmet[t.page.id]?.cells.orEmpty())?.let { problem("lesson-misread", t.page.id, it) }
@@ -556,7 +559,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
                     if (unknown.isNotEmpty()) problem("walk-example-words", id, "${c.topic} example has new words ${unknown.map { it.lemma }}")
                 }
                 // Any other lesson opens with this chapter's lead line: short, and a sentence with its own English.
-                for (t in step.topics.filter { it != c.topic }) leadProblem(id, t)?.let { (text, fails) -> if (fails) problem("walk-lead", id, text) else warnings += Problem("walk-lead", id, text) }
+                for (t in step.topics.filter { it != c.topic && catalog.topic(it)?.ownLead != true }) leadProblem(id, t)?.let { (text, fails) -> if (fails) problem("walk-lead", id, text) else warnings += Problem("walk-lead", id, text) }
             }
         }
     }
@@ -1313,7 +1316,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         val words = shown.sumOf { countWords(it.text) }
         val first = topic.example?.first
         return when {
-            first != null && teaching.none { c -> sentences(c).any { Lessons.sameLine(first, it) } } ->
+            first != null && !topic.ownLead && teaching.none { c -> sentences(c).any { Lessons.sameLine(first, it) } } ->
                 "its first line, $first, isn't a line of $chapter, where it's first met; open with one of that chapter's own sentences"
             countWords(topic.summary) > SUMMARY_WORDS -> "its summary is ${countWords(topic.summary)} words; keep it to $SUMMARY_WORDS"
             topic.moreAt > 3 -> "${topic.moreAt} examples before More; keep three at most and fold the rest"

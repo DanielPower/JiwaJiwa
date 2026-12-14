@@ -278,6 +278,15 @@ class StoryPathTest {
         // A chapter can name its own.
         val named = StoryPath.leads(catalog, day, mapOf("kara-made" to "駅まで歩いた。")).getValue("kara-made")
         assertEquals("駅まで歩いた。", named.words.joinToString("") { day[named.p][it].surface })
+        // One set to lead with its own line has none from the chapter (#2139).
+        assertEquals(emptyMap(), StoryPath.leads(StoryCatalog(emptyList(), listOf(topic.copy(ownLead = true))), night))
+        // Led by a chapter's line with no speaker, the lesson shows it without its 「」, its grammar counted from the new first word.
+        val line = sentenceRanges(night[0]).first().map { night[0][it] }
+        val plain = Lessons.unquoted(line)
+        assertEquals("ケンタ、今夜から朝まで？", plain.joinToString("") { it.surface })
+        val made = plain.flatMap { it.grammar }.first { it.point.id == "made" }
+        assertEquals("まで", plain.subList(made.first, made.last + 1).joinToString("") { it.surface })
+        assertEquals(plain, Lessons.unquoted(plain))
     }
 
     @Test

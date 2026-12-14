@@ -208,6 +208,16 @@ data class GrammarTopic(
      * that uses only some of them is told only theirs ([Lessons.meaningUsed]).
      */
     val formsEn: List<String>? = null,
+    /**
+     * Opens with its own first line before every chapter, never the chapter's ([StoryPath.leads]): where the
+     * chapter's lines would pull the eye off the point, as は's before Tokyo, 下北沢は、わかる？, did (#2139).
+     */
+    val ownLead: Boolean = false,
+    /**
+     * A chapter's line it leads with keeps its speaker's name, as who says it is the point: polite or casual (the
+     * manager's やりますか). Every other lesson shows the line plain, with no name or quote marks (#2139).
+     */
+    val speaker: Boolean = false,
 ) {
     /**
      * Opens only once you've started [StoryPath.GATE] of the most common N5 words: a topic whose first
@@ -761,6 +771,8 @@ object StoryPath {
                 moreAt = o["more_at"]?.jsonPrimitive?.int ?: paragraphs(page.body).size,
                 early = o["early"]?.jsonPrimitive?.boolean ?: false,
                 formsEn = o["forms_en"]?.let { o.texts("forms_en") },
+                ownLead = o["own_lead"]?.jsonPrimitive?.boolean ?: false,
+                speaker = o["speaker"]?.jsonPrimitive?.boolean ?: false,
             )
         }
         val topics = grammar.associateBy { it.id }
@@ -888,6 +900,7 @@ object StoryPath {
      * `leads`), else one of the lesson's own lines where the chapter has it, the first of them, else its
      * shortest sentence in [counted] words using the topic's first point, else any of its points, the first
      * of those. The story tools write them to stories/needs.bin, so a lesson opens without reading more.
+     * None for a topic that leads with its own line ([GrammarTopic.ownLead]).
      */
     fun leads(catalog: StoryCatalog, text: List<List<ReadingWord>>, named: Map<String, String> = emptyMap()): Map<String, LeadLine> {
         val found = LinkedHashMap<GrammarTopic, MutableList<Triple<LeadLine, String, List<String>>>>()
@@ -898,7 +911,7 @@ object StoryPath {
                 for (t in used.mapNotNull(catalog::topicOf).distinct()) found.getOrPut(t, ::ArrayList) += Triple(LeadLine(p, range), sentence, used)
             }
         }
-        return found.entries.associate { (t, lines) ->
+        return found.entries.filterNot { it.key.ownLead }.associate { (t, lines) ->
             val examples = paragraphs(t.page.body)
             val lead = named[t.id]?.let { want -> lines.firstOrNull { Lessons.sameLine(want, it.second) } }
                 ?: examples.firstNotNullOfOrNull { e -> lines.firstOrNull { Lessons.sameLine(e, it.second) } }

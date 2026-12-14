@@ -161,6 +161,26 @@ object Lessons {
 
     private fun withoutTilde(form: String) = form.filter { it !in "～〜" }
 
+    /**
+     * A chapter's line, [words] as the lesson leads with it, without the 「」 or a text's 『』 around it: shown with no
+     * speaker ([GrammarTopic.speaker]), it's a plain sentence, as the lesson's own lines are (#2139). Grammar spans are
+     * counted from its new first word.
+     */
+    fun unquoted(words: List<ReadingWord>): List<ReadingWord> {
+        fun quote(w: ReadingWord, marks: String) = w.kind == WordKind.PUNCTUATION && w.surface.isNotEmpty() && w.surface.all { it in marks }
+        val from = if (words.firstOrNull()?.let { quote(it, OPENS) } == true) 1 else 0
+        val to = if (words.size > from && quote(words.last(), CLOSES)) words.size - 1 else words.size
+        if (from == 0 && to == words.size) return words
+        val end = to - from - 1
+        return words.subList(from, to).map { w ->
+            if (w.grammar.isEmpty()) w
+            else w.copy(grammar = w.grammar.map { it.copy(first = (it.first - from).coerceIn(0, maxOf(end, 0)), last = (it.last - from).coerceIn(0, maxOf(end, 0))) })
+        }
+    }
+
+    private const val OPENS = "「『"
+    private const val CLOSES = "」』"
+
     /** A line as a lesson and a chapter can both write it: without its speaker, the 「」 or a text's 『』 around it, or spaces. */
     fun lineKey(text: String): String = Speech.of(text).text.filter { it !in "「」『』 　" }
 
