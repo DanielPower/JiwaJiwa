@@ -9,6 +9,7 @@
     [["カナダは朝。", "Morning in Canada."], ["東京は夜。", "Night in Tokyo."]],
     [["コーヒーを作ってから、ケンタとゲームで遊んだ。", "I made a coffee, then played games with Kenta."]],
     [["ケンタ|「アレックス、下手になった。」", "\"Alex, you've gotten worse.\""]],
+    {"note": "Talk on a call, here a voice chat over the game, is speech, so its lines are in 「」. A text message has 『』."},
     [["アレックス|「カナダで、ゲームの時間がないから！」", "\"Because I've got no time for games in Canada!\""]],
     [["ケンタ|「仕事と、散歩と、料理…ゲームは？」", "\"Work, walks, cooking… What about games?\""]],
     [["アレックス|「ゲームも、ちょっとする。」", "\"I play a bit.\""], ["ケンタ|「ちょっと…」", "\"A bit…\""]],

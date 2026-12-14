@@ -8,7 +8,7 @@
     [["暗かった空が、少し白くなった。", "The dark sky had gone a little pale."], ["朝の川は、とても静かで、人も、まだ少ない。", "The river was very quiet in the morning, with hardly anyone out yet."]],
     [["ケンタは、ちょっと驚いた。", "Kenta was a little surprised."], ["家の近くに、こんなきれいな川がある。", "A river this pretty, so close to home."], ["ケンタは、ずっと知らなかった。", "Kenta had never known."], ["ケンタ|「…きれいだな。」", "\"…That's pretty.\""]],
     [["ケンタは、マルの横に座った。", "Kenta sat down beside Maru."], ["ケンタ|「マルも、寂しいよな。」", "\"You're lonely too, huh, Maru?\""], ["ケンタ|「俺も、ちょっとだけ。アレックスがいないから。」", "\"Me too, a bit. With Alex gone.\""]],
-    [["ケンタは、川とマルの写真を撮って、ユキに送った。", "Kenta took a picture of the river and Maru and sent it to Yuki."], ["ユキ|「本当に起きたんだ！」", "\"You really did get up!\""]],
+    [["ケンタは、川とマルの写真を撮って、ユキに送った。", "Kenta took a picture of the river and Maru and sent it to Yuki."], ["ユキ|『本当に起きたんだ！』", "\"You really did get up!\""]],
     [["帰るときも、マルが前を歩いた。", "On the way back, Maru led again.", {"senses": {"前": 4}}], ["川を渡って、まっすぐ行って、右、それから左。", "Across the river, straight on, right, then left."]]
   ]
 }
