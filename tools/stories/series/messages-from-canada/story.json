@@ -6,6 +6,7 @@
   "kind": "foundation",
   "level": "N5",
   "after": ["mihos-manga"],
+  "speakerLabels": "first",
   "chapters": [
     "first-snow",
     "hokkaido-or-canada",

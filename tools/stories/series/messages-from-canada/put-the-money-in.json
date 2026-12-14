@@ -15,6 +15,7 @@
     [["母は、箱を見て、何も言わなかった。", "Mom looked at the box and didn't say anything."]],
     [["母|「…じゃあ、料理は、お母さんがする。」", "\"…Then I'll do the cooking.\""], ["母|「お金、入れて。」", "\"Put the money in.\""]],
     [["アレックス|「…ありがとう。」", "\"…Thanks.\""]],
+    {"scene": true},
     [["夜、またメッセージが来た。", "That night, more messages came."]],
     [["ユキ|『アレックス、カナダは、今、何時？』", "\"Alex, what time is it in Canada?\""]],
     [["アレックス|『夜の十一時。東京は、午後一時でしょ？』", "\"Eleven at night. It's one in the afternoon in Tokyo, right?\""]],
