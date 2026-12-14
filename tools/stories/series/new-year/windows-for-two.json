@@ -3,7 +3,7 @@
   "plot": "Miho reads the list: the windows go to Alex and Yuki together, the outside to Sora and Miho, and Kenta's room, the dirtiest in the house, to Kenta, who suddenly has something to do on Saturday.",
   "split_from": "the-list",
   "paragraphs": [
-    [["店の仕事の後で来ていたミホが、ノートを見た。", "Miho, who'd come over after work at the shop, looked at the notebook."], ["ミホ|「土曜日、朝から。窓は、アレックスとユキ。」", "\"Saturday, from the morning. Windows: Alex and Yuki.\""], ["ミホ>「…二人で、一緒に？」とミホが聞いた。", "\"…The two of you, together?\" Miho asked."]],
+    [["店の仕事の後で来ていたミホが、ノートを見た。", "Miho, who'd come over after work at the shop, looked at the notebook."], ["ミホ|「土曜日、朝から。窓は、アレックスとユキ。…二人で、一緒に？」", "\"Saturday, from the morning. Windows: Alex and Yuki. …The two of you, together?\""]],
     [["ユキ|「…窓は、二人がいいの。」", "\"…Windows need two people.\""], ["ユキの顔が、また赤くなった。", "Yuki went red again."]],
     [["ソラ|「僕は、何をしますか？」", "\"What do I do?\""], ["ユキ>「ソラとミホは、外の窓や、家の前の道」とユキが言った。", "\"You and Miho do the outside windows and the street in front of the house,\" Yuki said.", {"senses": {"前": 1}}], ["ミホ>「外！？寒いじゃん！」とミホが言った。", "\"Outside?! But it's cold!\" Miho said."]],
     [["ソラ|「外の掃除、頑張ります！」", "\"I'll do my best outside!\""], ["ミホ|「ソラは、北海道の人だから、いいよね…」", "\"You're from Hokkaido, so you're fine…\""]],
