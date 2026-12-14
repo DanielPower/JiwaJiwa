@@ -488,7 +488,12 @@ internal fun kanaCardCount(kana: KanaCounts, titled: Boolean = false, newNamed: 
     kana.new.takeIf { it > 0 && !newNamed }?.let { if (kana.check > 0) "$it\u00A0new" else "$it new kana" },
     // Sets are only held back behind checks, so "kana" has been said: today's slow pool's, or a break's (#2088).
     kana.thenNew.takeIf { it > 0 && !newNamed }?.let { "then $it\u00A0new" },
+    // The day back's new kana the day's time won't take: none today, all of them tomorrow, said where they'd be named (#2134).
+    NEW_KANA_TOMORROW.takeIf { kana.newTomorrow && kana.check > 0 },
 ).joinToString(", ").ifEmpty { null }
+
+/** In place of the day back's new kana when they don't fit the day's time (#2134), as the sitting's done page says. */
+internal const val NEW_KANA_TOMORROW = "new kana tomorrow"
 
 /** A chapter with its story, for a line that names it out of context: "Arrival: Narita", or a one-chapter story's title ([chapterName], #1923). */
 internal fun storyChapter(e: ChapterEntry) = ca.danielpower.jstudy.core.chapterName(e)

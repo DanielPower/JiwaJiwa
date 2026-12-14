@@ -588,6 +588,13 @@ version 9 deleted the old kana cards):
   kana, about 7 minutes (#2072), and a set that fit before 45 reviews took
   the day to 23 minutes (#2088; "There isn't time left today for new
   kana. They come tomorrow.", `KanaDayBack.setFits`, `reviewSeconds`).
+  The day's sets come whole or wait whole (#2134, JWJ Orchestrator: rows
+  are taught as a unit): room for one of two, none come, and Home's card
+  says "22 kana to check, new kana tomorrow" where it would name them
+  (`KanaCounts.newTomorrow`). Decided once, with the first answer after
+  the chapter (the `kana_back_new` value, `KanaDayBack.newFits`), so the
+  count Home named is the one the sitting teaches however the checks'
+  time turns out: Home had named 7 and the sitting taught 3.
 - A set's intro has "I know these" beside Practice: each kana is asked once, a
   quick right one is clear and a slow or missed one goes back to ordinary
   practice (`KanaSession.checkKnown`). Under it, small, "One quick check each. Slow or

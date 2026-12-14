@@ -1472,7 +1472,10 @@ class Repository internal constructor(
         // them, timed as Home's card times them (#2088).
         val sitting = sittingPace(now)
         val reviews = if (pace.readToday && !pace.sittingEnds && pace.reviewsDue > 0) sitting.seconds(null, pace.reviewsDue, cardSteps(now)) else 0.0
-        return state.copy(back = KanaDayBack(chapter, pace.secondsLeft, sitting, reviews))
+        val today = clock().dayOf(now)
+        // Once decided, the day's new kana stay decided (#2134).
+        val decided = store.getValue(SavedKeys.KANA_BACK_NEW)?.split(':')?.takeIf { it.size == 2 && it[0].toLongOrNull() == today }?.let { it[1] == "1" }
+        return state.copy(back = KanaDayBack(chapter, pace.secondsLeft, sitting, reviews, decided))
     }
     fun kanaSetStarted(now: Long) = kanaStore.kanaSetStarted(now)
     fun kanaLessonSeen(lesson: KanaLesson) = kanaStore.kanaLessonSeen(lesson)
@@ -1480,7 +1483,12 @@ class Repository internal constructor(
     var hasJapaneseVoice: Boolean
         get() = kanaStore.hasJapaneseVoice
         set(value) { kanaStore.hasJapaneseVoice = value }
-    fun saveKana(result: KanaResult, now: Long, millis: Long) = kanaStore.saveKana(result, now, millis)
+    fun saveKana(result: KanaResult, now: Long, millis: Long) {
+        // The day back's first answer after its chapter decides its new kana, as Home's card named them (#2134).
+        val today = clock().dayOf(now)
+        kanaAsked(now).backNewDecision(today)?.let { store.setValues(mapOf(SavedKeys.KANA_BACK_NEW to "$today:${if (it) 1 else 0}")) }
+        kanaStore.saveKana(result, now, millis)
+    }
     fun verticalAllowed(kana: KanaState = kanaState()): Boolean = kanaStore.verticalAllowed(kana)
     fun verticalNew(): Boolean = kanaStore.verticalNew()
     fun markVerticalSeen() = kanaStore.markVerticalSeen()
