@@ -10,6 +10,6 @@
     [["アレックスは、ゆっくり座った。", "Alex sat down slowly."], ["体が、痛そうだ。", "He looked sore."]],
     [["ユキ|「次の日は体が痛いって、田中さんが言ったでしょ。」", "\"Tanaka-san said you'd be sore the next day, remember?\""], ["アレックス|「…田中さん、すごいね。」", "\"…Tanaka-san's amazing.\""], ["ユキ|「今日は、休んだほうがいいよ。」", "\"You should rest today.\""]],
     [["ソラ|「昨日の動画、もう、みんなに送りました。」", "\"I've already sent everyone the video from last night.\""], ["ミホ|「ユキの歌、本当に最高だった！」", "\"Yuki's song was really the best!\""], ["ミホ|「朝から、ずっと見てるよ。」", "\"I've been watching it all morning.\""]],
-    [["ユキ|「私も、ゆっくり休む。」", "\"I'm taking it easy too.\""], ["ケンタ|「俺も、休む。」", "\"Me too.\""], ["ミホ|「ケンタは、毎日ゲームでしょ。」", "\"You play games every day, Kenta.\""]]
+    [["ユキ>「私も、ゆっくり休む」とユキが言った。", "\"I'm taking it easy too,\" Yuki said."], ["ケンタ|「俺も、休む。」", "\"Me too.\""], ["ミホ>「ケンタは、毎日ゲームでしょ」とミホが言った。", "\"You play games every day, Kenta,\" Miho said."]]
   ]
 }

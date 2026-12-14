@@ -10,6 +10,6 @@
     [["アレックスは、窓を押した。", "Alex pushed the window."], ["もっと強く押したけど、何も変わらない。", "He pushed harder, but nothing happened."], ["アレックス|「…この窓、開けられない。」", "\"…This window won't open.\""]],
     [["ユキ|「押さないで。横に引くの。」", "\"Don't push it. You slide it sideways.\""]],
     [["ユキが、窓を横に引いて、開けた。", "Yuki slid the window sideways and opened it."], ["外は、寒い冬の空だ。", "Outside was a cold winter sky."]],
-    [["アレックス|「寒い…」", "\"It's cold…\""], ["ユキ|「掃除の日は、窓を全部開けるの。」", "\"On cleaning day, we open every window.\""], ["アレックス|「カナダの家の窓は、外に押すんだよ。」", "\"In Canada, you push windows outward.\""]]
+    [["アレックス>「寒い…」とアレックスが言った。", "\"It's cold…\" Alex said."], ["ユキ|「掃除の日は、窓を全部開けるの。」", "\"On cleaning day, we open every window.\""], ["アレックス|「カナダの家の窓は、外に押すんだよ。」", "\"In Canada, you push windows outward.\""]]
   ]
 }

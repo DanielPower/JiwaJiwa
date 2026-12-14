@@ -13,6 +13,7 @@
     [["ソラ|「子供のとき、妹と、よく雪の山を作りました。」", "\"When we were kids, my sister and I used to make snow piles.\"", {"senses": {"山": 4, "よく": 2}}], ["ミホ|「ソラの妹、かわいい！」", "\"Your sister's so cute!\""], ["ソラ|「…うるさいですよ。」", "\"…She's noisy.\""]],
     [["ソラ|「今日は、お父さんも、家にいます。」", "\"Dad's home today, too.\""], ["ソラ|「仕事が休みの日は、今日だけです。」", "\"It's the only day he has off.\""], ["ソラは、店の外で、お父さんに電話した。", "Sora stepped outside the shop and called his dad."], ["電話の後で、ソラは、うれしそうだった。", "After the call, Sora looked happy."]],
     [["店長|「みんな、来年も、よろしくね。」", "\"Everyone, I'm counting on you next year too.\""]],
+    {"scene": true},
     [["店から帰るとき、外は、雪だった。", "On the way home, it was snowing."], ["隣の木村さんの庭も、雪で白い。", "Kimura-san's garden next door was white with snow too."]]
   ]
 }

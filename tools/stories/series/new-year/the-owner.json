@@ -7,7 +7,7 @@
     [["木村さんは、アレックスを見て、笑った。", "Kimura-san saw Alex and smiled.", {"senses": {"笑う": 2}}], ["木村さん|「アレックスさん！久しぶりだね。」", "\"Alex! It's been a while.\""]],
     [["アレックス|「久しぶりです！木村さん、元気ですか？」", "\"It's been a while! How are you, Kimura-san?\""], ["木村さん|「元気だよ。」", "\"I'm well.\""], ["木村さん|「最初に会った日は、ゴミの日だったね。」", "\"The day we first met was trash day, wasn't it?\""], ["木村さん|「ケンタさんのゴミは、今も、コーヒーだけだよ。」", "\"Kenta's trash is still nothing but coffee.\""], ["ケンタ|「…すみません。」", "\"…Sorry.\""]],
     [["木村さん|「アレックスさんの話は、ユキちゃんから、よく聞いたよ。」", "\"Yuki's told me a lot about you.\"", {"senses": {"よく": 2, "話": 1}}], ["ユキの顔が、また赤くなった。", "Yuki went red again."]],
-    [["木村さん|「ホテルじゃなくて、ここにいるの？」", "\"You're staying here, not at a hotel?\""], ["アレックス|「はい。机の横に。」", "\"Yes. Beside the table.\""]],
+    [["木村さん>「ホテルじゃなくて、ここにいるの？」と木村さんが聞いた。", "\"You're staying here, not at a hotel?\" Kimura-san asked."], ["アレックス|「はい。机の横に。」", "\"Yes. Beside the table.\""]],
     [["木村さん|「机の横！？」", "\"Beside the table?!\""], ["ミホ|「狭いけど、いいの！」", "\"It's cramped, but it's fine!\""]],
     [["木村さんは、昔、学校の先生だった。", "Kimura-san used to be a school teacher."], ["だから、みんな、先生と呼んでいる。", "So everyone called him Sensei."], ["木村さん|「もう、先生じゃないよ。」", "\"I'm not a teacher anymore.\""]]
   ]

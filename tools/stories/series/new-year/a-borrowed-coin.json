@@ -8,6 +8,7 @@
     [["ユキ|「カナダの人なのに、寒いの？」", "\"You're from Canada, and you're cold?\""], ["アレックス|「カナダの風と、違うんだ。」", "\"It's a different wind from Canada's.\""]],
     [["ソラ|「北海道では、雪の中で並びます。」", "\"In Hokkaido, you line up in the snow.\""], ["ケンタ|「寒い…家に帰りたい…」", "\"So cold… I want to go home…\""]],
     [["リン|「…ユキ、アレックスさんと、どう？」", "\"…Yuki, how are things with Alex?\""], ["ユキ|「…どうって？」", "\"…How are what?\""], ["リン|「…何も。」", "\"…Nothing.\""]],
+    {"scene": true},
     [["一時間くらい並んで、やっと前に来た。", "After about an hour in line, they finally reached the front.", {"senses": {"前": 3}}], ["前には、古くて大きな建物があって、その前に、大きな箱がある。", "In front of them stood a big old building, and in front of that, a big box.", {"senses": {"前": 1}}]],
     [["ソラ|「この箱に、お金を入れます。」", "\"You put money in this box.\""]],
     [["アレックス|「…あ。」", "\"…Oh.\""], ["アレックス|「お金、家に忘れた。」", "\"I left my money at home.\""]],
