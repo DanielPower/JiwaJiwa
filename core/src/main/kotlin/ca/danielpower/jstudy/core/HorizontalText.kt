@@ -939,6 +939,35 @@ object HorizontalText {
      */
     fun sceneBreak(before: TextLine, line: TextLine, scenes: Set<Int>) = before.paragraph != line.paragraph && line.paragraph in scenes
 
+    /** How far past a name's end a reading under its row still counts ([readsUnderName]), in ems: readings move a little to make room. */
+    const val NAME_RUBY_SLACK = 0.25f
+
+    /**
+     * Whether a reading on a quote's first line sits under its speaker's name (#2165). The name's short row ([Speech.NAME_ROW])
+     * reaches into the top of the line under it, its room for furigana and romaji, so where a reading shows there the row
+     * must take that room as well ([nameClearance]); where none does, it stays short. [items] are the line's words or
+     * pieces from [start], each its width as flowed and its pieces' boxes; a reading counts when it starts short of the
+     * name's [nameWidth] and [slack] past it, a reading wider than its text taken as centred on it.
+     */
+    fun readsUnderName(nameWidth: Float, start: Float, items: List<Pair<Float, List<RubyBox>>>, slack: Float): Boolean {
+        var x = start
+        for ((width, boxes) in items) {
+            var at = x
+            for (box in boxes) {
+                if (box.ruby > 0f && at + minOf(0f, (box.base - box.ruby) / 2) < nameWidth + slack) return true
+                at += box.base
+            }
+            x += width
+        }
+        return false
+    }
+
+    /**
+     * How much taller a name's row is where a reading sits under it ([readsUnderName]): the line's room for readings,
+     * [rubyRoom], and the part of the name's own line that would reach into it, the name [nameEm].
+     */
+    fun nameClearance(nameEm: Float, rubyRoom: Float): Float = rubyRoom + nameEm * (Speech.NAME_LINE - Speech.NAME_ROW)
+
     /**
      * How tall [lines] are together: each [lineHeight], but a speaker's name row (a line of no words) [nameHeight] of
      * its paragraph, with a blank line before each of the [scenes] that starts among them ([sceneBreak]).

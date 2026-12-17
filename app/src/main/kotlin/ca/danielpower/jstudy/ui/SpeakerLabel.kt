@@ -8,6 +8,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.constrainHeight
@@ -41,6 +42,16 @@ internal fun StoryReading.labelPieces(label: List<ReadingWord>): List<Pair<RubyP
 /** Where [label]'s pieces sit, from each piece's text and reading width ([RubyFit.label]). Returns each piece's place and the label's width. */
 internal fun labelPlaces(pieces: List<Pair<RubyPiece, Boolean>>, bases: List<Int>, rubies: List<Int>, em: Float): Pair<List<RubyPlace>, Int> =
     labelFit(pieces, bases, rubies, em).let { it.places to it.width }
+
+/** How wide [label] is drawn with [nameStyle], its readings at [rubySize], as [SpeakerLabel] lays it out. */
+internal fun StoryReading.labelWidth(label: List<ReadingWord>, nameStyle: TextStyle, rubySize: TextUnit, family: FontFamily, measurer: TextMeasurer): Int {
+    val pieces = labelPieces(label)
+    val ruby = TextStyle(fontSize = rubySize, lineHeight = RUBY_LINE, fontFamily = family, letterSpacing = STORY_SPACING)
+    val em = measurer.measure("あ", nameStyle, softWrap = false).size.width.toFloat()
+    val bases = pieces.map { (piece, _) -> measurer.measure(piece.base, nameStyle, softWrap = false).size.width }
+    val rubies = pieces.map { (piece, _) -> measurer.measure(piece.ruby ?: " ", ruby, softWrap = false).size.width }
+    return labelFit(pieces, bases, rubies, em).width
+}
 
 private fun labelFit(pieces: List<Pair<RubyPiece, Boolean>>, bases: List<Int>, rubies: List<Int>, em: Float): LabelFit =
     RubyFit.label(pieces.mapIndexed { n, (piece, shown) -> piece.box(bases[n], rubies[n], shown) }, em)

@@ -23,13 +23,12 @@ class LastPageTest {
                 // The default size, 26 sp, as Android draws it with the system's text at 2.0 (StoryLayoutTest's table).
                 val em = if (scale == 1.0f) ChapterTime.DEFAULT_SIZE else 36f + 2f / 6f * 2f
                 val rubyEm = if (scale == 1.0f) em * ChapterTime.RUBY_RATIO else 20f + (ChapterTime.DEFAULT_SIZE * ChapterTime.RUBY_RATIO - 10f) / 2f * 4f
-                val flows = ChapterTime.flows(paragraphs, em, ruby = true, rubyEm = rubyEm)
-                val lines = flows.mapIndexed { p, flow ->
-                    HorizontalText.story(flow, ChapterTime.WIDTH, em, speakers.getOrNull(p) != null, Speech.opensQuote(paragraphs[p]), margin = 24f).lines
-                }
+                val wrapped = ChapterTime.wrap(paragraphs, ChapterTime.flows(paragraphs, em, ruby = true, rubyEm = rubyEm), speakers, em, ruby = true, rubyEm = rubyEm)
+                val flows = wrapped.map { it.first.words }
+                val lines = wrapped.map { it.second.lines }
                 val lineHeight = ChapterTime.lineHeight(em, rubyEm)
                 val gap = ChapterTime.PARAGRAPH_GAP
-                val names = { p: Int -> ChapterTime.nameHeight(speakers.getOrNull(p).orEmpty(), em, rubyEm) }
+                val names = ChapterTime.nameHeights(paragraphs, wrapped, speakers, em, rubyEm)
                 val pages = HorizontalText.pages(flows, lines, lineHeight, gap, height, story.sceneStarts, names)
                 val where = "${story.id} at 26 × $scale"
                 fun show(page: List<TextLine>) = page.filter { !it.words.isEmpty() }.joinToString(" / ") { line -> line.words.joinToString("") { flows[line.paragraph][it].text } }

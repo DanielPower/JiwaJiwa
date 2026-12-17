@@ -1341,7 +1341,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   shown with the name (core `Speech`), at 70% size in a quieter colour.
   In the reader the name is compact (#2146, Daniel): across, a short row of
   its own above the line (`Speech.NAME_ROW`, a little into the line below's
-  furigana room), the quote starting at the margin; vertically, a narrow
+  furigana room, but where furigana or romaji shows under the name the row
+  takes that room too, so they never meet, and a washed line never covers
+  the name, #2165, `HorizontalText.readsUnderName`; not a text message's,
+  which sits up off its tint), the quote starting at the margin; vertically, a narrow
   column beside the line's, the quote starting at its top
   (`VerticalText.storyRun`). A vertical page is measured in
   parts of a column (`VerticalText.paginate`'s `capacity`), so narrow name

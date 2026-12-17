@@ -67,7 +67,7 @@ class LineFitTest {
                     over(flows, spoken, em, stuckLines)?.let { problems += "$where: $it" }
                     val lineHeight = ChapterTime.lineHeight(em, rubyEm)
                     for (height in heights(scale)) {
-                        val names = { p: Int -> ChapterTime.nameHeight(speakers.getOrNull(p).orEmpty(), em, rubyEm, ruby) }
+                        val names = ChapterTime.nameHeights(paragraphs, wrapped, speakers, em, rubyEm, ruby, unread)
                         val pages = HorizontalText.pages(flows, spoken.map { it.lines }, lineHeight, ChapterTime.PARAGRAPH_GAP, height, story.sceneStarts, names)
                         pages.withIndex().firstOrNull { (_, page) ->
                             page.size > 1 && HorizontalText.tall(page, lineHeight, story.sceneStarts, names) + page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } *

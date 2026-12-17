@@ -1153,6 +1153,24 @@ class HorizontalTextTest {
     }
 
     @Test
+    fun `a name's row makes room for a reading only where one shows under the name`() {
+        // ユキ is 1.4 wide over 「大きくないよ」: おお over 大, from 1 to 2, is under it (#2165, The room).
+        val open = 1f to listOf(RubyBox(1f, 0f, bare = true))
+        val big = 1f to listOf(RubyBox(1f, 1f, bare = false))
+        val kana = 1f to listOf(RubyBox(1f, 0f, bare = true))
+        assertTrue(HorizontalText.readsUnderName(1.4f, 0f, listOf(open, big, kana), slack = 0.25f))
+        // With 大's reading hidden, nothing is under it, and the row stays short.
+        val known = 1f to listOf(RubyBox(1f, 0f, bare = false))
+        assertFalse(HorizontalText.readsUnderName(1.4f, 0f, listOf(open, known, kana), slack = 0.25f))
+        // A reading that starts well past the name's end isn't under it: 「ここが部屋 has へや from 4.
+        assertFalse(HorizontalText.readsUnderName(1.4f, 0f, listOf(open, kana, kana, kana, big), slack = 0.25f))
+        // A reading wider than its text reaches back towards the name: たまご over 卵 at 2 starts at 1.5.
+        assertTrue(HorizontalText.readsUnderName(1.4f, 0f, listOf(open, kana, 1f to listOf(RubyBox(1f, 2f, bare = false))), slack = 0.25f))
+        // The room it takes is the line's room for readings and what the name's own line would reach into it.
+        assertEquals(10f + 0.7f * (Speech.NAME_LINE - Speech.NAME_ROW), HorizontalText.nameClearance(0.7f, 10f), 0.0001f)
+    }
+
+    @Test
     fun `breaks pages only between sentences, keeping each with its English`() {
         // Two paragraphs: sentences of 1 line and 2 lines, then one of 3, lines 1 tall, each with English 2 tall, and a gap of 1 between paragraphs.
         val lines = listOf(listOf(1, 2), listOf(3))
