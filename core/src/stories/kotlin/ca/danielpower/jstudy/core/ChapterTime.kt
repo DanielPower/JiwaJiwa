@@ -126,25 +126,67 @@ object ChapterTime {
         width: Float = WIDTH,
     ): List<Pair<SplitFlow, StoryLines>> = flows.mapIndexed { p, flow ->
         val words = paragraphs[p]
-        fun pieces(i: Int): List<RubyPiece> {
-            val word = words[i]
-            if (unread.isEmpty()) return word.ruby.map { RubyPiece(it.base, it.ruby) }
-            val next = words.getOrNull(i + 1)?.ruby?.firstOrNull()
-            val before = words.getOrNull(i - 1)?.ruby?.lastOrNull()?.takeIf { it.ruby == null }?.base
-            return romajiPieces(word, unread, next?.let { it.ruby ?: it.base }, before, next?.ruby != null) ?: word.ruby.map { RubyPiece(it.base, it.ruby) }
-        }
-        fun box(piece: RubyPiece): RubyBox {
-            val reading = piece.ruby.orEmpty()
-            val wide = if (piece.romaji) textWidth(reading, rubyEm) else reading.codePointCount(0, reading.length) * rubyEm
-            val tight = wide + reading.codePointCount(0, reading.length) * RubyFit.TIGHT_SPACING * rubyEm
-            return piece.box(textWidth(piece.base, em).roundToInt(), wide.roundToInt(), ruby, tight.roundToInt())
-        }
+        val boxOf = { piece: RubyPiece -> box(piece, em, ruby, rubyEm) }
         WideWords.story(flow, width, em, speakers.getOrNull(p) != null, Speech.opensQuote(words), margin = 24f) { i ->
-            val parts = wordParts(pieces(i), ruby)
-            val after = words.getOrNull(i + 1)?.let { RubyFit.after(pieces(i + 1).firstOrNull()?.let(::box)) } ?: 0f
-            val fit = RubyFit.word(parts.map(::box), em, after)
+            val parts = wordParts(pieces(words, i, unread), ruby)
+            val after = words.getOrNull(i + 1)?.let { RubyFit.after(pieces(words, i + 1, unread).firstOrNull()?.let(boxOf)) } ?: 0f
+            val fit = RubyFit.word(parts.map(boxOf), em, after)
             parts.mapIndexed { n, part -> FlowWord(part.base, fit.places[n].width, overhang = if (n == parts.lastIndex) flow[i].overhang else 0f) }
         }
+    }
+
+    /** Word [i] of [words] in pieces, with romaji over [unread] kana as the reader puts it. */
+    private fun pieces(words: List<ReadingWord>, i: Int, unread: Set<String>): List<RubyPiece> {
+        val word = words[i]
+        if (unread.isEmpty()) return word.ruby.map { RubyPiece(it.base, it.ruby) }
+        val next = words.getOrNull(i + 1)?.ruby?.firstOrNull()
+        val before = words.getOrNull(i - 1)?.ruby?.lastOrNull()?.takeIf { it.ruby == null }?.base
+        return romajiPieces(word, unread, next?.let { it.ruby ?: it.base }, before, next?.ruby != null) ?: word.ruby.map { RubyPiece(it.base, it.ruby) }
+    }
+
+    /** A piece's box at [em], its reading [rubyEm], romaji a letter at a time and furigana a character, when [ruby]. */
+    private fun box(piece: RubyPiece, em: Float, ruby: Boolean, rubyEm: Float): RubyBox {
+        val reading = piece.ruby.orEmpty()
+        val wide = if (piece.romaji) textWidth(reading, rubyEm) else reading.codePointCount(0, reading.length) * rubyEm
+        val tight = wide + reading.codePointCount(0, reading.length) * RubyFit.TIGHT_SPACING * rubyEm
+        return piece.box(textWidth(piece.base, em).roundToInt(), wide.roundToInt(), ruby, tight.roundToInt())
+    }
+
+    /**
+     * How tall each paragraph's speaker's name row is, [wrapped] as [wrap] sets them, as the reader sets it ([nameHeight]):
+     * taller where a reading on the quote's first line sits under the name ([HorizontalText.readsUnderName], #2165), but
+     * for a text message's, which sits up off its tinted line.
+     */
+    fun nameHeights(
+        paragraphs: List<List<ReadingWord>>,
+        wrapped: List<Pair<SplitFlow, StoryLines>>,
+        speakers: List<String?>,
+        em: Float,
+        rubyEm: Float = em * RUBY_RATIO,
+        ruby: Boolean = true,
+        unread: Set<String> = emptySet(),
+    ): (Int) -> Float {
+        val messages = Speech.messagesIn(speakers, paragraphs)
+        val heights = paragraphs.indices.map { p ->
+            val name = speakers.getOrNull(p) ?: return@map 0f
+            val (split, set) = wrapped[p]
+            val first = set.lines.getOrNull(1)?.takeIf { set.lines.first().isEmpty() }
+            // The name's bare width, and a slack of a quarter em: the reader measures the drawn label (a kanji name's
+            // furigana where wider than it, `labelWidth`) and a quarter of its measured character. They agree on the
+            // cast, named in kana; a kanji label with a wide reading can make the reader's row taller than this one.
+            val under = first != null && !messages.getOrElse(p) { false } && HorizontalText.readsUnderName(
+                textWidth(name, em * NAME_RATIO), set.start(first),
+                first.map { k ->
+                    val part = split.parts[k]
+                    val whole = pieces(paragraphs[p], part.word, unread)
+                    val drawn = if (part.whole) whole else listOf(wordParts(whole, ruby)[part.part])
+                    split.words[k].width to drawn.map { box(it, em, ruby, rubyEm) }
+                },
+                em * HorizontalText.NAME_RUBY_SLACK,
+            )
+            nameHeight(name, em, rubyEm, ruby, under)
+        }
+        return { p -> heights.getOrElse(p) { 0f } }
     }
 
     /** The height of a line of text with its furigana: RUBY_LINE and TEXT_LINE, the furigana [rubyEm] as in [boxes]. */
@@ -152,11 +194,12 @@ object ChapterTime {
 
     /**
      * The height of the short row a speaker's [name] has above its line, as the reader sets it (#2146): the name, and
-     * furigana over it where it has kanji and [ruby] shows.
+     * furigana over it where it has kanji and [ruby] shows, and room for the readings [under] it ([HorizontalText.nameClearance]).
      */
-    fun nameHeight(name: String, em: Float, rubyEm: Float = em * RUBY_RATIO, ruby: Boolean = true): Float {
+    fun nameHeight(name: String, em: Float, rubyEm: Float = em * RUBY_RATIO, ruby: Boolean = true, under: Boolean = false): Float {
         val kanji = name.any { it in '\u4e00'..'\u9fff' }
-        return em * NAME_RATIO * Speech.NAME_ROW + if (ruby && kanji) rubyEm * 1.2f else 0f
+        return em * NAME_RATIO * Speech.NAME_ROW + (if (ruby && kanji) rubyEm * 1.2f else 0f) +
+            if (under) HorizontalText.nameClearance(em * NAME_RATIO, rubyEm * 1.2f) else 0f
     }
 
     /**
@@ -171,7 +214,7 @@ object ChapterTime {
         val flows = wrapped.map { it.first.words }
         val lines = wrapped.map { it.second.lines }
         val named = HashSet<Int>()
-        val names = { p: Int -> nameHeight(speakers.getOrNull(p).orEmpty(), em) }
+        val names = nameHeights(paragraphs, wrapped, speakers, em)
         return HorizontalText.pages(flows, lines, lineHeight(em), PARAGRAPH_GAP, PAGE_HEIGHT, scenes, names).map { page ->
             page.sumOf { line ->
                 val name = speakers.getOrNull(line.paragraph)?.takeIf { named.add(line.paragraph) }

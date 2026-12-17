@@ -217,13 +217,13 @@ class RubyGapTest {
         assertTrue("lines end ${lines.map { it - edge }} px from the page's edge", lines.all { it <= edge })
     }
 
-    private fun story(paragraph: List<ReadingWord>, known: Set<Long>, speaker: List<ReadingWord>? = null) {
+    private fun story(paragraph: List<ReadingWord>, known: Set<Long>, speaker: List<ReadingWord>? = null, unread: Set<String> = emptySet()) {
         val status = WordStatus(CardState.REVIEW, suspended = false, mastery = 90)
         val name = speaker?.joinToString("") { it.surface }
         val reading = StoryReading(
             story = SavedStory(1, "c", "C", ""), paragraphs = listOf(paragraph),
             speakers = listOf(name), words = emptyMap(), statuses = known.associateWith { status },
-            labels = listOf(speaker),
+            labels = listOf(speaker), unreadKana = unread,
         )
         compose.setContent {
             Gothic {
@@ -303,6 +303,54 @@ class RubyGapTest {
         // Under the name, not beside it, though it would fit there.
         assertTrue("十月 at ${month.top}, its name at ${label.top}", month.top > label.top)
         assertTrue("十月 at ${month.left}, its name ${label.left} to ${label.right}", month.left < label.right)
+    }
+
+    /** The name's own text as drawn, not the label that says it. */
+    private fun name(text: String) = compose.onAllNodesWithText(text, useUnmergedTree = true).fetchSemanticsNodes().minBy { it.boundsInRoot.height }.boundsInRoot
+
+    @Test
+    fun `a speaker's name keeps clear of the furigana of its quote's first words`() {
+        // The room: ユキ over 「大きくないよ。」, おお over 大 right under the name; ユキ's キ was drawn through おお (#2165).
+        val yuki = listOf(word(null, WordKind.NAME, "ユキ" to null))
+        story(
+            listOf(word(null, WordKind.PUNCTUATION, "「" to null), word(1, WordKind.WORD, "大" to "おお", "きくない" to null), word(null, WordKind.GRAMMAR, "よ" to null), word(null, WordKind.PUNCTUATION, "。」" to null)),
+            emptySet(), yuki,
+        )
+        val label = name("ユキ")
+        val reading = ruby("おお")
+        assertTrue("おお is under ユキ: ${reading.left} to ${reading.right}, ユキ ${label.left} to ${label.right}", reading.left < label.right)
+        assertTrue("ユキ ends at ${label.bottom}, おお starts at ${reading.top}", label.bottom <= reading.top + 0.5f)
+    }
+
+    @Test
+    fun `a speaker's name row stays short where nothing under it has a reading`() {
+        // 大 known, its furigana hidden: the name sits into the empty top of its quote's line, as #2146 set it.
+        val yuki = listOf(word(null, WordKind.NAME, "ユキ" to null))
+        story(
+            listOf(word(null, WordKind.PUNCTUATION, "「" to null), word(1, WordKind.WORD, "大" to "おお", "きくない" to null), word(null, WordKind.GRAMMAR, "よ" to null), word(null, WordKind.PUNCTUATION, "。」" to null)),
+            setOf(1L), yuki,
+        )
+        // Its line, furigana room and all, starts before the name's own line ends: the row is shorter than the name's line.
+        val big = said("おお")
+        val label = name("ユキ")
+        assertTrue("大's line starts at ${big.top}, ユキ ends at ${label.bottom}", big.top < label.bottom)
+    }
+
+    @Test
+    fun `a speaker's name keeps clear of romaji over its quote's first kana`() {
+        // The room, for a beginner: "i i" over いい ran into アレックス's ッ and ク (#2165). Its own romaji is over the name.
+        val alex = listOf(word(null, WordKind.NAME, "アレックス" to null))
+        story(
+            listOf(word(null, WordKind.PUNCTUATION, "「" to null), word(1, WordKind.WORD, "いい" to null), word(2, WordKind.WORD, "部屋" to "へや"), word(null, WordKind.PUNCTUATION, "！」" to null)),
+            setOf(2L), alex, unread = setOf("い", "ア", "レ", "ッ", "ク", "ス"),
+        )
+        val label = name("アレックス")
+        val romaji = compose.onAllNodesWithText("i", useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }
+        assertTrue("no romaji over いい", romaji.isNotEmpty())
+        for (i in romaji) {
+            assertTrue("i at ${i.left} is under アレックス, ${label.left} to ${label.right}", i.left < label.right)
+            assertTrue("アレックス ends at ${label.bottom}, i starts at ${i.top}", label.bottom <= i.top + 0.5f)
+        }
     }
 
     /** Where [text] is drawn: a lesson's flow lays its words out once before breaking lines, and those aren't placed. */

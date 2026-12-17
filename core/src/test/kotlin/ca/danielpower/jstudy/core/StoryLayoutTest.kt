@@ -178,7 +178,7 @@ class StoryLayoutTest {
             return "a line starts with ${text(flows[p], line)}: " + paragraph.joinToString(" / ") { text(flows[p], it) }
         }
         val lineHeight = ChapterTime.lineHeight(em, rubyEm)
-        val names = { p: Int -> ChapterTime.nameHeight(speakers.getOrNull(p).orEmpty(), em, rubyEm, ruby) }
+        val names = ChapterTime.nameHeights(paragraphs, wrapped, speakers, em, rubyEm, ruby, unread)
         val pages = HorizontalText.pages(flows, lines, lineHeight, paragraphGap, height, scenes, names)
         pages.indexOfFirst { it.last().words.isEmpty() }.takeIf { it >= 0 }?.let { return "page ${it + 1} ends on a speaker's name" }
         // A last page of one line, or two shorter than a line, turned a page for almost nothing (#1758), where the page
@@ -188,10 +188,12 @@ class StoryLayoutTest {
         val floor = Widows.kept(perPage)
         val least = if (perPage <= HorizontalText.LARGE_TEXT_LINES) 0f else paragraphGap
         fun texts(page: List<TextLine>) = page.filter { !it.words.isEmpty() }
-        fun short(page: List<TextLine>) = texts(page).let { tail ->
-            tail.size < Widows.least(perPage) || tail.size == 2 &&
-                tail.sumOf { line -> line.words.sumOf { flows[line.paragraph][it].width.toDouble() } } < width - spoken[tail.first().paragraph].wrap
-        }
+        // The reader's rule: two lines are short together where they're shorter than the chapter's longest line, not
+        // the page's width, which a line hanging a mark past it can outrun (#2165's romaji put 「卵も？」 and 「…卵も。」
+        // between the two).
+        fun wide(line: TextLine) = line.words.sumOf { flows[line.paragraph][it].width.toDouble() }
+        val longest = pages.flatten().maxOf(::wide)
+        fun short(page: List<TextLine>) = texts(page).let { tail -> Widows.tail(tail.size, tail.sumOf(::wide), longest, perPage) }
         fun fits(page: List<TextLine>, gap: Float) =
             HorizontalText.tall(page, lineHeight, scenes, names) + page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } * gap <= height
         fun show(page: List<TextLine>) = texts(page).joinToString(" / ") { text(flows[it.paragraph], it.words) }

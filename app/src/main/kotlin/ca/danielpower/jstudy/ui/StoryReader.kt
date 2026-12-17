@@ -49,7 +49,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.layout
@@ -808,6 +810,7 @@ internal fun HorizontalStory(
         val partBoxes = laid.lines.partBoxes
         val flows = laid.lines.flows
         val nameHeights = laid.lines.nameHeights
+        val nameCorners = laid.lines.nameCorners
         val blocks = laid.lines.blocks
         val set = laid.lines.set
         val glossStyle = laid.lines.glossStyle
@@ -849,15 +852,25 @@ internal fun HorizontalStory(
                     if (n > 0 && HorizontalText.sceneBreak(shownLines[n - 1], line, reading.sceneStarts)) Spacer(Modifier.height(lineDp))
                     val message = reading.messages.getOrElse(line.paragraph) { false }
                     // A speaker's name has a short row of its own above its line (#2146), so it draws a little into the
-                    // line under it, whose top is room for furigana. A text message's draws up into the space above
-                    // instead, as under it its bubble's tint would cover the phone's foot.
+                    // line under it, whose top is room for furigana: where any shows under the name, the row takes that
+                    // room too (#2165). A text message's draws up into the space above instead, as under it its bubble's
+                    // tint would cover the phone's foot.
                     val tall = if (line.words.isEmpty()) {
                         Modifier.height(with(density) { nameHeights[line.paragraph].toDp() }).wrapContentHeight(if (message) Alignment.Bottom else Alignment.Top, unbounded = true)
                     } else {
                         Modifier.height(lineDp)
                     }
+                    // The first line under a name that stays short draws nothing in the corner the name reaches into,
+                    // so a tapped word's shading or its sentence's wash never covers the name (#2165). Nothing there has
+                    // a reading, or the row would have made room for it.
+                    val corner = nameCorners[line.paragraph]?.takeIf { n > 0 && shownLines[n - 1].paragraph == line.paragraph && shownLines[n - 1].words.isEmpty() }
+                    val clear = if (corner == null) Modifier else Modifier.drawWithContent {
+                        val (wide, deep) = corner
+                        clipRect(-CLIP_ANYWHERE, deep, CLIP_ANYWHERE, CLIP_ANYWHERE) { this@drawWithContent.drawContent() }
+                        clipRect(wide, -CLIP_ANYWHERE, CLIP_ANYWHERE, deep) { this@drawWithContent.drawContent() }
+                    }
                     // Unbounded, so a hanging 」 is drawn past the edge rather than squeezed.
-                    Row(tall.wrapContentWidth(Alignment.Start, unbounded = true), verticalAlignment = Alignment.Bottom) {
+                    Row(tall.wrapContentWidth(Alignment.Start, unbounded = true).then(clear), verticalAlignment = Alignment.Bottom) {
                         if (line.words.isEmpty()) {
                             val label = reading.labels[line.paragraph].orEmpty()
                             if (message) {
@@ -988,8 +1001,11 @@ internal fun HorizontalStory(
     }
 }
 
+/** Far enough past any edge of a line to clip nothing there. */
+private const val CLIP_ANYWHERE = 100_000f
+
 /** A speaker's name's line in its own row: tight, so it sits close over its quote. */
-private val NAME_ROW_LINE = 1.2.em
+private val NAME_ROW_LINE = Speech.NAME_LINE.em
 
 /** The story broken into lines at one text size and width. */
 private class Lines(
@@ -1009,6 +1025,8 @@ private class Lines(
     val flows: List<List<FlowWord>>,
     /** How tall each paragraph's speaker's name row is, where it has one. */
     val nameHeights: List<Float>,
+    /** Where a name's short row reaches into its quote's first line, nothing under it having a reading: how wide and deep. */
+    val nameCorners: List<Pair<Float, Float>?>,
     val blocks: List<SentenceLines>?,
     val set: List<StoryLines>,
     val glossStyle: TextStyle,
@@ -1097,11 +1115,6 @@ private fun lineUp(
     val nameStyle = TextStyle(fontSize = (size * NAME_RATIO).sp, lineHeight = NAME_ROW_LINE, fontFamily = family)
     val lineHeight = with(density) { rubySize.sp.toPx() * RUBY_LINE.value + size.sp.toPx() * TEXT_LINE.value }
     val named = reading.paragraphs.indices.map { reading.shownSpeakers.getOrNull(it) != null }
-    // The name, and its furigana or romaji where any piece of it shows one.
-    val nameHeights = reading.paragraphs.indices.map { p ->
-        val reads = reading.labels.getOrNull(p)?.let(reading::labelPieces)?.any { it.second } == true
-        with(density) { (size * NAME_RATIO).sp.toPx() * Speech.NAME_ROW + if (reads) rubySize.sp.toPx() * RUBY_LINE.value else 0f }
-    }
     // A warm-up's sentences each start a line, with their English under them (#843): each sentence's lines.
     val sentences = if (reading.glossed) reading.paragraphs.indices.map(reading::sentencesOf) else null
     // A word too wide for a line of its own breaks inside it, at the page's size, rather than run off the screen
@@ -1134,6 +1147,30 @@ private fun lineUp(
     val flows = splits.map { it.words }
     val blocks = sentences?.let { laidOut.map { it.second.second!! } }
     val set = laidOut.map { it.second.first }
+    // The name, its furigana or romaji where any piece of it shows one, and room for the readings of its quote's first
+    // words where any sit under it (#2165): the short row reaches into the top of the line below, which is theirs. Not a
+    // text message's, which sits up off its tinted line, clear of its readings.
+    val nameEm = with(density) { (size * NAME_RATIO).sp.toPx() }
+    val rubyRoom = with(density) { rubySize.sp.toPx() * RUBY_LINE.value }
+    // Where the row stays short, the corner of the line under it the name reaches into: how wide and how deep (#2165).
+    val nameCorners = MutableList<Pair<Float, Float>?>(reading.paragraphs.size) { null }
+    val nameHeights = reading.paragraphs.indices.map { p ->
+        val label = reading.labels.getOrNull(p)
+        val reads = label?.let(reading::labelPieces)?.any { it.second } == true
+        val first = set[p].lines.getOrNull(1)?.takeIf { named[p] && set[p].lines.first().isEmpty() }
+        if (label == null || first == null || reading.messages.getOrElse(p) { false }) return@map nameEm * Speech.NAME_ROW + if (reads) rubyRoom else 0f
+        val nameWidth = reading.labelWidth(label, nameStyle, rubySize.sp, family, measurer).toFloat()
+        val under = HorizontalText.readsUnderName(
+            nameWidth, set[p].start(first),
+            first.map { k ->
+                val i = splits[p].word(k)
+                flows[p][k].width to if (i >= boxes[p].size) emptyList() else if (splits[p].parts[k].whole) boxes[p][i] else listOf(partBoxes[p].getValue(i)[splits[p].parts[k].part])
+            },
+            charWidth * HorizontalText.NAME_RUBY_SLACK,
+        )
+        if (!under) nameCorners[p] = nameWidth to nameEm * (Speech.NAME_LINE - Speech.NAME_ROW)
+        nameEm * Speech.NAME_ROW + (if (reads) rubyRoom else 0f) + if (under) HorizontalText.nameClearance(nameEm, rubyRoom) else 0f
+    }
     val glossStyle = glossStyle(body, size)
     val glossGap = with(density) { GLOSS_GAP.toPx() }
     val glosses = if (sentences == null || blocks == null) emptyMap() else buildMap {
@@ -1150,7 +1187,7 @@ private fun lineUp(
         }
     }
     return Lines(
-        size, rubySize, markerWidth, nameStyle, charWidth, lineHeight, boxes, afters, splits, partBoxes, flows, nameHeights, blocks, set,
+        size, rubySize, markerWidth, nameStyle, charWidth, lineHeight, boxes, afters, splits, partBoxes, flows, nameHeights, nameCorners, blocks, set,
         glossStyle, glosses,
     )
 }

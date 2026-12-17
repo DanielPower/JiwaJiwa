@@ -222,6 +222,9 @@ data class Speech(val speaker: String?, val text: String, val inNarration: Boole
          */
         const val NAME_ROW = 1.07f
 
+        /** The name's own line, in ems of the name: [NAME_ROW] less than it is how far the name reaches into the line under it. */
+        const val NAME_LINE = 1.2f
+
         /**
          * How far a quote's wrapped lines are indented, in characters: a named line's and a nameless 「」 quote's
          * alike (#2146), so speech without a name never reads as narration. Daniel may change it after using it.
