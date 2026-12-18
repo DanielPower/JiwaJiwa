@@ -600,7 +600,7 @@ the Ink T-shirt, no head towel.
 - **Hair.** Black, a neat chin-length bob (*decided here*).
 - **Clothes** (*decided here*): at work, an Ink 25 `#C3B9A9` jacket over a
   white blouse, an Ink skirt or slacks, flat shoes. Off duty (Tanaka-san's
-  Day Off): a Verdigris 55 sweater. Winter outdoors: a long Ink 55 wool coat over the work clothes, a Cream scarf, the lunch bundle in hand (*decided here*; the text fixes no coat). Winter indoors: the work line, no coat or scarf.
+  Day Off): a Verdigris 55 sweater. Winter outdoors: a long Ink 55 wool coat over the work clothes, a Cream scarf, the lunch bundle in hand (*decided here*; the text fixes no coat). Winter indoors: the work line, no coat or scarf. Off duty, winter outdoors: the off-duty sweater and trousers under the long Ink 55 wool coat, the Cream scarf, no lunch bundle (*decided here*; the text fixes no coat).
 - **Signature details.** The lunch bundle, wrapped in a Pine `#3D6936`
   furoshiki; a lanyard with a blank card.
 - **Expression range.** Composed, firm, the faintest smile, quietly fierce
@@ -615,6 +615,7 @@ TANAKA-SAN, at work: Ink 25 (#C3B9A9, pale grey) jacket over a Cream (#FCF6EA) b
 Ink (#2A1F17) skirt, a lanyard with a blank card, a big lunch box wrapped in a
 Pine (#3D6936, deep green) furoshiki.
 TANAKA-SAN, winter outdoors: long Ink 55 (#867B6F, dark grey) wool coat over the work clothes, Cream (#FCF6EA) scarf, a big lunch box wrapped in a Pine (#3D6936, deep green) furoshiki.
+TANAKA-SAN, off duty, winter outdoors: long Ink 55 (#867B6F, dark grey) wool coat over a Verdigris 55 (#8CA097, sage green) sweater and Ink 55 trousers, Cream (#FCF6EA) scarf.
 TANAKA-SAN, off duty: Verdigris 55 (#8CA097, sage green) sweater, Ink 55
 trousers.
 ```
