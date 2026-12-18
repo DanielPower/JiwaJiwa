@@ -79,6 +79,9 @@ jobs:
 
       - run: python3 -m unittest discover tools/dictionary
 
+      # The art script's prompts and paths, with Gemini stubbed (tools/art/generate_art.py).
+      - run: python3 -m unittest discover tools/art
+
   scripts:
     name: Workflow script tests
     runs-on: ubuntu-latest

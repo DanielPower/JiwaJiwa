@@ -385,7 +385,7 @@ MIHO, winter outdoors (indoors in winter, paste the spring and autumn line inste
   - Interview practice (The Interview): a plain Ink job-hunting suit, a white shirt, an Indigo tie.
 - **Signature details.** The **huge bag** (text: full of manga on arrival,
   coats and books when he leaves): a big black travel duffel. The **camera**
-  (text: first with him in kentas-village/packing-for-the-village, August Year 3; four-saturdays/the-film is later) on a strap round his neck, from Kenta's Village on only.
+  (text: first with him in kentas-village/packing-for-the-village, August Year 3; four-saturdays/the-film is later) on a strap round his neck, from that chapter on only.
 - **Expression range.** Polite and stiff, quietly sly, scared stiff of
   small dogs (text: spring-next-door/taking-turns), frowning at
   vegetables (text), homesick on a call.
@@ -398,7 +398,7 @@ MIHO, winter outdoors (indoors in winter, paste the spring and autumn line inste
 ```
 SORA: Japanese young man, 19, slim (170 cm), straight posture. Young smooth
 face, alert eyes. Skin 1 (#F1D3B8). Short neat Ink (#2A1F17, black) hair with a side part.
-[Only from Kenta's Village (August, Year 3) on: a camera on a strap around his neck.]
+[Only from Kenta's Village's Packing for the village on: a camera on a strap around his neck.]
 [Only when arriving or leaving: a huge Ink (#2A1F17, black)
 duffel bag.]
 SORA, spring and autumn: Ochre 55 (#B09A6A, beige) windbreaker over an Indigo
@@ -412,7 +412,7 @@ SORA, interview: plain Ink (#2A1F17, near-black) suit, Cream (#FCF6EA) shirt, In
 ```
 
 Sora's bag line: keep it only when the brief says he's arriving or leaving.
-His camera line: keep it only for Kenta's Village and later chapters. Yuki's
+His camera line: keep it only from kentas-village/packing-for-the-village on. Yuki's
 gig bag line: keep it only when the brief has her carrying her bass out.
 Delete the others, and the brackets either way.
 

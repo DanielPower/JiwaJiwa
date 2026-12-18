@@ -402,6 +402,83 @@ can't be downloaded or fails its hash, so a release never ships a broken
 or missing image the manifest promised. A chapter with no art yet has no
 entry, and never blocks a release while the art is in progress.
 
+### Generating the art
+
+`tools/art/generate_art.py` draws the foundation's and the kana prologue's chapter thumbnails and story
+covers with Gemini's image model (#2187). It isn't run in CI and hasn't been run against the API yet; its
+tests stub the call (`python3 -m unittest discover tools/art`).
+
+```sh
+pip install 'pillow>=10'                 # a real run needs it to write WebP; checked before any call
+python3 tools/art/generate_art.py --dry-run                      # every prompt, no calls
+python3 tools/art/generate_art.py --dry-run --only arrival/narita
+# The style guide's first test set, four of each, as masters only (tools/art/masters/test-set/):
+python3 tools/art/generate_art.py --key-file ~/keys/gemini.txt --test-set --runs 4
+# One image, to check the API's reply before a batch:
+python3 tools/art/generate_art.py --key-file ~/keys/gemini.txt --only arrival/narita
+# Draw one again after review:
+python3 tools/art/generate_art.py --key-file ~/keys/gemini.txt --only arrival/narita --force
+# One story at a time (the guide's "Batch by story"), then everything still without a file:
+python3 tools/art/generate_art.py --key-file ~/keys/gemini.txt --story arrival
+python3 tools/art/generate_art.py --key-file ~/keys/gemini.txt --delay 2
+```
+
+- **Key.** Read from the file `--key-file` names, which must be outside the repo (the script refuses
+  one inside it), and never printed or logged. Nothing in the repo holds one, and `.gitignore` keeps the
+  usual key file names (`*.key`, `*api-key*`, `.env`, …) out by mistake.
+- **What it draws.** Each foundation and prologue story's cover from its `story.json` `image` brief, and
+  each of their chapters' thumbnails from its own `image` brief: 344 images today. A chapter with
+  `image_shared` is skipped, as the app shows the chapter it names. `--kind core` (repeatable) picks
+  other kinds instead.
+- **The prompt.** The style guide's fixed style block, then a character block for each person in the scene,
+  then the brief as the scene block, names in caps, ending with the rule against lettering, then "Avoid:"
+  and the guide's negative prompt. `--dry-run` prints each.
+  - *Who's in it:* everyone the brief names, but for someone named only as an owner ("Kenta's village",
+    "Kimura-san's house next door"; "Miho's shoulder" does put Miho there), and nobody where it says "No people"
+    ("no one else in the picture" keeps whoever it names).
+  - *Which lines:* each person's base line, and the variant line (rule 5) from what the brief says right
+    after their name ("Kimura-san, indoors, after his fall", "Sora, in his winter coat", "Alex, no coat on",
+    "Yuki, dressed for the stage", "Kenta, at work"), else from the season (the brief's first words; snow
+    there is winter) and where the scene is (the first place word: a home or other indoors, a shop,
+    station or train, or outdoors). A brief that names the line ("Kimura-san (his spring outdoors line)")
+    gets that one. Winter at home takes the spring and autumn line, as the sheets say. Kenta always has a hair line and a clothes line, his hair by where the
+    chapter comes on the path (short from Spring Next Door's "A big place"); Kimura-san's fall line is
+    added through Spring Next Door from chapter 3; Yuki's New Year line covers "The first visit" to "Way
+    too soon". A variant goes in under its label without the label's notes to whoever pastes it, and the
+    coat "worn open" only in a shop, station or train. Bracketed lines are kept only when they apply (Sora's
+    camera from Kenta's Village's "Packing for the village" on, his bag when the brief says he's arriving
+    or leaving with it, Yuki's gig bag when she carries her bass out, Sato-san's card from her
+    chapter on), without their brackets.
+- **References.** A character sheet kept as `tools/art/ref/<name>.png` (or `.jpg`; `alex.png`,
+  `kimura-san.png`) is sent with every prompt that names them, up to 14 (`--ref-dir` for another
+  folder). None are kept yet.
+- **Model.** `MODEL` in the script, pinned (`gemini-3-pro-image`), as the style guide's "One model, one
+  version" asks; `--model` tries another for one run. The request and reply shapes are from Google's
+  Interactions API docs and untested: run one `--only` image first.
+- **Output.** The master, as the model returned it, to `tools/art/masters/` (ignored by git), and the
+  shipped WebP to the path the app reads, `app/src/main/assets/art/chapter/<chapter id>.webp` at
+  480 × 320 or `art/story/<story id>.webp` at 960 × 640, quality 80, centre-cropped to 3:2. An image
+  whose WebP exists is skipped; `--force` draws it again, `--only` (a chapter id, or a story id for its
+  cover; repeatable) picks which, and `--story` takes a story's cover and every chapter. A master with no
+  WebP is cut again, not drawn again, unless it won't open. The
+  test set's masters are kept as `<id>-<n>.png`, one per run, and nothing from it ships.
+- **Failures.** A 429, 5xx, timeout, dropped connection or cut-off reply is tried again up to 4 times, after the wait Gemini asks for
+  (`Retry-After`), else 5, 10 and 20 s. A reply with no image (a safety block, say) isn't retried. A
+  failed image (or one whose bytes won't cut to WebP) is reported and the run goes on; it stops after 3 failures in a row (`--max-failures`), as
+  that's a bad key or quota. The failures are listed at the end and the exit status is 1; running again
+  draws only what has no file.
+- **Cost and time.** About $0.13 an image at 2K (Nano Banana Pro's rate as listed in late 2026; check
+  Google's pricing page), so about $46 for all 344 and about $6.50 for the test set at four runs.
+  Expect tens of seconds an image, a few hours for the whole set. The masters are a few MB each, about
+  1 GB in all; the WebPs about 8 MB.
+- **Review before committing.** Run the test set first and judge it as the style guide's "First test
+  set" says. Then draw a story at a time, look at each WebP at real size, and go through the guide's
+  "Review checklist" (no writing, no spoiler, key objects at 48 dp, crops, characters, palette,
+  grayscale, Japan, hands, size). Redraw a failure with `--only <id> --force`.
+
+Until the bucket and manifest above are built, a WebP the script writes ships in the APK once it's
+committed (about 8 MB for the set, per "Two ways to ship"), and the app shows it at once.
+
 ### The story checks
 
 These go in `StoryCheck`, run by `:core:stories` and `StoryPathTest`.
