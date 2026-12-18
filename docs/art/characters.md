@@ -229,7 +229,7 @@ ALEX, at work: Indigo 55 (#889CB9, soft blue) T-shirt, short Ochre 55
   with straight bangs (*decided here*). Down on stage and at New Year.
 - **Clothes** (*decided here*). Every outfit has some verdigris, so she
   never reads as Rin:
-  - Spring and autumn: a Verdigris `#356160` cardigan over a Cream `#FCF6EA` tee, Ink 55 jeans, white sneakers.
+  - Spring and autumn: a Verdigris `#356160` cardigan over a Cream `#FCF6EA` tee, Ink 55 jeans, Cream sneakers.
   - Summer: the Cream tee, a Verdigris 55 `#8CA097` overshirt open over it.
   - Winter: a long Verdigris wool coat, a Cream scarf.
   - On stage: a Verdigris top, hair down, the bass.
@@ -252,7 +252,7 @@ YUKI: Japanese woman, about 26, average height (160 cm), slim. Shoulder-length
 straight Ink (#2A1F17, black) hair, straight bangs. Skin 1 (#F1D3B8).
 YUKI, spring and autumn: hair in a low ponytail. Verdigris (#356160, deep teal)
 cardigan over a Cream (#FCF6EA) T-shirt, Ink 55 (#867B6F, dark grey) jeans,
-Cream (#FCF6EA) sneakers, a Ink (#2A1F17, black) bass gig bag on her back.
+Cream (#FCF6EA) sneakers, an Ink (#2A1F17, black) bass gig bag on her back.
 YUKI, summer: hair in a low ponytail. Cream (#FCF6EA) T-shirt with an open
 Verdigris 55 (#8CA097, sage green) overshirt, Ink 55 jeans, Cream (#FCF6EA) sneakers.
 YUKI, winter: hair in a low ponytail. Long Verdigris (#356160, deep teal) wool
@@ -372,7 +372,7 @@ MIHO, winter: Cream (#FCF6EA) duffle coat, Vermilion 55 (#D28972) scarf.
   (*decided here*).
 - **Hair.** Black, short and neat, a side part (*decided here*).
 - **Clothes** (*decided here*):
-  - Spring and autumn: an Ochre 55 `#B09A6A` windbreaker over an Indigo 55 `#889CB9` tee, Ink 55 chinos, white sneakers.
+  - Spring and autumn: an Ochre 55 `#B09A6A` windbreaker over an Indigo 55 `#889CB9` tee, Ink 55 chinos, Cream sneakers.
   - Summer: the Indigo 55 tee, Sand shorts.
   - Winter: a hip-length Ochre 55 down coat, an Ink 25 beanie. Hip-length, so it never reads as Alex's long Ochre parka.
   - Interview practice (The Interview): a plain Ink job-hunting suit, a white shirt, an Indigo tie.

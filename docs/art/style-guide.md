@@ -463,10 +463,11 @@ short line mouth. Modern-day Japan, accurate everyday details.
 Pasted from [characters.md](characters.md), for example:
 
 ```
-YUKI: Japanese woman, about 26, average height, slim. Shoulder-length straight
-black hair, usually in a low ponytail, straight bangs. Light skin (#F1D3B8).
-YUKI, spring and autumn: verdigris (#356160) cardigan over a cream (#FCF6EA)
-T-shirt, ink 55 (#867B6F) jeans, white sneakers, a black bass gig bag on her back.
+YUKI: Japanese woman, about 26, average height (160 cm), slim. Shoulder-length
+straight Ink (#2A1F17, black) hair, straight bangs. Skin 1 (#F1D3B8).
+YUKI, spring and autumn: hair in a low ponytail. Verdigris (#356160, deep teal)
+cardigan over a Cream (#FCF6EA) T-shirt, Ink 55 (#867B6F, dark grey) jeans,
+Cream (#FCF6EA) sneakers, an Ink (#2A1F17, black) bass gig bag on her back.
 ```
 
 Each block is a **base** (who they are, body, face, hair, signature

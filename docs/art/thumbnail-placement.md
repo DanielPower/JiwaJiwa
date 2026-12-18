@@ -223,7 +223,7 @@ A level reader's pages, for the library (no mockup):
 - **At large text (1.3 and up):**
   - no banner and no row thumbnails: the header at 2.0 is already long (title, blurb, people), and titles need the width, so rows are as today;
   - the page opens scrolled to the current row, as at 1.0;
-  - the current row keeps its description, full width, up to four lines at 2.0 for 90 characters (the mockup's line wraps to three).
+  - the current row keeps its description, full width, up to four lines at 2.0 for 90 characters.
 
 **Alternative.** The banner only, with no row images. It's quieter and
 cheaper, and it fits the "one image per screen" spirit. But it gives up
