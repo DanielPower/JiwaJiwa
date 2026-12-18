@@ -1,6 +1,8 @@
 {
   "title": "Coffee",
   "plot": "Yuki makes the morning coffee, and a half-asleep Kenta drinks Alex's.",
+  "description": "Yuki drinks coffee every morning, and she asks Alex if he wants some.",
+  "image": "Morning in the share house: Yuki hands Alex a mug of coffee, another mug on the table.",
   "topic": "kosoado",
   "paragraphs": [
     [["ユキは、朝、コーヒーを飲む。", "Yuki starts every morning with coffee."]],

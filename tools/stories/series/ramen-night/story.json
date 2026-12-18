@@ -3,6 +3,7 @@
   "blurb": "Yuki knows a ramen shop. Alex is very hungry.",
   "kind": "foundation",
   "level": "N5",
+  "image": "A small, busy ramen shop at night: Alex and Yuki at the counter, a big bowl of ramen in front of each.",
   "after": ["arrival"],
   "chapters": [
     "the-ticket-machine",

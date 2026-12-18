@@ -1,6 +1,8 @@
 {
   "title": "Landed?",
   "plot": "Yuki, at the share house, messages Alex as he lands, and he's sure he can find his way.",
+  "description": "Alex has just landed. Yuki, who lives in the share house he's moving into, sends him a text message.",
+  "image": "Narita airport: Alex looks at a text message on his phone, its screen turned away from us.",
   "readings": {"家": "うち"},
   "meets": [{"name": "ユキ", "about": "lives in the share house, makes coffee, plays bass", "voice": "woman"}],
   "paragraphs": [

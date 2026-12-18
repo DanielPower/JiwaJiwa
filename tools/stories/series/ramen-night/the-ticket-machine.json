@@ -1,6 +1,8 @@
 {
   "title": "The ticket machine",
   "plot": "At the ramen shop, Alex can't read the ticket machine, but he can read his ticket.",
+  "description": "Yuki brings Alex to the ramen shop. It's busy, and first they have to buy meal tickets.",
+  "image": "Inside a busy ramen shop at night: Alex and Yuki stand at the meal ticket machine by the door. Its buttons have no readable writing.",
   "senses": {"うまい": 2},
   "paragraphs": [
     [["ユキ|「ここだよ。」", "\"This is it.\""], ["アレックス|「人が多いね！」", "\"It's packed!\""]],

@@ -1,6 +1,8 @@
 {
   "title": "Day one",
   "plot": "Alex turns up for his first day at the ramen shop; the manager feeds him, then makes him practice his welcome.",
+  "description": "Today Alex starts his part-time job at the ramen shop. It isn't busy yet, and the manager says good morning.",
+  "image": "The quiet ramen shop in the morning: the manager greets Alex at the counter.",
   "paragraphs": [
     [["今日から、バイトだ。", "Today I start my part-time job."], ["まだ、人が多くない。", "It isn't busy yet."]],
     [["店長|「アレックスさん、おはよう！」", "\"Morning, Alex!\""]],

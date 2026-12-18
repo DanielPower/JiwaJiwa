@@ -113,6 +113,12 @@ data class Chapter(
     val meets: List<CastMember>,
     /** What happens in it, in a line, for the story tools' summaries. */
     val plot: String = "",
+    /** The scene, set for a learner about to read it, without the ending (#2169). Empty where it isn't written yet. */
+    val description: String = "",
+    /** The brief its thumbnail is drawn from (#2169): the setting, who's there and what's worth showing. */
+    val image: String = "",
+    /** The id of an earlier chapter whose thumbnail this one shares, in place of an [image] of its own; rare. */
+    val imageShared: String = "",
 )
 
 /**
@@ -674,7 +680,7 @@ object StoryPath {
     }
 
     /** A chapter's fields that only reading it needs: kept out of the app's index, in its story's text file ([split]). */
-    private val TEXT = listOf("body", "translations", "notes", "readings", "senses", "entries", "plot")
+    private val TEXT = listOf("body", "translations", "notes", "readings", "senses", "entries", "plot", "image", "image_shared")
 
     /** [story] with the text in [o], a chapter as path.json or a text file has it; what [o] leaves out stays as it was. */
     private fun text(story: PathStory, o: JsonObject): PathStory {
@@ -840,6 +846,9 @@ object StoryPath {
                             )
                         },
                         plot = ch["plot"]?.jsonPrimitive?.content.orEmpty(),
+                        description = ch["description"]?.jsonPrimitive?.content.orEmpty(),
+                        image = ch["image"]?.jsonPrimitive?.content.orEmpty(),
+                        imageShared = ch["image_shared"]?.jsonPrimitive?.content.orEmpty(),
                     )
                 },
             )

@@ -1,6 +1,8 @@
 {
   "title": "Hungry",
   "plot": "Both are starving; the konbini would do, but…",
+  "description": "At the share house, Alex and Yuki are both hungry. Where should they eat?",
+  "image": "At the share house: Alex and Yuki, both hungry, talk about where to eat, Alex with a hand on his stomach.",
   "senses": {"すく": 2},
   "paragraphs": [
     [["ユキ|「アレックス、お腹、すいた？」", "\"Alex, are you hungry?\""], ["アレックス|「すいた！」", "\"Starving!\""]],

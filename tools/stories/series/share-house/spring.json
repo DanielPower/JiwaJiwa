@@ -1,6 +1,8 @@
 {
   "title": "Cherry blossoms",
   "plot": "The cherry blossoms are out, and Yuki drags everyone to the park, Kenta too.",
+  "description": "It's a spring morning, and Yuki tells Alex the cherry blossoms in the park are pretty.",
+  "image": "A spring morning at the share house: Yuki calls to Alex from the hallway, with Kenta at his game nearby.",
   "paragraphs": [
     [["春の朝だ。", "A spring morning."], ["外が、きれいだ。", "It's beautiful outside."]],
     [["ユキ|「アレックス、公園の桜、きれいだよ！」", "\"Alex, the cherry blossoms in the park are so pretty!\""], ["アレックス|「桜？行きたい！」", "\"Cherry blossoms? I want to go!\""]],

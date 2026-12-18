@@ -152,6 +152,8 @@ object StorySource {
             put("id", id)
             put("title", c.text("title"))
             put("plot", c.text("plot"))
+            // The scene for a learner about to read it, and the brief for its thumbnail (#2169); not every chapter has them yet.
+            for (key in listOf("description", "image", "image_shared")) c[key]?.let { put(key, it) }
             put("body", paragraphs.joinToString("\n\n") { p -> p.joinToString("") { it.jp } })
             putJsonArray("translations") { for (p in paragraphs) for (l in p) add(l.en) }
             if (notes.isNotEmpty()) put("notes", notes)

@@ -1,6 +1,8 @@
 {
   "title": "A red house",
   "plot": "A red house, and a nice spot.",
+  "description": "Now a red house, and what someone thinks of it and of the spot it's in.",
+  "image": "A big red house in daylight, seen from the front, with nobody in the picture.",
   "paragraphs": [
     [["あかい　いえ。", "A red house."], ["おおきい！", "It's big!"]],
     [["ここ、いい！", "I like it here!"]]
