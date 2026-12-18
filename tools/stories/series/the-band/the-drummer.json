@@ -1,6 +1,8 @@
 {
   "title": "Yuki meets a drummer",
   "plot": "Early summer: after playing bass in a friend's band, Yuki meets Daichi, a loud drummer who saw her sing, and he asks her to start a band with him.",
+  "description": "After playing bass in a friend's band at the live house, Yuki meets a loud drummer.",
+  "image": "Early summer, night, the live house, signs blank: the show just over, Yuki stands by the low stage with her bass; Daichi, the drummer from the next band, comes up to her, a drum kit on the stage behind them. Key objects: the bass, the drums.",
   "meets": [{"name": "ダイチ", "about": "drummer Yuki meets at the live house; loud and cheerful", "voice": "man", "pitch": 1.04}],
   "paragraphs": [
     [["夏の夜だ。", "A summer night."], ["今夜も、ライブハウスでベースを弾いた。", "I played bass at the live house again tonight."]],

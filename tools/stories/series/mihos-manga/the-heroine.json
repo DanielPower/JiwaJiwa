@@ -1,6 +1,8 @@
 {
   "title": "The heroine",
   "plot": "Over morning coffee Miho shows Yuki and Sora her heroine, a girl who sings and plays bass and is definitely not Yuki, in a band that sounds a lot like theirs.",
+  "description": "On her day off, Miho shows Yuki and Sora the heroine of her manga over morning coffee.",
+  "image": "Summer, morning, Yuki's room upstairs: Miho, Yuki and Sora sit on the floor with cups of coffee; Miho holds up her sketch notebook to show a drawing of a girl with a bass, simple shapes, no writing. Key objects: the notebook, the drawing, the coffee.",
   "senses": {"話": "story"},
   "paragraphs": [
     [["休みの日。", "My day off."], ["外は、もう暑い。", "It's already hot out."]],

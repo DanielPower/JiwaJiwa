@@ -1,6 +1,8 @@
 {
   "title": "Summer Snow",
   "plot": "On the festival stage in the park, Yuki's voice comes, and Summer Snow plays its first two songs to a quiet, then loud, crowd.",
+  "description": "Up on the hot festival stage, Yuki looks out at a huge crowd, Sora right at the front.",
+  "image": "Summer, night, the park at its festival, signs blank: on the stage, Yuki, dressed for the stage, stands at the mic with her bass, Rin with her guitar and Daichi at his drum kit beside her, all looking out over the packed crowd below. Key objects: the stage, the crowd, the bass.",
   "paragraphs": [
     [["ステージの上は、すごく暑い。", "It's so hot up on the stage."]],
     [["前を見た。", "I looked out front.", {"senses": {"前": 4}}], ["人が、本当に多い。", "So many people."]],

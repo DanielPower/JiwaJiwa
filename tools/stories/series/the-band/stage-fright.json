@@ -1,6 +1,8 @@
 {
   "title": "Stage fright",
   "plot": "Alone in the studio, Rin admits stages scare her; Yuki says hers do too, and Daichi comes back with three strings.",
+  "description": "Alone in the studio while Daichi is out, Rin tells Yuki that stages scare her.",
+  "image": "Summer, evening, the studio, signs blank: Rin and Yuki sit alone side by side, Rin's guitar on her lap with a string missing, Rin looking at her hands as she talks. Key objects: Rin's hands, the guitar strings.",
   "split_from": "the-string",
   "senses": {"弦": 2, "三本": "three (long cylindrical things)"},
   "paragraphs": [

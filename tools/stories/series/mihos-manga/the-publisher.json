@@ -1,6 +1,8 @@
 {
   "title": "The publisher",
   "plot": "Miho and Sora take the train to the magazine's publisher to see pages by real pros on show; a woman there asks about Miho's manga and says she'll look forward to it.",
+  "description": "Miho and Sora ride a hot, packed train to the magazine's publisher to see the pros' pages.",
+  "image": "Summer, a hot day, outside a station in the city: Miho and Sora look up at a tall office building, the publisher's; Sora takes a photo of it with his phone, screen turned away. Signs blank. Key objects: the tall building, the phone, the station.",
   "meets": [{"name": "佐藤", "about": "works at the manga magazine's publisher; asked about Miho's manga", "voice": "woman", "pitch": 0.92}],
   "paragraphs": [
     [["今日は、出版社に行く。", "Today I'm going to the publisher."], ["コンテストの雑誌の出版社だ。", "The one that puts out the contest magazine."]],

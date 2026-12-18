@@ -1,6 +1,8 @@
 {
   "title": "Good night",
   "plot": "Alex's song still isn't finished; then Rin calls, she can't sleep either, and the two of them say good night.",
+  "description": "Still awake, Yuki looks at the last song in her notebook, and then her phone rings.",
+  "image": "Summer, late night, Yuki's room upstairs: Yuki, her notebook open on her knees, holds her phone to her ear, screen turned away. Key objects: the phone, the notebook.",
   "split_from": "the-night-before",
   "senses": {"おやすみ": 3},
   "paragraphs": [

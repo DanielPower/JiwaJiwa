@@ -1,6 +1,8 @@
 {
   "title": "The first manga",
   "plot": "Among the notebooks is the first manga Miho ever drew: a girl with a guitar who sings, and a band; her mom read them all, and sees the same dream.",
+  "description": "Among the old notebooks in her old room, Miho finds the first manga she ever drew.",
+  "image": "Summer, afternoon, Miho's old room at her mom's: Miho sits on the floor among the old notebooks, one open on her lap showing a child's drawing of a girl with a guitar, simple shapes, no writing. Key objects: the open notebook, the drawing.",
   "speakerLabels": "first",
   "split_from": "old-notebooks",
   "paragraphs": [

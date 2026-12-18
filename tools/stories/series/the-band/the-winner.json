@@ -1,6 +1,8 @@
 {
   "title": "The winner",
   "plot": "Another band comes first, and it doesn't matter as much as they thought: the three of them want to play here again next year.",
+  "description": "Under the fireworks, Daichi wonders if they've won, and everyone turns to the stage.",
+  "image": "Summer, night, the park at its festival, signs blank: fireworks burst in the dark sky over the stage; Daichi, Rin and Yuki, dressed for the stage, look up from in front of it. Key objects: the fireworks, the stage.",
   "split_from": "summer-night",
   "paragraphs": [
     [["ダイチ|「…花火！最高！」", "\"…Fireworks! Amazing!\""], ["ダイチ|「俺たち、勝ったかな？」", "\"Do you think we won?\""], ["ユキ|「…勝ったかも。」", "\"…We might have.\""]],

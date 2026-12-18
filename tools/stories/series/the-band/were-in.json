@@ -1,6 +1,8 @@
 {
   "title": "We're in",
   "plot": "Three days of waiting for news about the festival, then Daichi calls, shouting that they're in.",
+  "description": "It's been three days since the band sent its video, and Yuki keeps looking at her phone.",
+  "image": "Early summer, evening, the share house's table room: Yuki sits at the low table, staring at her phone lying face down in front of her; Sora, across the table, watches her. Key objects: the phone, the low table.",
   "senses": {"三日": 2},
   "paragraphs": [
     [["動画を送って、三日。", "Three days since we sent the video."], ["まだ、何も来ない。", "Nothing yet."]],

@@ -1,6 +1,8 @@
 {
   "title": "The string",
   "plot": "A week before the festival, a string on Rin's guitar snaps, the spare is at home, and Daichi runs out into the heat to buy one.",
+  "description": "The festival is close, and the band is playing Rin's song when a guitar string snaps.",
+  "image": "Summer, evening, the studio, signs blank: Rin looks down at her guitar, one string snapped and hanging loose; Yuki, with her bass, and Daichi, behind his drum kit, turn to her. Key objects: the guitar, the broken string.",
   "senses": {"弦": 2},
   "paragraphs": [
     [["夏の祭りが、もう来る。", "The summer festival is nearly here.", {"senses": {"もう": 2}}]],
