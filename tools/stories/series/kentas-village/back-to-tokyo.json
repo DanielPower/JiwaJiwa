@@ -1,6 +1,8 @@
 {
   "title": "Back to Tokyo",
   "plot": "On the road back to Tokyo, Sora can dance a little now, and Kenta thinks he might visit the grave next year. He finds the old photo in his pocket and falls asleep with it in the back seat, as he did in his father's car.",
+  "description": "On the road back to Tokyo, Sora's nose is still red, and he can dance a little now.",
+  "image": "Summer, August, day, a road down out of the hills, seen through the white car's windshield: Yuki at the wheel, Sora beside her, talking, his camera in his lap, and Kenta (his summer line, with shoes on) leaning forward from the back seat, laughing. Signs blank. Key objects: the white car, the camera, the road.",
   "split_from": "the-back-seat",
   "paragraphs": [
     [["車は、東京に走っていった。", "The car headed off toward Tokyo.", {"senses": {"走る": 2}}], ["ソラ|「みんな、優しかったですね。マイクのあの方も。」", "\"Everyone was so kind. Even the man with the microphone.\""], ["ソラ|「村の人が、何人も、踊り方を教えてくれました。」", "\"So many people showed me how to dance.\""], ["ソラ|「最後は、少しだけ、踊れるようになりました。」", "\"By the end, I could dance a little.\""], ["ケンタ>「ソラ、鼻、まだ赤いじゃん。」とケンタが笑った。", "\"Sora, your nose is still red,\" Kenta laughed."], ["ソラ|「はい。でも、楽しかったです。」", "\"Yes. But it was fun.\""], ["ユキ>「また、みんなで踊りたいね。」とユキが言った。", "\"I want to dance with everyone again,\" Yuki said."], ["ソラ|「次は、ケンタさんのお姉さんにも、会いたいです。」", "\"Next time, I'd like to meet your sister too.\""]],

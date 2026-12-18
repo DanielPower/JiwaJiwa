@@ -1,6 +1,8 @@
 {
   "title": "Packing for the village",
   "plot": "That night they pack: Sora's camera, drinks for the road, and something sweet for Kenta's mother. Before bed, his sister writes: talk to Dad properly.",
+  "description": "That night they get ready for the trip, and Sora wants to take his camera to the village.",
+  "image": "Summer, August, night, the share house's table room: Sora, his camera in his hands, puts it into a box; Yuki folds clothes into a bag on the tatami; Kenta (his summer line) sits beside an empty bag. Key objects: the camera, the box, the clothes.",
   "split_from": "what-to-bring",
   "paragraphs": [
     [["その夜、みんなで、旅行の準備をした。", "That night, they all got ready for the trip."], ["ソラ|「カメラ、持っていきます！村の写真、たくさん撮りたいです。」", "\"I'm bringing my camera! I want to take lots of pictures of the village.\""], ["ソラ|「ケンタさんの子供のときの写真も、見たいです。」", "\"I want to see pictures of you as a kid, too.\""], ["ケンタ|「…それは、だめ。」", "\"…No way.\""]],

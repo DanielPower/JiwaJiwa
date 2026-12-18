@@ -1,6 +1,8 @@
 {
   "title": "Dad hurt his leg",
   "plot": "Kenta's mother calls: his father has hurt his leg at work and can't drive. Kenta hasn't been home in a long time; it's far, and the train only runs twice a day.",
+  "description": "Kenta's phone rings, and it's his mom, calling about his dad.",
+  "image": "Summer, August, evening, the share house's table room: Kenta (his summer line) holds his phone to his ear, the TV beside him, its screen turned away; Yuki and Sora (no camera yet) look over at him from the low table. Key objects: the phone, the TV.",
   "split_from": "the-five-oclock-news",
   "senses": {"病気": "illness"},
   "paragraphs": [

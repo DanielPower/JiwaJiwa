@@ -1,6 +1,8 @@
 {
   "title": "A little every day",
   "plot": "Yuki can turn right now too, and they agree she'll drive a little every day. On the way home, Maru sleeps in the back.",
+  "description": "Yuki can turn right now, and Kimura-san says a car is handy for the supermarket.",
+  "image": "Late spring, evening, inside the small white car, seen from the back seat: Yuki at the wheel and Kimura-san (his spring outdoors line) beside her, talking, the evening street through the windshield; Maru (her collar is the vermilion accent) sitting up on the back seat. Signs blank. Key objects: the white car, Maru.",
   "split_from": "on-the-road",
   "leads": {"you-ni-naru": "右にも、曲がれるようになった！"},
   "paragraphs": [

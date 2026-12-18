@@ -1,6 +1,8 @@
 {
   "title": "The last test",
   "plot": "Yuki passes. At home the whole house is waiting, Daichi's drums will fit in the car, and Kimura-san is holding something small, green and yellow.",
+  "description": "Back at the school after the road test, Kobayashi-san asks Yuki how it was.",
+  "image": "Late spring, afternoon, in front of the driving school: Yuki, just out of a white training car, stands facing Kobayashi-san, who looks at her. Signs blank, license plates blank. Key objects: the white car, the driving school.",
   "split_from": "the-beginners-mark",
   "paragraphs": [
     [["教習所に着いた。", "They got back to the school."], ["ユキは、車を止めて、降りた。", "Yuki stopped the car and got out."]],

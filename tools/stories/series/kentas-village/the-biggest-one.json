@@ -1,6 +1,8 @@
 {
   "title": "The biggest one",
   "plot": "Kenta buys the biggest ice cream for himself. Back on the road he falls asleep in the back seat, as he did as a kid, and Sora stays up so Yuki isn't driving alone.",
+  "description": "Kenta buys himself an ice cream, the biggest one, and they get back on the road.",
+  "image": "Summer, August, noon, inside a shop at the roadside stop: Kenta (his summer line, with shoes on) stands at the counter pointing at the biggest ice cream, a shop worker (an extra) behind it, three bottles of cold water on the counter. Signs and price tags blank. Key objects: the ice cream, the water.",
   "split_from": "the-long-road",
   "paragraphs": [
     [["ケンタは、店の人の前に立った。", "Kenta went up to the counter.", {"senses": {"前": 1}}], ["ケンタ|「すみません、一つください。一番大きいの。」", "\"Excuse me, one please. The biggest one.\""]],

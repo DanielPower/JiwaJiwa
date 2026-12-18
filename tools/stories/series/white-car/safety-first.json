@@ -1,6 +1,8 @@
 {
   "title": "Safety first",
   "plot": "Yuki's book says 'careful' on every page, and Kobayashi-san kept saying 'safely'. Kenta's father is the same: he drives for a living, and always said safety comes first.",
+  "description": "Yuki's book says 'careful' a lot, and Kenta's dad, a driver, always said safety first.",
+  "image": "Late spring, night, the share house's table room: Kenta (at home) sits at the low table, talking; Yuki, her driving school book closed in front of her, its cover plain with no title, and Miho listen. Key objects: the book, the low table.",
   "split_from": "red-and-blue",
   "senses": {"注意": 2},
   "paragraphs": [

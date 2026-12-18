@@ -1,6 +1,8 @@
 {
   "title": "The old photo",
   "plot": "Kimura-san shows Yuki an old photo of his wife, laughing in front of the white car. She failed her first test too, and the seat beside her was always his. That night Yuki reads her driving book again.",
+  "description": "Kimura-san shows Yuki an old photo of a young woman laughing in front of a white car.",
+  "image": "Late spring, evening, Kimura-san's house next door, the tatami room: Kimura-san (his \"indoors\" line) holds out an old photo to Yuki across the low table, its back to us; Maru (her collar is the vermilion accent) at his feet. Key objects: the old photo, the tea.",
   "split_from": "her-first-drive",
   "senses": {"夕方": "early evening"},
   "paragraphs": [

@@ -1,6 +1,8 @@
 {
   "title": "The first class",
   "plot": "Yuki's first class at the driving school, among students younger than her. The instructor, Kobayashi-san, is quiet and polite, and asks why Yuki wants a license: the band, the sea, and drums too big for a train.",
+  "description": "At Yuki's first class, the students are all younger, and a quiet woman waits by the cars.",
+  "image": "Late spring, afternoon, the driving school's practice course: white training cars lined up, roof markers blank; Kobayashi-san stands in front of them, and Yuki walks up to her past a few young students. Signs blank, license plates blank. Key objects: the white cars, the driving school.",
   "meets": [{"name": "小林さん", "about": "The driving school's instructor, a woman in her fifties; calm, exact and always polite", "voice": "woman", "pitch": 0.95}],
   "paragraphs": [
     [["次の月曜日。", "The next Monday."], ["今日は、教習所の、最初のクラスだ。", "Today was Yuki's first class at the driving school."]],

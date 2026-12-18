@@ -1,6 +1,8 @@
 {
   "title": "The last morning",
   "plot": "The last morning. Kenta's father will ride with them down to town for his doctor's visit; at the gate he checks the beginner's mark and slips something into Kenta's pocket. His mother makes Kenta say goodbye the proper way.",
+  "description": "On the last morning, Kenta turns on the hallway light before dawn, and his mom is up.",
+  "image": "Summer, August, before dawn, Kenta's village, the farmhouse's long hallway: Kenta (his summer line) presses the button for the hallway's one light; at the hallway's far end, Kenta's mother, already up, stands at an open paper door. Key objects: the hallway, the light.",
   "senses": {"付ける": 13, "いってきます": "I'm off (and will be back later)"},
   "paragraphs": [
     [["最後の朝。", "The last morning."], ["外は、まだ暗い。", "It was still dark out."], ["ケンタは、廊下の電気を付けた。", "Kenta switched on the hallway light."], ["ケンタの母が、もう起きていた。", "His mother was already up."], ["ケンタの母|「おはよう。今日で最後だから、たくさん食べてね。」", "\"Morning. It's your last day, so eat lots.\""], ["ソラも、起きてきた。", "Sora was up too."], ["ソラ|「この家のご飯も、今日で最後ですね。」", "\"Our last breakfast in this house.\""]],

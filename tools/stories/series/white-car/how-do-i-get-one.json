@@ -1,6 +1,8 @@
 {
   "title": "How do I get one?",
   "plot": "Over breakfast Yuki asks how you get a license. Sora looks it up: a driving school, where you study and practice in a car, then a test at the school and one on the road.",
+  "description": "Over breakfast, Yuki asks what you do to get a license, and Sora looks it up on his phone.",
+  "image": "Late spring, morning, the share house's table room: breakfast on the low table; Sora reads his phone, screen turned away, as Yuki leans in to listen, and Kenta (at home) eats beside them. Key objects: the phone, the breakfast.",
   "paragraphs": [
     [["次の日の朝。", "The next morning."], ["みんなで、ご飯を食べている。", "Everyone was eating breakfast together."]],
     [["ユキ|「免許って、どうすればいい？」", "\"So what do I do to get a license?\""], ["ケンタ|「俺に聞かないで。」", "\"Don't ask me.\"", {"senses": {"聞く": 3}}]],

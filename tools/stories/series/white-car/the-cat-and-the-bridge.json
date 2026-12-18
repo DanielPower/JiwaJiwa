@@ -1,6 +1,8 @@
 {
   "title": "The cat and the bridge",
   "plot": "A cat in the road won't move, and Yuki waits for it. At a little bridge she gets out to look first, then crosses. At the park by the river, where Kimura-san often came with his wife, they walk a little.",
+  "description": "Out in the white car, a cat sits in the road, and ahead there's a little bridge.",
+  "image": "Late spring, evening, a narrow street by the river: the small white car stopped, a cat sitting in the road in front of it, looking at Yuki at the wheel; Kimura-san (his spring outdoors line) beside her, Maru (her collar is the vermilion accent) in the back seat watching the cat; a small bridge over the river ahead. Nothing stuck on the car. Signs blank, license plates blank. Key objects: the cat, the bridge, the white car.",
   "split_from": "on-the-road",
   "senses": {"猫": "cat"},
   "paragraphs": [
