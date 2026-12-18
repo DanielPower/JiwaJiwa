@@ -1,7 +1,7 @@
 {
   "title": "Seconds",
   "plot": "Still hungry, Alex has a second bowl, and remembers to be polite to his new boss.",
-  "description": "Alex has finished his ramen. Yuki asks if he's full yet.",
+  "description": "Alex has finished his ramen, and Yuki asks if he's full yet.",
   "image": "At the ramen counter: Alex sits with an empty bowl, Yuki beside him.",
   "senses": {"お願い": 2},
   "paragraphs": [

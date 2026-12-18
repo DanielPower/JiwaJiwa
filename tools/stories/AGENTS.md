@@ -586,19 +586,22 @@ to The Share House so far, so the check doesn't require them yet). The
 `plot` is the authors' summary, isn't shown and may give the ending away;
 these two are for the learner and mustn't.
 
-- `description`: one or two sentences of plain American English, present
-  tense, at most about 30 words, no Japanese, setting the scene for a
-  learner about to read: where we are, who's there and what's going on at
-  the start. Naming what the chapter's new words are about is good ("Alex
-  looks for the station"). Never the turn or the ending, and never a
-  detail, motive or feeling the Japanese doesn't carry (#2106).
+- `description`: the reader's line for the chapter, written to "Writing a
+  description" in `docs/art/thumbnail-placement.md`: one sentence of at
+  most 90 characters, present tense, no Japanese; setup only, never the
+  turn or the ending; two or three of the scene's key objects named in the
+  plain English of the chapter's new words; and only people met by this
+  chapter on its story's walk (a newcomer is "a new housemate", not Sora).
+  Never a detail, motive or feeling the Japanese doesn't carry (#2106).
 - `image`: the brief the chapter's thumbnail is drawn from, one to three
   sentences: the setting (place, time of day, season, weather where the
   text gives them), who's in it by name, and the one or two objects or the
   action that prime the chapter's words, from a moment early in it, not
   its end. No text, writing, readable signs or screens: a text message, a
-  letter or a sign is the person holding it. Don't describe how anyone
-  looks: the character sheets fix that.
+  letter or a sign is the person holding it, a screen blank bubbles. Don't
+  describe how anyone looks: the character sheets fix that. It follows the
+  rules in `docs/art/style-guide.md` ("Rules every image follows") and the
+  settings and people in `docs/art/characters.md`.
 
 One image per chapter, each part of a split scene too, as each has its own
 words to prime: adjacent parts show different moments or objects. Only
@@ -606,7 +609,8 @@ where two parts truly have nothing distinct to show does the later one
 share the earlier's, with `"image_shared": "<earlier chapter id>"` in
 place of its own `image`; that's the exception. The loader carries all
 three into path.json (core `Chapter.description`, `image`, `imageShared`);
-the description stays in the app's index, the brief goes with the text.
+the description and `image_shared` stay in the app's index, which a
+thumbnail list needs at start, and the brief goes with the text.
 
 ## The kana prologue
 

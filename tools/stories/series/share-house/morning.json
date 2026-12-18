@@ -1,7 +1,7 @@
 {
   "title": "Morning",
   "plot": "Alex meets Kenta, the sleepy housemate, one morning.",
-  "description": "It's morning at the share house, and Alex meets a housemate he hasn't met yet: Kenta.",
+  "description": "On a fine morning at the share house, Alex says good morning to a sleepy new housemate.",
   "image": "The share house in the morning, bright outside the window: Alex, wide awake, says good morning to a sleepy Kenta.",
   "meets": [{"name": "ケンタ", "about": "the room next door, games all night", "voice": "man", "pitch": 1.08}],
   "senses": {"眠い": "sleepy"},

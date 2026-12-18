@@ -680,7 +680,7 @@ object StoryPath {
     }
 
     /** A chapter's fields that only reading it needs: kept out of the app's index, in its story's text file ([split]). */
-    private val TEXT = listOf("body", "translations", "notes", "readings", "senses", "entries", "plot", "image", "image_shared")
+    private val TEXT = listOf("body", "translations", "notes", "readings", "senses", "entries", "plot", "image")
 
     /** [story] with the text in [o], a chapter as path.json or a text file has it; what [o] leaves out stays as it was. */
     private fun text(story: PathStory, o: JsonObject): PathStory {

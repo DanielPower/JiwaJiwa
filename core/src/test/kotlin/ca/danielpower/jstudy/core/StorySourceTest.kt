@@ -121,15 +121,16 @@ class StorySourceTest {
 
     @Test
     fun `a chapter's description and image brief come through, the description in the app's index`() {
-        val chapter = """{"title": "T", "plot": "P", "description": "Alex looks for the station.", "image": "A busy station.", "paragraphs": [[["来た。", "I'm here."]]]}"""
+        val chapter = """{"title": "T", "plot": "P", "description": "Alex looks for the station.", "image": "A busy station.", "image_shared": "trip/z", "paragraphs": [[["来た。", "I'm here."]]]}"""
         val json = StorySource.pathJson(root(listOf("a"), chapter = chapter))
         val read = StoryPath.parse(json).chapters.single().second
         assertEquals("Alex looks for the station.", read.description)
         assertEquals("A busy station.", read.image)
-        assertEquals("", read.imageShared)
-        // The app reads the index at start: the description is there, the brief only in the text file.
+        assertEquals("trip/z", read.imageShared)
+        // The app reads the index at start: the description and a shared image are there, the brief only in the text file.
         val index = StoryPath.parse(StoryPath.split(json).first).chapters.single().second
         assertEquals("Alex looks for the station.", index.description)
+        assertEquals("trip/z", index.imageShared)
         assertEquals("", index.image)
         // Left out, both are empty, as most chapters' are for now.
         val plain = StoryPath.parse(StorySource.pathJson(root(listOf("a")))).chapters.single().second

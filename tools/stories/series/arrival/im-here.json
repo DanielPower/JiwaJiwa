@@ -1,7 +1,7 @@
 {
   "title": "I'm here",
   "plot": "Alex lands in Japan at last.",
-  "description": "Alex has just arrived in Japan, at Narita.",
+  "description": "At last, Alex has arrived in Japan, at Narita.",
   "image": "Narita airport by day: Alex has just arrived and stands in the arrivals hall.",
   "meets": [{"name": "アレックス", "about": "from Canada, in Japan for a year", "voice": "man", "premise": true}],
   "paragraphs": [
