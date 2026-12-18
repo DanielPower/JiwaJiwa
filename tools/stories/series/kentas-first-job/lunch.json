@@ -1,6 +1,8 @@
 {
   "title": "Lunch",
   "plot": "A big bundle on Tanaka-san's desk turns out to be her lunch; she notices Kenta has forgotten his again, shares hers, and it turns out she plays games every night too.",
+  "description": "There's a big bundle on Tanaka-san's desk, and Kenta wants to know what it is.",
+  "image": "Spring, morning, Kenta's office. Signs blank, the whiteboards too. On Tanaka-san's very tidy desk sits a big wrapped bundle while she talks on the desk phone; Kenta, at work, eyes it from his messy desk beside hers, screens turned away. Key objects: the bundle, the tidy desk, the desk phone.",
   "senses": {"今度": 2},
   "paragraphs": [
     [["朝だ。", "Morning."], ["田中さんは、電話中だ。", "Tanaka's on the phone."]],

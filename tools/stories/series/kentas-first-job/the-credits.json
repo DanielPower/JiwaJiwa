@@ -1,6 +1,8 @@
 {
   "title": "The credits",
   "plot": "The game is out; the whole house plays it through the night, and at the end, there's Kenta's name.",
+  "description": "On a summer night the new game is out, and everyone sits in Kenta's room, clean for once.",
+  "image": "Summer, night, the share house, Kenta's room upstairs, tidy for once: Kenta, Yuki and Sora sit on the floor with game controllers, the screen out of view. Key objects: the controllers, the tidy floor, the game box.",
   "senses": {"すごい": 2},
   "paragraphs": [
     [["夏の夜だ。", "A summer night."], ["新しいゲームが出た。", "The new game is out.", {"senses": {"出る": "to be published"}}]],

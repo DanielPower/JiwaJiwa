@@ -1,6 +1,8 @@
 {
   "title": "The next song",
   "plot": "Yuki wants to sing a new song, finds out Sora knows about Alex's, and plans a band of her own.",
+  "description": "Yuki wants to sing a new song next time, the last one in her notebook.",
+  "image": "Summer, morning, the share house's table room: Yuki holds her song notebook, closed, to her chest as she talks to Sora and Kenta across the low table. Key objects: the notebook, the low table, the coffee mugs.",
   "split_from": "the-next-song",
   "paragraphs": [
     [["ユキ|「次は、新しい曲も歌いたい。」", "\"Next time, I want to sing a new song, too.\""], ["ユキ|「ノートの、最後の曲。まだ、できていないの。」", "\"The last one in my notebook. It isn't finished yet.\""]],

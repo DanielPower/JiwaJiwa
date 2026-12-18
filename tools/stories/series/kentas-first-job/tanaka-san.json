@@ -1,6 +1,8 @@
 {
   "title": "Tanaka-san",
   "plot": "Kenta's first day on the new game, with Tanaka-san, his strict and very polite senior.",
+  "description": "One spring morning Kenta starts on the new game, and a coworker shows him his desk.",
+  "image": "Spring, morning, Kenta's office in the big building in front of the station. Signs blank, the whiteboards too. Tanaka-san shows Kenta, at work, to his new desk, its two monitors' screens turned away, a window onto the city behind. Key objects: the desk, the monitors, the window.",
   "meets": [{"name": "田中", "about": "Kenta's senior at the game company; strict, fair, always polite", "voice": "woman", "pitch": 0.95}],
   "paragraphs": [
     [["春の朝だ。", "A spring morning."], ["ケンタは、会社に来た。", "Kenta got to the office."], ["会社は、駅の前の大きいビルだ。", "The office is a big building in front of the station.", {"senses": {"前": 1}}]],

@@ -1,6 +1,8 @@
 {
   "title": "First day",
   "plot": "Sora's first day at university: a big campus, lots of people, and no friends yet.",
+  "description": "University starts today for Sora, and it's big and full of people he doesn't know.",
+  "image": "Spring, morning, the university: Sora stands alone on the big campus between brick and concrete buildings, students passing in twos and threes. Signs blank. Key objects: the university buildings, the students, the campus path.",
   "senses": {"大丈夫": "all right", "一人": 4},
   "paragraphs": [
     [["春の朝だ。", "A spring morning."], ["今日から、大学だ。", "University starts today."]],

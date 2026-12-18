@@ -1,6 +1,8 @@
 {
   "title": "The new guy",
   "plot": "Spring: Sora arrives from Hokkaido with a huge bag, and Yuki lets him in.",
+  "description": "On a spring morning, someone with a big bag is waiting outside the share house.",
+  "image": "Spring, morning, the share house's genkan: Sora stands outside the open sliding door with his huge bag, shoes still on, looking in; Yuki, in the genkan, greets him. Key objects: the genkan step, the row of shoes, the big bag.",
   "meets": [{"name": "ソラ", "about": "takes Alex's old room; 19, from Hokkaido, starting university", "voice": "man", "pitch": 1.12}],
   "paragraphs": [
     [["春の朝だ。", "A spring morning."]],

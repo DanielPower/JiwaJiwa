@@ -1,6 +1,8 @@
 {
   "title": "Kenta's room",
   "plot": "Kenta keeps slipping into office talk at home, and a night of games in his room turns up his work suit in the trash.",
+  "description": "Kenta has tomorrow off, and he invites Sora to play games in his room tonight.",
+  "image": "Spring, night, the share house's upstairs corridor: Kenta opens his door for Sora onto his messy room, trash, manga and game boxes heaped on the floor, no screen in view; Yuki, behind them, warns Sora. The doors' small name plates are blank. Key objects: the door, the trash, the game boxes.",
   "senses": {"だめ": 3},
   "leads": {"volitional": "「あ…ゲーム、しよう！」"},
   "paragraphs": [

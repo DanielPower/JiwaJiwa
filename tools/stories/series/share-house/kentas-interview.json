@@ -1,6 +1,8 @@
 {
   "title": "Kenta's interview",
   "plot": "Kenta, of all people, is up early for an interview at a game company.",
+  "description": "Kenta is up early for once: he's off to a game company, and he wants a job in games.",
+  "image": "Late summer (decided here: the next chapter brings autumn), morning, the share house's table room: a sleepy Kenta, up early for once, takes a mug of coffee from Yuki while Alex looks on, surprised. Key objects: the coffee mug, the low table, the morning light.",
   "senses": {"頑張る": "to do one's best"},
   "paragraphs": [
     [["朝、ケンタが来た。", "In the morning, Kenta showed up."], ["ケンタが、朝！", "Kenta, in the morning!"]],
