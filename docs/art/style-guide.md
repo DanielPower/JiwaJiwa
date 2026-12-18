@@ -18,6 +18,20 @@ descriptions go in the app, how they're stored, and what they cost.
 Nothing here is built yet. This guide is the brief for when the image model's
 API key arrives.
 
+> **Prompt kit: what to paste, in order.**
+>
+> 1. The [style block](#style-block-fixed-prefix), whole.
+> 2. For each person the brief names, their base block from
+>    [characters.md](characters.md), then the **one** variant line the brief
+>    calls for (its season, "at work", or a story named in the variant).
+> 3. The chapter's `image` brief as the [scene block](#scene-block-one-per-image).
+>    It starts with the season and ends with `Key objects:`.
+> 4. The [negative prompt](#negative-prompt-fixed), whole.
+>
+> Then check the result against the [checklist](#review-checklist). Its
+> first three lines catch most rejections: **no writing anywhere; no
+> spoiler and no one not yet met; the key objects read at 48 dp.**
+
 ## The style: flat cut-paper shapes on washi
 
 **Pick: flat colour shapes with a fine ink outline, on warm paper, with a
@@ -47,8 +61,9 @@ Why this style:
   everyday and warm. The faces aren't chibi or anime-styled, and not
   realistic.
 
-The grain is added after generation, not by the model (see "Consistency").
-Then every image has exactly the same paper.
+The grain isn't in the image at all: the app lays one shared paper texture
+over every image card (see "Consistency"). Then every image has exactly the
+same paper, and the files stay small.
 
 ## Palette
 
@@ -102,6 +117,12 @@ object, the way a new word's vermilion draws the eye in the text. A
 character's signature colour (characters.md) is never vermilion, except for
 small details such as Maru's collar.
 
+**When two vermilions compete.** When Maru or Daichi is in the frame, their
+collar or bandana is the image's one vermilion, and the key object isn't
+vermilion. Otherwise the accent goes on the main key object (rule 4) or
+nowhere. A large red thing that belongs in the scene, such as a torii or a
+red post box, is drawn in Vermilion 55, or small in the distance.
+
 **Value.** Each image needs a clear light/dark split: subject against
 background, with a luminance gap of at least 20 (CIE L\*) between the key
 object and what's behind it. Then it still reads in grayscale (see
@@ -109,10 +130,13 @@ object and what's behind it. Then it still reads in grayscale (see
 
 ## Line, light and texture
 
-- **Outline:** ink `#2A1F17`, one weight. That's 2 px at the 1536 × 1024
-  master, about 1/750 of its width, and the same for every object, near or
-  far. No line weight variation, no sketchy double lines. Small details
-  (buttons, eyes) use a 1 px ink line or a dot.
+- **Outline:** ink `#2A1F17`, bold and even: about 1/250 of the image's
+  width, so about 6 px at the 1536 × 1024 master, and the same for every
+  object, near or far. That's about 2 px in the 480 px thumbnail, which
+  still shows in a 48 dp row tile. Models don't draw to an exact pixel
+  width, so the reviewer judges it by eye against the reference images. No
+  line weight variation, no sketchy double lines, no fine detail lines:
+  small details (buttons, eyes) are dots or small flat shapes.
 - **Fills:** flat. Each shape takes one colour, plus at most one shadow
   shape, the next darker step of the same hue (for example Sand with Ink 25
   for its shadow). No gradients, except a two-step sky.
@@ -120,8 +144,8 @@ object and what's behind it. Then it still reads in grayscale (see
   shadow is a flat shape down and to the right of its object. Night scenes
   use Ink for the sky, Indigo 55 for lit windows and Cream for lamps. No
   lens flare, bloom, glow or rim light.
-- **Texture:** none from the model. A paper grain is added afterwards, the
-  same for every image (see "Consistency").
+- **Texture:** none in the image. The app draws one shared paper grain
+  over it (see "Consistency").
 - **Detail level:** a picture-book spread, not a technical drawing. An
   object needs only the shapes that make it recognisable at 48 dp. A
   ticket machine is a box with a column of buttons and a slot. A konbini is
@@ -162,9 +186,11 @@ object and what's behind it. Then it still reads in grayscale (see
 | Chapter thumbnail | 1536 × 1024 PNG | 480 × 320 WebP, quality 80 | ≤ 24 KB | 40 KB |
 | Story cover | 1536 × 1024 PNG | 960 × 640 WebP, quality 80 | ≤ 64 KB | 96 KB |
 
-- The largest a chapter thumbnail shows is about 165 × 110 dp (the reader's
-  pane at text size 2.0). At xxhdpi (3 px per dp) that's 495 × 330 px, so
-  480 × 320 is enough. The square crop is 320 × 320 px, enough for the 72
+- The largest a chapter thumbnail shows is 150 × 100 dp (the reader's
+  pane at text size 1.0; at large text the pane drops the image). At xxhdpi
+  (3 px per dp) that's 450 × 300 px, so 480 × 320 is enough. The
+  placement doc's full-width alternatives would need chapter images at
+  960 × 640, about doubling their budget. The square crop is 320 × 320 px, enough for the 72
   dp tiles (216 px).
 - The largest a cover shows is the story page banner, 363 × 182 dp. That's
   1089 × 545 px at xxhdpi, and the 960 × 640 cover's 2:1 crop gives 960 ×
@@ -174,7 +200,7 @@ object and what's behind it. Then it still reads in grayscale (see
 - Estimated total: 693 × about 22 KB + 92 × about 60 KB ≈ **20.7 MB**.
   The current release APK is about 29 MB, so shipping everything in the
   APK would add about 70%. [thumbnail-placement.md](thumbnail-placement.md)
-  ("Storage, build and APK size") recommends shipping only covers, the
+  ("Build, checks and size") recommends shipping only covers, the
   prologue and the foundation in the APK, about 13 MB, and fetching the
   rest from the audio CDN.
 
@@ -264,12 +290,12 @@ right. Where the text doesn't say, the choice is marked *decided here*.
 
 | Setting | Stories | What it looks like |
 | --- | --- | --- |
-| **The share house**, Shimokitazawa | Arrival 9 on, most foundation and core stories | An old two-storey wooden house, about 70 years old (Kimura-san was born in it). It sits near the station and the konbini, "the old house by the river" (The Letter). Dark wood siding, a grey tiled roof (covered with a blue tarp after Kenta's Team's storm, new from Spring Again), sliding aluminium-framed windows (New Year: you slide, not push). Front door: sliding, with a genkan of shoes. Downstairs: a kitchen, and **the table**, a low wooden table on tatami that everyone sits around and guests sleep beside (*decided here*: low table and floor cushions; a kotatsu quilt in winter). Upstairs: Kenta's, Alex's (later Sora's, then Fuka's) and Yuki's rooms side by side on one corridor (*decided here*, see characters.md), each with a small katakana name sign that is drawn blank. Alex's window looks out on the railway in the distance, with Kimura-san's tree below it (*decided here*: both). A shared washing machine on the back step, the house bike by the door. |
+| **The share house**, Shimokitazawa | Arrival 9 on, most foundation and core stories | An old two-storey wooden house, about 70 years old (Kimura-san was born in it). It sits near the station and the konbini, "the old house by the river" (The Letter). Dark wood siding and a grey tiled roof, changing late in the path: a **blue tarp** over the roof from Kenta's Team "The blue sheet" (December, Year 3); **walls and front door painted white** from Saving the House "The ticket box" (late February, Year 4); a **new grey roof** from Spring Again "Under the cherry trees" (late March, Year 4). Sliding aluminium-framed windows (New Year: you slide, not push). Front door: sliding, with a genkan of shoes. Downstairs: a kitchen, and **the table**, a low wooden table on tatami that everyone sits around and guests sleep beside (*decided here*: low table and floor cushions; a kotatsu quilt in winter). Upstairs: Kenta's, Alex's (later Sora's, then Fuka's) and Yuki's rooms side by side on one corridor (*decided here*, see characters.md), each with a small katakana name sign that is drawn blank. Alex's window looks out on the railway in the distance, with Kimura-san's tree below it (*decided here*: both). A shared washing machine on the back step, the house bike by the door. |
 | **Kimura-san's house**, next door | Share House "Trash day", Spring Next Door, White Car, the core | An older one-storey wooden house with stone steps to the front door (dangerous in snow), a small garden with **one old tree** (*decided here*: a white-flowering ume (plum); it has small white flowers in late winter and is green by late April, both in the text), and a big wooden door at the side with a small white car behind it. Inside: tatami, a low table, his late wife's photo, bookshelves, a red pen. |
 | **The ramen shop** | Ramen Night on | Small, past the station. A ticket machine by the door (blank buttons), an L-shaped wooden counter with stools, the kitchen behind the counter with steam, big stockpots and a hanging plain indigo noren. Water jugs on the counter. A small box by the register (The Letter). |
 | **The konbini** | Arrival 8, Midnight Konbini, Konbini Run, many others | A bright glass front at night, white light spilling onto the pavement. Inside: low shelves of onigiri, a hot-food case by the register, a drinks fridge wall, a copier and a post box by the door (Miho's Manga posts from there). Generic colours only, never a real chain's stripes. |
 | **Shimokitazawa streets and the station** | Arrival, Yuki's Song "flyers", Rush Hour | Narrow streets, low buildings, small shops with hanging clothes racks and used-record bins, power lines, a railway crossing with its barrier arms. The station is modern, with ticket gates (blank screens) and an underground platform (*decided here*). |
-| **Trains and Narita** | Arrival, New Year "The train to Narita" | Airport arrivals hall: tall windows, a polished floor, suitcases, gates. Trains: long side benches, straps, overhead racks, a door with a window. |
+| **Trains and Narita** | Arrival, New Year "The train to Narita" | Airport arrivals lobby: tall windows and bright daylight, a polished floor, suitcases, people waiting at the barrier. It's landside, so no runway or planes are in view from it; a plane in the picture means the gate's or the jet bridge's window. Trains: long side benches, straps, overhead racks, a door with a window. |
 | **The manga shop** | The Share House on, Miho's Manga | Small and crowded, with tall shelves of manga spines drawn as coloured stripes (no titles), a flat display of magazines by the counter, and a register. Miho's apron (characters.md). |
 | **The park** | The Share House (cherry blossoms), The Band (festival), Spring Again | Past the station. Cherry trees and blue picnic sheets in spring. In summer, a festival with paper lanterns (blank), food stalls (yakisoba griddle, shaved-ice flags drawn blank), a temporary stage with speakers, and fireworks in the night sky. |
 | **The river** | Spring Next Door, Spring Again | A wide, quiet river between concrete banks with a walking path and a long bridge, cherry trees along it. Maru's walk. |
@@ -278,7 +304,7 @@ right. Where the text doesn't say, the choice is marked *decided here*.
 | **Kenta's office** | Kenta's First Job, Kenta's Team | A big building in front of a station. Open-plan desks with two monitors each (screens show colour blocks), whiteboards drawn blank, a window onto the city. Tanaka-san's desk is very tidy and Kenta's isn't. |
 | **The university** | Sora's First Term, The Interview | A big campus with brick and concrete buildings, a crowded cafeteria with trays, a lecture room with long desks. |
 | **The driving school** | The White Car | A practice course with painted lanes and cones, a crank and an S-bend, training cars with roof markers (blank), a beginner's mark on the car (the green-and-yellow leaf shape *is* allowed: it's a shape, not writing). |
-| **The shrine** | New Year, The Fox at the Shrine | A vermilion torii (this is the scene's one vermilion), a stone path, stone lanterns, a shimenawa rope with white paper zigzags, an offering box (blank), food stalls and a long queue in the cold before dawn at New Year. The Fox at the Shrine: a small, overgrown mountain shrine in snow. |
+| **The shrine** | New Year, The Fox at the Shrine | A torii in Vermilion 55, as it's too large for the accent (the vermilion rule), a stone path, stone lanterns, a shimenawa rope with white paper zigzags, an offering box (blank), food stalls and a long queue in the cold before dawn at New Year. The Fox at the Shrine: a small, overgrown mountain shrine in snow. |
 | **Kenta's village** | Kenta's Village, Four Saturdays (memory) | North, in the hills. Rice fields, a narrow road over a bridge to an old wooden gate, a big old farmhouse with a tiled roof, paper sliding doors (shoji) between rooms, a long dark hallway to the bath, a family grave on the hill behind, an Obon dance with a yagura tower and lanterns (blank). No konbini. |
 | **Hokkaido, Sora's home** | Summer in Hokkaido, Hokkaido Snow | A house facing the sea, fishing boats, wide flat land, a big sky, cool summer. In winter, deep snow. |
 | **Quebec** | Messages from Canada, Spring Again | Alex's small town by the sea: wooden houses, snow, a ramen shop window onto snowy mountains, an airport in the dark with April snow. |
@@ -309,7 +335,8 @@ How to pick them, for each chapter:
    and anything that needs writing to be recognised (a menu, a letter's
    contents).
 5. Put the main object inside the safe box, in the foreground or the
-   middle. Make it the one vermilion accent if it fits.
+   middle. Make it the one vermilion accent if it fits, unless Maru or
+   Daichi is in the frame (the vermilion rule).
 
 Write the picked objects into the image's manifest entry (`objects`, see
 thumbnail-placement.md), with the words they prime. The reviewer checks
@@ -319,8 +346,10 @@ that each is recognisable at 48 dp.
 
 - **Use the character sheets.** Every named character's look,
   silhouette, signature colours and signature objects are fixed in
-  [characters.md](characters.md). Paste the character block, don't
-  paraphrase it.
+  [characters.md](characters.md). For each person in the brief, paste
+  their **base block** and then the **one variant line** that matches the
+  brief: its season, or "at work", or a named story ("Kenta, from Spring
+  Next Door 26"). Never paste two variants, and don't paraphrase.
 - **At most three named people in a chapter thumbnail**, usually one or
   two. A cover shows the story's lead, and at most two others.
 - **Back, side and three-quarter views are welcome.** They hide drift in
@@ -331,10 +360,11 @@ that each is recognisable at 48 dp.
   eyebrows. No blush stickers or sweat drops (manga marks are a kind of
   lettering). No open-mouth shouting faces.
 - **Crowds and extras** (commuters, festival crowds, customers) are
-  simplified figures with no faces: one flat colour per figure from Ink
-  25, Ink 55, Umber, Indigo 55 or Verdigris 55, and no outline inside the
-  silhouette. They must never look like a named character. Keep them out of
-  the signature colours.
+  simplified figures with no faces: one flat colour per figure from
+  **Ochre 25, Verdigris 25 or Indigo 25**, the three colours no named
+  character's top or coat uses (characters.md, "Signature colours", checks
+  this), with Ink 55 for trousers and shoes. No outline inside the
+  silhouette. They must never look like a named character.
 - **Unnamed speakers** (店員, 女の人, 男の人, 駅員): an ordinary extra, with a
   uniform if the job has one (konbini staff in a plain striped shirt and
   apron, station staff in navy with a cap).
@@ -345,7 +375,7 @@ that each is recognisable at 48 dp.
   the same simple respect.
 - **Nobody visibly ages** across the path (about two and a half years).
   Only clothes change with the season, and Kenta's hair from Spring Next
-  Door (characters.md).
+  Door 26, "A big place" (characters.md).
 
 ## Story covers and chapter thumbnails
 
@@ -355,7 +385,7 @@ that each is recognisable at 48 dp.
 | People | The lead, recognisable, plus up to two others the blurb names | Whoever's in the scene, often from behind or side-on; may have none |
 | Framing | Wider: the setting establishes the story | Closer: the objects are big enough to name |
 | Shipped size | 960 × 640 | 480 × 320 |
-| Where it shows | Read tab story cards, Library rows, the story page banner, Home's "or New story" line (not drawn) | Story page rows, the reader's pane at chapter start, the end page's Next, Home's card |
+| Where it shows | Read tab and Library story cards, the story page banner (both at 1.0 only; folded rows and Home's "or New story" line stay text) | Story page rows, the reader's pane at chapter start, the end page's Next, Home's card, the Read tab's Easy reads cards (all at 1.0 only) |
 | Spoilers | Nothing past the story's opening | Nothing past the chapter's setup |
 
 ### What a cover shows
@@ -370,7 +400,7 @@ lead**: never a scene from inside it. A cover brief (`image` in
 | **Prologue** (the kana warm-ups) | A still life with no people and no place: it's about learning to read, not a story. Not a kana chart, since kana would be lettering. | Kana Warm-Ups: "A simple still life on a low table, soft morning light: an open notebook with blank lines, a pencil and a cup of tea. Key objects: the notebook, the pencil, the cup." |
 | **Foundation or core story that starts somewhere new** | The place the story is set in, as the lead arrives in it, in the opening season. | Arrival: "Early spring, by day: ALEX with his suitcase (the vermilion accent) and backpack on a busy station platform near Tokyo as a train pulls in, tall buildings beyond. Key objects: the suitcase, the train, the platform." |
 | **Foundation or core story set at the share house** | The share house from the street, in the story's opening season, with the people the blurb names at the door or the windows. Every such cover is the same house from the same spot, so the series reads as one place through the seasons. | The Share House: "Spring morning, seen from the street: the old two-storey wooden house in Shimokitazawa, the house bike by the sliding front door, ALEX at the door with YUKI and KENTA. Key objects: the house, the front door, the bike." Summer to Snow: the same view in summer. New Housemate: the same view the next spring, SORA at the gate with his huge bag. |
-| **Foundation or core story set mostly elsewhere** | Its own main place, from outside or in, with its lead. | Kenta's Village: "August, late afternoon: the old wooden gate and the farmhouse behind it in the hills, cicada-green trees, KENTA in the gateway with a bag. Key objects: the gate, the house, the hills." |
+| **Foundation or core story set mostly elsewhere** | Its own main place, from outside or in, with its lead. | Kenta's Village: "August, evening: the old wooden gate and the farmhouse behind it in the hills, cicada-green trees, KENTA in the gateway with a bag. Key objects: the gate, the house, the hills." |
 | **Library story with its own cast** | Its own main place and its narrator, in its opening season. | The Bakery on the Hill: "Early morning: the small family bakery on a hill, warm light in its window, bread on the shelves inside, AOI at the door. Key objects: the bakery, the bread, the hill." |
 | **Library story set in the foundation** (a short read) | The setting of the scene it carries on from, with the one or two people it's about. No one it introduces. | Sora's Coffee: "Spring morning, the share house's kitchen: SORA at the counter with the coffee dripper, a mug beside it. Key objects: the dripper, the mug, the kitchen." |
 
@@ -405,8 +435,10 @@ never change, except by a new version of this guide.
 
 ```
 Flat cut-paper illustration in the style of a quiet picture book. Flat colour
-shapes with one thin even dark-brown outline (#2A1F17) on every shape, no line
-weight variation. Limited palette only: warm paper #F6ECDA, cream #FCF6EA, sand
+shapes with one bold, even dark-brown outline (#2A1F17) on every shape, about
+1/250 of the image width, no line weight variation, no fine detail lines.
+Limited palette: the skin, hair and clothing colours given in the character
+blocks, plus warm paper #F6ECDA, cream #FCF6EA, sand
 #ECDDC4, umber #6A5848, dark ink #2A1F17, soft indigo #889CB9, indigo #2E5B9E,
 soft verdigris #8CA097, verdigris #356160, soft pine #90A480, pine #3D6936,
 soft ochre #B09A6A, ochre #77560F, pale ink #C3B9A9, and at most one small
@@ -423,13 +455,16 @@ Pasted from [characters.md](characters.md), for example:
 
 ```
 YUKI: Japanese woman, about 26, average height, slim. Shoulder-length straight
-black hair, usually in a low ponytail, straight bangs. Light skin (#F1D3B8). Teal cardigan
-(#356160) over a cream T-shirt, dark jeans, white sneakers. Often carries a black bass gig
-bag on her back.
+black hair, usually in a low ponytail, straight bangs. Light skin (#F1D3B8).
+YUKI, spring and autumn: verdigris (#356160) cardigan over a cream (#FCF6EA)
+T-shirt, ink 55 (#867B6F) jeans, white sneakers, a black bass gig bag on her back.
 ```
 
-Name each person in caps at the start of their block, and use the same
-name in the scene block ("YUKI stands at the ticket machine").
+Each block is a **base** (who they are, body, face, hair, signature
+objects) and **variant lines**, one per season, job or story. Paste the base
+and the one variant line the brief calls for (rule 5, "People"), never the
+whole block. Name each person in caps at the start of their block, and use
+the same name in the scene block ("YUKI stands at the ticket machine").
 
 ### Scene block (one per image)
 
@@ -505,10 +540,10 @@ lettering, numbers or writing anywhere in the image" to the scene block.
    as the image reference or style reference wherever the model takes one.
    Kimura-san's house, the share house's front, the table room, the ramen
    counter and the konbini get **setting reference images** the same way.
-3. **Seeds.** If the model takes a seed, record it per image. For
-   consistency inside a story, start every chapter of a story from the
-   cover's seed and vary only the scene block. A rejected image is redrawn
-   with a new seed, and the seed is recorded again.
+3. **Seeds.** If the model takes a seed, record it per image, so the image
+   can be drawn again. Seeds don't make different prompts consistent, and
+   some models take none: consistency comes from the reference images
+   (item 2) and the fixed blocks.
 4. **One model, one version.** Pin the model and its version in the
    manifest. Don't mix models within a story. If the model changes, rerun
    the test set first.
@@ -516,11 +551,14 @@ lettering, numbers or writing anywhere in the image" to the scene block.
    masters):
    1. Snap every pixel to the nearest palette colour (with a small
       tolerance for antialiased edges). This also catches off-palette
-      drift: if more than 3% of the pixels move far, the image fails
-      review.
-   2. Overlay the one shared paper-grain texture (`art/ref/grain.png`,
-      made once) at 6% opacity, multiply.
-   3. Resize to the shipped sizes and encode WebP at quality 80.
+      drift: if more than 3% of the pixels move by more than ΔE2000 10,
+      the image fails review.
+   2. Resize to the shipped sizes and encode WebP at quality 80, with **no
+      grain**. Per-pixel grain is noise, which is what makes flat art
+      compress badly. The app draws the paper grain instead: one shared
+      tiled texture over every image card, the same for all images.
+   3. The test set measures the real WebP sizes, so the budget below
+      and the "3 to 5 times smaller" figure are checked before any batch.
    4. Check the size budget, and lower the quality step by step to 70 if
       needed. If it's still over, the image has too much detail and is
       redrawn.
@@ -570,18 +608,18 @@ going on.
 
 | # | Chapter | Why it's in the set | Scene block |
 | --- | --- | --- | --- |
-| 1 | Arrival 1 "I'm here" (`arrival/im-here`) | First image a learner sees; airport; Alex's first look | Early spring, morning, Narita's arrivals hall, tall windows onto a grey runway, signs blank. ALEX, from behind and side-on, walks out with his suitcase (the vermilion accent) and a backpack, looking up and around. Key objects: the suitcase, the big windows, a plane outside. |
-| 2 | Arrival 2 "Landed?" (`arrival/narita`) | **Text-message scene**; texting shown with the screen turned away | Early spring, morning, Narita's arrivals hall, signs blank. ALEX, side-on, stands by his suitcase (the vermilion accent) looking down at the phone in his hand, screen turned away from us, a small smile. Key objects: the phone, the suitcase, the big windows. |
+| 1 | Arrival 1 "I'm here" (`arrival/im-here`) | First image a learner sees; airport; Alex's first look | Early spring, morning, Narita's arrivals lobby: tall windows, bright daylight, a polished floor, signs blank. ALEX, from behind and side-on, walks out with his suitcase (the vermilion accent) and a backpack, looking up and around. Key objects: the suitcase, the big windows, the polished floor. |
+| 2 | Arrival 2 "Landed?" (`arrival/narita`) | **Text-message scene**; texting shown with the screen turned away | Early spring, morning, Narita's arrivals hall, signs blank. ALEX, side-on, stands by his suitcase (the vermilion accent), looking down at the phone in his hand, screen turned away from us, a small smile. Key objects: the phone, the suitcase, the big windows. |
 | 3 | Ramen Night 1 "The ticket machine" (`ramen-night/the-ticket-machine`) | Recurring setting fixed for the first time; no faces needed | Spring, night, the ramen shop's entrance, signs blank. ALEX, from behind, studies the ticket machine and its rows of blank buttons; YUKI beside him, side-on, pointing. A plain indigo noren in the doorway, steam, the counter beyond. One button is vermilion. Key objects: the ticket machine, the noren, the counter. |
 | 4 | The Share House 1 "Morning" (`share-house/morning`) | The house's table room, fixed for every later story | Spring, morning, the share house's table room, light from a sliding window. ALEX at the low wooden table on tatami with a coffee mug; KENTA, half asleep in his home clothes, shuffles in from the hallway, side-on. Key objects: the table, the mug, the window. |
 | 5 | The Share House 15 "Cherry blossoms" (`share-house/spring`) | Season shown through a window; the chapter's setup, not its turn | Spring, morning, the share house's table room. YUKI at the open sliding window calls to ALEX, cherry blossoms pink in the distance over the rooftops; KENTA sits nearby with a game controller, screen turned away. Key objects: the window, the cherry blossoms, the rooftops. |
 | 6 | New Housemate 1 "The new guy" (`new-housemate/the-new-guy`) | Sora's first appearance; big bag | Spring, afternoon, the share house's genkan. SORA stands outside the open sliding door with his huge bag, shoes still on, looking in. Key objects: the genkan step, the row of shoes, the big bag. |
-| 7 | The Band 4 "The studio" (`the-band/the-studio`) | Indoor music scene; three band members together | Summer, a hot afternoon, the studio, signs blank. DAICHI behind his drum kit, RIN tuning her guitar, YUKI at the mic stand with her bass, all side-on. Amps are plain boxes with no logos. Key objects: the drums, the guitar, the mic stand, the small air conditioner on the wall. |
-| 8 | Spring Next Door 2 "On his steps" (`spring-next-door/on-his-steps`) | Winter; Kimura-san and Maru; the setup only (he's already on the steps when Yuki finds him), not what comes after | Winter, early morning, Kimura-san's house in snow: stone steps white with snow, the garden tree bare. KIMURA-SAN sits on the steps in his coat, MARU beside him; YUKI, from behind, has just come round the corner. Key objects: the steps, the snow, Maru, the tree. |
-| 9 | Kenta's Village 11 "The old wooden gate" (`kentas-village/the-gate`) | **Vertical scene**: tall subject (gate, hill, tall Tetsu) that must survive both crops | August, late afternoon, Kenta's village: a narrow road up through rice fields to the old wooden gate, the farmhouse roof behind it and the green hill beyond. The gate is centred and tall, inside the safe box. The white car is parked small at the left edge (crop-safe if lost). No people. Key objects: the gate, the road, the rice fields. |
-| 10 | The Letter 1 "The letter" (`the-letter/the-letter`) | Core story; an object that must hold no writing | Early September, a hot evening, the share house's table room, a fan turning. Game controllers and a coffee mug on the low table in the foreground. KIMURA-SAN at the open sliding door with MARU at his feet, holding a plain white envelope, blank: no address, no stamp. Key objects: the envelope, the table, Maru. |
-| 11 | The Bakery on the Hill 1 "Six o'clock" (`bakery-on-the-hill/six-oclock`) | Library story with its own cast; an early-morning interior; a missing cat that must not be shown | Autumn (*decided here*: the story names no season), dawn, the family bakery's kitchen, warm light. THEIR MOM and SHUN shape dough at the table; RIKU, side-on, looks under a rack. No cat anywhere. The shop sign seen through the window is a blank board with a bread-loaf shape. Key objects: the bread on its racks, the oven, the dough. |
-| 12 | Model Six 1 "Model Six" (`model-six/model-six`) | Sci-fi, a few years ahead; a robot that must stay simple and wordless | Autumn (*decided here*), morning, a small lab of the near future, signs blank. A calm, round-shouldered home robot (ROKUGO, from its sheet) stands still, SHINO beside it with a tablet, screen turned away. No numbers on the robot. Key objects: the robot, the workbench, the cables. |
+| 7 | The Band 4 "The studio" (`the-band/the-studio`) | Indoor music scene; three band members together; Daichi's vermilion takes the accent | Summer, a hot evening, the studio, signs blank. DAICHI behind his drum kit (his bandana is the vermilion accent), RIN tuning her guitar, YUKI at the mic stand with her bass, all side-on. Amps are plain boxes with no logos. Key objects: the drums, the guitar, the mic stand, the small air conditioner on the wall. |
+| 8 | Spring Next Door 2 "On his steps" (`spring-next-door/on-his-steps`) | Winter; Kimura-san and Maru (her collar is the accent); the setup only (he's already on the steps when Yuki finds him), not what comes after | Winter, early morning, Kimura-san's house in snow: stone steps white with snow, the garden tree bare. KIMURA-SAN sits on the steps in his coat, MARU beside him (her collar is the vermilion accent); YUKI, from behind, has just come round the corner. Key objects: the steps, the snow, Maru, the tree. |
+| 9 | Kenta's Village 11 "The old wooden gate" (`kentas-village/the-gate`) | **Vertical scene**: a tall subject (the gate, the hill) that must survive both crops | August, evening, Kenta's village: a narrow road up through rice fields to the old wooden gate, the farmhouse roof behind it and the green hill beyond. The gate is centred and tall, inside the safe box. The white car is parked small at the left edge (crop-safe if lost). No people. Key objects: the gate, the road, the rice fields. |
+| 10 | The Letter 1 "The letter" (`the-letter/the-letter`) | Core story; an object that must hold no writing; his face neutral, as "he isn't smiling" is the chapter's hook; Maru's collar takes the accent | Early September, a hot evening, the share house's genkan seen from the table room. A game controller and a coffee mug on the low table in the foreground, an air conditioner on the wall. KIMURA-SAN stands in the genkan with a neutral face, MARU at his feet (her collar is the vermilion accent), holding a plain white envelope, blank: no address, no stamp. Key objects: the envelope, the genkan, the table. |
+| 11 | The Bakery on the Hill 1 "Six o'clock" (`bakery-on-the-hill/six-oclock`) | Library story with its own cast; the setup before the cat's whereabouts come up (Riku is upstairs); season *decided here*, as the story names none | Autumn, before dawn, the family bakery's kitchen, warm light, the window still dark. AOI'S MOM and SHUN shape dough at the wooden table, trays of bread on racks, a big oven; AOI, from behind, comes in to join them. The shop sign seen through the window is a blank board with a bread-loaf shape. Key objects: the dough, the bread racks, the oven. |
+| 12 | Model Six 1 "Model Six" (`model-six/model-six`) | Sci-fi, a few years ahead; a human-height robot that must stay simple and wordless; season *decided here* | Autumn, morning, a small quiet lab of the near future, signs blank. ENDO-SAN, side-on, turns to SHINO; behind her stands ROKUGO, a white home robot about as tall as Shino. Workbench, cables. No numbers on the robot. Key objects: the robot, the workbench, the cables. |
 
 What to decide after the test set:
 

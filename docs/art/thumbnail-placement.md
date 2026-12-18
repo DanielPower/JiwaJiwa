@@ -29,9 +29,10 @@ These hold on every screen.
    (#2137). At a chapter's start it holds only the help line or the
    premise. On the end page it's blank. An image there costs no lines and
    moves nothing.
-2. **Text first at large text** (app/AGENTS.md, #498). At 2.0, images
-   shrink, move under the text or go, and the description stays. No
-   screen loses a line of its text to a picture.
+2. **Text first at large text** (app/AGENTS.md, #498). At text size 1.3
+   and up, no screen shows a chapter image or cover: the description takes
+   the image's place. No screen loses a line of its text to a picture, and
+   nothing is ever cut off.
 3. **One job per colour.** The image is a picture on its own paper card.
    No UI colour is added for it. "Next" over the end page's image is the
    existing quiet small-caps label, in `onSurfaceVariant`, not vermilion.
@@ -44,18 +45,23 @@ These hold on every screen.
 6. **One image per screen, but for lists.** A list (the story page, the
    Read tab) has a small one on each row. Other screens have at most one.
 7. **Decorative for TalkBack.** The image has no content description. The
-   description is ordinary text, read in place.
+   description is ordinary text, read in place, after the screen's own
+   heading.
 8. **The main button stays put.** Chapter end pages must show their main
    button on the first screen at 1.0 and 2.0 (#1495, #1503). Nothing here
    adds height above it.
 
 ## Writing a description
 
-- **The limit: at most 90 characters**, as one sentence or two short ones.
-  This is the one place the limit is stated; the style guide, the story
-  checks and `tools/stories/AGENTS.md` point here. It's the display's
-  limit: four lines beside the reader-pane image at 1.0, three under it at
-  2.0. Longer is cut off at 2.0.
+- **The limit: at most 90 characters, one sentence.** This is the one
+  place the limit is stated; the style guide, the story checks and
+  `tools/stories/AGENTS.md` point here. It's the display's limit: four
+  lines beside the reader-pane image at 1.0, and four lines alone in the
+  pane at 2.0 (about 30 characters a line at the 2.0 size, 27 dp type on
+  a 33 dp line), where the image is dropped. Nothing is cut off at any
+  size. A lower limit wouldn't bring the image back at 2.0: even 70
+  characters takes three lines, and a 110 dp image plus three lines is
+  more than the 224 dp pane.
 - Say who's there and what the scene is about, at its start. Name two or
   three of the scene's key objects with the plain English of the chapter's
   new words. A reader who has just read "ticket machine" taps 券売機 with an
@@ -68,8 +74,8 @@ These hold on every screen.
   below enforces it). A newcomer is "a new housemate", not Sora.
 - Present tense, plain, friendly: the house style for user-facing text.
 - Examples:
-  - Arrival 4, Out the window: "On the train into Tokyo, Yuki texts, and
-    Alex can't stop looking out the window." (80)
+  - Arrival 4, Out the window: "On the train into Tokyo, Yuki texts again,
+    so Alex watches the mountains and fields go by." (90, the mockups' line)
   - Ramen Night 1, The ticket machine: "At the ramen shop, Alex faces a
     ticket machine full of buttons he can't read." (77)
   - The Letter 1: "A hot September evening at the house, until Kimura-san
@@ -97,27 +103,38 @@ back to the help line, as the premise does today (#1723).
   - the chapter's image at 150 × 100 dp on the left, the full 3:2 frame on its paper card;
   - the description beside it, in a 201 dp column at the pane's 14 sp body size, which takes three to four lines;
   - the help line under both, as today.
-- **At 2.0** the pane is 224 dp (y 80–304):
-  - the image at 165 × 110 dp, centred;
-  - the description under it, full width at the 2.0 size, three lines at most;
-  - the help line waits until you move on: a word tapped, a page turned or "How to read this →". This is the premise's rule at large text (#1438), so nothing gets cut mid-line.
+- **At large text (1.3 and up)** no image. At 2.0 the pane is 224 dp (y 80–304), and the description fills it alone: full width at the 2.0 body size, four lines at most for 90 characters (the mockup draws it at the measured 27 dp on a 33 dp line, about 30 characters a line). The help line waits until you move on: a word tapped, a page turned or "How to read this →". This is the premise's rule at large text (#1438), so nothing gets cut mid-line.
 - **On a story's first chapter, first read**, the premise does the
   description's job: the image sits beside the premise, and the description
-  isn't shown. Where the pane can't hold the image and the whole premise (at
-  2.0, or with a long premise), the image goes and the premise keeps its
-  current rules. Text first.
+  isn't shown. Where the pane can't hold the image and the whole premise
+  (large text, or a long premise at 1.0), the image goes and the premise
+  keeps its current rules. Text first.
+- **A chapter that brings in grammar.** The empty pane says "New in this
+  chapter: ～たら, shown in blue." That's content, not help, so it's never
+  deferred. At 1.0 it takes the help line's place under the image and
+  description. At large text it takes the description's place, and the
+  description waits until you move on, as the help line does.
+- **An easy read.** Its pane line ("Easy read" and why) stays, in the
+  help line's place at 1.0 and after the description at large text, where
+  the help line would come.
+- **The kana warm-ups** have no pane image. Warm-up 1 opens its first
+  word's pane on its own (#843), and the warm-ups' covers are the
+  prologue's still life; a picture there would push the tap-a-word lesson
+  aside.
 - **On a reread**, the same as a first read. It's a cheap reminder of what
   the chapter was.
 - **Cost.** No lines, no height and no pages: the pane's height is fixed.
-  The help line is deferred at 2.0 only, as it already is under a
+  The help line is deferred at large text only, as it already is under a
   premise.
 
 **Alternative.** The image alone, as a full-width 363 × 136 dp band across
 the pane (a 2.67:1 crop of the 3:2 frame, inside the safe box), with the
 description in place of the help line on the first tap. It's more picture
 and gives a stronger sense of place. But it hides the description behind an
-action, and crops people's heads more often. Choose it only if Lesson
-Planner rates the image above the words.
+action, and crops people's heads more often. It would also need chapter
+images at 960 px wide, not 480 (the band is about 1,090 px at 3×), about
+doubling their budget. Choose it only if Lesson Planner rates the image
+above the words.
 
 ### 2. The finish page (a chapter's end)
 
@@ -131,7 +148,7 @@ before the reader scrolls to the button.
 **Recommended.**
 
 - **At 1.0:** the next chapter's image at 150 × 100 dp, with "Next" (quiet small caps), its title (bold) and its description beside it.
-- **At 2.0:** the image and the label and title on one row, and the description under them, full width. Four lines fit in the 224 dp pane.
+- **At large text (1.3 and up):** no image. "Next" and the title, then the description under them, full width. At 2.0 that's one label line, one title line and four description lines, ending at y 263 of the pane's 304.
 - **What it names follows the end page's own Next** (`Repository.endNext`, `DayStop`):
   - When Next is a chapter, show that chapter.
   - At the day's stop, where Good for today leads and Next is outlined under it, the label reads "Tomorrow" in place of "Next".
@@ -139,7 +156,9 @@ before the reader scrolls to the button.
   - At the path's end, and on the foundation-done page, the pane stays blank. That page has its own 済 heading.
 - **Locked Next** (`nextHeld`): no image, and the pane stays blank. The line over Next already says what it waits on.
 - **Cost:** none. The pane is reserved space, and the main button doesn't move, so the #1495 check is unchanged.
-- **TalkBack:** one node, "Next chapter: Landed? The plane is down…". It's read first, as the pane is at the top. The page's "Chapter 1 done" heading stays the first heading.
+- **Not a button.** The card isn't tappable and has no ripple; the page's Next button is the one way on. It's a preview, drawn as the pane's other text is, with no border or elevation that would read as a control.
+- **Menus come first.** When a menu opens in the pane (the gear's settings, the speed), it replaces the card, as it does the pane's content today, and the card comes back when it closes.
+- **TalkBack:** one node, "Next chapter: Landed? The plane is down…", merged with `semantics(mergeDescendants = true)`. Its `traversalIndex` puts it after the page's "Chapter 1 done" heading and its summary, though it's drawn above them, so a TalkBack user hears the chapter is finished before what comes next.
 
 **Alternative.** A 64 × 64 dp square thumbnail on the Next button's left
 (or the outlined Next button's, at the stop). The description stays off this
@@ -165,13 +184,15 @@ scene, and Good for today names tomorrow's chapter only in its text.
   - for a story's first chapter, the short premise, which is already there today;
   - otherwise, the chapter's description.
 - **Cost at 1.0:** the narrower column wraps the premise to four lines, so the card grows by about 40 dp, from 128 to 168 dp. For an ordinary chapter the card grows by its description, three lines in the 190 dp column at 13 sp, about 56 dp.
-- **At large text (1.3 and up):** no image. The description shows only where the premise does today, so the card is exactly today's (the 2.0 shot above). At 2.0 a description would add five lines, about 150 dp, and push the streak and words below the fold. The reader's start pane shows it a tap later anyway.
+- **At large text (1.3 and up):** no image. The description shows only where the premise does today, so the card is exactly today's (the 2.0 shot above). At 2.0 a description would add four lines, about 130 dp, and push the streak and words below the fold. The reader's start pane shows it a tap later anyway.
+- **It never moves after it draws.** The description comes from the path index (`path.json`), read with the path at start, so the card is drawn at its full height on Home's first frame. Nothing loads into it afterwards.
 - **Cost against the fold:** Home's card is followed by Streak, Words and Recent, none of them buttons. Nothing is pushed off the first screen at 1.0 that a learner needs.
 
 **Alternative.** A full-width 2.67:1 banner across the card's top, 120 dp
 tall, with the text under it. It reads as a picture book and is very
 inviting. But it adds about 136 dp, and with the description it puts the
-streak below the fold on a 914 dp phone. On a kana or reviews day the card
+streak below the fold on a 914 dp phone. Like the reader's band, it needs
+960 px chapter images, about double their budget. On a kana or reviews day the card
 would change shape from day to day. Keep it in mind for a fresh install's
 first card only (Start here), where Home is otherwise empty.
 
@@ -180,9 +201,9 @@ first card only (Start here), where Home is otherwise empty.
 **Where.** The cover under the story's title. Each chapter row gets a
 thumbnail, and the row you're on gets its description.
 
-| Now, 1.0 | Now, 2.0 | Recommended, 1.0 |
-| --- | --- | --- |
-| ![](https://raw.githubusercontent.com/DanielPower/JiwaJiwa/refs/heads/DanielPower/art-style-guide-screenshots/shots/story-arrival-1.0.png) | ![](https://raw.githubusercontent.com/DanielPower/JiwaJiwa/refs/heads/DanielPower/art-style-guide-screenshots/shots/story-arrival-2.0.png) | ![](https://raw.githubusercontent.com/DanielPower/JiwaJiwa/refs/heads/DanielPower/art-style-guide-screenshots/mockups/story-page-1.0.png) |
+| Now, 1.0 | Now, 2.0 | Recommended, 1.0 | Recommended, 2.0 |
+| --- | --- | --- | --- |
+| ![](https://raw.githubusercontent.com/DanielPower/JiwaJiwa/refs/heads/DanielPower/art-style-guide-screenshots/shots/story-arrival-1.0.png) | ![](https://raw.githubusercontent.com/DanielPower/JiwaJiwa/refs/heads/DanielPower/art-style-guide-screenshots/shots/story-arrival-2.0.png) | ![](https://raw.githubusercontent.com/DanielPower/JiwaJiwa/refs/heads/DanielPower/art-style-guide-screenshots/mockups/story-page-1.0.png) | ![](https://raw.githubusercontent.com/DanielPower/JiwaJiwa/refs/heads/DanielPower/art-style-guide-screenshots/mockups/story-page-2.0.png) |
 
 A level reader's pages, for the library (no mockup):
 [The Bakery on the Hill 1.0](https://raw.githubusercontent.com/DanielPower/JiwaJiwa/refs/heads/DanielPower/art-style-guide-screenshots/shots/lv-story-bakery-1.0.png),
@@ -191,7 +212,8 @@ A level reader's pages, for the library (no mockup):
 
 **Recommended.**
 
-- **The cover banner** is 363 × 182 dp, a 2:1 crop of the 3:2 cover, under the title and above the blurb. It scrolls away with the header (`SeriesHeader`, #869). Cost: 194 dp, once, at the top of a scrolling page. The first chapter rows move down by that much at 1.0, but the current row stays on the first screen for stories of up to about 6 read chapters. The page already scrolls, and the next chapter is a tap from Home or Read, not from here.
+- **The cover banner** is 363 × 182 dp, a 2:1 crop of the 3:2 cover, under the title and above the blurb. It scrolls away with the header (`SeriesHeader`, #869). Cost: 194 dp, once, at the top of a scrolling page.
+- **Opened at your place.** The page opens scrolled so the current row is in view, with the row above it showing; a story you haven't started opens at the top, banner and all. Today the current row is below the fold at 1.0 past about 6 read chapters, so this fixes that as well as paying for the banner.
 - **Row thumbnails** are 48 × 48 dp square crops, left of the title. The title and preview column narrows by 56 dp. Rows are 68 dp, so a row doesn't grow while its title fits on one line. Of the foundation's chapter titles, the longest few would wrap, adding a line to those rows.
 - **Which rows show their image:**
   - read rows and open rows show it;
@@ -199,9 +221,9 @@ A level reader's pages, for the library (no mockup):
   - an image arriving from the CDN fades in over that tile.
 - **The current row** (the highlighted next chapter) adds its description under the preview, at most 2 lines at 13 sp in the narrowed column, about +38 dp. No other row has one, so the list stays a list.
 - **At large text (1.3 and up):**
-  - no row thumbnails, as titles need the width, so rows are as today;
-  - the banner stays, at full width (it's the page's picture, and it scrolls away);
-  - the current row keeps its description, up to 3 lines.
+  - no banner and no row thumbnails: the header at 2.0 is already long (title, blurb, people), and titles need the width, so rows are as today;
+  - the page opens scrolled to the current row, as at 1.0;
+  - the current row keeps its description, full width, three lines at 2.0 for the mockup's 90 characters.
 
 **Alternative.** The banner only, with no row images. It's quieter and
 cheaper, and it fits the "one image per screen" spirit. But it gives up
@@ -248,11 +270,11 @@ it if the covers turn out better than the chapter art.
 
 | Screen | 1.0 | 2.0 |
 | --- | --- | --- |
-| Reader, chapter start | 0 lines, 0 dp | 0 lines, 0 dp; help line deferred to the first tap |
-| Finish page | 0 lines, 0 dp | 0 lines, 0 dp |
+| Reader, chapter start | 0 lines, 0 dp | 0 lines, 0 dp; no image; help line deferred to the first tap |
+| Finish page | 0 lines, 0 dp | 0 lines, 0 dp; no image |
 | Home card | +40 to +56 dp (2–3 lines of description) | none (as today) |
-| Story page | +194 dp banner (scrolls), +38 dp on the current row, a few long titles wrap | +194 dp banner, +3 lines on the current row |
-| Read tab cards | 0 | 0 |
+| Story page | +194 dp banner (scrolls), +38 dp on the current row, a few long titles wrap; opens at the current row | no banner or thumbnails; +3 lines on the current row; opens at the current row |
+| Read tab cards | 0 | 0; no images |
 
 ## Storage
 
@@ -277,12 +299,23 @@ it if the covers turn out better than the chapter art.
 - **The cover's text and brief.** A story's cover uses its `blurb` as its
   text. `story.json` has an `image` brief for the cover, written to the style
   guide's "What a cover shows".
-- **The image's path.** Neither file names its image. The path comes from the chapter's id:
+- **A shared image.** A chapter may set `image_shared` to an earlier
+  chapter's id in place of its own `image` (PR 2172): two chapters in the
+  same room on the same evening use one picture. It has no brief and no
+  image file of its own.
+- **The image's path.** No file names its image. The path comes from the chapter's id:
   - `art/chapter/<path id>.webp`, where `<path id>` is the chapter's id (`share-house/morning`, and `share-house/…` for Summer to Snow's chapters too, as their ids are kept);
+  - for a chapter with `image_shared`, the shared chapter's path, `art/chapter/<image_shared>.webp`;
   - `art/story/<story id>.webp` for a cover.
 
   Moving a chapter between stories keeps its id, and so keeps its image. That's the same reason saved progress uses the id.
-- **Shipping the descriptions.** They don't go in `path.json`, which is read at cold start (#710). They go in each story's `stories/text/` file, which is read when a chapter opens. Home's card needs one, so it reads that one story's file in the background after Home's first frame, and the card shows the description when it's ready. The whole set is about 693 × 75 bytes, about 52 KB.
+- **Shipping them** (as PR 2172 does). `description` and `image_shared` go
+  in the app's index, `path.json`, read with the path at start, so Home's
+  card and every list have them on their first frame and never change
+  height after drawing. The whole set is about 693 × 75 bytes, about 52 KB
+  (cold start grows by that much, about a tenth of the index). The `image`
+  brief is for making the art, not for showing, so it goes in each story's
+  `stories/text/` file, read when a chapter opens.
 
 ### The manifest
 
@@ -308,10 +341,12 @@ it if the covers turn out better than the chapter art.
 }
 ```
 
+- `id` is a chapter or story id. A chapter with `image_shared` has no
+  entry of its own: its image is its shared chapter's entry.
 - `style` is the style guide's version, and the prompt is rebuilt from it
   plus `people` (blocks from characters.md) plus `scene`, the `image`
-  brief as it was when the image was made. So a fixed seed
-  and model reproduce the master.
+  brief as it was when the image was made. With the model, and its seed
+  where it takes one, that reproduces the master.
 - `objects` holds the key objects and the chapter words they prime. The check
   holds the words to the chapter's own words.
 - `sha256` and `bytes` are the shipped WebP's, so the build can verify what it
@@ -343,14 +378,17 @@ Spaces bucket, under `art/`, not in git. This follows the audio clips
 
 **Alternative: everything in the APK, about +20.7 MB**, to about 50 MB. It's
 simpler, with no download path and every image always there. But it means
-every update of any image re-ships the whole set. A Play install-time
+Its real costs are
+install size and the first download: 50 MB on a phone, all of it before
+the first launch. (Updates aren't the issue: Play serves file-level patches,
+so an update that changes no image downloads none.) A Play install-time
 asset pack would hold the size off the base APK, but not off the download.
 
 ### The build
 
 `:core:storyAssets` already writes the stories' assets. It would:
 
-1. copy each chapter's `description` into its story's `stories/text/` file;
+1. copy each chapter's `description` and `image_shared` into `path.json`, and its `image` brief into its story's `stories/text/` file;
 2. download the manifest's `ships: "apk"` WebPs from the bucket into
    `app/build/` (cached by `sha256`, so a rebuild downloads nothing), and
    check each hash;
@@ -358,7 +396,10 @@ asset pack would hold the size off the base APK, but not off the download.
 
 When the bucket can't be reached (agent containers, as with `levels.json`),
 the build warns and goes on without images. The app shows the blank tiles.
-CI's release build should fail instead, so no release ships without its art.
+CI's release build fails only when a manifest entry marked `ships: "apk"`
+can't be downloaded or fails its hash, so a release never ships a broken
+or missing image the manifest promised. A chapter with no art yet has no
+entry, and never blocks a release while the art is in progress.
 
 ### The story checks
 
@@ -373,6 +414,9 @@ These go in `StoryCheck`, run by `:core:stories` and `StoryPathTest`.
   is met by that chapter, or before it, on the story's walk. The same
   for the manifest's `people`. This is the spoiler rule for people.
 - **Manifest consistent.** Every entry's `id` is a real chapter or story.
+  Every `image_shared` names an earlier chapter on the same story's walk
+  that has its own `image`, and no chapter with `image_shared` has a
+  manifest entry.
   There's no entry for a removed chapter (as with `Removes chapters:`).
   Every `objects` word is one of the chapter's words. `review` is
   `accepted` for anything that ships.
