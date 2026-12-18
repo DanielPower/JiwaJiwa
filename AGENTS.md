@@ -1269,6 +1269,11 @@ shows the page with that word too, and never the stamp unless you were on it
   Kaku Gothic New by default, Zen Old Mincho serif, Zen Maru Gothic rounded)
   and horizontal or vertical (tategaki) text. They live only there, not in
   Settings, and fit the pane without scrolling.
+  Across, a reading sits close over its kanji (#2170, Daniel): its baseline
+  1.1 of the text's size above the text's (`READER_RUBY_RISE`), where its row
+  had it float about half a character up. Only the reading moves, so lines,
+  name rows and pages are as before; `ReaderRubyGapTest` holds every story's
+  readings clear of their text, the line above and a speaker's name.
   Both layouts follow Japanese line-break rules (`core/Kinsoku.kt`,
   `VerticalText.kt`, `HorizontalText.kt`), and so do a chapter's notes, a
   grammar point's note and a lesson's summary and notes: no wrapped line

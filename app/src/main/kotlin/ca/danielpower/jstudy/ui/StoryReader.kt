@@ -982,6 +982,7 @@ internal fun HorizontalStory(
                                 tight = tight,
                                 part = part,
                                 unnamed = reading.hidesName(p),
+                                rubyRise = READER_RUBY_RISE,
                             )
                         }
                         }
