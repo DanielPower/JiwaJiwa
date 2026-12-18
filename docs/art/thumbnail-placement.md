@@ -57,7 +57,7 @@ These hold on every screen.
   place the limit is stated; the style guide, the story checks and
   `tools/stories/AGENTS.md` point here. It's the display's limit: four
   lines beside the reader-pane image at 1.0, and four lines alone in the
-  pane at 2.0 (about 30 characters a line at the 2.0 size, 27 dp type on
+  pane at 2.0 (about 28 characters a line at the 2.0 size, 27 dp type on
   a 33 dp line), where the image is dropped. Nothing is cut off at any
   size. A lower limit wouldn't bring the image back at 2.0: even 70
   characters takes three lines, and a 110 dp image plus three lines is
@@ -103,7 +103,7 @@ back to the help line, as the premise does today (#1723).
   - the chapter's image at 150 × 100 dp on the left, the full 3:2 frame on its paper card;
   - the description beside it, in a 201 dp column at the pane's 14 sp body size, which takes three to four lines;
   - the help line under both, as today.
-- **At large text (1.3 and up)** no image. At 2.0 the pane is 224 dp (y 80–304), and the description fills it alone: full width at the 2.0 body size, four lines at most for 90 characters (the mockup draws it at the measured 27 dp on a 33 dp line, about 30 characters a line). The help line waits until you move on: a word tapped, a page turned or "How to read this →". This is the premise's rule at large text (#1438), so nothing gets cut mid-line.
+- **At large text (1.3 and up)** no image. At 2.0 the pane is 224 dp (y 80–304), and the description fills it alone: full width at the 2.0 body size, four lines at most for 90 characters (the mockup draws it at the measured 27 dp on a 33 dp line, about 28 characters a line). The help line waits until you move on: a word tapped, a page turned or "How to read this →". This is the premise's rule at large text (#1438), so nothing gets cut mid-line.
 - **On a story's first chapter, first read**, the premise does the
   description's job: the image sits beside the premise, and the description
   isn't shown. Where the pane can't hold the image and the whole premise
@@ -223,7 +223,7 @@ A level reader's pages, for the library (no mockup):
 - **At large text (1.3 and up):**
   - no banner and no row thumbnails: the header at 2.0 is already long (title, blurb, people), and titles need the width, so rows are as today;
   - the page opens scrolled to the current row, as at 1.0;
-  - the current row keeps its description, full width, three lines at 2.0 for the mockup's 90 characters.
+  - the current row keeps its description, full width, up to four lines at 2.0 for 90 characters (the mockup's line wraps to three).
 
 **Alternative.** The banner only, with no row images. It's quieter and
 cheaper, and it fits the "one image per screen" spirit. But it gives up
@@ -273,7 +273,7 @@ it if the covers turn out better than the chapter art.
 | Reader, chapter start | 0 lines, 0 dp | 0 lines, 0 dp; no image; help line deferred to the first tap |
 | Finish page | 0 lines, 0 dp | 0 lines, 0 dp; no image |
 | Home card | +40 to +56 dp (2–3 lines of description) | none (as today) |
-| Story page | +194 dp banner (scrolls), +38 dp on the current row, a few long titles wrap; opens at the current row | no banner or thumbnails; +3 lines on the current row; opens at the current row |
+| Story page | +194 dp banner (scrolls), +38 dp on the current row, a few long titles wrap; opens at the current row | no banner or thumbnails; up to +4 lines on the current row; opens at the current row |
 | Read tab cards | 0 | 0; no images |
 
 ## Storage
@@ -377,10 +377,8 @@ Spaces bucket, under `art/`, not in git. This follows the audio clips
 - **Total:** the release APK goes from about 29 MB to about 42 MB.
 
 **Alternative: everything in the APK, about +20.7 MB**, to about 50 MB. It's
-simpler, with no download path and every image always there. But it means
-Its real costs are
-install size and the first download: 50 MB on a phone, all of it before
-the first launch. (Updates aren't the issue: Play serves file-level patches,
+simpler, with no download path and every image always there. But it means a 50 MB install and first download, all of it before the
+first launch. (Updates aren't the issue: Play serves file-level patches,
 so an update that changes no image downloads none.) A Play install-time
 asset pack would hold the size off the base APK, but not off the download.
 
@@ -431,6 +429,9 @@ None of this is built here. When it is, it needs:
 - A small image loader that decodes WebP at the size drawn, with
   `inSampleSize`, so a 48 dp row doesn't hold a 480 px bitmap. The app has
   no image library today, and one isn't needed for this.
+- One shared, tiled paper-grain overlay on every image card, drawn at the
+  card's size and the same for all images (the images carry no grain;
+  style guide, "Line, light and texture").
 - The image card (paper corners, the dark theme's border and 90% filter),
   one composable for every placement.
 - Rows in `ScreenSemanticsTest` and the bundled tests that keep #1495's

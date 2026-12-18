@@ -16,7 +16,8 @@ sheet marks each fact one of two ways:
 - ***Decided here*** means the stories don't say it, and this doc picks
   it so the art can be consistent. Every such choice is listed in
   [Decided here](#decided-here) at the end. Lesson Planner confirmed
-  them, apart from the few changed after review, which are marked there.
+  all of them, apart from the few changed in the last recheck, which are
+  marked there.
 
 Once confirmed, a choice is as binding for the art as the text. If a story
 later contradicts one, change the story or this sheet, then the reference
@@ -116,8 +117,8 @@ style guide's palette names.
 | Alex | Indigo hoodie | `#2E5B9E` | Indigo 55 tee in summer and at work, with an Ochre 55 waist apron at work; Ochre parka in winter |
 | Yuki | Verdigris cardigan | `#356160` | Cream tee; Verdigris 55 overshirt in summer; Verdigris top on stage; Verdigris coat in winter |
 | Kenta | Ink suit | `#2A1F17` | Ink 25 hoodie at home, Ink 25 down jacket in winter |
-| Miho | Vermilion 55 cardigan | `#D28972` | Pine shop apron; Cream duffle coat in winter |
-| Sora | Ochre 55 windbreaker | `#B09A6A` | Indigo 55 tee; Ochre 55 down coat in winter |
+| Miho | Vermilion 55 cardigan | `#D28972` | Pine shop apron; Cream tee and Vermilion 55 tote in summer; Cream duffle coat in winter |
+| Sora | Ochre 55 windbreaker | `#B09A6A` | Indigo 55 tee; hip-length Ochre 55 down coat in winter |
 | Kimura-san | Umber cardigan | `#6A5848` | Sand shirt; Ink 55 coat |
 | Daichi | Pine 55 tee | `#90A480` | Vermilion bandana (the accent); Pine vest in winter |
 | Rin | Ink jacket, long hair | `#2A1F17` | Vermilion 25 tee |
@@ -249,12 +250,12 @@ ALEX, at work: Indigo 55 (#889CB9, soft blue) T-shirt, short Ochre 55
 
 ```
 YUKI: Japanese woman, about 26, average height (160 cm), slim. Shoulder-length
-straight black hair, straight bangs. Skin 1 (#F1D3B8).
+straight Ink (#2A1F17, black) hair, straight bangs. Skin 1 (#F1D3B8).
 YUKI, spring and autumn: hair in a low ponytail. Verdigris (#356160, deep teal)
 cardigan over a Cream (#FCF6EA) T-shirt, Ink 55 (#867B6F, dark grey) jeans,
-white sneakers, a black bass gig bag on her back.
+Cream (#FCF6EA) sneakers, a Ink (#2A1F17, black) bass gig bag on her back.
 YUKI, summer: hair in a low ponytail. Cream (#FCF6EA) T-shirt with an open
-Verdigris 55 (#8CA097, sage green) overshirt, Ink 55 jeans, white sneakers.
+Verdigris 55 (#8CA097, sage green) overshirt, Ink 55 jeans, Cream (#FCF6EA) sneakers.
 YUKI, winter: hair in a low ponytail. Long Verdigris (#356160, deep teal) wool
 coat, Cream scarf, Ink 55 jeans.
 YUKI, on stage: hair down. Verdigris (#356160, deep teal) top, Ink 55 jeans,
@@ -302,14 +303,14 @@ Paste one hair line and one clothes line.
 ```
 KENTA: Japanese man, about 25, average height (168 cm), slightly round
 shoulders. Round face, sleepy half-closed eyes. Skin 2 (#DDB08A).
-KENTA, hair up to Spring Next Door 25: shaggy black hair over his ears and eyes.
-KENTA, hair from Spring Next Door 26 on: short neat black hair.
+KENTA, hair up to Spring Next Door 25: shaggy Ink (#2A1F17, black) hair over his ears and eyes.
+KENTA, hair from Spring Next Door 26 on: short neat Ink (#2A1F17, black) hair.
 KENTA, at work (any season, even summer): Ink (#2A1F17, near-black) suit,
-white shirt, Indigo 55 (#889CB9, soft blue) tie.
-KENTA, at home: Ink 25 (#C3B9A9, pale grey) hoodie, black sweatpants, bare
+Cream (#FCF6EA) shirt, Indigo 55 (#889CB9, soft blue) tie.
+KENTA, at home: Ink 25 (#C3B9A9, pale grey) hoodie, Ink (#2A1F17) sweatpants, bare
 feet, headphones around his neck.
 KENTA, winter outdoors: Ink 25 (#C3B9A9, pale grey) down jacket over the
-hoodie, grey scarf, black trousers.
+hoodie, Ink 55 (#867B6F) scarf, Ink (#2A1F17) trousers.
 ```
 
 ### Miho · ミホ
@@ -330,7 +331,7 @@ hoodie, grey scarf, black trousers.
 - **Clothes** (*decided here*):
   - At work (the manga shop): a Pine `#3D6936` apron over a Cream shirt.
   - Off work, spring and autumn: a Vermilion 55 `#D28972` cardigan, a long Sand skirt, canvas shoes.
-  - Summer: a Vermilion 55 tee, the Sand skirt.
+  - Summer: a Cream tee, the Sand skirt, a Vermilion 55 tote, so she never reads as Rin's Vermilion 25 tee.
   - Winter: a Cream duffle coat with a Vermilion 55 scarf.
 - **Signature details.** The sketch notebook (cover in Ochre 55
   `#B09A6A`), a pencil, a canvas tote with manga in it.
@@ -352,7 +353,8 @@ in a messy bun with a pencil stuck through it. Carries a small Ochre 55
 MIHO, at work: Pine (#3D6936, deep green) apron over a Cream (#FCF6EA) shirt.
 MIHO, spring and autumn: Vermilion 55 (#D28972, soft coral) cardigan, long Sand
 (#ECDDC4) skirt, canvas shoes.
-MIHO, summer: Vermilion 55 (#D28972, soft coral) T-shirt, long Sand skirt.
+MIHO, summer: Cream (#FCF6EA) T-shirt, long Sand skirt, Vermilion 55 (#D28972,
+soft coral) canvas tote.
 MIHO, winter: Cream (#FCF6EA) duffle coat, Vermilion 55 (#D28972) scarf.
 ```
 
@@ -373,7 +375,7 @@ MIHO, winter: Cream (#FCF6EA) duffle coat, Vermilion 55 (#D28972) scarf.
 - **Clothes** (*decided here*):
   - Spring and autumn: an Ochre 55 `#B09A6A` windbreaker over an Indigo 55 `#889CB9` tee, Ink 55 chinos, white sneakers.
   - Summer: the Indigo 55 tee, Sand shorts.
-  - Winter: a long Ochre 55 down coat, an Ink 25 beanie.
+  - Winter: a hip-length Ochre 55 down coat, an Ink 25 beanie. Hip-length, so it never reads as Alex's long Ochre parka.
   - Interview practice (The Interview): a plain Ink job-hunting suit, a white shirt, an Indigo tie.
 - **Signature details.** The **huge bag** (text: full of manga on arrival,
   coats and books when he leaves): a big black travel duffel. The **camera**
@@ -389,16 +391,16 @@ MIHO, winter: Cream (#FCF6EA) duffle coat, Vermilion 55 (#D28972) scarf.
 
 ```
 SORA: Japanese young man, 19, slim (170 cm), straight posture. Young smooth
-face, alert eyes. Skin 1 (#F1D3B8). Short neat black hair with a side part.
-Camera on a strap around his neck. [Only when arriving or leaving: a huge black
+face, alert eyes. Skin 1 (#F1D3B8). Short neat Ink (#2A1F17, black) hair with a side part.
+Camera on a strap around his neck. [Only when arriving or leaving: a huge Ink (#2A1F17, black)
 duffel bag.]
 SORA, spring and autumn: Ochre 55 (#B09A6A, beige) windbreaker over an Indigo
-55 (#889CB9, soft blue) T-shirt, Ink 55 (#867B6F, dark grey) chinos, white
+55 (#889CB9, soft blue) T-shirt, Ink 55 (#867B6F, dark grey) chinos, Cream (#FCF6EA)
 sneakers.
 SORA, summer: Indigo 55 (#889CB9, soft blue) T-shirt, Sand (#ECDDC4) shorts.
-SORA, winter: long Ochre 55 (#B09A6A, beige) down coat, Ink 25 (#C3B9A9, pale
+SORA, winter: hip-length Ochre 55 (#B09A6A, beige) down coat, Ink 25 (#C3B9A9, pale
 grey) beanie.
-SORA, interview: plain Ink (#2A1F17, near-black) suit, white shirt, Indigo
+SORA, interview: plain Ink (#2A1F17, near-black) suit, Cream (#FCF6EA) shirt, Indigo
 (#2E5B9E) tie, no camera.
 ```
 
@@ -449,8 +451,8 @@ KIMURA-SAN, winter outdoors: long Ink 55 (#867B6F, dark grey) coat, Ochre 55
 (#B09A6A, beige) scarf, flat cap.
 KIMURA-SAN, interview practice: Sand shirt with a Verdigris (#356160) tie,
 Umber cardigan.
-KIMURA-SAN, after his fall (Spring Next Door): Umber cardigan, Ink 55 slacks, a
-plain wooden cane, one foot strapped.
+KIMURA-SAN, after his fall (Spring Next Door; add this to the indoors or
+winter outdoors line): a plain wooden cane, one foot strapped.
 ```
 
 ### Maru · マル
@@ -495,7 +497,7 @@ and back, curled tail, small Vermilion (#B5381C) collar.
 
 ```
 DAICHI: Japanese man, about 27, big and broad (180 cm), heavy arms. Wide face,
-thick eyebrows, big grin. Skin 3 (#B47E57). Short spiky black hair under a small
+thick eyebrows, big grin. Skin 3 (#B47E57). Short spiky Ink (#2A1F17, black) hair under a small
 Vermilion (#B5381C) bandana. Drumsticks in his back pocket.
 DAICHI, spring to autumn: Pine 55 (#90A480, sage green) T-shirt, sleeveless in
 summer, Ink 55 (#867B6F, dark grey) cargo shorts.
@@ -529,13 +531,13 @@ pale grey) hoodie, Ink 55 jeans.
 
 ```
 RIN: Japanese woman, about 25, tall and thin (167 cm). Narrow face, level
-eyes, straight mouth. Skin 1 (#F1D3B8). Very long straight black hair worn
-down. Black guitar case on her back.
+eyes, straight mouth. Skin 1 (#F1D3B8). Very long straight Ink (#2A1F17, black) hair worn
+down. Ink (#2A1F17, black) guitar case on her back.
 RIN, spring and autumn, and on stage: short Ink (#2A1F17, near-black) jacket
-over a Vermilion 25 (#E6BFAA, pale peach) T-shirt, black jeans, boots.
-RIN, summer: Vermilion 25 (#E6BFAA, pale peach) T-shirt, the black jacket tied
-round her waist, black jeans.
-RIN, winter: long Ink (#2A1F17, near-black) coat, black jeans, boots.
+over a Vermilion 25 (#E6BFAA, pale peach) T-shirt, Ink (#2A1F17) jeans, boots.
+RIN, summer: Vermilion 25 (#E6BFAA, pale peach) T-shirt, the Ink jacket tied
+round her waist, Ink (#2A1F17) jeans.
+RIN, winter: long Ink (#2A1F17, near-black) coat, Ink (#2A1F17) jeans, boots.
 ```
 
 ### The manager · 店長
@@ -563,7 +565,7 @@ RIN, winter: long Ink (#2A1F17, near-black) coat, black jeans, boots.
 
 ```
 THE MANAGER: Japanese man, about 55, stocky (170 cm), thick forearms. Square
-face, heavy-lidded eyes, closed mouth. Skin 2 (#DDB08A). Thinning black hair,
+face, heavy-lidded eyes, closed mouth. Skin 2 (#DDB08A). Thinning Ink (#2A1F17, black) hair,
 Hair grey (#B8AFA4) at the sides.
 THE MANAGER, at work: Cream (#FCF6EA) tenugui tied round his head, Ink
 (#2A1F17, near-black) T-shirt, long Indigo (#2E5B9E, deep blue) bib apron,
@@ -595,9 +597,9 @@ the Ink T-shirt, no head towel.
 
 ```
 TANAKA-SAN: Japanese woman, about 32, average height (158 cm), very upright.
-Neat oval face, polite closed smile. Skin 1 (#F1D3B8). Neat chin-length black
+Neat oval face, polite closed smile. Skin 1 (#F1D3B8). Neat chin-length Ink (#2A1F17, black)
 bob.
-TANAKA-SAN, at work: Ink 25 (#C3B9A9, pale grey) jacket over a white blouse,
+TANAKA-SAN, at work: Ink 25 (#C3B9A9, pale grey) jacket over a Cream (#FCF6EA) blouse,
 Ink (#2A1F17) skirt, a lanyard with a blank card, a big lunch box wrapped in a
 Pine (#3D6936, deep green) furoshiki.
 TANAKA-SAN, off duty: Verdigris 55 (#8CA097, sage green) sweater, Ink 55
@@ -637,8 +639,8 @@ green) knit sweater. Holding a coffee mug.
 
 ```
 MAKOTO: Japanese man, about 45, average height (172 cm), thin, tired careful
-face. Skin 2 (#DDB08A). Neat black hair, Hair grey (#B8AFA4) at the temples,
-rimless glasses. Ink 55 (#867B6F, dark grey) suit, white shirt, Indigo 55
+face. Skin 2 (#DDB08A). Neat Ink (#2A1F17, black) hair, Hair grey (#B8AFA4) at the temples,
+rimless glasses. Ink 55 (#867B6F, dark grey) suit, Cream (#FCF6EA) shirt, Indigo 55
 (#889CB9, soft blue) tie.
 ```
 
@@ -653,7 +655,7 @@ rimless glasses. Ink 55 (#867B6F, dark grey) suit, white shirt, Indigo 55
 
 ```
 ISHII-SAN: Japanese man, about 50, stocky (168 cm), slightly stern face. Skin 2
-(#DDB08A). Very short black hair. Long Umber (#6A5848, warm brown) wool coat
+(#DDB08A). Very short Ink (#2A1F17, black) hair. Long Umber (#6A5848, warm brown) wool coat
 over an Ink (#2A1F17) suit. Holding a neatly wrapped box of sweets.
 ```
 
@@ -666,7 +668,7 @@ over an Ink (#2A1F17) suit. Holding a neatly wrapped box of sweets.
 
 ```
 KOBAYASHI-SAN: Japanese woman in her fifties, calm exact face. Skin 1
-(#F1D3B8). Short black hair streaked with Hair grey (#B8AFA4). Indigo 55
+(#F1D3B8). Short Ink (#2A1F17, black) hair streaked with Hair grey (#B8AFA4). Indigo 55
 (#889CB9, soft blue) polo shirt, Sand (#ECDDC4) slacks, holding a blank
 clipboard.
 ```
@@ -679,8 +681,8 @@ clipboard.
   `#8CA097` blazer; a blank business card in hand.
 
 ```
-SATO-SAN: Japanese woman, about 40, businesslike. Skin 1 (#F1D3B8). Black hair
-in a low bun. Verdigris 55 (#8CA097, sage green) blazer over a white blouse.
+SATO-SAN: Japanese woman, about 40, businesslike. Skin 1 (#F1D3B8). Ink (#2A1F17, black) hair
+in a low bun. Verdigris 55 (#8CA097, sage green) blazer over a Cream (#FCF6EA) blouse.
 Holding a plain business card.
 ```
 
@@ -716,20 +718,20 @@ work trousers, a plain wooden cane.
 ```
 ```
 KENTA'S MOTHER: Japanese woman, late 50s, small and round, warm. Skin 2
-(#DDB08A). Short permed grey-black hair. Ochre 55 (#B09A6A, beige) apron over a
+(#DDB08A). Short permed Ink 55 (#867B6F, grey-black) hair. Ochre 55 (#B09A6A, beige) apron over a
 blouse with plain dots.
 ```
 ```
 TETSU: Japanese man, 33, tall (182 cm), practical. Skin 3 (#B47E57). Short
-black hair. Pine 55 (#90A480, sage green) work shirt, sleeves rolled, Ink 55
+Ink (#2A1F17, black) hair. Pine 55 (#90A480, sage green) work shirt, sleeves rolled, Ink 55
 trousers.
 ```
 ```
-KENTA'S SISTER: Japanese woman in her 30s, laughing. Skin 2 (#DDB08A). Black
+KENTA'S SISTER: Japanese woman in her 30s, laughing. Skin 2 (#DDB08A). Ink (#2A1F17, black)
 ponytail. Vermilion 55 (#D28972, soft coral) blouse.
 ```
 ```
-KENTA'S UNCLE: Japanese man, about 50, cheerful. Skin 3 (#B47E57). Black hair
+KENTA'S UNCLE: Japanese man, about 50, cheerful. Skin 3 (#B47E57). Ink (#2A1F17, black) hair
 slicked back. Short-sleeved Indigo 55 (#889CB9, soft blue) shirt with a plain
 leaf pattern.
 ```
@@ -751,16 +753,16 @@ Summer in Hokkaido (library) and calls in The Interview.
 
 ```
 SORA'S FATHER: Japanese man, about 50, broad, loud grin. Skin 3 (#B47E57).
-Short black hair. Indigo (#2E5B9E, deep blue) fisherman's jacket, rubber boots.
+Short Ink (#2A1F17, black) hair. Indigo (#2E5B9E, deep blue) fisherman's jacket, rubber boots.
 ```
 ```
 SORA'S GRANDMOTHER: tiny elderly Japanese woman. Skin 2 (#DDB08A). Hair white
 (#EFE7DA) in a bun. Umber (#6A5848) cardigan, Ochre 55 (#B09A6A, beige) apron.
 ```
 ```
-HANA: Japanese girl, 15 to 16, teasing grin. Skin 1 (#F1D3B8). Short black bob
+HANA: Japanese girl, 15 to 16, teasing grin. Skin 1 (#F1D3B8). Short Ink (#2A1F17, black) bob
 with a hair clip.
-HANA, summer: plain white school blouse, Indigo (#2E5B9E) skirt, no crest.
+HANA, summer: plain Cream (#FCF6EA) school blouse, Indigo (#2E5B9E) skirt, no crest.
 HANA, other seasons: plain Indigo (#2E5B9E) school blazer and skirt, no crest.
 ```
 
@@ -771,15 +773,15 @@ HANA, other seasons: plain Indigo (#2E5B9E) school blazer and skirt, no crest.
   Indigo 55 blazer, a laptop under her arm.
 - **Kazuki · カズキ.** Text: 22, quiet, never asks, a notebook of tiny
   handwriting, blushes. *Decided here:* thin, Skin 2, black hair over his
-  eyes, an Ink 25 cardigan over a shirt and tie, a tiny notebook.
+  eyes, a Pine 25 cardigan over a shirt and tie, a tiny notebook.
 
 ```
-NOZOMI: Japanese woman, 23, confident. Skin 1 (#F1D3B8). High black ponytail.
+NOZOMI: Japanese woman, 23, confident. Skin 1 (#F1D3B8). High Ink (#2A1F17, black) ponytail.
 Indigo 55 (#889CB9, soft blue) blazer, laptop under her arm.
 ```
 ```
-KAZUKI: Japanese man, 22, thin and quiet. Skin 2 (#DDB08A). Black hair falling
-over his eyes. Ink 25 (#C3B9A9, pale grey) cardigan over a white shirt and
+KAZUKI: Japanese man, 22, thin and quiet. Skin 2 (#DDB08A). Ink (#2A1F17, black) hair falling
+over his eyes. Pine 25 (#C8CBB1, pale green) cardigan over a Cream (#FCF6EA) shirt and
 tie. Tiny notebook.
 ```
 
@@ -796,12 +798,12 @@ tie. Tiny notebook.
 
 ```
 FUKA: Japanese young woman, 18, small and very shy, half hidden. Skin 2
-(#DDB08A). Long single black braid. Oversized Pine 25 (#C8CBB1, pale green)
+(#DDB08A). Long single Ink (#2A1F17, black) braid. Oversized Pine 25 (#C8CBB1, pale green)
 sweater, Ink 55 trousers. Big Verdigris 55 (#8CA097, sage green) suitcase, a
 sketchbook held to her chest.
 ```
 ```
-FUKA'S MOTHER: Japanese woman, about 50, brisk. Skin 2 (#DDB08A). Short black
+FUKA'S MOTHER: Japanese woman, about 50, brisk. Skin 2 (#DDB08A). Short Ink (#2A1F17, black)
 hair. Neat Umber (#6A5848, warm brown) coat, handbag.
 ```
 
@@ -821,7 +823,7 @@ Sora's First Term (library).
 
 ```
 MEI: young Thai woman, about 20, friendly and careful. Skin 3 (#B47E57).
-Shoulder-length black hair. Pine 55 (#90A480, sage green) cardigan, a tote bag
+Shoulder-length Ink (#2A1F17, black) hair. Pine 55 (#90A480, sage green) cardigan, a tote bag
 of textbooks.
 ```
 ```
@@ -872,22 +874,22 @@ Ages and roles are text (`meets`); looks, colours and Mochi's coat are
 story.
 
 ```
-AOI: Japanese girl, 15, practical, quick. Skin 1 (#F1D3B8). Black hair in a
+AOI: Japanese girl, 15, practical, quick. Skin 1 (#F1D3B8). Ink (#2A1F17, black) hair in a
 short ponytail. Pine 25 (#C8CBB1, pale green) sweatshirt, Ink 55 trousers, an
 Ochre 55 (#B09A6A, beige) apron at work.
 ```
 ```
 SHUN: Japanese young man, 19, tall and quiet, sleepy. Skin 1 (#F1D3B8). Untidy
-black hair. Ink 25 (#C3B9A9, pale grey) hoodie, Ochre 55 (#B09A6A, beige)
+Ink (#2A1F17, black) hair. Umber (#6A5848, warm brown) hoodie, Ochre 55 (#B09A6A, beige)
 apron.
 ```
 ```
 RIKU: Japanese boy, 8, loud, always running. Skin 2 (#DDB08A). Short spiky
-black hair. Vermilion 55 (#D28972, soft coral) sweatshirt, Ink 55 shorts.
+Ink (#2A1F17, black) hair. Vermilion 55 (#D28972, soft coral) sweatshirt, Ink 55 shorts.
 ```
 ```
 AOI'S MOM: Japanese woman, about 45, warm, floury hands. Skin 1 (#F1D3B8).
-Black hair tied up under a Cream (#FCF6EA) headscarf. Indigo (#2E5B9E, deep
+Ink (#2A1F17, black) hair tied up under a Cream (#FCF6EA) headscarf. Indigo (#2E5B9E, deep
 blue) apron over a Cream shirt.
 ```
 ```
@@ -901,13 +903,13 @@ Ages, roles and Rokugo's white body and height are text
 (model-six/model-six); the rest is *decided here*, autumn included.
 
 ```
-SHINO: Japanese woman, 23, earnest, a little anxious. Skin 1 (#F1D3B8). Black
+SHINO: Japanese woman, 23, earnest, a little anxious. Skin 1 (#F1D3B8). Ink (#2A1F17, black)
 hair in a low ponytail. Indigo 55 (#889CB9, soft blue) cardigan over a Cream
 (#FCF6EA) shirt, Ink 55 trousers.
 ```
 ```
 ENDO-SAN: Japanese woman, 31, runs the lab, talks fast, always in a hurry. Skin 2 (#DDB08A).
-Short black bob. Cream (#FCF6EA) lab coat over an Ink (#2A1F17) top.
+Short Ink (#2A1F17, black) bob. Pine 25 (#C8CBB1, pale green) lab coat over an Ink (#2A1F17) top.
 ```
 ```
 ROKUGO: a white home robot about as tall as a woman (text: "about as tall as
@@ -990,10 +992,10 @@ Rules for library sheets:
 ## Decided here
 
 Everything below is not in the stories. Each is a choice made so the art
-is consistent. Lesson Planner confirmed items 1 to 13 on PR 2173
-(2026-12-18), and checked the text-marked facts. UX's review then changed
-the few outfits in item 14, so those wait on Lesson Planner again. A
-change to any of them later goes through Lesson Planner.
+is consistent. Lesson Planner confirmed items 1 to 14 on PR 2173
+(2026-12-18), and checked the text-marked facts. UX's recheck then moved
+the few outfits in item 15, so those wait on Lesson Planner. A change to
+any of them later goes through Lesson Planner.
 
 **Ages.** Of the main cast, only Sora's age is in the text (19). Side
 characters' ages come from their `meets` lines (Kimura-san's seventies,
@@ -1045,7 +1047,7 @@ uncle, Rin's father) and are text.
 13. The studio, the live house and the station details in the style
     guide's settings table.
 
-**Changed after UX's review, for Lesson Planner to confirm again**
+**Changed after UX's review (confirmed by Lesson Planner)**
 
 14. So no two people who share a frame look alike, and extras never wear
     a named character's colour:
@@ -1061,6 +1063,21 @@ uncle, Rin's father) and are text.
     - New: blocks for the two library stories in the test set (Aoi, Shun,
       Riku, Aoi's mom, Mochi; Shino, Endo-san, Rokugo), with autumn as
       both stories' season.
+
+**Changed after UX's recheck, for Lesson Planner to confirm**
+
+15. Five more pairs that share a frame:
+    - Miho in summer: a Cream tee and a Vermilion 55 tote (was a
+      Vermilion 55 tee, beside Rin's Vermilion 25 in The Band).
+    - Kazuki's cardigan: Pine 25 (was Ink 25, Tanaka-san's jacket in the
+      same office).
+    - Shun's hoodie: Umber (was Ink 25, beside Aoi's Pine 25).
+    - Endo-san's lab coat: Pine 25 (was Cream, beside Rokugo).
+    - Sora's winter coat: a hip-length Ochre 55 down coat (was long,
+      beside Alex's long Ochre parka in New Year at the House).
+    - The share house's walls: white from Saving the House 7, "The roof
+      night" (the text paints them but doesn't say white; the door is
+      white from 4, "The ticket box", in the text).
 
 **Contradictions the art steps around** (cast-canon, for the writers)
 

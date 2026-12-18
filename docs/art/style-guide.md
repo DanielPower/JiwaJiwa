@@ -24,6 +24,9 @@ API key arrives.
 > 2. For each person the brief names, their base block from
 >    [characters.md](characters.md), then the **one** variant line the brief
 >    calls for (its season, "at work", or a story named in the variant).
+>    Kenta takes one hair line and one clothes line. Sora's base has one
+>    bracketed line: keep it only when he's arriving or leaving, and delete
+>    the brackets either way.
 > 3. The chapter's `image` brief as the [scene block](#scene-block-one-per-image).
 >    It starts with the season and ends with `Key objects:`.
 > 4. The [negative prompt](#negative-prompt-fixed), whole.
@@ -34,8 +37,8 @@ API key arrives.
 
 ## The style: flat cut-paper shapes on washi
 
-**Pick: flat colour shapes with a fine ink outline, on warm paper, with a
-light paper grain.** Think of a picture-book cut-paper collage or a
+**Pick: flat colour shapes with a bold, even ink outline, on warm paper
+(the app lays the grain over it).** Think of a picture-book cut-paper collage or a
 risograph print in a small palette. It is not watercolour, not anime cel
 shading, and not photographic.
 
@@ -290,7 +293,7 @@ right. Where the text doesn't say, the choice is marked *decided here*.
 
 | Setting | Stories | What it looks like |
 | --- | --- | --- |
-| **The share house**, Shimokitazawa | Arrival 9 on, most foundation and core stories | An old two-storey wooden house, about 70 years old (Kimura-san was born in it). It sits near the station and the konbini, "the old house by the river" (The Letter). Dark wood siding and a grey tiled roof, changing late in the path: a **blue tarp** over the roof from Kenta's Team "The blue sheet" (December, Year 3); **walls and front door painted white** from Saving the House "The ticket box" (late February, Year 4); a **new grey roof** from Spring Again "Under the cherry trees" (late March, Year 4). Sliding aluminium-framed windows (New Year: you slide, not push). Front door: sliding, with a genkan of shoes. Downstairs: a kitchen, and **the table**, a low wooden table on tatami that everyone sits around and guests sleep beside (*decided here*: low table and floor cushions; a kotatsu quilt in winter). Upstairs: Kenta's, Alex's (later Sora's, then Fuka's) and Yuki's rooms side by side on one corridor (*decided here*, see characters.md), each with a small katakana name sign that is drawn blank. Alex's window looks out on the railway in the distance, with Kimura-san's tree below it (*decided here*: both). A shared washing machine on the back step, the house bike by the door. |
+| **The share house**, Shimokitazawa | Arrival 9 on, most foundation and core stories | An old two-storey wooden house, about 70 years old (Kimura-san was born in it). It sits near the station and the konbini, "the old house by the river" (The Letter). Dark wood siding and a grey tiled roof, changing late in the path: a **blue tarp** over the roof from Kenta's Team "The blue sheet" (December, Year 3); the **front door painted white** from Saving the House 4 "The ticket box" (late February, Year 4), and the **outside walls** half painted in 6 "Rain" and **white** from 7 "The roof night" (*decided here*: white, with the paint left over; the text names the walls, not their colour), so a Saving the House brief says which of the three it gets: dark door and siding (chapters 1 to 3), white door (4 to 6, the walls half painted in 6), or white door and walls (7 on, and every later story); a **new grey roof** from Spring Again "Under the cherry trees" (late March, Year 4). Sliding aluminium-framed windows (New Year: you slide, not push). Front door: sliding, with a genkan of shoes. Downstairs: a kitchen, and **the table**, a low wooden table on tatami that everyone sits around and guests sleep beside (*decided here*: low table and floor cushions; a kotatsu quilt in winter). Upstairs: Kenta's, Alex's (later Sora's, then Fuka's) and Yuki's rooms side by side on one corridor (*decided here*, see characters.md), each with a small katakana name sign that is drawn blank. Alex's window looks out on the railway in the distance, with Kimura-san's tree below it (*decided here*: both). A shared washing machine on the back step, the house bike by the door. |
 | **Kimura-san's house**, next door | Share House "Trash day", Spring Next Door, White Car, the core | An older one-storey wooden house with stone steps to the front door (dangerous in snow), a small garden with **one old tree** (*decided here*: a white-flowering ume (plum); it has small white flowers in late winter and is green by late April, both in the text), and a big wooden door at the side with a small white car behind it. Inside: tatami, a low table, his late wife's photo, bookshelves, a red pen. |
 | **The ramen shop** | Ramen Night on | Small, past the station. A ticket machine by the door (blank buttons), an L-shaped wooden counter with stools, the kitchen behind the counter with steam, big stockpots and a hanging plain indigo noren. Water jugs on the counter. A small box by the register (The Letter). |
 | **The konbini** | Arrival 8, Midnight Konbini, Konbini Run, many others | A bright glass front at night, white light spilling onto the pavement. Inside: low shelves of onigiri, a hot-food case by the register, a drinks fridge wall, a copier and a post box by the door (Miho's Manga posts from there). Generic colours only, never a real chain's stripes. |
@@ -349,7 +352,11 @@ that each is recognisable at 48 dp.
   [characters.md](characters.md). For each person in the brief, paste
   their **base block** and then the **one variant line** that matches the
   brief: its season, or "at work", or a named story ("Kenta, from Spring
-  Next Door 26"). Never paste two variants, and don't paraphrase.
+  Next Door 26"). Never paste two variants, and don't paraphrase. Two
+  exceptions: Kenta takes one hair line and one clothes line, and Kimura-san's
+  "after his fall" line is added to whichever line the season calls for.
+  Sora's base has one bracketed line: keep it only when he's arriving or
+  leaving, and delete the brackets either way.
 - **At most three named people in a chapter thumbnail**, usually one or
   two. A cover shows the story's lead, and at most two others.
 - **Back, side and three-quarter views are welcome.** They hide drift in
@@ -437,12 +444,14 @@ never change, except by a new version of this guide.
 Flat cut-paper illustration in the style of a quiet picture book. Flat colour
 shapes with one bold, even dark-brown outline (#2A1F17) on every shape, about
 1/250 of the image width, no line weight variation, no fine detail lines.
-Limited palette: the skin, hair and clothing colours given in the character
-blocks, plus warm paper #F6ECDA, cream #FCF6EA, sand
-#ECDDC4, umber #6A5848, dark ink #2A1F17, soft indigo #889CB9, indigo #2E5B9E,
-soft verdigris #8CA097, verdigris #356160, soft pine #90A480, pine #3D6936,
-soft ochre #B09A6A, ochre #77560F, pale ink #C3B9A9, and at most one small
-accent of vermilion #B5381C. Each shape one flat colour with at most one flat
+Limited palette, these colours only: warm paper #F6ECDA, cream #FCF6EA, sand
+#ECDDC4, line light #E3D3B9, pale ink #C3B9A9, grey ink #867B6F, umber #6A5848,
+dark ink #2A1F17, soft red #D28972, pale peach #E6BFAA, indigo #2E5B9E, soft
+indigo #889CB9, pale blue-grey #C4C8CB, ochre #77560F, soft ochre #B09A6A, pale
+ochre #D6C6A7, verdigris #356160, soft verdigris #8CA097, pale verdigris
+#C6C9BC, pine #3D6936, soft pine #90A480, pale pine #C8CBB1, skin #F1D3B8,
+#DDB08A and #B47E57, hair #5A3D2B, #9A6B43, #B8AFA4 and #EFE7DA, and at most
+one small accent of vermilion #B5381C. Each shape one flat colour with at most one flat
 shadow shape; no gradients, no glow, no texture. Soft mid-morning light from the
 upper left. Eye-level camera, medium-wide shot, 3:2 landscape, the main subject
 inside the central area with plain setting around it. Simple faces: dot eyes,
@@ -518,7 +527,7 @@ caption, speech bubble with text, subtitles, label, price tag, licence plate
 text, clock numerals, screen text, UI, title, manga sound effects, chibi,
 anime cel shading, big anime eyes, photorealistic, 3D render, watercolour
 bleed, gradient, lens flare, bloom, glow, heavy texture, noise, sketchy lines,
-thick outlines, variable line weight, fisheye, Dutch angle, blur, depth of
+sketchy double lines, tapering lines, variable line weight, fisheye, Dutch angle, blur, depth of
 field, close-up face, extra fingers, distorted hands, Western house, left-hand
 drive car, driving on the right, shoes indoors, plum purple, crimson
 ```
@@ -617,7 +626,7 @@ going on.
 | 7 | The Band 4 "The studio" (`the-band/the-studio`) | Indoor music scene; three band members together; Daichi's vermilion takes the accent | Summer, a hot evening, the studio, signs blank. DAICHI behind his drum kit (his bandana is the vermilion accent), RIN tuning her guitar, YUKI at the mic stand with her bass, all side-on. Amps are plain boxes with no logos. Key objects: the drums, the guitar, the mic stand, the small air conditioner on the wall. |
 | 8 | Spring Next Door 2 "On his steps" (`spring-next-door/on-his-steps`) | Winter; Kimura-san and Maru (her collar is the accent); the setup only (he's already on the steps when Yuki finds him), not what comes after | Winter, early morning, Kimura-san's house in snow: stone steps white with snow, the garden tree bare. KIMURA-SAN sits on the steps in his coat, MARU beside him (her collar is the vermilion accent); YUKI, from behind, has just come round the corner. Key objects: the steps, the snow, Maru, the tree. |
 | 9 | Kenta's Village 11 "The old wooden gate" (`kentas-village/the-gate`) | **Vertical scene**: a tall subject (the gate, the hill) that must survive both crops | August, evening, Kenta's village: a narrow road up through rice fields to the old wooden gate, the farmhouse roof behind it and the green hill beyond. The gate is centred and tall, inside the safe box. The white car is parked small at the left edge (crop-safe if lost). No people. Key objects: the gate, the road, the rice fields. |
-| 10 | The Letter 1 "The letter" (`the-letter/the-letter`) | Core story; an object that must hold no writing; his face neutral, as "he isn't smiling" is the chapter's hook; Maru's collar takes the accent | Early September, a hot evening, the share house's genkan seen from the table room. A game controller and a coffee mug on the low table in the foreground, an air conditioner on the wall. KIMURA-SAN stands in the genkan with a neutral face, MARU at his feet (her collar is the vermilion accent), holding a plain white envelope, blank: no address, no stamp. Key objects: the envelope, the genkan, the table. |
+| 10 | The Letter 1 "The letter" (`the-letter/the-letter`) | Core story; an object that must hold no writing; his face neutral, as "he isn't smiling" is the chapter's hook; Maru's collar takes the accent | Early September, still summer, a hot evening, the share house's genkan seen from the table room. A game controller and a coffee mug on the low table in the foreground, an air conditioner on the wall. KIMURA-SAN, holding a plain white envelope (blank: no address, no stamp), stands in the genkan with a neutral face, MARU at his feet (her collar is the vermilion accent). Key objects: the envelope, the genkan, the table. |
 | 11 | The Bakery on the Hill 1 "Six o'clock" (`bakery-on-the-hill/six-oclock`) | Library story with its own cast; the setup before the cat's whereabouts come up (Riku is upstairs); season *decided here*, as the story names none | Autumn, before dawn, the family bakery's kitchen, warm light, the window still dark. AOI'S MOM and SHUN shape dough at the wooden table, trays of bread on racks, a big oven; AOI, from behind, comes in to join them. The shop sign seen through the window is a blank board with a bread-loaf shape. Key objects: the dough, the bread racks, the oven. |
 | 12 | Model Six 1 "Model Six" (`model-six/model-six`) | Sci-fi, a few years ahead; a human-height robot that must stay simple and wordless; season *decided here* | Autumn, morning, a small quiet lab of the near future, signs blank. ENDO-SAN, side-on, turns to SHINO; behind her stands ROKUGO, a white home robot about as tall as Shino. Workbench, cables. No numbers on the robot. Key objects: the robot, the workbench, the cables. |
 
