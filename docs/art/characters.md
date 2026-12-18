@@ -335,7 +335,7 @@ hoodie, Ink 55 (#867B6F) scarf, Ink (#2A1F17) trousers.
   - At work (the manga shop): a Pine `#3D6936` apron over a Cream shirt.
   - Off work, spring and autumn: a Vermilion 55 `#D28972` cardigan, a long Sand skirt, canvas shoes.
   - Summer: a Cream tee, the Sand skirt, a Vermilion 55 tote, so she never reads as Rin's Vermilion 25 tee.
-  - Winter: a Cream duffle coat with a Vermilion 55 scarf.
+  - Winter outdoors: a Cream duffle coat with a Vermilion 55 scarf. Winter indoors (the share house, her place, the shop): the spring and autumn line, no coat or scarf (*decided here*).
 - **Signature details.** The sketch notebook (cover in Ochre 55
   `#B09A6A`), a pencil, a canvas tote with manga in it.
 - **Expression range.** Excited (hands up, leaning in), shy as a child in
@@ -358,7 +358,7 @@ MIHO, spring and autumn: Vermilion 55 (#D28972, soft coral) cardigan, long Sand
 (#ECDDC4) skirt, canvas shoes.
 MIHO, summer: Cream (#FCF6EA) T-shirt, long Sand skirt, Vermilion 55 (#D28972,
 soft coral) canvas tote.
-MIHO, winter: Cream (#FCF6EA) duffle coat, Vermilion 55 (#D28972) scarf.
+MIHO, winter outdoors (indoors in winter, paste the spring and autumn line instead): Cream (#FCF6EA) duffle coat, Vermilion 55 (#D28972) scarf.
 ```
 
 ### Sora · ソラ
@@ -378,7 +378,7 @@ MIHO, winter: Cream (#FCF6EA) duffle coat, Vermilion 55 (#D28972) scarf.
 - **Clothes** (*decided here*):
   - Spring and autumn: an Ochre 55 `#B09A6A` windbreaker over an Indigo 55 `#889CB9` tee, Ink 55 chinos, Cream sneakers.
   - Summer: the Indigo 55 tee, Sand shorts.
-  - Winter: a hip-length Ochre 55 down coat, an Ink 25 beanie. Hip-length, so it never reads as Alex's long Ochre parka.
+  - Winter outdoors: a hip-length Ochre 55 down coat, an Ink 25 beanie. Hip-length, so it never reads as Alex's long Ochre parka. Winter indoors (his room, the table room, a live house or office): the spring and autumn line without the windbreaker, just the Indigo 55 tee and chinos, no coat or beanie (*decided here*).
   - Interview practice (The Interview): a plain Ink job-hunting suit, a white shirt, an Indigo tie.
 - **Signature details.** The **huge bag** (text: full of manga on arrival,
   coats and books when he leaves): a big black travel duffel. The **camera**
@@ -402,7 +402,7 @@ SORA, spring and autumn: Ochre 55 (#B09A6A, beige) windbreaker over an Indigo
 55 (#889CB9, soft blue) T-shirt, Ink 55 (#867B6F, dark grey) chinos, Cream (#FCF6EA)
 sneakers.
 SORA, summer: Indigo 55 (#889CB9, soft blue) T-shirt, Sand (#ECDDC4) shorts.
-SORA, winter: hip-length Ochre 55 (#B09A6A, beige) down coat, Ink 25 (#C3B9A9, pale
+SORA, winter outdoors (indoors in winter, paste the spring and autumn line without the windbreaker instead): hip-length Ochre 55 (#B09A6A, beige) down coat, Ink 25 (#C3B9A9, pale
 grey) beanie.
 SORA, interview: plain Ink (#2A1F17, near-black) suit, Cream (#FCF6EA) shirt, Indigo
 (#2E5B9E) tie, no camera.
@@ -525,7 +525,7 @@ pale grey) hoodie, Ink 55 jeans.
 - **Clothes** (*decided here*). Never verdigris, which is Yuki's:
   - Spring and autumn, and on stage: a short Ink `#2A1F17` jacket over a Vermilion 25 `#E6BFAA` tee, black jeans, boots.
   - Summer: the Vermilion 25 tee alone, the jacket tied round her waist.
-  - Winter: a long Ink coat.
+  - Winter outdoors: a long Ink coat. Winter indoors (the studio, the live house, Yuki's room): the spring and autumn line, no coat (*decided here*). Her guitar case stays on her back only when she carries the guitar out.
 - **Signature details.** A black guitar case on her back; a pick held in
   her teeth when tuning (*decided here*).
 - **Expression range.** Blank, thinking-scary, frozen with stage fright,
@@ -543,7 +543,7 @@ RIN, spring and autumn, and on stage: short Ink (#2A1F17, near-black) jacket
 over a Vermilion 25 (#E6BFAA, pale peach) T-shirt, Ink (#2A1F17) jeans, boots.
 RIN, summer: Vermilion 25 (#E6BFAA, pale peach) T-shirt, the Ink jacket tied
 round her waist, Ink (#2A1F17) jeans.
-RIN, winter: long Ink (#2A1F17, near-black) coat, Ink (#2A1F17) jeans, boots.
+RIN, winter outdoors (indoors in winter, paste the spring and autumn line instead): long Ink (#2A1F17, near-black) coat, Ink (#2A1F17) jeans, boots.
 ```
 
 ### The manager · 店長
@@ -594,7 +594,7 @@ the Ink T-shirt, no head towel.
 - **Hair.** Black, a neat chin-length bob (*decided here*).
 - **Clothes** (*decided here*): at work, an Ink 25 `#C3B9A9` jacket over a
   white blouse, an Ink skirt or slacks, flat shoes. Off duty (Tanaka-san's
-  Day Off): a Verdigris 55 sweater.
+  Day Off): a Verdigris 55 sweater. Winter outdoors: a long Ink 55 wool coat over the work clothes, a Cream scarf, the lunch bundle in hand (*decided here*; the text fixes no coat). Winter indoors: the work line, no coat or scarf.
 - **Signature details.** The lunch bundle, wrapped in a Pine `#3D6936`
   furoshiki; a lanyard with a blank card.
 - **Expression range.** Composed, firm, the faintest smile, quietly fierce
@@ -608,6 +608,7 @@ bob.
 TANAKA-SAN, at work: Ink 25 (#C3B9A9, pale grey) jacket over a Cream (#FCF6EA) blouse,
 Ink (#2A1F17) skirt, a lanyard with a blank card, a big lunch box wrapped in a
 Pine (#3D6936, deep green) furoshiki.
+TANAKA-SAN, winter outdoors: long Ink 55 (#867B6F, dark grey) wool coat over the work clothes, Cream (#FCF6EA) scarf, a big lunch box wrapped in a Pine (#3D6936, deep green) furoshiki.
 TANAKA-SAN, off duty: Verdigris 55 (#8CA097, sage green) sweater, Ink 55
 trousers.
 ```
@@ -626,12 +627,13 @@ season changes it, a variant line follows.
   (messages-from-canada). Seen only by video call, or in Canada.
 - *Decided here:* about 55, warm and round-faced, light-brown hair going
   grey in a short cut, Skin 1. A thick Verdigris 55 knit sweater, a coffee
-  mug.
+  mug. Outdoors in winter (the snow, text: messages-from-canada/hokkaido-or-canada): a thick Indigo 55 puffy coat and a Cream knit hat over the sweater, smiling in the snow (*decided here*; never Alex's Ochre parka). Indoors she keeps the sweater, no coat.
 
 ```
 ALEX'S MOM: white Canadian woman, about 55, warm round face. Short Hair light
 (#9A6B43) hair going grey. Skin 1 (#F1D3B8). Thick Verdigris 55 (#8CA097, sage
 green) knit sweater. Holding a coffee mug.
+ALEX'S MOM, winter outdoors (indoors, paste the line above): thick Indigo 55 (#889CB9, soft blue) puffy coat and a Cream (#FCF6EA) knit hat over the Verdigris 55 sweater, no mug.
 ```
 
 ### Makoto · マコト

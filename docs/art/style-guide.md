@@ -27,8 +27,8 @@ API key arrives.
 >    Kenta takes one hair line and one clothes line. Sora's base has one
 >    bracketed line: keep it only when he's arriving or leaving, and delete
 >    the brackets either way. Yuki's gig bag and Sora's camera are bracketed
->    too (see the rules below); indoors in winter, Alex and Yuki take their
->    spring and autumn line.
+>    too (see the rules below); indoors in winter, Alex, Yuki, Miho, Sora and Rin take
+>    their spring and autumn line.
 > 3. The chapter's `image` brief as the [scene block](#scene-block-one-per-image).
 >    It starts with the season and ends with `Key objects:`.
 > 4. The [negative prompt](#negative-prompt-fixed), whole.
@@ -304,6 +304,7 @@ right. Where the text doesn't say, the choice is marked *decided here*.
 | **The manga shop** | The Share House on, Miho's Manga | Small and crowded, with tall shelves of manga spines drawn as coloured stripes (no titles), a flat display of magazines by the counter, and a register. Miho's apron (characters.md). |
 | **The park** | The Share House (cherry blossoms), The Band (festival), Spring Again | Past the station. Cherry trees and blue picnic sheets in spring. In summer, a festival with paper lanterns (blank), food stalls (yakisoba griddle, shaved-ice flags drawn blank), a temporary stage with speakers, and fireworks in the night sky. |
 | **The river** | Spring Next Door, Spring Again | A wide, quiet river between concrete banks with a walking path and a long bridge, cherry trees along it. Maru's walk. |
+| **The clinic** | Yuki's Song "No singing", Spring Next Door "An hour at the hospital" | A small local clinic a short walk from the share house (text: not far from the house; busy early, so a waiting room full of people). A waiting room with benches and a reception window, a doctor's room with a desk, a stool for the patient and a bed with a white sheet. The doctor is an extra in a white coat (Spring Next Door's is a young woman, text). Signs, charts and medicine packets blank. |
 | **The studio** | The Band, Yuki's Song | A rented rehearsal room in a small building in front of the station. Grey sound-proofing on the walls, a drum kit, amps, a single mic stand, a wall mirror, a struggling air conditioner. |
 | **The live house** | Yuki's Song, Four Saturdays | A small basement venue near the station: a low black stage, a few lights on a bar, a standing floor, a bar counter at the back, a door at the back of the room. |
 | **Kenta's office** | Kenta's First Job, Kenta's Team | A big building in front of a station. Open-plan desks with two monitors each (screens show colour blocks), whiteboards drawn blank, a window onto the city. Tanaka-san's desk is very tidy and Kenta's isn't. |
@@ -360,8 +361,11 @@ that each is recognisable at 48 dp.
   Sora's and Yuki's bases have bracketed lines (Sora's bag when he's arriving
   or leaving, his camera from Kenta's Village on; Yuki's gig bag when she
   carries her bass out): keep one only then, and delete the brackets either
-  way. Indoors in winter, Alex and Yuki take their spring and autumn line, not
-  the winter coat (Alex's parka, Yuki's wool coat and scarf are outdoor wear).
+  way. Indoors in winter, Alex, Yuki, Miho, Sora and Rin take their spring and
+  autumn line (Sora's without the windbreaker), not the winter coat: Alex's
+  parka, Yuki's wool coat and scarf, Miho's duffle coat and scarf, Sora's
+  down coat and beanie and Rin's long coat are outdoor wear (*decided here*,
+  as the text fixes no one's winter clothes but Alex's coat).
 - **At most three named people in a chapter thumbnail**, usually one or
   two. A cover shows the story's lead, and at most two others.
 - **Back, side and three-quarter views are welcome.** They hide drift in
