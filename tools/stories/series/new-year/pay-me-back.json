@@ -2,7 +2,7 @@
   "title": "Pay me back",
   "plot": "Yuki sees Alex off without answering his promise to pay back her coin, and on the plane her present tells him how.",
   "description": "Nearly at Narita, Alex promises to pay back Yuki's coin next year.",
-  "image": "Winter, by day, inside the train to Narita: Alex and Yuki sit side by side on the long side bench in their winter coats, Alex holding a small, plainly wrapped present box (the vermilion accent), Yuki smiling, the train window behind them. Signs blank. Key objects: the present box, the train window.",
+  "image": "Winter, by day, inside the train to Narita: Alex and Yuki sit side by side on the long side bench in their winter coats, worn open, Yuki's scarf loosened, Alex holding a small, plainly wrapped present box (the vermilion accent), Yuki smiling, the train window behind them. Signs blank. Key objects: the present box, the train window.",
   "split_from": "narita-again",
   "paragraphs": [
     [["アレックス|「ありがとう。ユキが貸したお金、来年、返すね。」", "\"Thank you. I'll pay you back that coin next year.\""], ["ユキは、答えないで、笑っている。", "Yuki didn't answer. She was smiling.", {"senses": {"笑う": 2}}]],
