@@ -1,6 +1,8 @@
 {
   "title": "An hour late",
   "plot": "Canada's clocks go back, and Alex calls Yuki at nine as they planned, an hour late in Tokyo; the whole group chat tells him the time, and Yuki falls asleep on the phone.",
+  "description": "On a weekend morning, Alex calls Yuki at nine a.m. as planned, and she doesn't answer.",
+  "image": "Autumn, eleven at night, Yuki's room upstairs: Yuki lies asleep on her futon in the dark, her phone buzzing face down beside her pillow. Key objects: the phone, the futon.",
   "paragraphs": [
     [["週末の朝。", "A weekend morning."], ["午前九時に、ユキに電話した。", "At nine a.m., I called Yuki."]],
     [["ユキは、出ない。", "Yuki didn't answer.", {"senses": {"出る": "to answer (phone, door, etc.)"}}], ["もう一回、電話した。", "I called again."]],

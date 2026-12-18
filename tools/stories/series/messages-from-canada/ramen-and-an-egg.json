@@ -1,6 +1,8 @@
 {
   "title": "Ramen and an egg",
   "plot": "Alex's cooking turns out to be ramen with the manager's egg; his walks go to the park and the station, as Yuki taught him in Tokyo, and the weekends ahead are all work.",
+  "description": "Alex sends a photo of his cooking, ramen and an egg, and Yuki asks where his walks go.",
+  "image": "Late autumn, night, the kitchen of Alex's house in Quebec: Alex sits at the table with a bowl of ramen topped with an egg, holding his phone over it, screen turned away. Key objects: the ramen, the egg, the phone.",
   "split_from": "the-weekend",
   "paragraphs": [
     [["料理の写真を、送った。", "I sent them a photo of my cooking."], ["ラーメンと、卵。", "Ramen, and an egg."]],

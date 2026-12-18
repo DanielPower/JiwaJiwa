@@ -1,6 +1,8 @@
 {
   "title": "Sora hears from Alex",
   "plot": "Alex messages Sora alone: the box marked 'ticket' is full and he's bought a plane ticket to Tokyo for the day of the show, and it's a secret.",
+  "description": "The next day, Alex sends a message to Sora alone: can he keep a secret?",
+  "image": "Winter, evening, Sora's room upstairs: Sora sits on the floor holding his phone in both hands, screen turned away, the wall to Yuki's room beside him. Key objects: the phone, the wall.",
   "senses": {"守る": 2},
   "paragraphs": [
     [["次の日、アレックスさんから、メッセージが来た。", "The next day, a message came from Alex."], ["僕だけに。", "Just to me."]],

@@ -1,6 +1,8 @@
 {
   "title": "I'll be here",
   "plot": "They all go for the manager's ramen, and Yuki tells Alex she'll be waiting here next year.",
+  "description": "Everyone goes to the manager's ramen shop, and the manager sees who has come in.",
+  "image": "Winter, late night, the ramen shop's counter, signs blank: the manager looks up from his pots behind the counter as Alex, his big bag in his hand, comes in through the noren with Yuki. Key objects: the counter, the noren, the big bag.",
   "split_from": "after-the-show",
   "paragraphs": [
     [["ケンタ|「じゃあ、みんなで、店長の店に行こう！」", "\"Right, let's all go to the manager's shop!\""]],

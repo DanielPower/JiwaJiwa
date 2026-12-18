@@ -1,6 +1,8 @@
 {
   "title": "After the show",
   "plot": "Outside in the snow, Alex tells Yuki he came for her secret song.",
+  "description": "After the show, snow is falling, and Alex waits outside with his big bag and no coat.",
+  "image": "Winter, night, light snow falling, Shimokitazawa streets in front of the live house: Alex, no coat on (it's packed in his big bag), stands waiting by the door with his bag; Yuki comes up the steps with her bass in its gig bag on her back. Signs blank. Key objects: the snow, the big bag.",
   "senses": {"着る": "to wear"},
   "paragraphs": [
     [["ライブが、終わった。", "The show was over."], ["店の外は、寒い。", "It was cold outside."], ["雪が、ちょっと降っている。", "A little snow was falling."]],

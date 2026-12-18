@@ -1,6 +1,8 @@
 {
   "title": "Not yet",
   "plot": "Yuki won't rest even after a sleepless night for Kenta, and when Sora messages Alex, Alex asks him to look after her, for now.",
+  "description": "The next morning, Kenta is tired, Yuki has coffee, and Sora has made breakfast.",
+  "image": "Winter, morning, the share house's table room: Kenta, at work, in his suit, sits yawning at the low table; Yuki holds a cup of coffee; Sora sets down a bowl of rice he made. Key objects: the coffee, the rice, the low table.",
   "senses": {"休む": 2},
   "split_from": "every-night",
   "paragraphs": [

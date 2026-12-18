@@ -1,6 +1,8 @@
 {
   "title": "A call at nine",
   "plot": "Yuki finds an hour she and Alex can talk, calls him to say good morning while he says good evening, and Alex's mom asks who he was talking to so early.",
+  "description": "Yuki finds an hour when she and Alex can talk before he goes to work.",
+  "image": "Late autumn, nine in the morning, Alex's room in Quebec: Alex sits cross-legged on his bed with his phone to his ear, laughing, morning light on the snow outside the window. Key objects: the phone, the morning light.",
   "split_from": "what-time",
   "paragraphs": [
     [["ユキ|『アレックス、何時から、仕事？』", "\"Alex, what time do you start work?\""]],

@@ -1,6 +1,8 @@
 {
   "title": "Next Year",
   "plot": "Yuki sings 'Next Year' to the person it was written for, until the song ends and the small room goes quiet.",
+  "description": "Yuki starts the last song, 'Next Year', the one she wrote for someone far away.",
+  "image": "Winter, night, the live house, signs blank: Yuki, dressed for the stage, plays her bass at the mic; at the back of the small room, Alex stands with his big bag at his feet, and Sora films beside him, phone screen turned away. Key objects: the bass, the big bag, the phone.",
   "senses": {"まあ": "well ..."},
   "split_from": "next-year",
   "paragraphs": [

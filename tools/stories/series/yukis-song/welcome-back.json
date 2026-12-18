@@ -1,6 +1,8 @@
 {
   "title": "Alex is home",
   "plot": "Then big applause, but no encore, as the band is out of songs. The song got where it was going: Alex calls out from the room, and Yuki welcomes him home.",
+  "description": "The song is over, the little room claps, and someone calls out for one more.",
+  "image": "Winter, night, the live house, signs blank: the small audience claps; behind his drum kit, Daichi throws up his hands to answer a woman calling out from the floor; Yuki, dressed for the stage, stands at the mic with her bass. Key objects: the audience, the drums, the mic.",
   "split_from": "next-year",
   "paragraphs": [
     [["そして、拍手。", "Then, applause."], ["小さい店の、大きい拍手。", "Huge applause, in that little room."]],

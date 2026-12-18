@@ -1,6 +1,8 @@
 {
   "title": "Watching with Mom",
   "plot": "Alex watches the festival video again with his mom, tells Yuki what he likes best, and Daichi wants to know about his drums.",
+  "description": "Alex's mom brings coffee to his room and asks what he's watching.",
+  "image": "Late autumn, evening, Alex's room in Quebec: Alex sits on his bed holding his phone, screen turned away; his mom comes in at the door with two mugs of coffee. Key objects: the coffee, the phone.",
   "split_from": "the-festival-video",
   "paragraphs": [
     [["母が、コーヒーを入れて、部屋に来た。", "Mom made coffee and came into my room.", {"senses": {"入れる": 7}}]],

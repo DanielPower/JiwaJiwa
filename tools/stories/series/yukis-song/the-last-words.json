@@ -1,6 +1,8 @@
 {
   "title": "The last words",
   "plot": "The cold is gone, the first snow falls, and Yuki finds the last words of her song, and its name.",
+  "description": "Yuki's cold is gone, and outside her window the year's first snow is falling.",
+  "image": "Winter, by day, Yuki's room upstairs: Yuki sits by her window watching the first snow fall over the station buildings, her notebook closed in her lap. Signs blank. Key objects: the snow, the window, the notebook.",
   "split_from": "three-days",
   "paragraphs": [
     [["その次の日。", "The day after that."]],
