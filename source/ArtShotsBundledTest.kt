@@ -66,6 +66,9 @@ class ArtShotsBundledTest {
             for (h in listOfNotNull(914, tall)) {
                 compose.runOnIdle { scale = s; height = h }
                 compose.waitForIdle()
+                // The pictures decode on the IO pool, which waitForIdle doesn't wait on.
+                Thread.sleep(300)
+                compose.waitForIdle()
                 runCatching {
                     val shot = Bitmap.createBitmap((d * 411).roundToInt(), (d * h).roundToInt(), Bitmap.Config.ARGB_8888)
                     view!!.draw(Canvas(shot))

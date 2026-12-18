@@ -7,9 +7,10 @@ Drawn by Robolectric on the 411 × 914 dp phone (xxhdpi) over the bundled storie
 next morning; and a learner at N4 for the library.
 
 - `before/`: main, without the change.
-- `after/`: the PR, with no art shipped yet: the picture slots are kept but empty, so the layout is the final one.
+- `after/`: the PR with no art shipped: a slot with no file is left out (UX review), so these are the screens a learner
+  sees until the art ships.
 - `with-image/`: the PR with every slot drawing a placeholder (`app/src/test/resources/art/placeholder.webp`, flat
-  shapes, not art), to show the final look.
+  shapes, not art), to show the look once a file ships for every slot.
 - `cmp/`: before, after and with image side by side, at 1.0 and 2.0 (`*-full-*` and lesson shots left out).
 - `source/`: the shot tests (`ArtShotsBundledTest.kt` for the PR, `.main.kt` for main). Put one in
   `app/src/test/kotlin/ca/danielpower/jstudy/ui/`, build the dictionary, touch `app/build/art-shots-on` (and
