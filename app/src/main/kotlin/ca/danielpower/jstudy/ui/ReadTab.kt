@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import ca.danielpower.jstudy.core.ChapterArt
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -935,18 +936,22 @@ internal fun PathRow(
             Modifier.padding(start = if (bar) 19.dp else 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (new) {
-                // Flowed, so at large text the mark goes under a long title rather than squeezing it.
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(entry.series.title, style = MaterialTheme.typography.titleLarge, color = text)
-                    NewMark(Modifier.align(Alignment.CenterVertically))
-                }
-            } else {
-                Text(entry.series.title, style = MaterialTheme.typography.titleLarge, color = text)
-            }
-            origin?.let { StoryOrigin(it) }
             val shownChapter = next ?: entry.chapters.first()
-            FirstLine(shownChapter, lines[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium, color = text)
+            // The story's cover at the card's top right, a 56 dp square at text size 1.0, beside the title and first
+            // line; its space is kept before the art ships, so the card doesn't change when it does (#2187).
+            CardArt(ChapterArt.cover(entry.series.id)) {
+                if (new) {
+                    // Flowed, so at large text the mark goes under a long title rather than squeezing it.
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(entry.series.title, style = MaterialTheme.typography.titleLarge, color = text)
+                        NewMark(Modifier.align(Alignment.CenterVertically))
+                    }
+                } else {
+                    Text(entry.series.title, style = MaterialTheme.typography.titleLarge, color = text)
+                }
+                origin?.let { StoryOrigin(it) }
+                FirstLine(shownChapter, lines[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium, color = text)
+            }
             if (!single) {
                 val line = MaterialTheme.colorScheme.outlineVariant
                 // Faded with the card: the line under it says the same in words.
@@ -1024,6 +1029,25 @@ internal fun PathRow(
                 )
             }
         }
+    }
+}
+
+/** A Read card's picture: a 56 dp square at its top right. */
+internal val CARD_ART = 56.dp
+
+/**
+ * A Read card's [lines] with [art] at their top right at text size 1.0 (#2187, docs/art "The Read tab"); at large text
+ * the lines alone, full width.
+ */
+@Composable
+private fun CardArt(art: String, lines: @Composable () -> Unit) {
+    if (!artShown()) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { lines() }
+        return
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { lines() }
+        ArtTile(art, CARD_ART, CARD_ART)
     }
 }
 
@@ -1250,10 +1274,13 @@ private fun NothingNewRow(entry: ChapterEntry, line: LinePreview?, follows: Stri
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (!entry.series.single) Tag(entry.series.title, MaterialTheme.colorScheme.primary)
-        Text(easyReadTitle(entry), style = MaterialTheme.typography.titleLarge)
-        follows?.let { StoryOrigin(it) }
-        FirstLine(entry, line, MaterialTheme.typography.bodyMedium)
+        // The chapter's own picture, not the story's cover, as the card names one chapter (#2187).
+        CardArt(ChapterArt.chapter(entry.chapter)) {
+            if (!entry.series.single) Tag(entry.series.title, MaterialTheme.colorScheme.primary)
+            Text(easyReadTitle(entry), style = MaterialTheme.typography.titleLarge)
+            follows?.let { StoryOrigin(it) }
+            FirstLine(entry, line, MaterialTheme.typography.bodyMedium)
+        }
         Text(
             "Easy read",
             style = MaterialTheme.typography.labelMedium,

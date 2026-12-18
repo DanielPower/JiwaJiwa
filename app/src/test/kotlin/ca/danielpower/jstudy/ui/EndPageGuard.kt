@@ -76,7 +76,9 @@ private val END_SHOTS = File("build/end-pages")
  * One composition draws them all, its state swapped from page to page, which keeps it to a few seconds. So make
  * one of these a test.
  */
-internal class EndPageGuard(private val compose: ComposeContentTestRule, vm: AppViewModel) {
+internal class EndPageGuard(private val compose: ComposeContentTestRule, vm: AppViewModel, art: ArtSource = NoArt) {
+    /** The pictures drawn (#2187): with a file or without, switched between pages as the page is. */
+    var art by mutableStateOf(art)
     private var shown by mutableStateOf<Screen.StoryReader?>(null)
     private var scale by mutableFloatStateOf(1f)
     private var view: View? = null
@@ -85,7 +87,7 @@ internal class EndPageGuard(private val compose: ComposeContentTestRule, vm: App
     init {
         compose.setContent {
             view = LocalView.current
-            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale), LocalArt provides art) {
                 JStudyTheme(ThemeMode.LIGHT) {
                     WithAppFonts {
                         Box(Modifier.size(SCREEN_WIDTH.dp, SCREEN_HEIGHT.dp)) { shown?.let { StoryReaderScreen(it, vm) } }

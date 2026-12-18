@@ -53,6 +53,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
@@ -98,6 +99,7 @@ import ca.danielpower.jstudy.core.RubyFit
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StoryLines
+import ca.danielpower.jstudy.core.ChapterArt
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.box
 import ca.danielpower.jstudy.core.romajiPieces
@@ -170,6 +172,7 @@ internal fun PremiseAndHelp(
     height: Dp,
     modifier: Modifier = Modifier,
     short: String? = null,
+    art: String? = null,
     help: @Composable (Modifier) -> Unit,
 ) {
     if (premise == null || movedOn) {
@@ -184,13 +187,27 @@ internal fun PremiseAndHelp(
             help(Modifier)
         }
     }
+    // The story's first chapter's picture beside the premise, where the two and the help fit whole; else the picture
+    // goes and the premise keeps its rules (docs/art: text first). Only with its file in the app (#2187).
+    val pictured = @Composable { modifier: Modifier ->
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(SCENE_GAP)) {
+            // A slot measured before can recompose once more after the picture's gone (text size changed to 1.3 and up),
+            // so it never assumes one.
+            if (art != null) ArtBeside(art) { Text(premise, style = MaterialTheme.typography.bodyMedium, color = color) }
+            else Text(premise, style = MaterialTheme.typography.bodyMedium, color = color)
+            help(Modifier)
+        }
+    }
     SubcomposeLayout(modifier) { constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity)
         val room = (height - PANE_PADDING_V * 2).roundToPx()
+        val withArt = art != null && !large &&
+            subcompose(PROBE + "art") { pictured(Modifier.clearAndSetSemantics {}) }.sumOf { it.measure(loose).height } <= room
         // Both, where the help fits whole under the premise; large text never has the room. Measured apart, with
         // nothing for TalkBack to read, as a layout measured and not placed stays in the tree.
         val fits = !large && subcompose(PROBE) { both(Modifier.clearAndSetSemantics {}) }.sumOf { it.measure(loose).height } <= room
-        val shown = if (fits) subcompose(true) { both(Modifier) }.map { it.measure(loose) } else subcompose(false) {
+        val shown = if (withArt) subcompose("art") { pictured(Modifier) }.map { it.measure(loose) }
+        else if (fits) subcompose(true) { both(Modifier) }.map { it.measure(loose) } else subcompose(false) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 BoxWithConstraints {
                     // Set closer than usual, and smaller where that's still too tall for the link to fit under it.
@@ -224,6 +241,109 @@ internal fun PremiseAndHelp(
         }
     }
 }
+
+/** The reader's start-pane picture: 150 × 100 dp, the full 3:2 frame (docs/art, "The reader, at a chapter's start"). */
+internal val PANE_ART_WIDTH = 150.dp
+internal val PANE_ART_HEIGHT = 100.dp
+
+/** The chapter's scene in the reader's pane, for tests. */
+internal const val PANE_SCENE = "pane-scene"
+
+/** [art]'s picture with [text] beside it, top-aligned: the start pane's and the finish page's preview. */
+@Composable
+internal fun ArtBeside(art: String, modifier: Modifier = Modifier, text: @Composable () -> Unit) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        ArtTile(art, PANE_ART_WIDTH, PANE_ART_HEIGHT)
+        Box(Modifier.weight(1f)) { text() }
+    }
+}
+
+/**
+ * The empty pane at a chapter's start (#2187): its picture (where [art] has shipped) and [description] over the
+ * [help] at text size 1.0, where the help waits behind "How to read this →" if the two can't be whole in the pane's
+ * [height]. At large text there's no picture: the description has the pane and the help waits until you've
+ * [movedOn], as under a premise (#1438), but for a chapter that brings in [grammar], whose line is content, not
+ * help: it leads, and the description waits instead; and for an [easy] read, whose line comes after the
+ * description, never behind the link (#1131). With no description, or once moved on, the help alone, as before.
+ */
+@Composable
+internal fun SceneAndHelp(
+    description: String?,
+    art: String?,
+    grammar: Boolean,
+    easy: Boolean,
+    movedOn: Boolean,
+    onMore: () -> Unit,
+    height: Dp,
+    modifier: Modifier = Modifier,
+    help: @Composable (Modifier) -> Unit,
+) {
+    val large = !artShown()
+    val color = MaterialTheme.colorScheme.onSurface
+    val body = MaterialTheme.typography.bodyMedium
+    if (description == null || (movedOn && !(large && grammar)) || (large && grammar && !movedOn)) {
+        help(modifier)
+        return
+    }
+    val said = Modifier.testTag(PANE_SCENE)
+    if (large) {
+        if (grammar || easy) {
+            // Moved on from the grammar's line, or an easy read's: the scene, then the help, which keeps its line.
+            Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(description, style = body, color = color, textAlign = TextAlign.Center, modifier = said)
+                help(Modifier)
+            }
+        } else {
+            Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(description, style = body, color = color, textAlign = TextAlign.Center, modifier = said)
+                PaneButton(onClick = onMore) {
+                    Text(HOW_TO_READ, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.saidPlainly(HOW_TO_READ))
+                }
+            }
+        }
+        return
+    }
+    val pictured = @Composable { m: Modifier ->
+        if (art != null) ArtBeside(art, m) { Text(description, style = body, color = color, modifier = said) }
+        else Text(description, style = body, color = color, textAlign = TextAlign.Center, modifier = m.then(said))
+    }
+    val plain = @Composable { m: Modifier -> Text(description, style = body, color = color, textAlign = TextAlign.Center, modifier = m.then(said)) }
+    val link = @Composable { _: Modifier ->
+        PaneButton(onClick = onMore) {
+            Text(HOW_TO_READ, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.saidPlainly(HOW_TO_READ))
+        }
+    }
+    // The first of these that's whole in the pane: the picture and scene over the help; for a chapter's grammar, which
+    // is never put off, the scene alone over it, then the grammar's line alone (the scene waits, as at large text);
+    // else the picture and scene, with the help behind the link. An easy read's line is never put off either. Each is
+    // chosen by the words and whether the picture has shipped, both known on the first frame (#2187).
+    val choices: List<List<@Composable (Modifier) -> Unit>> = if (grammar || easy) {
+        listOf(listOf(pictured, help), listOf(plain, help), listOf(help))
+    } else {
+        listOf(listOf(pictured, help), listOf(pictured, link))
+    }
+    SubcomposeLayout(modifier) { constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity)
+        val room = (height - PANE_PADDING_V * 2).roundToPx()
+        val gap = SCENE_GAP.roundToPx()
+        fun tall(parts: List<Placeable>) = parts.sumOf { it.height } + gap * (parts.size - 1).coerceAtLeast(0)
+        val chosen = choices.indices.first { c ->
+            c == choices.lastIndex || tall(choices[c].flatMapIndexed { i, part -> subcompose("$PROBE$c-$i") { part(Modifier.clearAndSetSemantics {}) }.map { it.measure(loose) } }) <= room
+        }
+        val shown = choices[chosen].flatMapIndexed { i, part -> subcompose("shown$chosen-$i") { part(Modifier) }.map { it.measure(loose) } }
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else shown.maxOf { it.width }
+        layout(width, tall(shown).coerceAtLeast(constraints.minHeight)) {
+            var y = 0
+            for (placeable in shown) {
+                placeable.placeRelative((width - placeable.width) / 2, y)
+                y += placeable.height + gap
+            }
+        }
+    }
+}
+
+/** Between the start pane's scene and the help under it. */
+private val SCENE_GAP = 4.dp
 
 /** Paragraph [p]'s speaker, where their name isn't drawn over it ([StoryReading.hidesName]). */
 private fun StoryReading.unnamed(p: Int): List<ReadingWord>? = if (hidesName(p)) labels.getOrNull(p) else null
@@ -473,8 +593,10 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 menu -> ReaderMenu(style, vm::setReaderStyle, direction = reading.verticalAllowed && !reading.glossed, directionNew = directionNew)
                 audio -> AudioMenu(speech, noVoice, vm::setSpeechRate)
                 openNote != null -> NoteCard(openNote, reading, style.font.family)
-                // The stamp's page and the summary have nothing to look up, so the empty pane says nothing there.
-                o == null && (onStamp || state.impact != null) -> {}
+                // The stamp's page has nothing to look up, so the empty pane says nothing there; over the summary, it
+                // previews what Next leads to, where there's a chapter to show (#2187).
+                o == null && state.impact != null -> endPreview(state)?.let { (label, preview) -> EndPreview(label, preview, Modifier.align(Alignment.Center)) }
+                o == null && onStamp -> {}
                 o == null -> {
                     // The grammar it names gets romaji over kana not practised yet, as the lesson's header does (#1174).
                     val names = reading.lesson == null && !reading.warmUp && !reading.nothingNew && reading.marksGrammar
@@ -518,8 +640,20 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     // Before a story's first line, the first time: who's telling it and why (#1286), in ink over the help.
                     val opening = state.chapter?.takeIf { reading.lesson == null && it.chapter.number == 1 && reading.story.readAt == null }?.series
                     val premise = opening?.premise
-                    // At large text the premise takes the width it can, to stay inside the pane (#1438).
-                    val side = if (premise != null && !movedOn && largeText()) 16.dp else 32.dp
+                    // The chapter's scene and its picture (#2187), on any read; not a lesson's page, nor a warm-up's,
+                    // whose first word opens on its own (#843). The premise does the description's job where it shows.
+                    val scene = state.chapter?.chapter?.takeIf { reading.lesson == null && !reading.warmUp }
+                    val description = scene?.description?.ifEmpty { null }
+                    // Its picture where its file has shipped; with none, the words have the pane's width.
+                    val art = scene?.let(ChapterArt::chapter).takeIf { artShipped(it) }
+                    val large = largeText()
+                    // At large text the premise or the description takes the width it can, to stay inside the pane (#1438);
+                    // beside the picture, the two columns take the pane's width less 24 dp a side.
+                    val side = when {
+                        (premise != null || description != null) && !movedOn && large -> 16.dp
+                        (premise != null || description != null) && !movedOn -> 24.dp
+                        else -> 32.dp
+                    }
                     val modifier = Modifier.align(Alignment.Center).verticalScroll(rememberScrollState()).padding(horizontal = side, vertical = PANE_PADDING_V)
                     @Composable fun Help(modifier: Modifier) {
                         if (romaji) {
@@ -528,7 +662,15 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                             Text(line, style = style, color = color, textAlign = TextAlign.Center, modifier = modifier)
                         }
                     }
-                    PremiseAndHelp(premise, movedOn, { movedOn = true }, paneHeight, modifier, short = opening?.premiseShort) { Help(it) }
+                    // The grammar a chapter brings in, and an easy read's line, are content, not help, so neither is put
+                    // off (docs/art, "The reader", #1131).
+                    val grammar = reading.lesson == null && !reading.warmUp && !reading.nothingNew && reading.teaches != null && reading.marksGrammar
+                    val easy = reading.lesson == null && !reading.warmUp && reading.nothingNew
+                    if (premise != null && !movedOn) {
+                        PremiseAndHelp(premise, movedOn, { movedOn = true }, paneHeight, modifier, short = opening?.premiseShort, art = art) { Help(it) }
+                    } else {
+                        SceneAndHelp(description, art, grammar, easy, movedOn, { movedOn = true }, paneHeight, modifier) { Help(it) }
+                    }
                 }
                 o.sentence -> {
                     // Its own line of the narration, when it has something to say and something to say it with.

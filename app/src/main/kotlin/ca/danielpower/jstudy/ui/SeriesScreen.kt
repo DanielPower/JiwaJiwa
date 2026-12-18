@@ -1,5 +1,7 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.Role
@@ -41,6 +43,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.PathStart
 import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.core.ChapterArt
 import ca.danielpower.jstudy.core.RubyPiece
 import ca.danielpower.jstudy.core.drawsRuby
 import ca.danielpower.jstudy.data.CastNames
@@ -107,6 +111,7 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
                 entry.moreCast,
                 (if (entry.series.prologue) "Warm-ups" else "Chapters").let { if (entry.atLevel) it else "$it · ${chapters.count { it.read }} of ${chapters.size} read" },
                 vm::storyBackPressed,
+                cover = ChapterArt.cover(entry.series.id),
             )
         }
         if (folded.isNotEmpty()) {
@@ -182,11 +187,18 @@ internal fun CastNames.chips(): List<CastName> = names.map { words ->
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SeriesHeader(title: String, blurb: String, cast: List<CastName>, moreCast: Boolean, chaptersLabel: String, onBack: () -> Unit) {
+internal fun SeriesHeader(title: String, blurb: String, cast: List<CastName>, moreCast: Boolean, chaptersLabel: String, onBack: () -> Unit, cover: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 4.dp)) {
             WashiIconButton(WashiIcons.Back, "Back", onBack)
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
+        }
+        // The cover, a 2:1 crop across the page, at text size 1.0 only: at large text the header's already long (#2187).
+        // No file, no banner: the blurb follows the title as before.
+        if (artShipped(cover)) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                ArtTile(cover, maxWidth, maxWidth / 2)
+            }
         }
         if (blurb.isNotEmpty()) {
             Text(blurb, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -251,6 +263,12 @@ private fun CastChip(name: CastName, reserve: Boolean, dashed: Boolean = false) 
 
 private val CAST_RUBY = 10.sp
 
+/** A chapter row's picture: a 48 dp square. */
+internal val ROW_ART = 48.dp
+
+/** The current row's scene, for tests. */
+internal const val ROW_SCENE = "row-scene"
+
 /** A chapter row's "what's new" short enough to trail it even on a narrow phone: "Easy read", "3 new". */
 private const val SHORT_NEWS = 12
 
@@ -285,9 +303,14 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
     }
     // A long one goes under on any phone: beside the title, "3 new · ～なきゃ / ～なくてもいい (have to, don't have to)"
     // wrapped to three lines in its 150 dp and squeezed the chapter's first line.
-    val stacked = largeText() || (news?.length ?: 0) > (if (tightRows()) SHORT_NEWS else LONG_NEWS)
+    // The row you're on stacks it too, so its description has the column's width: beside trailing news it wrapped to
+    // five lines (#2187).
+    val described = next && !locked && entry.chapter.description.isNotEmpty()
+    val stacked = largeText() || described || (news?.length ?: 0) > (if (tightRows()) SHORT_NEWS else LONG_NEWS)
     // A chapter waiting for an earlier one always says which (#800); other locks say why on the first only.
     val reason = if (locked && (why || entry.waitsFor != 0)) lockReason(entry, story) else null
+    val art = LocalArt.current
+    val storyArt = artShown() && remember(story, art) { story.any { art.has(ChapterArt.chapter(it.chapter)) } }
     Column {
         Row(
             Modifier
@@ -315,6 +338,10 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
                 textAlign = TextAlign.End,
                 modifier = Modifier.width(24.dp),
             )
+            // Its picture, a 48 dp square at text size 1.0, once the story has any: a locked chapter's is a blank tile,
+            // as its picture would give away what's coming, and so is one whose own hasn't shipped, so the titles stay
+            // in one column. A story with none has no tiles at all (#2187).
+            if (storyArt) ArtTile(ChapterArt.chapter(entry.chapter), ROW_ART, ROW_ART, blank = locked || !artShipped(ChapterArt.chapter(entry.chapter)))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     entry.chapter.story.title,
@@ -327,6 +354,15 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
                     FirstLine(entry, line, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (stacked && news != null) Text(news, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                // The row you're on says what the chapter's about, whole: never cut off at any size (#2187).
+                if (described) {
+                    Text(
+                        entry.chapter.description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(top = 2.dp).testTag(ROW_SCENE),
+                    )
+                }
             }
             when {
                 entry.read -> ReadTick()

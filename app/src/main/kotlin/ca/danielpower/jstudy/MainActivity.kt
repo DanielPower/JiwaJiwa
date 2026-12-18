@@ -15,6 +15,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.concurrent.thread
 import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.ui.App
+import ca.danielpower.jstudy.ui.AssetArt
+import ca.danielpower.jstudy.ui.LocalArt
 import ca.danielpower.jstudy.ui.AppViewModel
 import ca.danielpower.jstudy.ui.JStudyTheme
 import ca.danielpower.jstudy.ui.LocalShowLevels
@@ -30,6 +32,8 @@ class MainActivity : ComponentActivity() {
         // first work, rather than after it (#980).
         thread(name = "prepare") { Repository.get(applicationContext).prepareStories() }
         enableEdgeToEdge()
+        // The chapter thumbnails and covers shipped in the app (#2187), listed and decoded only as they're drawn.
+        val art = AssetArt(assets).also { Thread(it::warm, "art").start() }
         setContent {
             val theme by vm.theme.collectAsStateWithLifecycle()
             val dark = theme.isDark()
@@ -43,7 +47,7 @@ class MainActivity : ComponentActivity() {
                 val firstPage = (screen as? Screen.Setup)?.let { it.page == it.pages.first() } == true
                 BackHandler(enabled = screen !is Screen.Home && screen !is Screen.Loading && !firstPage) { vm.back() }
                 val showLevels by vm.showLevels.collectAsStateWithLifecycle()
-                CompositionLocalProvider(LocalShowLevels provides showLevels) { App(vm, screen) }
+                CompositionLocalProvider(LocalShowLevels provides showLevels, LocalArt provides art) { App(vm, screen) }
             }
         }
     }

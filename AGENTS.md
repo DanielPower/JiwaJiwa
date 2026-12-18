@@ -882,6 +882,14 @@ version 9 deleted the old kana cards):
 
 Other features (all shipped):
 
+- Chapter descriptions and pictures (#2187, `docs/art/thumbnail-placement.md`): a chapter's
+  `description` shows in the reader's pane at its start (beside its picture at 1.0, alone at large
+  text; a story's premise does its job on a first chapter's first read), in the finish page's pane
+  for Next ("Tomorrow" at the day's stop; none when Next is held), under Home's card where it offers a
+  chapter, and on a story page's current row. Pictures (a chapter's thumbnail, a story's cover, by id
+  from core `ChapterArt`) show at text size 1.0 only, and only where their file is in the app: a slot
+  with none is left out, not kept empty, which is known on the first frame, so nothing moves; a locked
+  chapter has no description and a blank tile.
 - Dictionary search keeps its field fixed and the level and status filters are the results list's first item, so at large text they scroll away; with the keyboard up at large text, new results start below them (#954).
 - Dictionary search and word pages; non-JLPT words show as "Other". Once a
   chapter you've read has a word, its search row leads with the sense the
