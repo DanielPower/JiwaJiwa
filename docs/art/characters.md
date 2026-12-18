@@ -12,8 +12,8 @@ sheet marks each fact one of two ways:
 - **Text** means the stories say it, with a citation.
 - ***Decided here*** means the stories don't say it, and this doc picks
   it so the art can be consistent. Every such choice is listed in
-  [Decided here](#decided-here-for-lesson-planner-to-confirm) at the end, for
-  Lesson Planner to confirm or change.
+  [Decided here](#decided-here-for-lesson-planner-to-confirm) at the end.
+  Lesson Planner has confirmed them.
 
 Once confirmed, a choice is as binding for the art as the text. If a story
 later contradicts one, change the story or this sheet, then the reference
@@ -808,7 +808,9 @@ Rules for library sheets:
 ## Decided here, for Lesson Planner to confirm
 
 Everything below is not in the stories. Each is a choice made so the art
-is consistent. Please confirm, change or strike each one on the PR.
+is consistent. Lesson Planner confirmed all of them on PR 2173
+(2026-12-18), and checked the text-marked facts. A change to one later
+goes through Lesson Planner again.
 
 **Ages** (only Sora 19 and Hana 15 to 16 are text; cast-canon 9)
 
