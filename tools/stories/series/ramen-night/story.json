@@ -3,7 +3,7 @@
   "blurb": "Yuki knows a ramen shop. Alex is very hungry.",
   "kind": "foundation",
   "level": "N5",
-  "image": "Early spring night: the small ramen shop past the station, seen from its doorway, with a plain indigo noren, the ticket machine with blank buttons by the door and steam over the counter beyond. Alex, hungry, and Yuki stand at the entrance. Key objects: the noren, the ticket machine, the counter.",
+  "image": "Early spring night: the small ramen shop past the station, seen from its doorway, with a plain indigo noren, the ticket machine with blank buttons by the door and steam over the counter beyond. Alex, hungry, and Yuki stand at the entrance. Signs blank. Key objects: the noren, the ticket machine, the counter.",
   "after": ["arrival"],
   "chapters": [
     "the-ticket-machine",
