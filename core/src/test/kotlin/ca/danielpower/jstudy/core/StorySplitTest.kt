@@ -22,7 +22,7 @@ class StorySplitTest {
         assertEquals(whole.voices, index.voices)
         assertEquals(whole.names, index.names)
         for ((a, b) in whole.chapters.zip(index.chapters)) {
-            assertEquals(a.second.copy(story = b.second.story, plot = ""), b.second)
+            assertEquals(a.second.copy(story = b.second.story, plot = "", image = ""), b.second)
             assertEquals(a.second.story.first, b.second.story.first)
             assertTrue(a.second.story.first.isNotEmpty(), a.second.story.id)
             assertEquals("", b.second.story.body)

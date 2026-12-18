@@ -1,6 +1,8 @@
 {
   "title": "First shift",
   "plot": "Alex's first shift: a rush of customers and ramen.",
+  "description": "Alex's first shift: customers call for him, and he asks them to wait a moment.",
+  "image": "Spring, midday, the ramen shop's counter, busy, signs blank: Alex, at work, hurries along the counter taking meal tickets from customers and serving bowls, the manager behind the counter. Key objects: the meal tickets, the bowls, the crowded counter.",
   "senses": {"ちょっと": 1},
   "paragraphs": [
     [["アレックス|「いらっしゃいませ！」", "\"Welcome!\""]],

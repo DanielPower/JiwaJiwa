@@ -1,6 +1,8 @@
 {
   "title": "Cat or dog",
   "plot": "Summer, and something that turns out to be a cat.",
+  "description": "Summer at last, and someone sees something: is it a cat or a dog?",
+  "image": "Summer, a bright day, a garden: a small animal half hidden in tall grass, too hidden to tell if it's a cat or a dog. Key objects: the grass, the hidden animal.",
   "entries": {"なつ": 1191320},
   "paragraphs": [
     [["ついに、なつ。", "Summer, at last."]],

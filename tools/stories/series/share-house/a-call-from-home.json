@@ -1,6 +1,8 @@
 {
   "title": "A call from home",
   "plot": "Alex's mom calls from Canada, and he has to admit the ramen's better in Japan; after the call, the blossoms fall, and the year has only begun.",
+  "description": "Tonight Alex's phone rings: it's a call from his mom in Canada.",
+  "image": "Spring, night, the share house, Alex's small room upstairs: Alex sits by the window, his phone to his ear, its screen out of view. Key objects: the phone, the window, the night outside.",
   "meets": [{"name": "母", "about": "Alex's mom, back in Canada", "voice": "woman", "pitch": 0.9}],
   "senses": {"元気": 2},
   "paragraphs": [

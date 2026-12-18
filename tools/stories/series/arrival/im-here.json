@@ -1,6 +1,8 @@
 {
   "title": "I'm here",
   "plot": "Alex lands in Japan at last.",
+  "description": "At last, Alex has arrived in Japan, at Narita.",
+  "image": "Early spring, morning, Narita's arrivals lobby: tall windows, bright daylight, a polished floor, signs blank. Alex, from behind and side-on, walks out with his suitcase (the vermilion accent) and a backpack, looking up and around. Key objects: the suitcase, the big windows, the polished floor.",
   "meets": [{"name": "アレックス", "about": "from Canada, in Japan for a year", "voice": "man", "premise": true}],
   "paragraphs": [
     [["日本だ。", "It's Japan."], ["ついに、日本だ！", "Japan, at last!"]],

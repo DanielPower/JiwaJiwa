@@ -1,6 +1,8 @@
 {
   "title": "Landed?",
   "plot": "Yuki, at the share house, messages Alex as he lands, and he's sure he can find his way.",
+  "description": "Alex has just landed, and someone at the house texts to ask if he can find it.",
+  "image": "Early spring morning, Narita's arrivals hall, signs blank: Alex, side-on, stands by his suitcase (the vermilion accent) looking down at the phone in his hand, screen turned away from us, a small smile. Key objects: the phone, the suitcase, the big windows.",
   "readings": {"家": "うち"},
   "meets": [{"name": "ユキ", "about": "lives in the share house, makes coffee, plays bass", "voice": "woman"}],
   "paragraphs": [

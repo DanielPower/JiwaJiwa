@@ -1,6 +1,8 @@
 {
   "title": "Ramen?",
   "plot": "Yuki suggests the big-bowl ramen shop past the station.",
+  "description": "Yuki asks if Alex wants to eat ramen, and she knows a place past the station.",
+  "image": "Early spring, evening, the share house's table room: Yuki points out of the window toward the station while Alex listens, keen. Key objects: the window, the station lights in the distance.",
   "paragraphs": [
     [["ユキ|「ラーメン、食べたい？」", "\"Want some ramen?\""], ["アレックス|「食べたい！」", "\"Yes!\""]],
     [["ユキ|「駅の向こうのラーメン、いいよ。」", "\"The ramen place past the station is good.\""]],

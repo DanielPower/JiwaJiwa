@@ -1,6 +1,8 @@
 {
   "title": "A blue house",
   "plot": "A blue house, and a nice one.",
+  "description": "A blue house, and someone says whether it's a nice one.",
+  "image": "Summer (decided here, as too-hot and cat-or-dog), daytime, a quiet street of houses: a blue house seen from the front, with nobody in the picture. Signs blank. Key objects: the blue house, its front door.",
   "entries": {"いえ": 1191730},
   "paragraphs": [
     [["あおい　いえ。", "A blue house."]],

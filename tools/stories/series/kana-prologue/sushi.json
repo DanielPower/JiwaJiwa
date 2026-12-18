@@ -1,6 +1,8 @@
 {
   "title": "Sushi",
   "plot": "Sushi, and it's delicious.",
+  "description": "Someone finds sushi, and the big question: is it delicious?",
+  "image": "Summer (decided here, as too-hot and cat-or-dog), daytime, a low wooden table indoors: a plate of sushi seen close up, with nobody in the picture. Key objects: the sushi, the plate, chopsticks.",
   "paragraphs": [
     [["すし？", "Sushi?"]],
     [["すし！", "Sushi!"]],

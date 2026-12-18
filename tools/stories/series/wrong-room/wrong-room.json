@@ -1,6 +1,8 @@
 {
   "title": "Wrong room",
   "plot": "Alex can't remember which room is his and walks into Yuki's, until he finds his name on a door.",
+  "description": "Alex wants to go back to his room, but which door was it?",
+  "image": "Early spring, afternoon, the share house's upstairs corridor, with three plain doors side by side: Alex stands in it, unsure which is his. The doors' small name plates are blank. Key objects: the doors, the corridor.",
   "paragraphs": [
     [["部屋は…どこ？", "Which room was mine again…?"]],
     [["ここ？", "This one?"], ["あ、部屋、きれい！", "Oh, the room's so tidy!", {"senses": {"きれい": 2}}]],

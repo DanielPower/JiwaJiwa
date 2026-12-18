@@ -1,6 +1,8 @@
 {
   "title": "Trash day",
   "plot": "Yuki teaches Alex trash day, and Kimura-san from next door notices that Kenta's trash is all coffee.",
+  "description": "It's trash day, and Yuki shows Alex which trash goes out today.",
+  "image": "Spring, morning, the street in front of the share house: Yuki shows Alex which bags of trash go out, Alex holding one, by a collection point with a net. Signs blank. Key objects: the trash bags, the collection point.",
   "meets": [{"name": "木村さん", "about": "Owns the share house and lives next door; in his seventies, a retired school teacher", "voice": "man", "pitch": 0.88}],
   "paragraphs": [
     [["朝、ユキが来た。", "In the morning, Yuki came by."]],

@@ -1,6 +1,8 @@
 {
   "title": "The manager",
   "plot": "The manager of the busy shop offers Alex a part-time job, and he jumps at it.",
+  "description": "While Alex eats, the shop's manager comes over to ask about the ramen.",
+  "image": "Early spring, night, the ramen shop's counter, busy, signs blank: behind the counter, the manager leans over to talk with Alex and Yuki, who sit on stools with their bowls in front of them. Key objects: the counter, the bowls, the manager's ladle.",
   "meets": [{"name": "店長", "about": "runs the ramen shop, and hires Alex", "voice": "man", "pitch": 0.88}],
   "paragraphs": [
     [["店長が来た。", "The manager came over."]],
