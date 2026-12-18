@@ -36,3 +36,17 @@ tools/fonts/.cache/
 # this keeps copies left over in older checkouts and branches from being committed again
 tools/stories/**/SUMMARY.md
 tools/stories/COVERAGE.md
+
+# API keys are read from a file outside the repo (tools/art/generate_art.py --key-file); these keep one
+# saved here by mistake from being committed
+*.key
+*api-key*
+*api_key*
+*apikey*
+.env
+.env.*
+*.pem
+service-account*.json
+
+# The art script's full-size masters (tools/art/generate_art.py), kept for re-cutting, not shipped
+tools/art/masters/
