@@ -62,12 +62,12 @@ class ReaderRubyGapTest {
         .associateWith { Typeface.createFromFile("src/main/res/font/$it.ttf") }
 
     /** Every story's Japanese: each chapter's text, its speakers' names and its notes. */
-    private val stories = File("../tools/stories/series").walkTopDown().filter { it.extension == "json" }.map { it.readText() }.toList()
-    private val storyChars = stories.flatMap { text -> text.filter(::japanese).toList() }.toSet()
-    private val names = stories.flatMap { text -> NAME.findAll(text).flatMap { it.groupValues[1].toList() } }.toSet()
+    private val stories by lazy { File("../tools/stories/series").walkTopDown().filter { it.extension == "json" }.map { it.readText() }.toList() }
+    private val storyChars by lazy { stories.flatMap { text -> text.filter(::japanese).toList() }.toSet() }
+    private val names by lazy { stories.flatMap { text -> NAME.findAll(text).flatMap { it.groupValues[1].toList() } }.toSet() }
 
     /** What a reading may be drawn over: kanji and kana, as a reading is over a kanji, or romaji over a kana. */
-    private val readBases = storyChars.filter { Character.UnicodeScript.of(it.code) in setOf(Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA) || it == 'ー' }
+    private val readBases by lazy { storyChars.filter { Character.UnicodeScript.of(it.code) in setOf(Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA) || it == 'ー' } }
     /** What a reading may be: any kana, or romaji. */
     private val readings = (('ぁ'..'ゖ') + ('ァ'..'ヺ') + 'ー' + ('a'..'z') + '\'').toList()
 
