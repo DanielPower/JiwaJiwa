@@ -1,6 +1,8 @@
 {
   "title": "Nobody can drive",
   "plot": "The band has a summer gig at a festival by the sea, and Daichi's drums won't go on a train; none of them has ever driven. Kimura-san, out in his garden, calls them over to the big door beside his house.",
+  "description": "Daichi's drums need a car for a gig by the sea, but has anyone here ever driven one?",
+  "image": "Late spring, Saturday night, the share house's table room: Daichi (his bandana is the vermilion accent), arms wide, tells his news to Yuki and Rin around the low table, the window behind them open onto the dark garden. Key objects: the window, the garden.",
   "senses": {"運転": 2},
   "paragraphs": [
     [["桜の季節が、終わった。", "The cherry blossom season was over."], ["土曜日の夜、ダイチとリンが、家に来た。", "One Saturday night, Daichi and Rin came over to the house."]],

@@ -1,6 +1,8 @@
 {
   "title": "The hospital bed",
   "plot": "Neither knows what to say. His father shows off the hospital bed Tetsu borrowed, calls how he hurt his leg a stupid story, and has given up cigarettes, so his hands don't know what to do.",
+  "description": "Kenta and his dad watch TV without a word, until Kenta asks about the new bed.",
+  "image": "Summer, August, morning, Kenta's village, Kenta's father's room: Kenta's father, in the hospital bed, presses a button on its side, raising it; Kenta (at home) sits on the floor beside it; the TV in the corner, its screen turned away; a desk under the window with nothing on it. Key objects: the hospital bed, the button, the desk.",
   "split_from": "dad",
   "paragraphs": [
     [["それから、二人は、テレビを見た。", "Then the two of them watched TV."], ["何も言わない。", "Neither said a word."]],

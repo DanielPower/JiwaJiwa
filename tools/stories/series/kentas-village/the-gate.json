@@ -1,6 +1,8 @@
 {
   "title": "The old wooden gate",
   "plot": "Past the little station with two trains a day and over the bridge, a narrow road climbs to Kenta's village. It ends at an old wooden gate: Kenta's house. He stops there for a moment.",
+  "description": "In the evening they pass a little station and cross an old bridge into Kenta's village.",
+  "image": "Summer, August, evening, Kenta's village in the hills: past a little station, the small white car, a green-and-yellow beginner's mark (the leaf shape, no writing) on its back, crosses an old bridge over the river, a narrow road beyond climbing the hill between quiet old houses. Signs blank, license plates blank. Key objects: the bridge, the river, the narrow road.",
   "paragraphs": [
     [["夕方、車は、小さい駅の前に来た。", "In the evening, the car came to a little station.", {"senses": {"前": 1}}], ["後ろで、ケンタが起きた。", "In the back, Kenta woke up."], ["ケンタ|「…あ。この駅、知ってる。電車が一日に二本の駅だよ。」", "\"…Oh. I know this station. It's the one with two trains a day.\""], ["ソラ|「本当に、小さい駅ですね。」", "\"It really is a little station.\""]],
     [["駅の先に、川と古い橋があった。", "Past the station were a river and an old bridge.", {"senses": {"先": 4}}], ["ケンタ|「この橋の向こうが、村の入口。」", "\"The village starts on the other side of this bridge.\""], ["ユキは、車で、ゆっくり橋を渡った。", "Yuki drove slowly over the bridge."]],

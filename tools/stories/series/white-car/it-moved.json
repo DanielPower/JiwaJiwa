@@ -1,6 +1,8 @@
 {
   "title": "It moved!",
   "plot": "In the car with Kobayashi-san: the seat, the pedals (press here and the car stops) and the key. The car moves, then Yuki stops it much too hard.",
+  "description": "In the car, Kobayashi-san shows Yuki how the seat moves and what to press to stop.",
+  "image": "Late spring, afternoon, a white training car on the driving school's practice course, seen through its open driver's door: Yuki in the right-hand driver's seat, sliding it forward so her feet reach; Kobayashi-san in the left seat, the car key in her hand. Signs blank. Key objects: the seat, the key, the car.",
   "split_from": "the-first-class",
   "paragraphs": [
     [["ユキは、車のドアを開けて、前の右の席に座った。", "Yuki opened the car door and sat in the front right seat.", {"senses": {"前": 3}}], ["小林さんは、左の席に座った。", "Kobayashi-san sat on the left."]],

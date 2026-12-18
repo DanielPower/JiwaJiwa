@@ -1,6 +1,8 @@
 {
   "title": "A message from Dad",
   "plot": "Kenta hasn't spoken to his father in a long while, but Sora talks him into sending a message, and his father writes back at once. That night Yuki falls asleep seeing red and blue.",
+  "description": "Kenta doesn't call his dad much, so Sora says to tell him about Yuki's license.",
+  "image": "Late spring, night, the share house's table room: Kenta (at home) sits at the low table, taking out his phone, screen turned away; Sora beside him leans in, and Miho watches from across the table. Key objects: the phone, the low table.",
   "split_from": "red-and-blue",
   "senses": {"信号": 2},
   "paragraphs": [

@@ -1,6 +1,8 @@
 {
   "title": "Sweets from the station",
   "plot": "Kenta's father is lying down in his room with his bad leg. Yuki gives his mother the sweets from the station, and she hurries off to make dinner. Kenta says his father hardly talks at all.",
+  "description": "Kenta's dad is lying down in his room, and Yuki gives his mom the sweets from the station.",
+  "image": "Summer, August, evening, Kenta's village, inside the farmhouse just past the genkan, paper sliding doors along the room: Yuki holds out a box of sweets in plain wrapping (no writing) to Kenta's mother; Kenta (at home) glances past them into the house. Key objects: the sweets, the box.",
   "split_from": "the-gate",
   "paragraphs": [
     [["家の中から、テレビの音が聞こえる。", "They could hear a TV somewhere in the house."], ["ケンタの母|「お父さんは、部屋で寝てるよ。足が、まだ痛いみたい。」", "\"Your father's lying down in his room. His leg still hurts, it seems.\"", {"senses": {"足": 2}}], ["ケンタの母|「後で、会ってあげてね。」", "\"Go and see him later.\""]],

@@ -1,6 +1,8 @@
 {
   "title": "Obon morning",
   "plot": "Obon: Kenta's mother wakes everyone at five to visit the family grave, and Kenta's uncle comes home. Yuki meets Kenta's father, who almost smiles when she says Kenta sleeps a lot.",
+  "description": "Kenta's mom wakes everyone at five to visit the grave, and a black car pulls up.",
+  "image": "Summer, August, early morning, Kenta's village, by the old wooden gate: a black car pulls up, and Kenta's uncle gets out of it; Kenta (his at-home line, with shoes on), sleepy, and Tetsu stand at the gate. Signs blank, the gate's nameplate and the license plate too. Key objects: the black car, the gate.",
   "meets": [
     {"name": "ケンタの叔父さん", "about": "Kenta's uncle, his father's younger brother; about fifty, cheerful, comes home every year for Obon", "voice": "man", "pitch": 1.05}
   ],

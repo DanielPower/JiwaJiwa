@@ -1,6 +1,8 @@
 {
   "title": "Kenta's shoes",
   "plot": "Kenta's mother runs out to welcome them, talking fast. Shoes come off in the entryway, and Kenta's are as messy as when he was a boy.",
+  "description": "Kenta's mom runs out to meet them, and in the wide entryway, shoes come off.",
+  "image": "Summer, August, evening, Kenta's village, the farmhouse's genkan, wide and a little dark: a row of old shoes; Kenta's mother, at the step, waves them in; Sora, in the genkan, takes off his shoes, and Yuki beside him. Key objects: the genkan, the shoes.",
   "split_from": "the-gate",
   "senses": {"いらっしゃい": 2},
   "paragraphs": [

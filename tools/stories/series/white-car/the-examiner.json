@@ -1,6 +1,8 @@
 {
   "title": "The examiner",
   "plot": "Kobayashi-san is Yuki's examiner, her voice lower and quieter than usual. Yuki stops a little hard at one corner, tells herself mistakes are fine, and takes the rest slowly.",
+  "description": "On test day, Kobayashi-san is Yuki's examiner, and her voice is lower than usual.",
+  "image": "Late spring, afternoon, the driving school's practice course: a row of white training cars that all look the same, roof markers blank; Kobayashi-san points Yuki to the one at the front, a traffic light beyond. Signs blank, license plates blank. Key objects: the white cars, the traffic light.",
   "split_from": "the-course-test",
   "readings": {"角": "かど"},
   "paragraphs": [

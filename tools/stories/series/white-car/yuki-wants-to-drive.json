@@ -1,6 +1,8 @@
 {
   "title": "Yuki wants to drive",
   "plot": "Kimura-san will lend the car to anyone who can drive, and there are driving schools to learn at. Yuki wants to try, and Kimura-san will ride beside her.",
+  "description": "The car key is still in Kimura-san's desk, and he'll lend the car to anyone who can drive.",
+  "image": "Late spring, night, the big door at the side of Kimura-san's house, open: the small white car inside, Maru (her collar is the vermilion accent) sitting in front of it; Yuki stands looking at the car, Kimura-san (his \"indoors\" line) and Kenta (at home) beside her. License plate blank. Key objects: the white car, Maru.",
   "split_from": "the-white-car",
   "senses": {"運転": 2},
   "paragraphs": [

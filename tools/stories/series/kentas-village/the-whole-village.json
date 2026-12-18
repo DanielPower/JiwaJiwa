@@ -1,6 +1,8 @@
 {
   "title": "The whole village",
   "plot": "They climb the hill behind the house, Kenta tired in no time, and see the whole village below. When summer came, Tetsu says, the brothers swam in the river every day, and he taught Kenta, who always cried.",
+  "description": "They climb the hill behind the house to see the whole village, its houses and its river.",
+  "image": "Summer, August, evening, Kenta's village, the top of the hill behind the house: Tetsu, Sora, taking a photo with his camera, and Kenta (his at-home line, with shoes on) look down on the whole village: little houses, narrow roads and a long river, the white car tiny by the gate. Signs blank. Key objects: the village, the river, the camera.",
   "split_from": "when-summer-comes",
   "paragraphs": [
     [["家の後ろの細い道を、みんなで登った。", "They all climbed the narrow path behind the house."], ["ケンタは、すぐに疲れた。", "Kenta was tired in no time."], ["ソラ|「ケンタさん、大丈夫ですか？」", "\"Are you okay, Kenta?\""], ["ケンタ|「…大丈夫じゃない。」", "\"…No.\""], ["テツ|「東京で、全然歩いてないな。」", "\"You don't walk at all in Tokyo, do you?\""], ["ケンタ|「…歩いてる。駅まで。」", "\"…I do. To the station.\""]],

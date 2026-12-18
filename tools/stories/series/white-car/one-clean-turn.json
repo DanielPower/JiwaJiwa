@@ -1,6 +1,8 @@
 {
   "title": "One clean turn",
   "plot": "Kobayashi-san failed her own first test when she was young. On the last corner Yuki takes it slowly and cleanly, and at home she says mistakes are fine.",
+  "description": "Kobayashi-san tells Yuki about her own first test, then comes the day's last corner.",
+  "image": "Late spring, afternoon, the driving school's practice course: a white training car stopped before the last corner, Yuki at the wheel looking to her right before she turns, Kobayashi-san beside her. Signs blank, license plates blank. Key objects: the corner, the car.",
   "split_from": "the-corner",
   "readings": {"角": "かど"},
   "senses": {"曲がる": 2},

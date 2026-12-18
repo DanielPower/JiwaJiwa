@@ -1,6 +1,8 @@
 {
   "title": "You passed",
   "plot": "Yuki passes; next comes the road test. At home the whole house is waiting, and Kimura-san says they'll practice on the road in the white car tomorrow evening.",
+  "description": "After the test, Kobayashi-san writes something on a form while Yuki looks at the clock.",
+  "image": "Late spring, afternoon, inside a white training car stopped at a white line on the driving school's practice course: Kobayashi-san, in the left seat, writes on a form on her clipboard, its face turned away from us; Yuki, at the wheel, looks at the clock on the dashboard (ticks only, no numerals). Signs blank. Key objects: the form, the clock.",
   "split_from": "the-course-test",
   "paragraphs": [
     [["小林さんは、紙に、何か書いた。", "Kobayashi-san wrote something on a form."], ["ユキは、また、時計を見た。", "Yuki looked at the clock again."], ["短い時間だった。", "It hadn't taken long."], ["でも、すごく長かった。", "But it had felt like forever."]],

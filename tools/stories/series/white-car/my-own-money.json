@@ -1,6 +1,8 @@
 {
   "title": "My own money",
   "plot": "Yuki doesn't like tests, and the school costs three hundred thousand yen, a little less for students. She has only a hundred thousand, and the others offer to chip in, but she wants to pay her own way with more shifts at the shop.",
+  "description": "Yuki doesn't like tests, and driving school costs a lot, a little less for students.",
+  "image": "Late spring, morning, the share house's table room: Yuki, her chin in her hands, frowns at the low table; Miho, beside her, leans in to cheer her on; Sora across the table holds his phone, screen turned away. Key objects: the low table, the phone.",
   "split_from": "how-do-i-get-one",
   "paragraphs": [
     [["ユキ|「試験…。」", "\"A test…\""], ["ミホ>「ユキ、試験、好きじゃないでしょ」とミホが言った。", "\"You don't like tests, do you?\" Miho said."], ["ユキ|「…試験が好きな人、いる？」", "\"…Does anyone like tests?\""], ["ミホ|「大丈夫！毎日、練習すれば、できるよ。」", "\"You'll be fine! If you practice every day, you can do it.\""]],

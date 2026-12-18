@@ -1,6 +1,8 @@
 {
   "title": "Then I'll drive",
   "plot": "Yuki looks out at the white car next door and offers to drive Kenta home in it, and Sora wants to come too. Kenta sends his mother one message: he's coming home.",
+  "description": "Yuki gets up and looks out the window at the little white car next door.",
+  "image": "Summer, August, evening, the share house's table room: Yuki stands at the window, looking out; beyond it, beside Kimura-san's house next door, the small white car with its beginner's mark (the leaf shape, no writing). Kenta (at home) and Sora (no camera yet) sit behind her. License plate blank. Key objects: the window, the white car.",
   "split_from": "the-five-oclock-news",
   "meets": [
     {"name": "ケンタの母", "about": "Kenta's mother, late fifties; warm, talks fast, and keeps count of how rarely Kenta calls", "voice": "woman", "pitch": 0.95}

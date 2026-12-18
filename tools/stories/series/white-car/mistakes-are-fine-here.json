@@ -1,6 +1,8 @@
 {
   "title": "Mistakes are fine here",
   "plot": "Kobayashi-san says mistakes are fine here and shows Yuki how to take a corner, but she brakes too hard again. Was Kobayashi-san bad at it at first too? Very.",
+  "description": "Kobayashi-san tells Yuki that mistakes are fine here, and shows her how to take a corner.",
+  "image": "Late spring, afternoon, the driving school's practice course: a white training car stopped just before a corner, Yuki at the wheel; Kobayashi-san, beside her, points past the corner to the road they'll turn onto. Signs blank, license plates blank. Key objects: the corner, the car.",
   "split_from": "the-corner",
   "readings": {"角": "かど"},
   "senses": {"曲がる": 2, "急に": 2},

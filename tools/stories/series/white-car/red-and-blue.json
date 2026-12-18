@@ -1,6 +1,8 @@
 {
   "title": "Red and blue",
   "plot": "An evening at the house studying the rules of the road: red means stop, and a green light is called blue. Sora quizzes Yuki on what to do at a red light, and when Maru is in the way.",
+  "description": "One night, Yuki studies traffic lights: red means stop, and blue means you can go.",
+  "image": "Late spring, night, the share house's table room: Yuki at the low table reads her driving school book, holding it up so its pages face her, its cover plain with no title; Miho leans over to ask, and Sora sits beside her. Key objects: the book, the low table.",
   "senses": {"信号": 2},
   "paragraphs": [
     [["その日の夜。", "That night."], ["ユキは、テーブルで、教習所の本を読んでいる。", "Yuki was at the table, reading her driving school book."], ["明日も、教習所のクラスがある。", "She had another class at the driving school tomorrow."]],
