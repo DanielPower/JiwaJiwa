@@ -2,7 +2,7 @@
   "title": "Morning",
   "plot": "Alex meets Kenta, the sleepy housemate, one morning.",
   "description": "On a fine morning at the share house, Alex says good morning to a sleepy new housemate.",
-  "image": "Spring morning, the share house's table room, light from a sliding window: Alex at the low table, wide awake; Kenta, half asleep, shuffles in from the hallway, side-on. Key objects: the window, the morning light, the table.",
+  "image": "Spring, morning, the share house's table room, light from a sliding window: Alex at the low table, wide awake; Kenta, half asleep, shuffles in from the hallway, side-on. Key objects: the window, the morning light, the table.",
   "meets": [{"name": "ケンタ", "about": "the room next door, games all night", "voice": "man", "pitch": 1.08}],
   "senses": {"眠い": "sleepy"},
   "paragraphs": [

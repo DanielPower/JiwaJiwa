@@ -602,8 +602,8 @@ these two are for the learner and mustn't.
   at a moment early in the chapter, not its end, and ends with `Key
   objects:` and two to four concrete nouns from the chapter's new or
   most-used words. No text, writing, readable signs or screens: a text message, a
-  letter or a sign is the person holding it, a screen blank chat bubbles,
-  and a station, street or machine says its signs are blank. Don't
+  letter or a sign is the person holding it, a phone's or game's screen is
+  turned away, and a station, street or machine says its signs are blank. Don't
   describe how anyone looks: the character sheets fix that. It follows the
   rules in `docs/art/style-guide.md` ("Rules every image follows") and the
   settings and people in `docs/art/characters.md`.

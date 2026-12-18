@@ -2,7 +2,7 @@
   "title": "Seconds",
   "plot": "Still hungry, Alex has a second bowl, and remembers to be polite to his new boss.",
   "description": "Alex has finished his ramen, and Yuki asks if he's full yet.",
-  "image": "Early spring night, the ramen shop's counter: Alex sits with an empty bowl, Yuki beside him, the ticket machine by the door behind them. Key objects: the empty bowl, the meal ticket, the ticket machine.",
+  "image": "Early spring, night, the ramen shop's counter, signs blank: Alex sits with an empty bowl, Yuki beside him, the ticket machine by the door behind them. Key objects: the empty bowl, the meal ticket, the ticket machine.",
   "senses": {"お願い": 2},
   "paragraphs": [
     [["ラーメンを食べた。", "I finished my ramen."], ["うまかった！", "So good!"]],

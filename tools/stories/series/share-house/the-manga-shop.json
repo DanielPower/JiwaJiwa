@@ -2,7 +2,7 @@
   "title": "Alex finds a manga shop",
   "plot": "On his day off, Alex finds a manga shop where Miho works.",
   "description": "On his day off, Alex finds a small manga shop.",
-  "image": "Spring morning, Alex's day off, a small manga shop: Alex looks around at tall shelves packed with manga, the spines drawn as colored stripes with no titles. Key objects: the shelves of manga, the counter, the small shop.",
+  "image": "Spring, morning, Alex's day off, the manga shop, signs blank: Alex looks around at tall shelves packed with manga, the spines drawn as colored stripes with no titles. Key objects: the shelves of manga, the counter, the small shop.",
   "meets": [{"name": "ミホ", "about": "works at the manga shop, has recommendations", "voice": "woman", "pitch": 1.1}],
   "senses": {"休み": 2},
   "paragraphs": [

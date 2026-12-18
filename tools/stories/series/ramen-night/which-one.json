@@ -2,7 +2,7 @@
   "title": "Which one?",
   "plot": "While they wait, Alex spots an egg on someone's ramen, and they go back to the machine for an egg and a beer.",
   "description": "While they wait, someone's ramen comes with an egg on top.",
-  "image": "Early spring night, the ramen shop's counter: down the counter, another customer's bowl has an egg on top; Alex watches it, Yuki beside him. Key objects: the egg, the other bowl, a bottle of beer.",
+  "image": "Early spring, night, the ramen shop's counter, signs blank: down the counter, another customer's bowl has an egg on top; Alex watches it, Yuki beside him. Key objects: the egg, the other bowl, a bottle of beer.",
   "senses": {"卵": 2},
   "paragraphs": [
     [["あっちの人のラーメンが来た。", "Down the counter, someone's ramen came."], ["卵だ！", "It has an egg on it!"]],
