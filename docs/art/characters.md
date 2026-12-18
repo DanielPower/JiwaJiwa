@@ -93,8 +93,8 @@ Yuki, Kenta and Sora together are in more than half of all chapter images.
 **Timeline.** Nobody visibly ages over the path's two and a half years
 (style guide, rule 5). Seasons, from cast-canon's table:
 
-- **Year 1:** Arrival, Ramen Night and The Share House in spring; Summer to
-  Snow from summer to snow, when Alex leaves.
+- **Year 1:** Arrival and Ramen Night in early spring, The Share House in
+  spring; Summer to Snow from summer to snow, when Alex leaves.
 - **Year 2:** New Housemate and Kenta's First Job in spring. The Band and
   Miho's Manga in summer. Messages from Canada and Yuki's Song in autumn and
   winter. New Year at the House runs into Year 3.
