@@ -1,6 +1,8 @@
 {
   "title": "Sore and sleepy",
   "plot": "The morning after the show the house is quiet and sore: Alex slept beside Kenta's games, Sora has already sent everyone the video, and they all plan to rest.",
+  "description": "The morning after the show, Alex comes out of Kenta's cramped room, sleepy and sore.",
+  "image": "Winter, morning, the share house's upstairs corridor: Alex, sleepy and stiff, steps out of Kenta's open door; behind him, the small room is crammed with stacks of games, the game cases plain with no titles. Key objects: the games, Kenta's cramped room.",
   "senses": {"横": 4},
   "paragraphs": [
     [["ライブの次の朝、家は、いつもより静かだ。", "The morning after the show, the house was quieter than usual."], ["ユキは、みんなのコーヒーを入れている。", "Yuki was making coffee for everyone.", {"senses": {"入れる": 7}}], ["ミホは、昨日の夜、ユキの部屋で寝たから、まだ眠そうだ。", "Miho had spent the night in Yuki's room and still looked sleepy."]],

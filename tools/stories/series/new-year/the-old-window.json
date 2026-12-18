@@ -1,6 +1,8 @@
 {
   "title": "The old window",
   "plot": "Kimura-san asks everyone his yearly questions, shows Alex the trick to the window that won't open, and says he was born in this house.",
+  "description": "Kimura-san asks his usual questions, then sees one window that's still dirty.",
+  "image": "Winter, afternoon, the share house's table room: Kimura-san, indoors, looks at one old sliding window, still dirty among the clean ones; Alex stands beside him, and Kenta, at home, behind them. Key objects: the old window, the clean windows.",
   "split_from": "the-owner",
   "paragraphs": [
     [["木村さん|「ケンタさん、彼女は、できた？」", "\"Kenta, got a girlfriend yet?\""], ["ケンタ|「…まだです。」", "\"…Not yet.\""], ["ミホ|「先生、いつも、それを聞くよね。」", "\"Sensei, you always ask him that.\"", {"senses": {"聞く": 3}}]],

@@ -1,6 +1,8 @@
 {
   "title": "Windows for two",
   "plot": "Miho reads the list: the windows go to Alex and Yuki together, the outside to Sora and Miho, and Kenta's room, the dirtiest in the house, to Kenta, who suddenly has something to do on Saturday.",
+  "description": "Miho reads the cleaning list: the windows, the outside, and Kenta's dirty room.",
+  "image": "Winter, night, the share house's table room, dark outside the sliding windows: Miho (indoors, no coat), just in after work at the shop, reads Yuki's notebook at the low table, its pages facing her, away from us; Yuki beside her, Sora (indoors, no coat) across the table. Key objects: the notebook, the windows.",
   "split_from": "the-list",
   "paragraphs": [
     [["店の仕事の後で来ていたミホが、ノートを見た。", "Miho, who'd come over after work at the shop, looked at the notebook."], ["ミホ|「土曜日、朝から。窓は、アレックスとユキ。…二人で、一緒に？」", "\"Saturday, from the morning. Windows: Alex and Yuki. …The two of you, together?\""]],

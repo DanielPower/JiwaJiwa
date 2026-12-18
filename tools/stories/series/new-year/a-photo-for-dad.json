@@ -1,6 +1,8 @@
 {
   "title": "A photo for Dad",
   "plot": "Miho comes over after a day on her feet, takes Alex's spot beside the table and falls asleep, and Sora takes a photo of everyone for his dad.",
+  "description": "That night, Miho comes over after a whole day on her feet and sits in Alex's spot.",
+  "image": "Winter, night, the share house's table room: Miho (indoors, no coat), worn out after work, sinks down on the floor beside the low table, the spot where Alex sleeps; Alex greets her. Key objects: the low table, the spot beside it.",
   "split_from": "all-day",
   "senses": {"肉": 2},
   "paragraphs": [
