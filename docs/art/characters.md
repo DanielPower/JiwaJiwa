@@ -95,8 +95,9 @@ Yuki, Kenta and Sora together are in more than half of all chapter images.
 
 - **Year 1:** Arrival and Ramen Night in early spring, The Share House in
   spring; Summer to Snow from summer to snow, when Alex leaves.
-- **Year 2:** New Housemate and Kenta's First Job from spring, ending in summer. The Band and
-  Miho's Manga in summer. Messages from Canada and Yuki's Song in autumn and
+- **Year 2:** New Housemate and Kenta's First Job from spring, ending in summer. The Band in
+  summer, opening in early summer. Miho's Manga from summer into autumn (its last
+  three chapters wait for autumn, after the summer ends). Messages from Canada and Yuki's Song in autumn and
   winter. New Year at the House runs into Year 3.
 - **Year 3:** Spring Next Door in snowy winter. The White Car in late spring
   and summer. Kenta's Village in August. The Letter in early September. Four
@@ -683,13 +684,20 @@ clipboard.
 - Text: a woman at the manga magazine's publisher, the editor who asks
   about Miho's manga (mihos-manga/the-publisher).
 - *Decided here:* about 40, Skin 1; black hair in a low bun; a Verdigris 55
-  `#8CA097` blazer; a blank business card in hand.
+  `#8CA097` blazer. Her business card is optional and bracketed in the block
+  (only from mihos-manga/satos-card on, when she gives it), and it shows no
+  text: a plain card shape only, or turned away or blank, by the no-lettering
+  rule.
 
 ```
 SATO-SAN: Japanese woman, about 40, businesslike. Skin 1 (#F1D3B8). Ink (#2A1F17, black) hair
 in a low bun. Verdigris 55 (#8CA097, sage green) blazer over a Cream (#FCF6EA) blouse.
-Holding a plain business card.
+[Only from Sato's card (mihos-manga/satos-card) on: holding a plain, blank business card, turned
+so no writing shows.]
 ```
+
+Sato-san's card line: keep it only from satos-card on, and delete the brackets
+either way.
 
 ### Kenta's family
 
@@ -843,8 +851,11 @@ YAMAMOTO-SENSEI: Japanese man, about 50, teacher. Skin 1 (#F1D3B8). Ink 55
 ### Others met in passing
 
 - **Miho's mom · ミホの母.** Text: worked a lot, owned the manga Miho read,
-  lives in Miho's childhood home. *Decided here:* about 60, Skin 1, short
-  grey hair, an Ochre 55 cardigan.
+  lives in Miho's childhood home (old-notebooks, the-first-manga; a phone
+  call at night in Mom's Call). *Decided here:* about 60, Skin 1, short
+  grey hair. Spring and autumn: an Ochre 55 cardigan. Summer, her chapters'
+  season (*decided here*): a Cream short-sleeved blouse, no cardigan; she is
+  at home, so she carries nothing. Never knitwear in summer.
 - **Rin's father · リンの父.** Text: in his sixties, lives near the live
   house, grey hair, an old coat (four-saturdays/the-second-row). *Decided
   here:* thin, Skin 2, a worn Umber coat.
@@ -855,6 +866,10 @@ YAMAMOTO-SENSEI: Japanese man, about 50, teacher. Skin 1 (#F1D3B8). Ink 55
 ```
 MIHO'S MOM: Japanese woman, about 60. Skin 1 (#F1D3B8). Short Hair grey
 (#B8AFA4) hair. Ochre 55 (#B09A6A, beige) cardigan.
+```
+```
+MIHO'S MOM, summer: the same, but a Cream (#FCF6EA) short-sleeved blouse in place of
+the cardigan, at home, hands empty.
 ```
 ```
 RIN'S FATHER: Japanese man in his 60s, thin. Skin 2 (#DDB08A). Hair grey
