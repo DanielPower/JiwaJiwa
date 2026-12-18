@@ -16,8 +16,7 @@ sheet marks each fact one of two ways:
 - ***Decided here*** means the stories don't say it, and this doc picks
   it so the art can be consistent. Every such choice is listed in
   [Decided here](#decided-here) at the end. Lesson Planner confirmed
-  all of them, apart from the few changed in the last recheck, which are
-  marked there.
+  all of them.
 
 Once confirmed, a choice is as binding for the art as the text. If a story
 later contradicts one, change the story or this sheet, then the reference
@@ -993,9 +992,9 @@ Rules for library sheets:
 
 Everything below is not in the stories. Each is a choice made so the art
 is consistent. Lesson Planner confirmed items 1 to 14 on PR 2173
-(2026-12-18), and checked the text-marked facts. UX's recheck then moved
-the few outfits in item 15, so those wait on Lesson Planner. A change to
-any of them later goes through Lesson Planner.
+(2026-12-18), then item 15 after UX's recheck, and checked the
+text-marked facts. A change to any of them later goes through Lesson
+Planner.
 
 **Ages.** Of the main cast, only Sora's age is in the text (19). Side
 characters' ages come from their `meets` lines (Kimura-san's seventies,
@@ -1045,7 +1044,11 @@ uncle, Rin's father) and are text.
 12. Yuki's job: no image shows the shop she works at, as the text never
     names it.
 13. The studio, the live house and the station details in the style
-    guide's settings table.
+    guide's settings table. Not the share house's Year 4 paint, which is
+    text: Sora's room white inside from Saving the House 3, "Hard to
+    paint"; the front door white from 4, "The ticket box"; the outside
+    walls half painted in 6, "Rain", and white from 7, "The roof night"
+    (saving-the-house/one-more-year: 家の白い壁と、白いドア).
 
 **Changed after UX's review (confirmed by Lesson Planner)**
 
@@ -1064,7 +1067,7 @@ uncle, Rin's father) and are text.
       Riku, Aoi's mom, Mochi; Shino, Endo-san, Rokugo), with autumn as
       both stories' season.
 
-**Changed after UX's recheck, for Lesson Planner to confirm**
+**Changed after UX's recheck (confirmed by Lesson Planner)**
 
 15. Five more pairs that share a frame:
     - Miho in summer: a Cream tee and a Vermilion 55 tote (was a
@@ -1075,9 +1078,6 @@ uncle, Rin's father) and are text.
     - Endo-san's lab coat: Pine 25 (was Cream, beside Rokugo).
     - Sora's winter coat: a hip-length Ochre 55 down coat (was long,
       beside Alex's long Ochre parka in New Year at the House).
-    - The share house's walls: white from Saving the House 7, "The roof
-      night" (the text paints them but doesn't say white; the door is
-      white from 4, "The ticket box", in the text).
 
 **Contradictions the art steps around** (cast-canon, for the writers)
 
