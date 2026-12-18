@@ -1,6 +1,8 @@
 {
   "title": "Sato's coming",
   "plot": "Sato wants to come to the show; Daichi and Rin love the poster, and Yuki puts it by her window.",
+  "description": "Sato-san wants to come to the show, and Yuki sends the band a photo of the poster.",
+  "image": "Autumn, by day, the share house's table room: Yuki holds the big poster up in front of her, its back to us, looking at it; Miho and Sora sit at the low table watching her. Key objects: the poster, the low table.",
   "split_from": "the-poster",
   "paragraphs": [
     [["ミホ|「あと、実は…」", "\"Oh, and actually…\"", {"senses": {"あと": 5}}]],

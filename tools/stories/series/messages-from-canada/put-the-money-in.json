@@ -1,6 +1,8 @@
 {
   "title": "Put the money in",
   "plot": "The ticket box holds far less than the ticket costs, Alex's mom offers to do the cooking so he can save, and Kenta nearly lets the secret slip to Yuki.",
+  "description": "Alex looks at the money in the box by his window, and his mom comes to his room.",
+  "image": "Winter, evening, Alex's room in Quebec: Alex sits on the floor by the window looking into the open cardboard box, its label turned away, a few bills in his hand; his mom stands at the door. Key objects: the box, the money, the window.",
   "split_from": "how-much",
   "paragraphs": [
     [["部屋の窓の前の箱を見た。", "I looked at the box by my window.", {"senses": {"前": 1}}], ["『チケット』の箱。", "The 'ticket' box."]],

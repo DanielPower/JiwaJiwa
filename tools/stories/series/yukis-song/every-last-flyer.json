@@ -1,6 +1,8 @@
 {
   "title": "Kenta's flyers run out",
   "plot": "At lunch Tanaka-san watches the festival video and hands Kenta's flyers round the office, and that night Kenta tells Yuki they're all gone.",
+  "description": "At lunchtime, Kenta and Tanaka-san watch the festival video at the office.",
+  "image": "Autumn, lunchtime, Kenta's office, signs blank: Kenta, at work, and Tanaka-san, at work, sit side by side at her tidy desk, watching a phone, screen turned away; a stack of flyers lies beside them, printed sides down. Key objects: the phone, the flyers.",
   "senses": {"どうぞ": 3},
   "split_from": "kentas-office",
   "paragraphs": [

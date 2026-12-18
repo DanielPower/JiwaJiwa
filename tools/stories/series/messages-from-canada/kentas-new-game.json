@@ -1,6 +1,8 @@
 {
   "title": "Kenta's new game",
   "plot": "Yuki complains about the noise, Kenta's company has a new game coming out with his name in it, and the two remember last winter's promise to keep playing together.",
+  "description": "Yuki says the game is too loud, and Kenta has news about his company's new game.",
+  "image": "Autumn, late night, Kenta's room upstairs: Kenta, at home, sits on the floor with a game controller, the screen turned away; Yuki looks in at the door, sleepy. Key objects: the game controller, the door.",
   "senses": {"起きる": 2},
   "split_from": "morning-game",
   "paragraphs": [

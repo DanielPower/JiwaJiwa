@@ -1,6 +1,8 @@
 {
   "title": "Meeting Alex",
   "plot": "Tanaka-san, Daichi and Rin meet Alex, and his mother sends a message about the video.",
+  "description": "Outside the live house, Tanaka-san, Daichi and Rin meet Alex, who still has his big bag.",
+  "image": "Winter, night, light snow, Shimokitazawa streets in front of the live house: Tanaka-san, off duty, bows to Alex, who still has no coat on, his big bag beside him; Daichi grins beside her. Signs blank. Key objects: the big bag, the snow, the shoes.",
   "senses": {"大変": 4},
   "split_from": "after-the-show",
   "paragraphs": [

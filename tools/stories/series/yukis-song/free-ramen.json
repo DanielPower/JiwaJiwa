@@ -1,6 +1,8 @@
 {
   "title": "Free ramen",
   "plot": "Sora leaves flyers in the shops, and at night the manager puts the poster up and gives Sora a bowl of ramen for making them.",
+  "description": "Sora asks a manga shop to keep some flyers, then goes to the manager's shop at night.",
+  "image": "Autumn, by day, a small manga shop in Shimokitazawa, not Miho's, signs blank: Sora, at the counter, holds out a stack of flyers, printed sides turned away, to a member of staff; tall shelves of manga behind, the spines drawn as colored stripes with no titles. Key objects: the flyers, the counter, the manga shelves.",
   "split_from": "the-flyers",
   "paragraphs": [
     [["次は、マンガの店に入った。", "Next, I went into a manga shop."]],

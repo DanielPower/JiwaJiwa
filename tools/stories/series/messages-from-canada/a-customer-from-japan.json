@@ -1,6 +1,8 @@
 {
   "title": "A customer from Japan",
   "plot": "A customer from Japan says Alex's ramen tastes like Tokyo's; Sora wants to visit, Kenta wants ramen in the mail, and Alex still says irasshaimase to customers who don't know what it means.",
+  "description": "Alex tells everyone that someone from Japan came to his ramen shop as a customer today.",
+  "image": "Late autumn, by day, Alex's new ramen shop in Quebec, its window onto snowy mountains, signs blank: Alex, at work, sets a hot bowl of ramen down in front of a customer at the counter, steam rising. Key objects: the ramen, the customer, the counter.",
   "senses": {"お客さん": 2},
   "split_from": "the-new-job",
   "paragraphs": [
