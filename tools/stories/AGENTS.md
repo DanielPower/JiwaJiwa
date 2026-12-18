@@ -581,8 +581,10 @@ change, so the review sees what a beginner now meets each day:
 
 ## Descriptions and image briefs
 
-Every chapter gets two lines beside its `plot` (#2169; written for Arrival
-to Kenta's First Job so far, so the check doesn't require them yet). The
+Every chapter gets two lines beside its `plot` (#2169; written through the
+foundation, the kana warm-ups to Kenta's Village, and the story check now
+requires them there, #2186; core and library stories are exempt for now, in
+`StoryCheck.ART_EXEMPT`). The
 `plot` is the authors' summary, isn't shown and may give the ending away;
 these two are for the learner and mustn't.
 
@@ -617,6 +619,19 @@ place of its own `image`; that's the exception. The loader carries all
 three into path.json (core `Chapter.description`, `image`, `imageShared`);
 the description and `image_shared` stay in the app's index, which a
 thumbnail list needs at start, and the brief goes with the text.
+
+The check's rules (group `ART`), for each chapter of a foundation or prologue
+story: `art-description`, a `description` that is a non-blank string of at most
+90 characters (code points); `art-image`, exactly one of `image` (non-blank) or
+`image_shared`, an `image` opening with a season (Early, Late or Mid allowed) and
+holding `Key objects:`; `art-image-shared`, an `image_shared` that names an
+earlier chapter of the same story that has its own `image`; `art-description`
+also fails kana or kanji in it; `art-cover`, a non-blank `image` in the
+story's `story.json`. `art-type` holds for every story: a `description`,
+`image` or `image_shared` that is there must be a string, and so must a
+story.json `image`. The rest (one sentence, present tense, setup only, no one
+not yet met, objects from the chapter's words) is guidance the check doesn't
+catch.
 
 ## The kana prologue
 

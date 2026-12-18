@@ -908,7 +908,7 @@ class StoryPathTest {
         val dir = File(root, "tools/stories/series/trip").apply { mkdirs() }
         File(root, "tools/stories/stories.json").writeText("""["trip"]""")
         File(root, "tools/stories/grammar.json").writeText("[]")
-        File(dir, "story.json").writeText("""{"title": "Trip", "blurb": "B", "chapters": ["a", "b"]}""")
+        File(dir, "story.json").writeText("""{"title": "Trip", "blurb": "B", "kind": "core", "chapters": ["a", "b"]}""")
         fun chapter(slug: String, vararg words: String) =
             File(dir, "$slug.json").writeText("""{"title": "T", "plot": "P", "paragraphs": [${words.joinToString { """[["$it。", "A word."]]""" }}]}""")
         chapter("a", "風鈴", "提灯", "火鉢")

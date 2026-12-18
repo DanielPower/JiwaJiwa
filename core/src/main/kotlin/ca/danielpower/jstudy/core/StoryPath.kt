@@ -846,9 +846,9 @@ object StoryPath {
                             )
                         },
                         plot = ch["plot"]?.jsonPrimitive?.content.orEmpty(),
-                        description = ch["description"]?.jsonPrimitive?.content.orEmpty(),
-                        image = ch["image"]?.jsonPrimitive?.content.orEmpty(),
-                        imageShared = ch["image_shared"]?.jsonPrimitive?.content.orEmpty(),
+                        description = (ch["description"] as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty(),
+                        image = (ch["image"] as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty(),
+                        imageShared = (ch["image_shared"] as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty(),
                     )
                 },
             )

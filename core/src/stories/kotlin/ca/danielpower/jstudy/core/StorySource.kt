@@ -531,6 +531,22 @@ object StorySource {
     /** A chapter's line as written, for [BareSpeech]: [quoted] if it's inside 「」 or 『』, on this line or one before in its paragraph. */
     data class Written(val chapter: String, val jp: String, val en: String, val quoted: Boolean, val narration: Boolean)
 
+    /** A chapter's `description`, `image` and `image_shared` as written (null where left out, any type), by chapter id, and each story's cover `image` by story id (#2186). */
+    class Art(val chapters: Map<String, Map<String, JsonElement?>>, val covers: Map<String, JsonElement?>)
+
+    fun art(root: File): Art {
+        val chapters = LinkedHashMap<String, Map<String, JsonElement?>>()
+        val covers = LinkedHashMap<String, JsonElement?>()
+        for (folder in File(dir(root), "series").listFiles { f -> f.isDirectory }.orEmpty().sortedBy { it.name }) {
+            File(folder, "story.json").takeIf { it.exists() }?.let { covers[folder.name] = read(it).jsonObject["image"] }
+            for (file in folder.listFiles { f -> f.name.endsWith(".json") && f.name != "story.json" }.orEmpty().sortedBy { it.name }) {
+                val c = read(file).jsonObject
+                chapters["${folder.name}/${file.name.removeSuffix(".json")}"] = listOf("description", "image", "image_shared").associateWith { c[it] }
+            }
+        }
+        return Art(chapters, covers)
+    }
+
     /** Every chapter's lines as written, notes aside. */
     fun writtenLines(root: File): List<Written> = buildList {
         for (folder in File(dir(root), "series").listFiles { f -> f.isDirectory }.orEmpty().sortedBy { it.name }) {

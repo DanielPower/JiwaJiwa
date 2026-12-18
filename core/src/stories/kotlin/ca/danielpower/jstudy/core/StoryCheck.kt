@@ -1,5 +1,7 @@
 package ca.danielpower.jstudy.core
 
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 
 /**
@@ -48,6 +50,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         NAME("name-unglossed", "name-unused"),
         BARE("bare-speech", "bare-narration-needless"),
         SPEAKER("attributed-no-quote", "attributed-name", "speaker-hidden-run"),
+        ART("art-description", "art-image", "art-image-shared", "art-cover", "art-type"),
         CAST("cast-no-voice", "cast-voice-differs", "cast-unknown-voice", "cast-premise", "cast-continues"),
         WALK(
             "walk-after", "walk-speaks-early", "walk-short", "walk-allowance", "walk-topics", "walk-gate",
@@ -192,6 +195,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         group(Group.NAME) { nameProblems() }
         group(Group.BARE) { bareSpeechProblems() }
         group(Group.SPEAKER) { speakerProblems() }
+        group(Group.ART) { artProblems() }
         // Anyone in a story's cast. Any other speaker is a description (店員, 男の人), fine anywhere.
         val cast = catalog.chapters.flatMap { it.second.meets.map { m -> m.name } }.toSet()
         group(Group.CAST) { castProblems(cast) }
@@ -293,6 +297,57 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
                     "or if it really is narration or a thought, add {\"narration\": true} after its English",
             )
             if (l.narration && !speech) problem("bare-narration-needless", l.chapter, "「${l.jp}」: \"narration\": true isn't needed, take it out")
+        }
+    }
+
+    /**
+     * Chapter descriptions and image briefs, and each story's cover (#2186, #2169): required of every story but the
+     * kinds in [ART_EXEMPT]; a field that is there must be a string in any story, as the loader assumes.
+     */
+    private fun artProblems() {
+        val art = StorySource.art(tools.root)
+        fun text(v: JsonElement?) = (v as? JsonPrimitive)?.takeIf { it.isString }?.content
+        val own = HashSet<String>()
+        for ((series, c) in catalog.chapters) {
+            val id = c.story.id
+            val fields = art.chapters[id].orEmpty()
+            var typed = true
+            for ((key, v) in fields) if (v != null && text(v) == null) { typed = false; problem("art-type", id, "\"$key\" must be a string") }
+            val required = series.kind !in ART_EXEMPT
+            val description = text(fields["description"])
+            val image = text(fields["image"])
+            val shared = text(fields["image_shared"])
+            if (required && typed) {
+                when {
+                    description == null -> problem("art-description", id, "no \"description\": every foundation chapter has one (\"Descriptions and image briefs\" in tools/stories/AGENTS.md)")
+                    description.isBlank() -> problem("art-description", id, "\"description\" is blank")
+                    description.codePointCount(0, description.length) > DESCRIPTION_MAX ->
+                        problem("art-description", id, "\"description\" is ${description.codePointCount(0, description.length)} characters; at most $DESCRIPTION_MAX")
+                    JAPANESE.containsMatchIn(description) -> problem("art-description", id, "\"description\" has kana or kanji: write it in plain English")
+                }
+                when {
+                    image != null && shared != null -> problem("art-image", id, "has both \"image\" and \"image_shared\": give it one")
+                    image == null && shared == null -> problem("art-image", id, "has neither \"image\" nor \"image_shared\": give it one")
+                    image != null && image.isBlank() -> problem("art-image", id, "\"image\" is blank")
+                    image != null && !BRIEF_SEASON.containsMatchIn(image) -> problem("art-image", id, "\"image\" should open with the season (Spring, Summer, Autumn or Winter)")
+                    image != null && "Key objects:" !in image -> problem("art-image", id, "\"image\" has no \"Key objects:\" line")
+                }
+                if (shared != null && image == null) {
+                    if (shared !in own) problem("art-image-shared", id, "\"image_shared\" is $shared, which isn't an earlier chapter with its own \"image\"")
+                    else if (shared.substringBefore('/') != id.substringBefore('/'))
+                        problem("art-image-shared", id, "\"image_shared\" is $shared, in another story: it names an earlier chapter of this one")
+                }
+            }
+            if (!image.isNullOrBlank()) own += id
+        }
+        for (series in catalog.series) {
+            val cover = art.covers[series.id]
+            when {
+                cover != null && text(cover) == null -> problem("art-type", series.id, "story.json \"image\" must be a string")
+                series.kind in ART_EXEMPT -> {}
+                cover == null -> problem("art-cover", series.id, "story.json has no \"image\" for its cover")
+                text(cover)!!.isBlank() -> problem("art-cover", series.id, "story.json \"image\" is blank")
+            }
         }
     }
 
@@ -1467,6 +1522,17 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
     }
 
     companion object {
+        /** Story kinds whose chapters need no description or image brief yet (#2186); drop one to require them there. */
+        val ART_EXEMPT = listOf(StoryKind.CORE, StoryKind.LIBRARY)
+
+        private val JAPANESE = Regex("[\\p{IsHiragana}\\p{IsKatakana}\\p{IsHan}]")
+
+        /** A brief opens with its season, as the style guide's scene block does ("Early summer, …"). */
+        private val BRIEF_SEASON = Regex("^\\s*(early |late |mid-?)?(spring|summer|autumn|winter)\\b", RegexOption.IGNORE_CASE)
+
+        /** The most characters (code points) of a chapter's description, from "Descriptions and image briefs". */
+        const val DESCRIPTION_MAX = 90
+
         private const val NUMERALS = "0123456789０１２３４５６７８９一二三四五六七八九十百千万何"
 
         /** The most kana a chapter introduces, hiragana and katakana together. */
