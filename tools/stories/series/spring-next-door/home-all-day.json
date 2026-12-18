@@ -1,6 +1,8 @@
 {
   "title": "Home all day",
   "plot": "Three days on, Kimura-san is stuck at home with a sore foot and bored stiff; Miho brings dinner over, and it's much better than eating alone.",
+  "description": "Kimura-san's sore foot keeps him home all day, so one night everyone brings him dinner.",
+  "image": "Winter, night, inside Kimura-san's house next door: a big, quiet tatami room with a low table and bookshelves, the books' spines plain with no titles. Miho sets out the dinner she made in dishes on the table; Kimura-san, indoors, after his fall, sits at it; Kenta, at home, kneels across from him. Key objects: the dinner, the books.",
   "senses": {"暇": 5},
   "paragraphs": [
     [["あの朝から、三日。", "Three days since that morning."]],

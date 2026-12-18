@@ -1,6 +1,8 @@
 {
   "title": "His wife's dog",
   "plot": "A photo on the table: Maru was Kimura-san's late wife's dog, and she still needs her morning walk, but his steps are too dangerous now. Kenta says he'll do it, a little too fast.",
+  "description": "That night, Sora spots an old photo on Kimura-san's table: a woman with a small dog.",
+  "image": "Winter, night, inside Kimura-san's house next door, the tatami room: Sora kneels at the low table, looking at an old photo lying on it, a woman and a small dog (a small photo shape, no face detail); Kimura-san, indoors, after his fall, sits beside him; Maru sleeps by Kimura-san's foot (her collar is the vermilion accent). Key objects: the old photo, Maru, the table.",
   "split_from": "home-all-day",
   "paragraphs": [
     [["ソラは、机の上の古い写真を見た。", "Sora looked at an old photo on the table."], ["女の人と、小さい犬の写真だ。", "A photo of a woman and a small dog."]],

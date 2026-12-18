@@ -1,6 +1,8 @@
 {
   "title": "The river",
   "plot": "A big river Kenta never knew was there, so close to home. He sits beside Maru, a little lonely with Alex gone, sends Yuki a photo, and Maru leads him home.",
+  "description": "At last a big, long river comes into view, and Maru crosses it before she finally stops.",
+  "image": "Winter, dawn, the dark sky going pale, the river: wide and quiet between concrete banks, a walking path, a long bridge, the cherry trees along it bare, snow on the banks. On the far bank, Maru has stopped and sits looking out at the water (her collar is the vermilion accent); Kenta, in his winter coat, comes up behind her. Signs blank. Key objects: the river, Maru, the sky.",
   "split_from": "walking-maru",
   "paragraphs": [
     [["道の向こうに、やっと、大きくて長い川が見えた。", "At last, up ahead, he could see a big, long river."], ["マルは、川を渡って、向こうで、やっと止まった。", "Maru crossed the river and, on the far side, finally stopped."]],

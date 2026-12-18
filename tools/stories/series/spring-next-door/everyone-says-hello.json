@@ -1,6 +1,8 @@
 {
   "title": "Everyone says hello",
   "plot": "Miho and Sora come too, Kenta tells Alex he walks Maru in the mornings, and they all take the phone next door to Kimura-san.",
+  "description": "Miho and Sora come too, Kenta tells Alex about Maru, and they take the phone next door.",
+  "image": "Late winter, night, Kimura-san's house next door, just inside the front door: Yuki comes in holding up her phone, screen turned away, Miho behind her; Kimura-san, indoors, after his fall, looks up from the tatami room. Key objects: the phone, the house next door.",
   "split_from": "far-away",
   "paragraphs": [
     [["ミホとソラも、来た。", "Miho and Sora came too."], ["ミホ>「アレックス！元気？」とミホが聞いた。", "\"Alex! How are you?\" Miho asked."], ["アレックス>「元気だよ！ミホは？」とアレックスが答えた。", "\"Good! You, Miho?\" Alex answered."]],

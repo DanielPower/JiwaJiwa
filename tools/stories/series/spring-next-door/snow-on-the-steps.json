@@ -1,6 +1,8 @@
 {
   "title": "A winter morning",
   "plot": "A winter morning, still dark, in a house gone quiet since Alex left: Kimura-san's dog Maru won't stop barking next door, and Yuki goes out into the snow.",
+  "description": "Before dawn on a snowy winter morning, Kimura-san's dog won't stop barking next door.",
+  "image": "Winter, before dawn, still dark, the street outside the share house, white with yesterday's snow: Yuki, in her winter coat, steps out of the sliding front door and looks toward the house next door, where the barking comes from. Signs blank. Key objects: the snow, Yuki's coat, the house next door.",
   "senses": {"犬": "dog"},
   "paragraphs": [
     [["冬の朝。", "A winter morning."], ["外は、まだ暗い。", "It was still dark outside."]],

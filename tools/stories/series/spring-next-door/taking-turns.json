@@ -1,6 +1,8 @@
 {
   "title": "Taking turns",
   "plot": "Can Kenta even get up in the morning? Sora is scared of small dogs, so Yuki works out an order, and Kimura-san, bored all the time, promises to call.",
+  "description": "Everyone wonders if Kenta can get up in the morning, and Sora is scared of small dogs.",
+  "image": "Winter, night, inside Kimura-san's house next door, the tatami room: Kenta, at home, sits at the low table; Yuki, beside him, holds up her phone, screen turned away; Sora sits back, as far as he can from Maru, who lies on the tatami (her collar is the vermilion accent). Key objects: Maru, the phone.",
   "split_from": "home-all-day",
   "senses": {"ううん": 2, "暇": 5},
   "paragraphs": [

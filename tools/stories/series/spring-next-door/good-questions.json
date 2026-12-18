@@ -1,6 +1,8 @@
 {
   "title": "Good questions",
   "plot": "Ishii-san didn't like studying, but Kimura-san always answered his odd questions. Kenta eats three of the sweets, and Kimura-san used to wash his classroom windows every day.",
+  "description": "Ishii-san says he didn't like studying, and the box holds small, pretty sweets.",
+  "image": "Winter, Saturday, by day, inside Kimura-san's house next door, the tatami room: an open box of small, pretty sweets on the low table; Kenta, at home, reaches for one; Ishii-san, indoors, his coat off, and Kimura-san, indoors, after his fall, sit talking across the table. Key objects: the sweets, the box.",
   "split_from": "a-visitor",
   "senses": {"結構": 4},
   "paragraphs": [

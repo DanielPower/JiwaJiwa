@@ -1,6 +1,8 @@
 {
   "title": "The smallest boy",
   "plot": "Maru barks, Kenta comes over, and Ishii-san's business card says he's a company president now, though he was the smallest boy in the class, with long hair. When he laughs, he still looks a bit like a kid.",
+  "description": "Maru barks at Ishii-san, Kenta comes over from next door, and out comes a business card.",
+  "image": "Winter, Saturday, by day, inside Kimura-san's house next door, the tatami room: Maru barks at Ishii-san (her collar is the vermilion accent), who leans back from her, indoors, his coat off; Yuki sets cups of coffee on the low table; Kimura-san, indoors, after his fall, sits at it. Key objects: Maru, the coffee.",
   "split_from": "a-visitor",
   "senses": {"社長": "company president"},
   "paragraphs": [

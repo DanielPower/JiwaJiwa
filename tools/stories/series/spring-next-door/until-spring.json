@@ -1,6 +1,8 @@
 {
   "title": "Until spring",
   "plot": "Sora and Maru are waiting at home, there's nothing in Kimura-san's kitchen but eggs, and he's never once had to rest until spring. But the house is right next door.",
+  "description": "Back from the hospital, Sora and Maru are waiting, and Kimura-san has only eggs at home.",
+  "image": "Winter, early morning, the sky gone pale, the street outside the share house, snow at its edges: Sora, in his winter coat, waits with Maru, who barks (her collar is the vermilion accent); Kimura-san, in his winter coat, after his fall, comes slowly along the street with Yuki, in her winter coat, at his side. Signs blank. Key objects: Maru, the house, the snow.",
   "split_from": "snow-on-the-steps",
   "senses": {"足": "foot"},
   "paragraphs": [
