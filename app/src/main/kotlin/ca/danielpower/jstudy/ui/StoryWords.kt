@@ -51,6 +51,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
@@ -368,6 +369,21 @@ internal val TEXT_LINE = 1.5.em
 /** [TEXT_LINE] as a speaker's smaller name counts it, so the name keeps the line of the text it labels. */
 internal val NAME_LINE = (TEXT_LINE.value / NAME_RATIO).em
 
+/**
+ * How far a reading's baseline sits above its text's in the reader, in ems of the text (#2170): closer than its own row
+ * ([RUBY_LINE] over [TEXT_LINE]) would set it, where it floated about half a character over its kanji. Only the reading
+ * moves, so lines, names and pages keep their heights. `ReaderRubyGapTest` holds every story's readings clear of their
+ * own text and of the line above, in each font and size.
+ */
+internal const val READER_RUBY_RISE = 1.1f
+
+/**
+ * How far down its row a reading moves so its baseline is [rise] px above its text's: its row is [rubyHeight] tall, over
+ * the text whose baseline is [baseBaseline] down its own box, the reading's [rubyBaseline] down its own. Never up.
+ */
+internal fun rubyDrop(rubyHeight: Int, baseBaseline: Int, rubyBaseline: Int, rise: Float): Int =
+    (rubyHeight + baseBaseline - rise - rubyBaseline).roundToInt().coerceAtLeast(0)
+
 /** Furigana's size against the text it sits on. */
 internal const val RUBY_RATIO = 10f / 22f
 
@@ -508,6 +524,11 @@ internal fun StoryWord(
     part: IntRange? = null,
     /** Its line's speaker isn't named on screen ([StoryReading.hidesName]). */
     unnamed: Boolean = false,
+    /**
+     * In the reader, how far above its text's baseline each reading's baseline sits, in ems of the text ([READER_RUBY_RISE],
+     * #2170): the reading drawn lower, closer to its kanji, never higher than its own row. The word's box doesn't change.
+     */
+    rubyRise: Float? = null,
 ) {
     val unknown = !plain && reading.isUnknown(word)
     val indigo = MaterialTheme.colorScheme.secondary
@@ -611,6 +632,10 @@ internal fun StoryWord(
         val places = fit.places
         val widths = fit.widths
         val rubyHeight = rubies.maxOfOrNull { it.height } ?: 0
+        // How far each reading moves down its row, its baseline [rubyRise] above its text's.
+        val drop = { ruby: Placeable, base: Placeable ->
+            if (rubyRise == null) 0 else rubyDrop(rubyHeight, base[FirstBaseline], ruby[FirstBaseline], rubyRise * size.toPx())
+        }
         layout(fit.width, rubyHeight + (bases.maxOfOrNull { it.height } ?: 0)) {
             var x = 0
             pieces.indices.forEach { n ->
@@ -618,7 +643,7 @@ internal fun StoryWord(
                 val base = bases[n]
                 // The reading centred on its text, which may overhang the kana beside it.
                 val baseX = x + places[n].baseAt.roundToInt()
-                ruby.placeRelative(baseX + (base.width - ruby.width) / 2 + places[n].shift.roundToInt(), 0)
+                ruby.placeRelative(baseX + (base.width - ruby.width) / 2 + places[n].shift.roundToInt(), drop(ruby, base))
                 base.placeRelative(baseX, rubyHeight)
                 x += widths[n]
             }
