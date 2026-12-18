@@ -2,7 +2,7 @@
   "title": "A walk before work",
   "plot": "It's the walk Maru always took with Kimura-san's wife. Kenta asks to go again tomorrow, swaps turns with Yuki, and won't tell her what happened.",
   "description": "Back from the walk, Kenta is dripping with sweat, and Kimura-san is still at his window.",
-  "image": "Winter, morning, outside Kimura-san's house next door: Kenta, in his winter coat, back from the walk with Maru (her collar is the vermilion accent), red-faced and out of breath; Sora, in his winter coat, on his way to university, stares at him; Kimura-san, indoors, after his fall, watches from his window. Signs blank. Key objects: Maru, the window.",
+  "image": "Winter, morning, outside Kimura-san's house next door: Kenta, in his winter coat, back from the walk with Maru (her collar is the vermilion accent), out of breath, bent forward with his hands on his knees; Sora, in his winter coat, on his way to university, stares at him; Kimura-san, indoors, after his fall, watches from his window. Signs blank. Key objects: Maru, the window.",
   "split_from": "walking-maru",
   "paragraphs": [
     [["家の前で、大学に行く前のソラが待っていた。", "Sora was waiting outside the house before heading to university.", {"senses": {"前#1": 1}}], ["ソラ|「ケンタさん、汗がすごい！」", "\"Kenta, you're dripping!\"", {"senses": {"すごい": 1}}], ["ケンタ|「マルは、走るのが好きなんだよ。」", "\"Maru likes to run.\""]],
