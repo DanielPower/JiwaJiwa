@@ -2,7 +2,7 @@
   "title": "One lit window",
   "plot": "Only one window is lit below: their father's room. He never talks about Kenta, Tetsu says, but when a picture of him comes, he looks at it for a long time. Go and see him tomorrow.",
   "description": "From the hill, Kenta sees that only one window in the house below has its light on.",
-  "image": "Summer, August, dusk, Kenta's village, the hill behind the house: Kenta (his at-home line, with shoes on) and Tetsu, from behind, stand looking down at the big old farmhouse, where only one window is lit. Key objects: the lit window, the house.",
+  "image": "Summer, August, dusk, Kenta's village, the hill behind the house: Kenta (his at-home line, with shoes on) and Tetsu, from behind, stand looking down at the big old farmhouse, where only one window is lit. Signs blank. Key objects: the lit window, the house.",
   "split_from": "when-summer-comes",
   "paragraphs": [
     [["ケンタは、下の家を見た。", "Kenta looked down at the house."], ["一つの窓だけ、明るい。", "Only one window was lit."], ["ケンタ|「…父の部屋。」", "\"…Dad's room.\""], ["ケンタ|「父の足、どう？」", "\"How's Dad's leg?\"", {"senses": {"足": 2}}], ["テツ|「歩けるけど、運転は、まだだめだって。だから、毎日、怒ってる。」", "\"He can walk, but he's not allowed to drive yet. So he's in a mood every day.\""]],
