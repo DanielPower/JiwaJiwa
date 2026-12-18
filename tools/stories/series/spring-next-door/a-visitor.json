@@ -1,6 +1,8 @@
 {
   "title": "A visitor",
   "plot": "Saturday noon, a man in a good coat comes to Kimura-san's with a box of sweets: Ishii-san, one of his old students, who Kimura-san still calls Hiroshi.",
+  "description": "On Yuki's Saturday at Kimura-san's, a man in a good coat comes with a box of sweets.",
+  "image": "Winter, Saturday, noon, outside Kimura-san's house next door: Ishii-san stands at the foot of the stone steps holding a big box, plainly wrapped with no writing; Yuki, at the open front door, looks out at him; Kimura-san, indoors, after his fall, looks out of a window. Signs blank. Key objects: the box, the coat, the window.",
   "meets": [{"name": "石井さん", "about": "One of Kimura-san's old high school students, about fifty; now the president of a small company", "voice": "man", "pitch": 0.95}],
   "paragraphs": [
     [["次の土曜日。", "The next Saturday."], ["今日は、ユキの順番だ。", "It was Yuki's turn today."]],

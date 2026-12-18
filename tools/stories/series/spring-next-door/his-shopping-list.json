@@ -1,6 +1,8 @@
 {
   "title": "His shopping list",
   "plot": "Saturday is Sora's turn: Kimura-san's shopping list, on paper, to the supermarket by the station, and Kenta says Maru likes the usual red box.",
+  "description": "On Saturday it's Sora's turn: Kimura-san hands him a list on paper for the supermarket.",
+  "image": "Winter, Saturday morning, the front door of Kimura-san's house next door: Kimura-san, indoors, after his fall, in the doorway, hands Sora a sheet of paper, its writing turned away; Sora, in his winter coat, takes it; behind him on the street, Kenta, in his winter coat, comes back from the walk with Maru (her collar is the vermilion accent). Signs blank. Key objects: the paper, Maru.",
   "paragraphs": [
     [["土曜日の朝。", "Saturday morning."], ["今日は、ソラの順番だ。", "It was Sora's turn today."], ["散歩じゃなくて、買い物。", "Not the walk: the shopping."]],
     [["木村さんが、ソラに紙を渡した。", "Kimura-san handed Sora a sheet of paper."], ["木村さんの、きれいな字だ。", "It was in his neat handwriting.", {"senses": {"きれい": 2}}]],

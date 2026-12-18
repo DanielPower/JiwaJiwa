@@ -1,6 +1,8 @@
 {
   "title": "A clear morning",
   "plot": "A bright morning: Kenta still asleep, Sora back with a few vegetables, and Yuki in her best clothes cutting flowers for the table.",
+  "description": "On a bright, clear morning, Yuki puts on her best clothes and cuts flowers for the table.",
+  "image": "Late winter, a clear, bright morning, Kimura-san's house next door, its small garden: chairs under the old tree in small white flowers, the old table beside them; Yuki, in her best clothes, her coat open over them, cuts a few small, brightly colored flowers in the garden; Miho, in her winter coat, looks on; Sora, in his winter coat, comes back carrying a plain shopping bag of vegetables. Signs blank. Key objects: the flowers, the table, the vegetables.",
   "split_from": "getting-ready",
   "paragraphs": [
     [["次の日の朝。", "The next morning."], ["今朝は、よく晴れている。", "It was a clear morning."], ["空も、庭も、明るい。", "The sky and the garden were bright."]],

@@ -1,6 +1,8 @@
 {
   "title": "A big place",
   "plot": "Canada is much bigger than Japan, and the world's a big place, but a call is close. Then Kenta pushes in with his short hair and news of a real company president.",
+  "description": "Yuki and Alex talk about how big Canada and the world are, until Kenta hurries in.",
+  "image": "Late winter, night, Yuki's room upstairs: Yuki sits on the floor holding up her phone on a video call, screen turned away; Kenta, at home, hurries in at the door, leaning toward the phone. Key objects: the phone, Kenta's short hair.",
   "split_from": "far-away",
   "paragraphs": [
     [["ユキ|「カナダは、広いね。」", "\"Canada's so big.\""], ["アレックス|「すごく広いよ。日本より、ずっと大きいから。」", "\"Really big. It's much bigger than Japan.\"", {"senses": {"ずっと": 2}}]],

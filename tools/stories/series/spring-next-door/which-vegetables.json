@@ -1,6 +1,8 @@
 {
   "title": "Which vegetables?",
   "plot": "Sora, who doesn't like vegetables, phones Miho to ask which to buy, and in front of a wall of red boxes of dog food he takes the nicest-looking one.",
+  "description": "At the busy supermarket, Sora has to pick vegetables, though he isn't fond of them.",
+  "image": "Winter, Saturday morning, the big supermarket near the station, busy with faceless shoppers, signs and price tags blank: Sora, his winter coat worn open, stands in front of a wide display of vegetables, the list in one hand, its writing turned away, and his phone at his ear; a shelf of bread beside him. Key objects: the vegetables, the bread, the list.",
   "split_from": "his-shopping-list",
   "paragraphs": [
     [["野菜や、パンや、卵や、マルの食べ物。", "Vegetables, bread, eggs, food for Maru."], ["ソラは、野菜が、ちょっと嫌いだ。", "Sora wasn't fond of vegetables."]],
