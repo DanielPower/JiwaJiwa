@@ -27,8 +27,9 @@ API key arrives.
 >    Kenta takes one hair line and one clothes line. Sora's base has one
 >    bracketed line: keep it only when he's arriving or leaving, and delete
 >    the brackets either way. Yuki's gig bag and Sora's camera are bracketed
->    too (see the rules below); indoors in winter, Alex, Yuki, Miho, Sora and Rin take
->    their spring and autumn line.
+>    too (see the rules below); at home in winter, Alex, Yuki, Miho, Sora and Rin take
+>    their spring and autumn line, but inside shops, stations and trains
+>    the winter coat stays on, worn open (see the rules below).
 > 3. The chapter's `image` brief as the [scene block](#scene-block-one-per-image).
 >    It starts with the season and ends with `Key objects:`.
 > 4. The [negative prompt](#negative-prompt-fixed), whole.
@@ -361,10 +362,10 @@ that each is recognisable at 48 dp.
   Sora's and Yuki's bases have bracketed lines (Sora's bag when he's arriving
   or leaving, his camera from Kenta's Village on; Yuki's gig bag when she
   carries her bass out): keep one only then, and delete the brackets either
-  way. Indoors in winter, Alex, Yuki, Miho, Sora and Rin take their spring and
+  way. At home in winter, Alex, Yuki, Miho, Sora and Rin take their spring and
   autumn line (Sora's without the windbreaker), not the winter coat: Alex's
   parka, Yuki's wool coat and scarf, Miho's duffle coat and scarf, Sora's
-  down coat and beanie and Rin's long coat are outdoor wear (*decided here*,
+  down coat and beanie and Rin's long coat are outdoor wear, but inside shops, stations and trains the coat stays on, worn open, the scarf loosened, since shoppers keep winter coats on in Japan (a shop, station or train scene gets the winter line, not the indoors one; *decided here*,
   as the text fixes no one's winter clothes but Alex's coat).
 - **At most three named people in a chapter thumbnail**, usually one or
   two. A cover shows the story's lead, and at most two others.

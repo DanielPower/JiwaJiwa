@@ -183,7 +183,7 @@ darker shadow shape from the same hue.
   - Spring and autumn: an Indigo `#2E5B9E` pullover hoodie, Ink 55 jeans, Cream sneakers, an Ochre 55 backpack.
   - Summer: a plain Indigo 55 `#889CB9` tee, Sand shorts.
   - Winter: his **Canadian winter coat** (text: new-year/narita-again), drawn as a long, puffy Ochre `#77560F` parka with a hood, over the hoodie.
-  - Winter indoors (the house, the table room, his room): the spring and autumn line, no parka. The parka is for outdoors, travel and the station.
+  - Winter indoors at home (the house, the table room, his room): the spring and autumn line, no parka. Inside shops, stations and trains the parka stays on, open, hood down (*decided here*).
   - At work (the ramen shop): his Indigo 55 tee, a short Ochre 55 `#B09A6A` waist apron, sleeves pushed up, no head towel.
 - **Signature details.** The hoodie, the backpack, the parka in winter. On
   a video call he's the face in the phone, drawn as simple shapes with no
@@ -205,7 +205,7 @@ ALEX, spring and autumn: Indigo (#2E5B9E, deep blue) pullover hoodie, Ink 55
 (#867B6F, dark grey) jeans, cream sneakers.
 ALEX, summer: plain Indigo 55 (#889CB9, soft blue) T-shirt, Sand (#ECDDC4)
 shorts, cream sneakers.
-ALEX, winter outdoors (indoors in winter, paste the spring and autumn line instead): long puffy Ochre (#77560F, mustard brown) parka with a hood over
+ALEX, winter outdoors, and inside shops, stations and trains, the parka worn open with the hood down (at home in winter, paste the spring and autumn line instead): long puffy Ochre (#77560F, mustard brown) parka with a hood over
 the Indigo hoodie, Ink 55 jeans, boots.
 ALEX, at work: Indigo 55 (#889CB9, soft blue) T-shirt, short Ochre 55
 (#B09A6A, beige) waist apron, sleeves pushed up, hair uncovered, no backpack.
@@ -228,12 +228,12 @@ ALEX, at work: Indigo 55 (#889CB9, soft blue) T-shirt, short Ochre 55
   Vermilion 25 `#E6BFAA` cheek shape, never manga blush lines. Skin 1
   (*decided here*).
 - **Hair.** Black, straight, shoulder length, usually in a low ponytail,
-  with straight bangs (*decided here*). Down on stage and at New Year.
+  with straight bangs (*decided here*). Down on stage and, for New Year's Day (*decided here*; the text says nothing of her hair), in the chapters from The first visit to Way too soon.
 - **Clothes** (*decided here*). Every outfit has some verdigris, so she
   never reads as Rin:
   - Spring and autumn: a Verdigris `#356160` cardigan over a Cream `#FCF6EA` tee, Ink 55 jeans, Cream sneakers.
   - Summer: the Cream tee, a Verdigris 55 `#8CA097` overshirt open over it.
-  - Winter outdoors: a long Verdigris wool coat, a Cream scarf. Winter indoors: the spring and autumn line (no coat or scarf, no gig bag).
+  - Winter outdoors: a long Verdigris wool coat, a Cream scarf. Inside shops, stations and trains the coat stays on, worn open, the scarf loosened (*decided here*; shoppers keep winter coats on in Japan). Winter indoors at home: the spring and autumn line (no coat or scarf, no gig bag).
   - On stage: a Verdigris top, hair down, the bass.
   - Her "best clothes" (text: spring-next-door/a-clear-morning): a Pine 25 `#C8CBB1` dress, only where the text names them.
 - **Signature details.** The **black bass gig bag** on her back, only when she carries her bass out (bracketed in the block; the text never mentions a bag, *decided here*); a small
@@ -259,10 +259,11 @@ Cream (#FCF6EA) sneakers.
 bag on her back. Not at home, not on stage.]
 YUKI, summer: hair in a low ponytail. Cream (#FCF6EA) T-shirt with an open
 Verdigris 55 (#8CA097, sage green) overshirt, Ink 55 jeans, Cream (#FCF6EA) sneakers.
-YUKI, winter outdoors (indoors in winter, paste the spring and autumn line, without the bag): hair in a low ponytail. Long Verdigris (#356160, deep teal) wool
+YUKI, winter outdoors, and inside shops, stations and trains, the coat worn open and the scarf loosened (at home in winter, paste the spring and autumn line, without the bag): hair in a low ponytail. Long Verdigris (#356160, deep teal) wool
 coat, Cream scarf, Ink 55 jeans.
 YUKI, on stage: hair down. Verdigris (#356160, deep teal) top, Ink 55 jeans,
 playing a bass guitar.
+YUKI, New Year's Day (only the New Year at the House chapters from The first visit to Way too soon; otherwise use the line for the place): hair down, with the spring and autumn clothes indoors or the winter coat and scarf outdoors.
 YUKI, best clothes: hair down. Pine 25 (#C8CBB1, pale green) dress.
 ```
 
@@ -335,7 +336,7 @@ hoodie, Ink 55 (#867B6F) scarf, Ink (#2A1F17) trousers.
   - At work (the manga shop): a Pine `#3D6936` apron over a Cream shirt.
   - Off work, spring and autumn: a Vermilion 55 `#D28972` cardigan, a long Sand skirt, canvas shoes.
   - Summer: a Cream tee, the Sand skirt, a Vermilion 55 tote, so she never reads as Rin's Vermilion 25 tee.
-  - Winter outdoors: a Cream duffle coat with a Vermilion 55 scarf. Winter indoors (the share house, her place, the shop): the spring and autumn line, no coat or scarf (*decided here*).
+  - Winter outdoors: a Cream duffle coat with a Vermilion 55 scarf. Winter indoors (the share house, her place; at the shop her work apron; a shop she is visiting, a station or a train keep the coat on, open): the spring and autumn line, no coat or scarf (*decided here*).
 - **Signature details.** The sketch notebook (cover in Ochre 55
   `#B09A6A`), a pencil, a canvas tote with manga in it.
 - **Expression range.** Excited (hands up, leaning in), shy as a child in
