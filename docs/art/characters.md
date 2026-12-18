@@ -95,7 +95,7 @@ Yuki, Kenta and Sora together are in more than half of all chapter images.
 
 - **Year 1:** Arrival and Ramen Night in early spring, The Share House in
   spring; Summer to Snow from summer to snow, when Alex leaves.
-- **Year 2:** New Housemate and Kenta's First Job in spring. The Band and
+- **Year 2:** New Housemate and Kenta's First Job from spring, ending in summer. The Band and
   Miho's Manga in summer. Messages from Canada and Yuki's Song in autumn and
   winter. New Year at the House runs into Year 3.
 - **Year 3:** Spring Next Door in snowy winter. The White Car in late spring
@@ -182,6 +182,7 @@ darker shadow shape from the same hue.
   - Spring and autumn: an Indigo `#2E5B9E` pullover hoodie, Ink 55 jeans, Cream sneakers, an Ochre 55 backpack.
   - Summer: a plain Indigo 55 `#889CB9` tee, Sand shorts.
   - Winter: his **Canadian winter coat** (text: new-year/narita-again), drawn as a long, puffy Ochre `#77560F` parka with a hood, over the hoodie.
+  - Winter indoors (the house, the table room, his room): the spring and autumn line, no parka. The parka is for outdoors, travel and the station.
   - At work (the ramen shop): his Indigo 55 tee, a short Ochre 55 `#B09A6A` waist apron, sleeves pushed up, no head towel.
 - **Signature details.** The hoodie, the backpack, the parka in winter. On
   a video call he's the face in the phone, drawn as simple shapes with no
@@ -203,7 +204,7 @@ ALEX, spring and autumn: Indigo (#2E5B9E, deep blue) pullover hoodie, Ink 55
 (#867B6F, dark grey) jeans, cream sneakers.
 ALEX, summer: plain Indigo 55 (#889CB9, soft blue) T-shirt, Sand (#ECDDC4)
 shorts, cream sneakers.
-ALEX, winter: long puffy Ochre (#77560F, mustard brown) parka with a hood over
+ALEX, winter outdoors (indoors in winter, paste the spring and autumn line instead): long puffy Ochre (#77560F, mustard brown) parka with a hood over
 the Indigo hoodie, Ink 55 jeans, boots.
 ALEX, at work: Indigo 55 (#889CB9, soft blue) T-shirt, short Ochre 55
 (#B09A6A, beige) waist apron, sleeves pushed up, hair uncovered, no backpack.
@@ -231,10 +232,10 @@ ALEX, at work: Indigo 55 (#889CB9, soft blue) T-shirt, short Ochre 55
   never reads as Rin:
   - Spring and autumn: a Verdigris `#356160` cardigan over a Cream `#FCF6EA` tee, Ink 55 jeans, Cream sneakers.
   - Summer: the Cream tee, a Verdigris 55 `#8CA097` overshirt open over it.
-  - Winter: a long Verdigris wool coat, a Cream scarf.
+  - Winter outdoors: a long Verdigris wool coat, a Cream scarf. Winter indoors: the spring and autumn line (no coat or scarf, no gig bag).
   - On stage: a Verdigris top, hair down, the bass.
   - Her "best clothes" (text: spring-next-door/a-clear-morning): a Pine 25 `#C8CBB1` dress, only where the text names them.
-- **Signature details.** The **black bass gig bag** on her back; a small
+- **Signature details.** The **black bass gig bag** on her back, only when she carries her bass out (bracketed in the block; the text never mentions a bag, *decided here*); a small
   Ink 25 notebook; a coffee mug or dripper at the house. At the wheel, the
   beginner's leaf on the car (a shape, never text).
 - **Expression range.** Firm and in charge, teasing, red-faced, stage
@@ -252,10 +253,12 @@ YUKI: Japanese woman, about 26, average height (160 cm), slim. Shoulder-length
 straight Ink (#2A1F17, black) hair, straight bangs. Skin 1 (#F1D3B8).
 YUKI, spring and autumn: hair in a low ponytail. Verdigris (#356160, deep teal)
 cardigan over a Cream (#FCF6EA) T-shirt, Ink 55 (#867B6F, dark grey) jeans,
-Cream (#FCF6EA) sneakers, an Ink (#2A1F17, black) bass gig bag on her back.
+Cream (#FCF6EA) sneakers.
+[Only when she carries her bass out of the house: an Ink (#2A1F17, black) bass gig
+bag on her back. Not at home, not on stage.]
 YUKI, summer: hair in a low ponytail. Cream (#FCF6EA) T-shirt with an open
 Verdigris 55 (#8CA097, sage green) overshirt, Ink 55 jeans, Cream (#FCF6EA) sneakers.
-YUKI, winter: hair in a low ponytail. Long Verdigris (#356160, deep teal) wool
+YUKI, winter outdoors (indoors in winter, paste the spring and autumn line, without the bag): hair in a low ponytail. Long Verdigris (#356160, deep teal) wool
 coat, Cream scarf, Ink 55 jeans.
 YUKI, on stage: hair down. Verdigris (#356160, deep teal) top, Ink 55 jeans,
 playing a bass guitar.
@@ -378,7 +381,7 @@ MIHO, winter: Cream (#FCF6EA) duffle coat, Vermilion 55 (#D28972) scarf.
   - Interview practice (The Interview): a plain Ink job-hunting suit, a white shirt, an Indigo tie.
 - **Signature details.** The **huge bag** (text: full of manga on arrival,
   coats and books when he leaves): a big black travel duffel. The **camera**
-  (text: four-saturdays/the-film) on a strap round his neck.
+  (text: first with him in kentas-village/packing-for-the-village, August Year 3; four-saturdays/the-film is later) on a strap round his neck, from Kenta's Village on only.
 - **Expression range.** Polite and stiff, quietly sly, scared stiff of
   small dogs (text: spring-next-door/taking-turns), frowning at
   vegetables (text), homesick on a call.
@@ -391,7 +394,8 @@ MIHO, winter: Cream (#FCF6EA) duffle coat, Vermilion 55 (#D28972) scarf.
 ```
 SORA: Japanese young man, 19, slim (170 cm), straight posture. Young smooth
 face, alert eyes. Skin 1 (#F1D3B8). Short neat Ink (#2A1F17, black) hair with a side part.
-Camera on a strap around his neck. [Only when arriving or leaving: a huge Ink (#2A1F17, black)
+[Only from Kenta's Village (August, Year 3) on: a camera on a strap around his neck.]
+[Only when arriving or leaving: a huge Ink (#2A1F17, black)
 duffel bag.]
 SORA, spring and autumn: Ochre 55 (#B09A6A, beige) windbreaker over an Indigo
 55 (#889CB9, soft blue) T-shirt, Ink 55 (#867B6F, dark grey) chinos, Cream (#FCF6EA)
@@ -403,8 +407,10 @@ SORA, interview: plain Ink (#2A1F17, near-black) suit, Cream (#FCF6EA) shirt, In
 (#2E5B9E) tie, no camera.
 ```
 
-The bag line is the one bracket in the sheets: keep it only when the brief
-says he's arriving or leaving, and delete it otherwise.
+Sora's bag line: keep it only when the brief says he's arriving or leaving.
+His camera line: keep it only for Kenta's Village and later chapters. Yuki's
+gig bag line: keep it only when the brief has her carrying her bass out.
+Delete the others, and the brackets either way.
 
 ### Kimura-san · 木村さん
 
