@@ -1,6 +1,8 @@
 {
   "title": "Before games",
   "plot": "Kenta puts the letter away, tidies a little, and says he'll call his parents tonight, before games. The game boxes go back in the box.",
+  "description": "Alone in his room, Kenta reads the old letter again as the others clean outside it.",
+  "image": "Winter, by day, Kenta's room upstairs: Kenta, at home, sits alone by the window with the old letter in his hands, held facing him, away from us, the big box open beside him. Key objects: the letter, the window, the box.",
   "split_from": "kentas-box",
   "paragraphs": [
     [["ケンタは、手紙を、もう一度ゆっくり最後まで読んで、窓の外を見た。", "Kenta read the letter again, slowly, all the way to the end, and looked out the window."]],

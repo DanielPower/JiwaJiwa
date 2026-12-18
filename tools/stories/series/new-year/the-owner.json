@@ -1,6 +1,8 @@
 {
   "title": "The owner",
   "plot": "Kimura-san, the old teacher who owns the house and lives next door, comes by during the clean, remembers Alex from trash day, and says he isn't a teacher anymore.",
+  "description": "In the afternoon, Kimura-san, who lives next door and owns this house, drops by.",
+  "image": "Winter, afternoon, the share house's table room, the sliding windows freshly cleaned: Kimura-san, indoors, just over from next door, smiles at Alex by the low table; Yuki stands nearby. Key objects: the clean windows, the low table.",
   "paragraphs": [
     [["午後、隣の家から、木村さんが来た。", "In the afternoon, Kimura-san came over from next door."], ["木村さんは、この家の隣に住んでいて、この家も、木村さんの家だ。", "He lived next door, and this house was his, too."]],
     [["木村さん|「みんな、掃除、頑張ってるね。」", "\"You're all working hard on the cleaning.\""], ["木村さん|「今年も、窓がきれいだ。」", "\"The windows are clean again this year.\"", {"senses": {"きれい": 2}}]],

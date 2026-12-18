@@ -1,6 +1,8 @@
 {
   "title": "A coin at the shrine",
   "plot": "An hour in the freezing line, and at the front Alex has left his money at home. Yuki lends him a coin without a word.",
+  "description": "In the long line at the shrine, the wind is freezing, and Alex hunches into his coat.",
+  "image": "Winter, before dawn, the shrine at New Year, signs blank: a long queue on the stone path between stone lanterns, the torii behind; Alex hunches down into his winter coat, Yuki and Sora beside him in theirs, faceless people waiting ahead. Key objects: Alex's coat, the queue, the stone lanterns.",
   "split_from": "the-first-visit",
   "readings": {"家": "うち"},
   "paragraphs": [

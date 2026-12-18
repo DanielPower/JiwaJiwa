@@ -1,6 +1,8 @@
 {
   "title": "No errands",
   "plot": "Nobody lets Kenta off, Miho writes it in the notebook, and the promise of the manager's ramen afterwards wins him over.",
+  "description": "Kenta says his Saturday errand is an important one, but Miho thinks it's games.",
+  "image": "Winter, night, the share house's table room: Kenta, at home, slumps at the low table facing Miho and Sora (both indoors, no coat), who shake their heads; the cleaning notebook lies closed on the table. Key objects: the notebook, the low table.",
   "split_from": "the-list",
   "paragraphs": [
     [["ソラ|「どんな用事ですか？」", "\"What kind of errand?\""], ["ケンタ|「えーと…大事な用事。」", "\"Um… an important one.\""], ["ミホ|「ゲームでしょ。」", "\"Games, right?\""]],

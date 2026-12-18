@@ -1,6 +1,8 @@
 {
   "title": "The train to Narita",
   "plot": "Kimura-san says he'll be waiting, Miho cries at the station, and Yuki rides with Alex to Narita and gives him a present for the plane.",
+  "description": "They all leave the house with Alex, and Kimura-san is standing in his garden next door.",
+  "image": "Winter, morning, Kimura-san's house next door, seen from the street in front of the share house: Kimura-san stands in his small garden by the bare old tree; Alex, his heavy bag with him, and Yuki stop at the gate to talk with him, all in their winter coats. Signs blank. Key objects: the garden, Alex's bag.",
   "split_from": "narita-again",
   "paragraphs": [
     [["みんなで、家を出た。", "They all left the house together."], ["木村さんが、隣の庭に立っていた。", "Kimura-san was standing in his garden next door."]],
