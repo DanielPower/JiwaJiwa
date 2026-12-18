@@ -51,8 +51,11 @@ These hold on every screen.
 
 ## Writing a description
 
-- One sentence, at most **90 characters**. That's four lines beside the
-  reader-pane image at 1.0, or three under it at 2.0.
+- **The limit: at most 90 characters**, as one sentence or two short ones.
+  This is the one place the limit is stated; the style guide, the story
+  checks and `tools/stories/AGENTS.md` point here. It's the display's
+  limit: four lines beside the reader-pane image at 1.0, three under it at
+  2.0. Longer is cut off at 2.0.
 - Say who's there and what the scene is about, at its start. Name two or
   three of the scene's key objects with the plain English of the chapter's
   new words. A reader who has just read "ticket machine" taps 券売機 with an
@@ -255,18 +258,25 @@ it if the covers turn out better than the chapter art.
 
 ### In the story data
 
-- **The description.** Each chapter's JSON gets a `description` string, next to
-  `title` and `plot`:
+- **The description and the brief.** Each chapter's JSON has a `description`
+  and an `image` brief next to `title` and `plot` (#2169; PR 2172 adds them
+  for Arrival to The Share House, and `tools/stories/AGENTS.md` documents
+  them):
   ```json
   {
     "title": "Out the window",
     "description": "On the train into Tokyo, Yuki texts, and Alex can't stop looking out the window.",
+    "image": "Early spring, bright day, inside a commuter train … Key objects: the train window, the mountains outside, the phone.",
     "plot": "…"
   }
   ```
-  `plot` stays the writers' note. `description` is the reader's line, written
-  to the rules above.
-- **The cover's text.** A story's cover uses its `blurb`, so `story.json` gets no new field.
+  `plot` stays the writers' note and may give the ending away. `description`
+  is the reader's line, written to the rules above. `image` is the brief the
+  prompt's scene block is built from, written to the style guide's scene
+  block rules.
+- **The cover's text and brief.** A story's cover uses its `blurb` as its
+  text. `story.json` has an `image` brief for the cover, written to the style
+  guide's "What a cover shows".
 - **The image's path.** Neither file names its image. The path comes from the chapter's id:
   - `art/chapter/<path id>.webp`, where `<path id>` is the chapter's id (`share-house/morning`, and `share-house/…` for Summer to Snow's chapters too, as their ids are kept);
   - `art/story/<story id>.webp` for a cover.
@@ -286,7 +296,7 @@ it if the covers turn out better than the chapter art.
   "model": "pinned model name and version",
   "seed": 184467,
   "people": ["ALEX", "YUKI"],
-  "scene": "Scene: inside a commuter train from the airport into Tokyo, …",
+  "scene": "Early spring, bright day, inside a commuter train …",
   "objects": [
     { "object": "train window", "words": ["電車", "窓"] },
     { "object": "phone", "words": ["携帯"] }
@@ -299,7 +309,8 @@ it if the covers turn out better than the chapter art.
 ```
 
 - `style` is the style guide's version, and the prompt is rebuilt from it
-  plus `people` (blocks from characters.md) plus `scene`. So a fixed seed
+  plus `people` (blocks from characters.md) plus `scene`, the `image`
+  brief as it was when the image was made. So a fixed seed
   and model reproduce the master.
 - `objects` holds the key objects and the chapter words they prime. The check
   holds the words to the chapter's own words.
@@ -354,7 +365,8 @@ CI's release build should fail instead, so no release ships without its art.
 These go in `StoryCheck`, run by `:core:stories` and `StoryPathTest`.
 
 - **Description present and short.** Every chapter has a `description`
-  of 90 characters or fewer, with no kana or kanji. While art is in
+  within the limit in "Writing a description", with no kana or kanji, and
+  an `image` brief that starts with a season and ends with `Key objects:`. While art is in
   progress this is a warning, and an error once Daniel says the set is
   done.
 - **Description names no one early.** Every cast name in a description

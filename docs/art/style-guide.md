@@ -1,7 +1,9 @@
 # Illustration style guide
 
-Every story gets a cover and every chapter gets a thumbnail and a one- or
-two-line description (Daniel's request). A thumbnail primes the scene and its
+Every story gets a cover and every chapter gets a thumbnail and a short
+description (Daniel's request). The description's limit, at most 90
+characters, is stated once, in thumbnail-placement.md's "Writing a
+description". A thumbnail primes the scene and its
 words before the learner reads, and it makes the app look finished. That is
 about 790 images: 92 covers and 693 chapter thumbnails, as of December 2026.
 An image model will draw them, so the style has to stay the same across
@@ -200,9 +202,11 @@ How:
 - **Signs** are blank boards or simple pictograms, such as a bowl shape for
   ramen or a train shape for the station.
 - **Noren** are plain colour, or a single simple shape (a circle, a wave).
-- **Screens** show coloured bubble shapes for a chat, and blocks of colour
-  for a game. A text-message scene shows a phone with blank bubbles: indigo
-  for one side and vermilion 55 for the other (see test prompt 2).
+- **Screens** face away from the viewer or are out of view, in every scene:
+  phones, laptops, game screens, ticket-gate displays. A text-message scene
+  shows the phone held and looked at, its back to us (see test prompt 2).
+  Only a video call shows the screen, and then just the caller's face as
+  flat shapes, with no buttons or bars.
 - **Books and manga** show coloured covers with a simple picture shape, and
   no title.
 - **Clocks** have ticks only, no numerals.
@@ -225,17 +229,18 @@ here, what's in front of us?", never "what happens?".
   Eggs: the fridge, the empty egg carton and the dark kitchen; not Kenta
   with an egg).
 - A chapter with a turn in it is illustrated from before the turn.
-- **Story covers** show the premise from the blurb, nothing past the first
-  chapter or two.
+- **Story covers** show the story's main place and lead as it opens
+  ("What a cover shows", below).
 - Watch for spoilers that come from people. Don't show someone who hasn't
   been met yet. Fuka is not in a Spring Again thumbnail before "Someone at
   the door", and Makoto is not at the back of the Osaka show before "The
   back of the room". If a chapter introduces someone as a surprise,
   illustrate the place, not the person.
 
-The prompt's scene block is written from the chapter's `plot` field in
-two passes: first list what's on screen at the start, then delete anything
-from the plot's last sentence.
+The prompt's scene block is written from the chapter's `image` brief
+(`tools/stories/AGENTS.md`, "Descriptions and image briefs"), never from its
+`plot`. The `plot` is the writers' summary, and it gives endings away. The
+reviewer still reads the `plot`, to check that the image doesn't show them.
 
 ### 3. Culturally accurate, modern Japan
 
@@ -297,7 +302,7 @@ How to pick them, for each chapter:
    **concrete nouns**: things you can draw (電車, 山, 切符, 傘).
 2. Add the **concrete nouns used most in the chapter**, even if not new.
    They're the scene's furniture: 駅, ラーメン, 部屋.
-3. Rank by how central they are to the plot line (the chapter's `plot`).
+3. Rank by how central they are to the chapter's opening scene.
    Keep **two to four**: one main object, one to three supporting ones.
 4. Drop anything that's only in the chapter's last scene (rule 2), abstract
    words (約束, 夢), verbs and adjectives that need a story to show (忘れる),
@@ -351,16 +356,26 @@ that each is recognisable at 48 dp.
 | Framing | Wider: the setting establishes the story | Closer: the objects are big enough to name |
 | Shipped size | 960 × 640 | 480 × 320 |
 | Where it shows | Read tab story cards, Library rows, the story page banner, Home's "or New story" line (not drawn) | Story page rows, the reader's pane at chapter start, the end page's Next, Home's card |
-| Spoilers | Nothing past the first chapter or two | Nothing past the chapter's middle |
+| Spoilers | Nothing past the story's opening | Nothing past the chapter's setup |
 
-Covers of stories that continue another (Summer to Snow, New Housemate)
-show the same house in their own season, so the series reads as one place
-changing.
+### What a cover shows
 
-The kana prologue's five warm-ups get chapter thumbnails like any chapter.
-The prologue's own cover is a simple still life: an open notebook with
-blank lines, a pencil and a cup of tea. It's not a kana chart, since kana
-would be lettering.
+A cover is the story's **main place, in the season it opens in, with its
+lead**: never a scene from inside it. A cover brief (`image` in
+`story.json`) always gives the season and time of day and ends with
+`Key objects:`, like a chapter's. By kind of story:
+
+| Kind | The cover shows | Example |
+| --- | --- | --- |
+| **Prologue** (the kana warm-ups) | A still life with no people and no place: it's about learning to read, not a story. Not a kana chart, since kana would be lettering. | Kana Warm-Ups: "A simple still life on a low table, soft morning light: an open notebook with blank lines, a pencil and a cup of tea. Key objects: the notebook, the pencil, the cup." |
+| **Foundation or core story that starts somewhere new** | The place the story is set in, as the lead arrives in it, in the opening season. | Arrival: "Early spring, by day: ALEX with his suitcase (the vermilion accent) and backpack on a busy station platform near Tokyo as a train pulls in, tall buildings beyond. Key objects: the suitcase, the train, the platform." |
+| **Foundation or core story set at the share house** | The share house from the street, in the story's opening season, with the people the blurb names at the door or the windows. Every such cover is the same house from the same spot, so the series reads as one place through the seasons. | The Share House: "Spring morning, seen from the street: the old two-storey wooden house in Shimokitazawa, the house bike by the sliding front door, ALEX at the door with YUKI and KENTA. Key objects: the house, the front door, the bike." Summer to Snow: the same view in summer. New Housemate: the same view the next spring, SORA at the gate with his huge bag. |
+| **Foundation or core story set mostly elsewhere** | Its own main place, from outside or in, with its lead. | Kenta's Village: "August, late afternoon: the old wooden gate and the farmhouse behind it in the hills, cicada-green trees, KENTA in the gateway with a bag. Key objects: the gate, the house, the hills." |
+| **Library story with its own cast** | Its own main place and its narrator, in its opening season. | The Bakery on the Hill: "Early morning: the small family bakery on a hill, warm light in its window, bread on the shelves inside, AOI at the door. Key objects: the bakery, the bread, the hill." |
+| **Library story set in the foundation** (a short read) | The setting of the scene it carries on from, with the one or two people it's about. No one it introduces. | Sora's Coffee: "Spring morning, the share house's kitchen: SORA at the counter with the coffee dripper, a mug beside it. Key objects: the dripper, the mug, the kitchen." |
+
+Covers never show a story's later chapters: no plates of food that come in
+chapter 4, no band on stage if the story is about forming one.
 
 ## Themes, grayscale and high contrast
 
@@ -419,22 +434,44 @@ name in the scene block ("YUKI stands at the ticket machine").
 ### Scene block (one per image)
 
 ```
-Scene: [setting from the settings table, with season and time of day].
+[Season], [time of day], [setting as the settings table names it].
 [Who is where, doing what, at the chapter's start: setup only].
-Key objects, clearly visible and recognisable when small: [main object],
-[supporting objects]. [The one vermilion accent, if any: on what].
-[Season details: clothes, weather].
+[Season details: clothes, weather.] [The one vermilion accent, if any: on what.]
+Key objects: [main object], [one to three supporting objects].
 ```
+
+Every brief, chapter or cover, follows these rules. Lesson Planner writes
+the `image` briefs to them, and the prompt builder turns a brief into this
+block as it stands.
+
+1. **Season and time of day, always, first.** Take the season from the
+   story's row in characters.md's timeline ("Early spring," for Arrival,
+   "Spring," for Ramen Night and The Share House). Where a story names no
+   season (many library stories), the first brief picks one, marked
+   *decided here*, and every brief in the story keeps it. The outfits in
+   the character sheets depend on it.
+2. **The setting by its name in the settings table**: "the share house's
+   table room", "the ramen shop's counter", "the share house's upstairs
+   corridor", not "at the share house".
+3. **"At work"** where a character's outfit changes for it (Alex's first
+   shift: "ALEX at work"). Don't describe the outfit; the sheet does.
+4. **"Signs blank"** in every station, street, shop and machine scene,
+   and **"screen turned away"** wherever a phone, laptop or game is in
+   view.
+5. **People by name, as they look in their sheet**, with nothing about how
+   they look. No one who isn't met by this chapter; a newcomer named only
+   at the chapter's end stays out of the picture.
+6. **End with `Key objects:`** and two to four concrete nouns, picked as
+   in rule 4. They go into the manifest's `objects`.
 
 Example, Arrival 4 "Out the window":
 
 ```
-Scene: inside a commuter train from the airport into Tokyo, early spring,
-bright day. ALEX sits on the long side bench, turned to look out of the wide
-window, his phone in his hand. Key objects: the train window, distant
-mountains, rice fields and low houses outside, the phone (screen showing
-only two blank coloured chat bubbles). His suitcase stands beside him, the one
-vermilion accent.
+Early spring, bright day, inside a commuter train from the airport into
+Tokyo. ALEX sits on the long side bench, turned to look out of the wide
+window, his phone in his hand, screen turned away. Light jacket weather.
+His suitcase stands beside him, the one vermilion accent.
+Key objects: the train window, the mountains outside, the phone.
 ```
 
 ### Negative prompt (fixed)
@@ -533,18 +570,18 @@ going on.
 
 | # | Chapter | Why it's in the set | Scene block |
 | --- | --- | --- | --- |
-| 1 | Arrival 1 "I'm here" (`arrival/im-here`) | First image a learner sees; airport; Alex's first look | Narita arrivals hall, early spring morning, tall windows onto a grey runway. ALEX, from behind and side-on, walks out with his suitcase (vermilion accent) and a backpack, looking up and around. Key objects: the suitcase, the big windows, a plane outside. No signs with writing: blank direction boards only. |
-| 2 | Arrival 2 "Landed?" (`arrival/narita`) | **Text-message scene**; a screen with no words | A close still life: a hand holding a phone above a suitcase handle, airport floor behind. The phone screen shows two chat bubbles as blank shapes, one indigo 55 on the left and one vermilion 55 on the right, with no writing. Key objects: the phone, the bubbles, the suitcase. No people's faces. |
-| 3 | Ramen Night 1 "The ticket machine" (`ramen-night/the-ticket-machine`) | Recurring setting fixed for the first time; no faces needed | The ramen shop's entrance at night. A ticket machine with rows of blank buttons, a plain indigo noren in the doorway, steam, the counter beyond. ALEX, from behind, studies the machine; YUKI beside him, side-on, pointing. One button is vermilion. |
-| 4 | The Share House 1 "Morning" (`share-house/morning`) | The house's table room, fixed for every later story | The share house's ground floor, spring morning light from a sliding window. ALEX at the low wooden table on tatami with a coffee mug; KENTA, half asleep in his grey hoodie, shuffles in from the hallway, side-on. Key objects: the table, the mug, the window, the hallway. |
-| 5 | The Share House 15 "Cherry blossoms" (`share-house/spring`) | Seasonal crowd scene; extras rules | The park past the station, cherry trees in full bloom, blue picnic sheets, faceless extras in the distance. YUKI, from behind, pulls ALEX by the sleeve toward the trees; KENTA a step behind, hands in pockets. No lanterns with writing. |
-| 6 | New Housemate 1 "The new guy" (`new-housemate/the-new-guy`) | Sora's first appearance; big bag | The share house's genkan, spring. SORA stands outside the open sliding door with a huge bag, shoes still on, looking in. Key objects: the genkan step, the row of shoes, the big bag. |
-| 7 | The Band 4 "The studio" (`the-band/the-studio`) | Indoor music scene; three band members together | The rented studio, hot summer. DAICHI behind his drum kit, RIN tuning her guitar, YUKI at the mic stand with her bass, all side-on. Key objects: drums, guitar, bass, mic stand, a small air conditioner on the wall. Amps are plain boxes with no logos. |
-| 8 | Spring Next Door 2 "On his steps" (`spring-next-door/on-his-steps`) | Winter; Kimura-san and Maru; the setup only (he's already on the steps when Yuki finds him), not what comes after | Kimura-san's house in snow, early morning, stone steps white with snow, the garden tree bare. KIMURA-SAN sits on the steps in his coat, MARU beside him; YUKI, from behind, has just come round the corner. Key objects: the steps, the snow, Maru, the tree. |
-| 9 | Kenta's Village 11 "The old wooden gate" (`kentas-village/the-gate`) | **Vertical scene**: tall subject (gate, hill, tall Tetsu) that must survive both crops | A narrow road up through summer rice fields to an old wooden gate, the big farmhouse roof behind it and the green hill rising beyond. The gate is centred and tall, inside the safe box. The white car is parked small at the left edge (crop-safe if lost). No people. |
-| 10 | The Letter 1 "The letter" (`the-letter/the-letter`) | Core story; an object that must hold no writing | The share house's table room, early September, still hot, a fan turning. Game controllers and a coffee mug on the low table in the foreground. KIMURA-SAN at the open sliding door with MARU at his feet, holding a plain white envelope. The envelope is blank: no address, no stamp. |
-| 11 | The Bakery on the Hill 1 "Six o'clock" (`bakery-on-the-hill/six-oclock`) | Library story with its own cast; an early-morning interior; a missing cat that must not be shown | The family bakery's kitchen at dawn, warm light, trays of bread on wooden racks, a big oven. THEIR MOM and SHUN shape dough at the table; RIKU, side-on, looks under a rack. No cat anywhere. The shop sign seen through the window is a blank board with a bread-loaf shape. |
-| 12 | Model Six 1 "Model Six" (`model-six/model-six`) | Sci-fi, a few years ahead; a robot that must stay simple and wordless | A small lab of the near future: a workbench, cables, a calm round-shouldered household robot (ROKUGO, from its sheet) standing still, SHINO beside it with a tablet whose screen shows only coloured blocks. No numbers on the robot. |
+| 1 | Arrival 1 "I'm here" (`arrival/im-here`) | First image a learner sees; airport; Alex's first look | Early spring, morning, Narita's arrivals hall, tall windows onto a grey runway, signs blank. ALEX, from behind and side-on, walks out with his suitcase (the vermilion accent) and a backpack, looking up and around. Key objects: the suitcase, the big windows, a plane outside. |
+| 2 | Arrival 2 "Landed?" (`arrival/narita`) | **Text-message scene**; texting shown with the screen turned away | Early spring, morning, Narita's arrivals hall, signs blank. ALEX, side-on, stands by his suitcase (the vermilion accent) looking down at the phone in his hand, screen turned away from us, a small smile. Key objects: the phone, the suitcase, the big windows. |
+| 3 | Ramen Night 1 "The ticket machine" (`ramen-night/the-ticket-machine`) | Recurring setting fixed for the first time; no faces needed | Spring, night, the ramen shop's entrance, signs blank. ALEX, from behind, studies the ticket machine and its rows of blank buttons; YUKI beside him, side-on, pointing. A plain indigo noren in the doorway, steam, the counter beyond. One button is vermilion. Key objects: the ticket machine, the noren, the counter. |
+| 4 | The Share House 1 "Morning" (`share-house/morning`) | The house's table room, fixed for every later story | Spring, morning, the share house's table room, light from a sliding window. ALEX at the low wooden table on tatami with a coffee mug; KENTA, half asleep in his home clothes, shuffles in from the hallway, side-on. Key objects: the table, the mug, the window. |
+| 5 | The Share House 15 "Cherry blossoms" (`share-house/spring`) | Season shown through a window; the chapter's setup, not its turn | Spring, morning, the share house's table room. YUKI at the open sliding window calls to ALEX, cherry blossoms pink in the distance over the rooftops; KENTA sits nearby with a game controller, screen turned away. Key objects: the window, the cherry blossoms, the rooftops. |
+| 6 | New Housemate 1 "The new guy" (`new-housemate/the-new-guy`) | Sora's first appearance; big bag | Spring, afternoon, the share house's genkan. SORA stands outside the open sliding door with his huge bag, shoes still on, looking in. Key objects: the genkan step, the row of shoes, the big bag. |
+| 7 | The Band 4 "The studio" (`the-band/the-studio`) | Indoor music scene; three band members together | Summer, a hot afternoon, the studio, signs blank. DAICHI behind his drum kit, RIN tuning her guitar, YUKI at the mic stand with her bass, all side-on. Amps are plain boxes with no logos. Key objects: the drums, the guitar, the mic stand, the small air conditioner on the wall. |
+| 8 | Spring Next Door 2 "On his steps" (`spring-next-door/on-his-steps`) | Winter; Kimura-san and Maru; the setup only (he's already on the steps when Yuki finds him), not what comes after | Winter, early morning, Kimura-san's house in snow: stone steps white with snow, the garden tree bare. KIMURA-SAN sits on the steps in his coat, MARU beside him; YUKI, from behind, has just come round the corner. Key objects: the steps, the snow, Maru, the tree. |
+| 9 | Kenta's Village 11 "The old wooden gate" (`kentas-village/the-gate`) | **Vertical scene**: tall subject (gate, hill, tall Tetsu) that must survive both crops | August, late afternoon, Kenta's village: a narrow road up through rice fields to the old wooden gate, the farmhouse roof behind it and the green hill beyond. The gate is centred and tall, inside the safe box. The white car is parked small at the left edge (crop-safe if lost). No people. Key objects: the gate, the road, the rice fields. |
+| 10 | The Letter 1 "The letter" (`the-letter/the-letter`) | Core story; an object that must hold no writing | Early September, a hot evening, the share house's table room, a fan turning. Game controllers and a coffee mug on the low table in the foreground. KIMURA-SAN at the open sliding door with MARU at his feet, holding a plain white envelope, blank: no address, no stamp. Key objects: the envelope, the table, Maru. |
+| 11 | The Bakery on the Hill 1 "Six o'clock" (`bakery-on-the-hill/six-oclock`) | Library story with its own cast; an early-morning interior; a missing cat that must not be shown | Autumn (*decided here*: the story names no season), dawn, the family bakery's kitchen, warm light. THEIR MOM and SHUN shape dough at the table; RIKU, side-on, looks under a rack. No cat anywhere. The shop sign seen through the window is a blank board with a bread-loaf shape. Key objects: the bread on its racks, the oven, the dough. |
+| 12 | Model Six 1 "Model Six" (`model-six/model-six`) | Sci-fi, a few years ahead; a robot that must stay simple and wordless | Autumn (*decided here*), morning, a small lab of the near future, signs blank. A calm, round-shouldered home robot (ROKUGO, from its sheet) stands still, SHINO beside it with a tablet, screen turned away. No numbers on the robot. Key objects: the robot, the workbench, the cables. |
 
 What to decide after the test set:
 
