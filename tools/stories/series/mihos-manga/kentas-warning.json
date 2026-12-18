@@ -1,6 +1,8 @@
 {
   "title": "Kenta's warning",
   "plot": "Kenta comes for coffee, asks about the deadline and warns Miho it always comes; she has only pictures so far, and still needs a story.",
+  "description": "Kenta comes in for coffee, sees Miho's heroine, and asks when the deadline is.",
+  "image": "Summer, morning, Yuki's room upstairs: Kenta, half awake, stands in the doorway with a cup of coffee, looking at the notebook Miho holds up; Yuki on the floor beside her. Key objects: the coffee, the notebook.",
   "senses": {"話": "story"},
   "split_from": "the-heroine",
   "paragraphs": [

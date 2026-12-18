@@ -1,6 +1,8 @@
 {
   "title": "The guitarist",
   "plot": "Daichi takes Yuki to the park at night to meet Rin, a guitarist who says almost nothing, and the three of them play together.",
+  "description": "At night in the quiet park, Yuki and Daichi hear someone playing guitar, and they're good.",
+  "image": "Early summer, night, the park, signs blank: Yuki, her bass in its gig bag on her back, and Daichi walk in under the trees; ahead, Rin sits alone playing her guitar. Key objects: the guitar, the bass, the park.",
   "meets": [{"name": "リン", "about": "guitarist; cool, says little, kinder than she looks", "voice": "woman", "pitch": 0.9}],
   "paragraphs": [
     [["次の日、ダイチから電話が来た。", "The next day, Daichi called."]],

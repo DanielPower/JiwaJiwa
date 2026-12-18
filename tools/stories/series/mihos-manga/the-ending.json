@@ -1,6 +1,8 @@
 {
   "title": "The ending",
   "plot": "Miho can't get her manga's last page right and asks the band; Daichi wants the heroine to win the festival the band didn't, but Rin says she doesn't have to.",
+  "description": "Miho's manga is drawn to the end, but the last page is wrong, so she asks the band.",
+  "image": "Summer, evening, the studio, signs blank: Miho holds up her manga's last page to the band, its picture turned toward them; Daichi answers with a fist in the air while Rin listens, her guitar on her lap. Key objects: the last page, the drums.",
   "speakerLabels": "first",
   "paragraphs": [
     [["マンガの話は、最後まで描いた。", "I've drawn the story all the way to the end."], ["絵も、前より、きれいになった。", "The drawings are cleaner than before, too.", {"senses": {"きれい": 2}}]],

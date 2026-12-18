@@ -1,6 +1,8 @@
 {
   "title": "The last band",
   "plot": "Daichi loses his nerve until Rin steadies him; Kenta arrives in his suit, and at last Summer Snow's name is called.",
+  "description": "Waiting beside the stage, Daichi has gone quiet: the band before them is really good.",
+  "image": "Summer, night, the park at its festival, signs blank: beside the stage, Daichi sits quiet and still while Rin checks her guitar strings; Yuki, dressed for the stage, with her bass, watches them. Key objects: the guitar strings, the stage.",
   "split_from": "the-festival",
   "paragraphs": [
     [["ダイチ|「…あのバンド、うまい。」", "\"…That band's good.\"", {"senses": {"うまい": 1}}], ["ダイチ|「俺たち、勝てる…？」", "\"Can we win…?\""]],

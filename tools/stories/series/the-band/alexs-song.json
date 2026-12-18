@@ -1,6 +1,8 @@
 {
   "title": "Alex's song",
   "plot": "Alex remembers that Yuki never liked singing in front of people, and she says singing with the band is fun now; afterwards she looks at his unfinished song and decides it isn't ready.",
+  "description": "Still on the call, Alex says Canada is fun, but sometimes he misses the manager's ramen.",
+  "image": "Summer, morning, Yuki's room upstairs: the call over, Yuki sits on the floor with her song notebook open on her knees, her phone set face down beside her. Key objects: the notebook, the phone.",
   "split_from": "a-call-from-alex",
   "paragraphs": [
     [["アレックス|「ユキ、人の前で歌うの、好きじゃなかったよね。」", "\"Yuki, you never liked singing in front of people, did you?\"", {"senses": {"前": 5}}], ["ユキ|「…今は、三人で歌うのが、楽しい。」", "\"…Now, singing with the other two is fun.\""]],

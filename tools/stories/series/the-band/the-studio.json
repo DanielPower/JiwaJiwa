@@ -1,6 +1,8 @@
 {
   "title": "The studio",
   "plot": "First practice in a rented studio: Daichi's drums drown out everything, and they play 'Snow' again and again until Yuki's voice can be heard.",
+  "description": "The next evening, the band practices in a hot studio that Daichi rented by the station.",
+  "image": "Early summer, a hot evening, the studio, signs blank: Daichi behind his drum kit (his bandana is the vermilion accent), Rin tuning her guitar, Yuki at the mic stand with her bass, all side-on. Amps are plain boxes with no logos. Key objects: the drums, the guitar, the bass.",
   "paragraphs": [
     [["次の日の夜、三人でスタジオに来た。", "The next evening, the three of us came to a studio."], ["ダイチが借りたスタジオだ。", "Daichi rented it.", {"senses": {"借りる": 2}}], ["駅の前の、小さいビルにある。", "It's in a small building in front of the station.", {"senses": {"前": 1}}]],
     [["ダイチ|「今夜は、ここで練習！」", "\"Tonight, we practice here!\""], ["リン|「…暑い。」", "\"…It's hot.\""]],

@@ -1,6 +1,8 @@
 {
   "title": "Words for the song",
   "plot": "Rin's song has no words yet, and she asks Yuki to write them; the band plays it quietly for the first time, and Yuki decides she wants to.",
+  "description": "Rin's new song has no words yet, and she wants Yuki to write them.",
+  "image_shared": "the-band/rins-song",
   "split_from": "rins-song",
   "senses": {"言葉": 4},
   "paragraphs": [

@@ -1,6 +1,8 @@
 {
   "title": "The band stage",
   "plot": "Daichi shows Yuki the summer festival in the park, which has a stage for bands; she says she'll think about it, and at home tells Sora about the drummer.",
+  "description": "Daichi shows Yuki a photo of the summer festival in the park, which has a band stage.",
+  "image": "Early summer, night, the live house, signs blank: Daichi holds out a printed photo of the festival in the park, a stage and lanterns drawn as simple shapes with no writing; Yuki, her bass in its gig bag on her back, leans in to look. Key objects: the photo, the bass.",
   "split_from": "the-drummer",
   "paragraphs": [
     [["ダイチ|「これ、見て！」", "\"Look at this!\""], ["公園の祭りの写真だ。", "A photo of the festival in the park."], ["ユキ|「…そこ、知ってる。」", "\"…I know that place.\""]],
