@@ -26,7 +26,9 @@ API key arrives.
 >    calls for (its season, "at work", or a story named in the variant).
 >    Kenta takes one hair line and one clothes line. Sora's base has one
 >    bracketed line: keep it only when he's arriving or leaving, and delete
->    the brackets either way.
+>    the brackets either way. Yuki's gig bag and Sora's camera are bracketed
+>    too (see the rules below); indoors in winter, Alex and Yuki take their
+>    spring and autumn line.
 > 3. The chapter's `image` brief as the [scene block](#scene-block-one-per-image).
 >    It starts with the season and ends with `Key objects:`.
 > 4. The [negative prompt](#negative-prompt-fixed), whole.
@@ -355,8 +357,11 @@ that each is recognisable at 48 dp.
   Next Door 26"). Never paste two variants, and don't paraphrase. Two
   exceptions: Kenta takes one hair line and one clothes line, and Kimura-san's
   "after his fall" line is added to whichever line the season calls for.
-  Sora's base has one bracketed line: keep it only when he's arriving or
-  leaving, and delete the brackets either way.
+  Sora's and Yuki's bases have bracketed lines (Sora's bag when he's arriving
+  or leaving, his camera from Kenta's Village on; Yuki's gig bag when she
+  carries her bass out): keep one only then, and delete the brackets either
+  way. Indoors in winter, Alex and Yuki take their spring and autumn line, not
+  the winter coat (Alex's parka, Yuki's wool coat and scarf are outdoor wear).
 - **At most three named people in a chapter thumbnail**, usually one or
   two. A cover shows the story's lead, and at most two others.
 - **Back, side and three-quarter views are welcome.** They hide drift in
@@ -467,7 +472,9 @@ YUKI: Japanese woman, about 26, average height (160 cm), slim. Shoulder-length
 straight Ink (#2A1F17, black) hair, straight bangs. Skin 1 (#F1D3B8).
 YUKI, spring and autumn: hair in a low ponytail. Verdigris (#356160, deep teal)
 cardigan over a Cream (#FCF6EA) T-shirt, Ink 55 (#867B6F, dark grey) jeans,
-Cream (#FCF6EA) sneakers, an Ink (#2A1F17, black) bass gig bag on her back.
+Cream (#FCF6EA) sneakers.
+[Only when she carries her bass out of the house: an Ink (#2A1F17, black) bass gig
+bag on her back. Not at home, not on stage.]
 ```
 
 Each block is a **base** (who they are, body, face, hair, signature
@@ -623,7 +630,7 @@ going on.
 | 3 | Ramen Night 1 "The ticket machine" (`ramen-night/the-ticket-machine`) | Recurring setting fixed for the first time; no faces needed | Early spring, night, the ramen shop's entrance, signs blank. ALEX, from behind, studies the ticket machine and its rows of blank buttons; YUKI beside him, side-on, pointing. A plain indigo noren in the doorway, steam, the counter beyond. One button is vermilion. Key objects: the ticket machine, the noren, the counter. |
 | 4 | The Share House 1 "Morning" (`share-house/morning`) | The house's table room, fixed for every later story | Spring, morning, the share house's table room, light from a sliding window. ALEX at the low wooden table on tatami with a coffee mug; KENTA, half asleep in his home clothes, shuffles in from the hallway, side-on. Key objects: the table, the mug, the window. |
 | 5 | The Share House 15 "Cherry blossoms" (`share-house/spring`) | Season shown through a window; the chapter's setup, not its turn | Spring, morning, the share house's table room. YUKI at the open sliding window calls to ALEX, cherry blossoms pink in the distance over the rooftops; KENTA sits nearby with a game controller, screen turned away. Key objects: the window, the cherry blossoms, the rooftops. |
-| 6 | New Housemate 1 "The new guy" (`new-housemate/the-new-guy`) | Sora's first appearance; big bag | Spring, afternoon, the share house's genkan. SORA stands outside the open sliding door with his huge bag, shoes still on, looking in. Key objects: the genkan step, the row of shoes, the big bag. |
+| 6 | New Housemate 1 "The new guy" (`new-housemate/the-new-guy`) | Sora's first appearance; big bag; Yuki greets him (text: 春の朝だ) | Spring, morning, the share house's genkan. SORA stands outside the open sliding door with his huge bag, shoes still on, looking in; YUKI, in the genkan, greets him. Key objects: the genkan step, the row of shoes, the big bag. |
 | 7 | The Band 4 "The studio" (`the-band/the-studio`) | Indoor music scene; three band members together; Daichi's vermilion takes the accent | Summer, a hot evening, the studio, signs blank. DAICHI behind his drum kit (his bandana is the vermilion accent), RIN tuning her guitar, YUKI at the mic stand with her bass, all side-on. Amps are plain boxes with no logos. Key objects: the drums, the guitar, the mic stand, the small air conditioner on the wall. |
 | 8 | Spring Next Door 2 "On his steps" (`spring-next-door/on-his-steps`) | Winter; Kimura-san and Maru (her collar is the accent); the setup only (he's already on the steps when Yuki finds him), not what comes after | Winter, early morning, Kimura-san's house in snow: stone steps white with snow, the garden tree bare. KIMURA-SAN sits on the steps in his coat, MARU beside him (her collar is the vermilion accent); YUKI, from behind, has just come round the corner. Key objects: the steps, the snow, Maru, the tree. |
 | 9 | Kenta's Village 11 "The old wooden gate" (`kentas-village/the-gate`) | **Vertical scene**: a tall subject (the gate, the hill) that must survive both crops | August, evening, Kenta's village: a narrow road up through rice fields to the old wooden gate, the farmhouse roof behind it and the green hill beyond. The gate is centred and tall, inside the safe box. The white car is parked small at the left edge (crop-safe if lost). No people. Key objects: the gate, the road, the rice fields. |
