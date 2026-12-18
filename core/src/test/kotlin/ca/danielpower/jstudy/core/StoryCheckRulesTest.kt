@@ -488,6 +488,117 @@ class StoryCheckRulesTest {
         assertEquals(listOf("speaker-hidden-run" to "trip/a"), found.warnings)
     }
 
+    private val art = """"description": "A cat sits.", "image": "Spring, morning. A cat. Key objects: cat, mat.""""
+
+    private fun foundation(vararg chapters: Pair<String, String>, cover: String = """"image": "A cover.",""") =
+        story("trip", """"kind": "foundation", $cover""", *chapters)
+
+    @Test
+    fun `a foundation chapter with a description and an image passes`() {
+        val found = check(Group.ART, foundation("a" to """$art, $CAT""", "b" to """"description": "Same room.", "image_shared": "trip/a", $CAT"""))
+        assertEquals(emptyList(), found.problems)
+    }
+
+    @Test
+    fun `a foundation chapter with no description, a blank one or one over 90 characters is a problem`() {
+        val found = check(
+            Group.ART,
+            foundation(
+                "a" to """"image": "Spring. X. Key objects: a.", $CAT""",
+                "b" to """"description": " ", "image": "Spring. X. Key objects: a.", $CAT""",
+                "c" to """"description": "${"x".repeat(91)}", "image": "Spring. X. Key objects: a.", $CAT""",
+                "d" to """"description": "${"x".repeat(90)}", "image": "Spring. X. Key objects: a.", $CAT""",
+                "e" to """"description": "${"😀".repeat(90)}", "image": "Spring. X. Key objects: a.", $CAT""",
+            ),
+        )
+        assertEquals(listOf("art-description" to "trip/a", "art-description" to "trip/b", "art-description" to "trip/c"), found.problems)
+    }
+
+    @Test
+    fun `a foundation chapter needs exactly one of image and image_shared`() {
+        val found = check(
+            Group.ART,
+            foundation(
+                "a" to """"description": "D.", $CAT""",
+                "b" to """"description": "D.", "image": "Spring. X. Key objects: a.", "image_shared": "trip/b", $CAT""",
+                "c" to """"description": "D.", "image": " ", $CAT""",
+            ),
+        )
+        assertEquals(listOf("art-image" to "trip/a", "art-image" to "trip/b", "art-image" to "trip/c"), found.problems)
+    }
+
+    @Test
+    fun `image_shared must name an earlier chapter with its own image`() {
+        val found = check(
+            Group.ART,
+            foundation(
+                "a" to """"description": "D.", "image_shared": "trip/b", $CAT""",
+                "b" to """"description": "D.", "image": "Spring. X. Key objects: a.", $CAT""",
+                "c" to """"description": "D.", "image_shared": "trip/b", $CAT""",
+                "d" to """"description": "D.", "image_shared": "trip/c", $CAT""",
+                "e" to """"description": "D.", "image_shared": "trip/nowhere", $CAT""",
+            ),
+        )
+        assertEquals(listOf("art-image-shared" to "trip/a", "art-image-shared" to "trip/d", "art-image-shared" to "trip/e"), found.problems)
+    }
+
+    @Test
+    fun `a description with kana or kanji, or a brief with no season or no key objects, is a problem`() {
+        val found = check(
+            Group.ART,
+            foundation(
+                "a" to """"description": "Alex lands at 成田.", "image": "Spring. X. Key objects: a.", $CAT""",
+                "b" to """"description": "D.", "image": "A cat on a mat. Key objects: cat.", $CAT""",
+                "c" to """"description": "D.", "image": "Spring, morning. A cat.", $CAT""",
+                "d" to """"description": "D.", "image": "Late summer, dusk. A cat. Key objects: cat.", $CAT""",
+            ),
+        )
+        assertEquals(listOf("art-description" to "trip/a", "art-image" to "trip/b", "art-image" to "trip/c"), found.problems)
+    }
+
+    @Test
+    fun `image_shared may not name a chapter of another story`() {
+        val found = check(
+            Group.ART,
+            foundation("a" to """$art, $CAT"""),
+            story("other", """"kind": "foundation", "image": "C.",""", "b" to """"description": "D.", "image_shared": "trip/a", $CAT"""),
+        )
+        assertEquals(listOf("art-image-shared" to "other/b"), found.problems)
+    }
+
+    @Test
+    fun `a foundation story needs a cover image`() {
+        val missing = check(Group.ART, foundation("a" to """$art, $CAT""", cover = ""))
+        assertEquals(listOf("art-cover" to "trip"), missing.problems)
+        val blank = check(Group.ART, foundation("a" to """$art, $CAT""", cover = """"image": " ","""))
+        assertEquals(listOf("art-cover" to "trip"), blank.problems)
+        assertTrue(blank.texts.single().contains("blank"))
+    }
+
+    @Test
+    fun `the kana warm-ups are held to the same rules`() {
+        val found = check(Group.ART, story("warm", """"kind": "prologue", "prologue": true,""", "a" to CAT))
+        assertEquals(listOf("art-description" to "warm/a", "art-image" to "warm/a", "art-cover" to "warm"), found.problems)
+    }
+
+    @Test
+    fun `a library chapter with neither field passes`() {
+        val found = check(Group.ART, story("trip", """"kind": "core",""", "t" to CAT), story("lib", """"kind": "library", "from": "trip/t",""", "a" to CAT))
+        assertEquals(emptyList(), found.problems)
+    }
+
+    @Test
+    fun `a description or image that isn't a string is a problem in any story`() {
+        val found = check(
+            Group.ART,
+            story("trip", """"kind": "core",""", "t" to CAT),
+            story("lib", """"kind": "library", "from": "trip/t",""", "a" to """"description": 5, "image": ["x"], "image_shared": {}, $CAT"""),
+        )
+        assertEquals(listOf("art-type" to "lib/a", "art-type" to "lib/a", "art-type" to "lib/a"), found.problems)
+        val cover = check(Group.ART, story("trip", """"kind": "core", "image": 5,""", "t" to CAT))
+        assertEquals(listOf("art-type" to "trip"), cover.problems)
+    }
+
     /** A check's problems and warnings as (rule, page) pairs, in the order it found them, and what the problems say. */
     private class Found(val problems: List<Pair<String, String?>>, val warnings: List<Pair<String, String?>>, val texts: List<String>)
 

@@ -405,9 +405,9 @@ These go in `StoryCheck`, run by `:core:stories` and `StoryPathTest`.
 
 - **Description present and short.** Every chapter has a `description`
   within the limit in "Writing a description", with no kana or kanji, and
-  an `image` brief that starts with a season and ends with `Key objects:`. While art is in
-  progress this is a warning, and an error once Daniel says the set is
-  done.
+  an `image` brief that starts with a season and has `Key objects:`. This is an
+  error for the foundation and kana warm-ups (#2186, rules `art-*` in
+  `StoryCheck`); core and library stories are exempt for now.
 - **Description names no one early.** Every cast name in a description
   is met by that chapter, or before it, on the story's walk. The same
   for the manifest's `people`. This is the spoiler rule for people.
