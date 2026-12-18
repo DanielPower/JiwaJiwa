@@ -21,6 +21,7 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
 | `ui/StoryWords.kt` | The pager, a word drawn with its ruby and tint, the reader's settings menu and the layout numbers they share. |
 | `ui/ReaderPane.kt` | The word pane's cards: word, particle, grammar, sentence and note. |
 | `ui/LessonPage.kt` | A grammar topic's page. |
+| `ui/ArtTile.kt` | Chapter thumbnails and story covers (#2187): `ArtTile`, the one image card, left out with no file (`artShipped`); `AssetArt`, which reads them from assets `art/`; `LocalArt`; `artShown()`, false at large text. |
 | `ui/StoryEnd.kt` | The end page of a chapter and what it did for your words. |
 | `ui/Washi.kt`, `ui/Theme.kt` | The Washi design system (see below). |
 | `ui/KanjiScreen.kt` | The kanji page, stroke order drawn from KanjiVG paths, and the kanji links used on word pages and cards. |

@@ -91,6 +91,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.FeedbackContext
 import ca.danielpower.jstudy.core.chapterHeading
+import ca.danielpower.jstudy.core.ChapterArt
+import ca.danielpower.jstudy.core.Chapter
 import ca.danielpower.jstudy.core.inSentence
 import ca.danielpower.jstudy.core.topicLabel
 import ca.danielpower.jstudy.core.BranchMention
@@ -283,6 +285,18 @@ internal class NextContent(
     val onShortRead: () -> Unit = {},
     /** Under Good for today, the line that opens what the finish page's button does ([doneWay], #1967). */
     val doneWay: DoneOr? = null,
+    /** The chapter's picture, at the card's left at text size 1.0, where it offers a chapter to read (#2187). */
+    val art: String? = null,
+    /** The chapter's scene, under the card's lines where there's no [premise]; at text size 1.0 only (#2187). */
+    val description: String? = null,
+)
+
+/** This card with [chapter]'s picture and scene (#2187, docs/art "Home's next-step card"). */
+internal fun NextContent.withScene(chapter: Chapter) = NextContent(
+    tag, tagColor, title, sub, onClick, alt, onAlt,
+    progress = progress, clickLabel = clickLabel, unreadKana = unreadKana, premise = premise, timeLeft = timeLeft, timeLeftStory = timeLeftStory, onTimeLeft = onTimeLeft,
+    keep = keep, onKeep = onKeep, shortRead = shortRead, onShortRead = onShortRead, doneWay = doneWay,
+    art = ChapterArt.chapter(chapter), description = chapter.description.ifEmpty { null },
 )
 
 /**
@@ -595,6 +609,9 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // A 72 dp square of the chapter's picture at text size 1.0, where its file has shipped (#2187).
+            val pictured = c.art != null && artShown()
+            if (pictured) ArtTile(c.art, HOME_ART, HOME_ART, Modifier.align(Alignment.Top))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 // "of 15" stays together when large text wraps the tag.
                 val tag = c.tag.uppercase().replace("PAGE ", "PAGE\u00a0").replace(" OF ", " OF\u00a0")
@@ -612,7 +629,11 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
                     // A warm-up's kana (あ い う え お) in a Japanese voice (#1793).
                     HeldLine(c.sub, Modifier.saidJapanese(c.sub)) { shown, held -> Text(shown, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = held) }
                 }
-                c.premise?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 4.dp)) }
+                // One slot under the lines: a story's premise, else at 1.0 the chapter's scene; at large text only the
+                // premise, so the card stays today's height (docs/art).
+                (c.premise ?: c.description?.takeIf { pictured })?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 4.dp).testTag(HOME_SCENE))
+                }
             }
             if (c.onClick != null) {
                 Box(
@@ -708,18 +729,24 @@ internal fun NextContent.welcomedBack(line: String?): NextContent {
     val welcomed = NextContent(
         heading, tagColor, title, sub, onClick, alt, onAlt,
         progress = progress, clickLabel = clickLabel, unreadKana = unreadKana, premise = premise, timeLeft = timeLeft, timeLeftStory = timeLeftStory, onTimeLeft = onTimeLeft,
-        keep = keep, onKeep = onKeep, shortRead = shortRead, onShortRead = onShortRead, doneWay = doneWay,
+        keep = keep, onKeep = onKeep, shortRead = shortRead, onShortRead = onShortRead, doneWay = doneWay, art = art, description = description,
     )
     return line?.let { welcomed.withLine(it) } ?: welcomed
 }
 
 internal const val WELCOME_BACK = "Welcome back"
 
+/** Home's card's picture: a 72 dp square, cropped from the middle of the frame. */
+internal val HOME_ART = 72.dp
+
+/** The premise or scene under Home's card's lines, for tests. */
+internal const val HOME_SCENE = "home-scene"
+
 /** This card with [line] under its own. */
 internal fun NextContent.withLine(line: String) = NextContent(
     tag, tagColor, title, listOf(sub, line).filter { it.isNotEmpty() }.joinToString("\n"), onClick, alt, onAlt,
     progress = progress, clickLabel = clickLabel, unreadKana = unreadKana, premise = premise, timeLeft = timeLeft, timeLeftStory = timeLeftStory, onTimeLeft = onTimeLeft,
-    keep = keep, onKeep = onKeep, shortRead = shortRead, onShortRead = onShortRead, doneWay = doneWay,
+    keep = keep, onKeep = onKeep, shortRead = shortRead, onShortRead = onShortRead, doneWay = doneWay, art = art, description = description,
 )
 
 /** The lines under Good for today: "Time left?", the short easy read, Keep reviewing, the next chapter. */
@@ -1026,8 +1053,10 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     altClick,
                 )
             }
+            // A chapter to read has its picture and scene (#2187): not one left part way, whose card is its progress.
+            val pictured = if (next.kind == ReadKind.CONTINUE) content else content.withScene(e.chapter)
             // Back after a break, the chapter still comes first, and the reviews that waited after it (#1721).
-            if (next.welcomeBack) content.welcomedBack(Suggest.welcomeBackLine(d.pace)) else content
+            if (next.welcomeBack) pictured.welcomedBack(Suggest.welcomeBackLine(d.pace)) else pictured
         }
         is NextUp.Review -> if (next.backlog) {
             NextContent(

@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import ca.danielpower.jstudy.core.ChapterArt
 import androidx.lifecycle.SavedStateHandle
 import ca.danielpower.jstudy.audio.SpokenLine
 import ca.danielpower.jstudy.core.chapterHeading
@@ -353,6 +354,9 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         // A story that branches off here, as a quiet second way on (#295); Next stays the main one.
         // A library story isn't Next (#904): the end page points to its page in the library instead.
         step.copy(
+            // What Next leads to, in the pane over the finish page; never a locked chapter's (docs/art, principle 5).
+            preview = next.chapter.description.takeIf { it.isNotEmpty() && (next.ready || next.read) }
+                ?.let { ChapterPreview(chapterHeading(next), it, ChapterArt.chapter(next.chapter)) },
             branch = branch?.let {
                 if (it.series.kind == StoryKind.LIBRARY) NextStep(it.next!!.story.id, it.series.title, libraryStory = it.series.id, libraryIntro = !repo.libraryIntroSeen())
                 else NextStep(it.next!!.story.id, "New story open: ${it.series.title}")

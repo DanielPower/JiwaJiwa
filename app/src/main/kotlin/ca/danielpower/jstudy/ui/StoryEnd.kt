@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
@@ -51,6 +52,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.text
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -885,3 +887,53 @@ internal fun sentence(text: String) = if (text.lastOrNull()?.let { it in ".?!…
  * reviews on the page ([reviewing]). It never offers Study ahead.
  */
 internal fun endPastLimit(pace: Pace?, reviewing: Boolean): String? = pace?.wayOn()?.pastLimit?.takeIf { !reviewing }
+
+/** The finish page's preview of Next, for tests. */
+internal const val END_PREVIEW = "end-preview"
+
+/**
+ * What the finish page's pane previews (#2187, docs/art "The finish page"): Next's chapter, "Tomorrow" at the day's
+ * stop, where Good for today leads. Nothing when Next is held (its line already says what it waits on), at the path's
+ * end or on the page that finishes the foundation, which has its own heading.
+ */
+internal fun endPreview(state: Screen.StoryReader): Pair<String, ChapterPreview>? {
+    if (state.held != null || state.foundation != null || state.finished == Finished.PATH) return null
+    val preview = state.next?.preview ?: return null
+    return (if (endDay(state)?.lead == StopLead.GOOD_FOR_TODAY) "Tomorrow" else "Next") to preview
+}
+
+/**
+ * The preview itself: the chapter's picture at text size 1.0, with [label], its title and its scene beside it; at
+ * large text no picture, and the three under each other, full width. Not a button: the page's Next is the one way on.
+ * One node for TalkBack, "Next chapter: …", read after the page's own heading and summary though it's drawn above.
+ */
+@Composable
+internal fun EndPreview(label: String, preview: ChapterPreview, modifier: Modifier = Modifier) {
+    val said = "${if (label == "Next") "Next chapter" else "Tomorrow"}: ${preview.title}. ${preview.description}"
+    val text = @Composable {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                label.uppercase(),
+                style = MaterialTheme.typography.labelMedium,
+                letterSpacing = 1.5.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(preview.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(preview.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+        }
+    }
+    Box(
+        modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = if (artShown()) 24.dp else 16.dp, vertical = 8.dp)
+            .testTag(END_PREVIEW)
+            .clearAndSetSemantics {
+                contentDescription = said
+                traversalIndex = 1f
+            },
+    ) {
+        if (artShipped(preview.art)) ArtBeside(preview.art) { text() } else text()
+    }
+}
+

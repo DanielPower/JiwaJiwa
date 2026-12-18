@@ -567,6 +567,9 @@ data class ReadImpact(
  * under it (#1634), which may be this one. [warmUpsDone] when today's warm-ups are done (#1147, #1597): Home is the
  * main way on, "Good for today", and the warm-up the quiet one.
  */
+/** A chapter's title, scene and picture, as the finish page's pane shows what Next leads to (#2187). */
+data class ChapterPreview(val title: String, val description: String, val art: String)
+
 data class NextStep(
     val storyId: Long,
     val label: String,
@@ -583,6 +586,8 @@ data class NextStep(
     val libraryIntro: Boolean = false,
     /** Home's short easy read, which past the day's time leads Next ([DayStop.stopButton], #1967). */
     val shortRead: NextStep? = null,
+    /** The chapter it opens, as the finish page's pane previews it (#2187): only an open chapter with a description. */
+    val preview: ChapterPreview? = null,
 )
 
 /** A chapter or grammar page ([id]) to reopen, and the chapter a grammar page leads into ([then]). */

@@ -3,7 +3,9 @@
 Daniel's ask: every story and every chapter gets an image, and every chapter
 gets a short description that primes its scene and the words it brings in.
 This doc says where they'd go on each screen, what they cost there, and how
-they'd be stored, built and checked. It's a proposal: nothing here is built.
+they'd be stored, built and checked. The display is built (#2187) to the
+"Recommended" options below; "In the app", at the end, says where it differs.
+The art itself, the bucket and the build's download aren't built yet.
 The [style guide](style-guide.md) covers how the images look, and
 [characters.md](characters.md) covers who's in them.
 
@@ -373,7 +375,8 @@ Spaces bucket, under `art/`, not in git. This follows the audio clips
   - core and library chapter images (361, about 8 MB).
   - **Fetching:** fetched with a chapter's clips when the chapter opens, and for a whole story when its page opens. A story's images are under 1 MB, so fetched on mobile data too, as audio is.
   - **Caching:** kept in the app's files.
-  - **Offline:** a missing image is never an error, as a missing clip isn't. The blank tile shows.
+  - **Offline:** a missing image is never an error, as a missing clip isn't. Its slot is left out, as one
+    the APK lacks is today ("No file, no slot", below), unless the CDN stage keeps its space while it downloads.
 - **Total:** the release APK goes from about 29 MB to about 42 MB.
 
 **Alternative: everything in the APK, about +20.7 MB**, to about 50 MB. It's
@@ -393,7 +396,7 @@ asset pack would hold the size off the base APK, but not off the download.
 3. package them under `assets/art/`.
 
 When the bucket can't be reached (agent containers, as with `levels.json`),
-the build warns and goes on without images. The app shows the blank tiles.
+the build warns and goes on without images. The app leaves their slots out.
 CI's release build fails only when a manifest entry marked `ships: "apk"`
 can't be downloaded or fails its hash, so a release never ships a broken
 or missing image the manifest promised. A chapter with no art yet has no
@@ -424,17 +427,52 @@ These go in `StoryCheck`, run by `:core:stories` and `StoryPathTest`.
 
 ### In the app
 
-None of this is built here. When it is, it needs:
+Built in #2187. Where it lives:
 
-- A small image loader that decodes WebP at the size drawn, with
-  `inSampleSize`, so a 48 dp row doesn't hold a 480 px bitmap. The app has
-  no image library today, and one isn't needed for this.
-- One shared, tiled paper-grain overlay on every image card, drawn at the
-  card's size and the same for all images (the images carry no grain;
-  style guide, "Line, light and texture").
-- The image card (paper corners, the dark theme's border and 90% filter),
-  one composable for every placement.
-- Rows in `ScreenSemanticsTest` and the bundled tests that keep #1495's
-  button rule, run with images present and absent.
-- A mockup check with Daniel before any screen changes (vision and scope:
-  mockup before UI). This doc's mockups are that first round.
+- **The lookup.** Core `ChapterArt` gives each image's asset path: `art/chapter/<chapter id>.webp`
+  (through `image_shared` where it's set) and `art/story/<story id>.webp`. The app reads them from its
+  assets (`app/src/main/assets/art/`), so a file put there ships in the APK. The art script writes them
+  there. Until the bucket and the build's download exist, that folder is where the art goes.
+- **The slot.** One composable, `ArtTile` (`ui/ArtTile.kt`), for every placement: a fixed size, cropped
+  from the middle of the frame, on rounded corners, with the dark theme's 1 dp `outlineVariant` border
+  and 90% brightness. A locked chapter's is the blank `surfaceVariant` tile. TalkBack skips it.
+- **No file, no slot.** A slot whose file isn't in the app is left out, not kept empty (`artShipped`):
+  the words take the width a picture would have had, the story page has no banner, Home's card no
+  square, and a story with no chapter pictures no row tiles. The art ships in the APK, so whether a
+  file is there is known on the first frame, from a folder listing, and never changes while the app
+  runs: nothing moves. It changes only with an app update that adds files, which is a new layout
+  anyway. A file that is there keeps its slot's space while it decodes, so the picture landing moves
+  nothing; a file that won't decode is treated as missing. On a story page with any chapter picture, every row has a tile, so the titles stay in one
+  column: its picture, or the blank tile for a locked chapter or one whose picture hasn't shipped.
+  Neither way changes the reader pane's height or the pages, and the finish page's main button stays
+  on the first screen at 1.0 and 2.0 with Next's picture and without (`ChapterArtBundledTest`). When
+  art comes from the CDN, a file not downloaded yet will need its space kept again; that goes behind
+  `ArtSource` then (a `pending(path)` answer), not now.
+- **The loader.** `AssetArt` lists each folder once (off the main thread at launch, `warm`) and decodes
+  at the size drawn with `inSampleSize`, keeping up to 8 MB decoded for scrolling back. No image library.
+- **Large text.** `artShown()` is false from text size 1.3, and no screen shows a picture there.
+- **Tests.** `ChapterArtTest` (the reader's start pane and the finish page's preview with a file and
+  without, at 1.0, 1.3 and 2.0, a picture still decoding, and every story's description at 2.0 with
+  "How to read this →" inside the pane; the test source set's placeholder is
+  `app/src/test/resources/art/placeholder.webp`) and `ChapterArtBundledTest` (Home, the end page, the
+  story page and the Read tab over the bundled stories, with and without the placeholder, and the
+  finish page's main button on the first screen at 1.0 and 2.0 in both states).
+
+Where it differs from the recommendations above:
+
+- **The reader's start pane at 1.0.** The picture (100 dp) and the help line under it fill the 152 dp the
+  pane has inside its padding, so they're 4 dp apart, not 8. Where the help still isn't whole under them
+  (a three-line help), it waits behind "How to read this →", as under a premise. A chapter that brings in
+  grammar never puts its line off: when the picture, scene and grammar line don't fit, the scene goes
+  under the grammar line without the picture, and failing that the grammar line has the pane and the
+  scene waits until you move on, as at large text. Text first. An easy read's line is never put off
+  either: after the description, at any size, never behind the link (#1131). Which of these shows is
+  decided by the words and whether the picture has shipped, both known on the first frame.
+- **The story page's current row** shows its whole description, never cut at two lines (nothing is cut
+  off at any size), with its "3 new" under the first line rather than beside the title, so the
+  description has the column's width.
+- **Empty slots.** The recommendations keep a slot's space before its file ships; the app leaves the
+  slot out instead (above, "No file, no slot"), as kept space showed as holes for every learner.
+- **Not built yet:** the shared paper-grain overlay, the fade-in from the CDN, the bucket and the
+  manifest. TalkBack reads the finish page's preview last on the page, after its buttons, rather than
+  straight after the summary: its `traversalIndex` is 1 against the page's 0.
