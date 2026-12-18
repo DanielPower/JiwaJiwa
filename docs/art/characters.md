@@ -116,10 +116,10 @@ style guide's palette names.
 | --- | --- | --- | --- |
 | Alex | Indigo hoodie | `#2E5B9E` | Indigo 55 tee in summer and at work, with an Ochre 55 waist apron at work; Ochre parka in winter |
 | Yuki | Verdigris cardigan | `#356160` | Cream tee; Verdigris 55 overshirt in summer; Verdigris top on stage; Verdigris coat in winter |
-| Kenta | Ink suit | `#2A1F17` | Ink 25 hoodie at home, Ink 25 down jacket in winter |
+| Kenta | Ink suit | `#2A1F17` | Ink 25 hoodie at home, Ink 25 tee and Ink 55 trousers in summer, Ink 25 down jacket in winter |
 | Miho | Vermilion 55 cardigan | `#D28972` | Pine shop apron; Cream tee and Vermilion 55 tote in summer; Cream duffle coat in winter |
 | Sora | Ochre 55 windbreaker | `#B09A6A` | Indigo 55 tee; hip-length Ochre 55 down coat in winter |
-| Kimura-san | Umber cardigan | `#6A5848` | Sand shirt; Ink 55 coat |
+| Kimura-san | Umber cardigan | `#6A5848` | Sand shirt; Umber light jacket in spring outdoors; Ink 55 coat |
 | Daichi | Pine 55 tee | `#90A480` | Vermilion bandana (the accent); Pine vest in winter |
 | Rin | Ink jacket, long hair | `#2A1F17` | Vermilion 25 tee |
 | The manager | Indigo bib apron, white tenugui | `#2E5B9E` | Ink tee |
@@ -290,6 +290,7 @@ YUKI, best clothes: hair down. Pine 25 (#C8CBB1, pale green) dress.
   - At work: **his one suit, always, even in summer** (text: new-housemate/kentas-suit, new-housemate/the-hot-day). It goes in his trash in Kenta's First Job 4, "Kenta's room", and he buys a new one in The New Suit (text). Both are drawn alike: Ink `#2A1F17`, a white shirt, an Indigo 55 tie, loose on the old suit and knotted properly on the new (*decided here*).
   - At home: an Ink 25 `#C3B9A9` hoodie, Ink sweatpants, bare feet on tatami (*decided here*).
   - Winter outdoors, walking Maru: an Ink 25 down jacket over the hoodie, a grey scarf (*decided here*).
+  - Summer, hot weather, indoors and out (Kenta's Village in August, the text's 暑い): a plain Ink 25 T-shirt and Ink 55 light trousers, no print or lettering, shoes outdoors (*decided here*; at work he stays in the suit).
 - **Signature details.** Headphones round his neck at home; a game
   controller; a canned coffee (his trash is "all coffee", text:
   share-house/trash-day) (*decided here*, built on the text). His room is
@@ -315,6 +316,7 @@ KENTA, at home: Ink 25 (#C3B9A9, pale grey) hoodie, Ink (#2A1F17) sweatpants, ba
 feet, headphones around his neck.
 KENTA, winter outdoors: Ink 25 (#C3B9A9, pale grey) down jacket over the
 hoodie, Ink 55 (#867B6F) scarf, Ink (#2A1F17) trousers.
+KENTA, summer (hot weather, indoors and out): plain Ink 25 (#C3B9A9, pale grey) T-shirt, Ink 55 (#867B6F, dark grey) light trousers, no print or lettering, headphones around his neck; outdoors add plain Ink (#2A1F17) sneakers.
 ```
 
 ### Miho · ミホ
@@ -434,6 +436,7 @@ Delete the others, and the brackets either way.
 - **Clothes** (*decided here* except the coat and tie):
   - Indoors, spring to autumn: an Umber `#6A5848` cardigan over a Sand `#ECDDC4` shirt, Ink 55 slacks, slippers.
   - Summer: a short-sleeved Sand shirt, a straw hat in the garden.
+  - Spring outdoors (garden, street, car): a light Umber zip jacket over the Sand shirt, Ink 55 slacks, flat shoes, no lettering.
   - Outdoors in cold: a long Ink 55 `#867B6F` coat (text: a coat), an Ochre 55 scarf, a flat cap.
   - Interview practice: a tie (text: the-interview/practice), Verdigris.
   - After he hurts his foot on his steps in Spring Next Door 2, "On his steps" (text): a wooden cane and a strapped foot, through that story (*decided here*).
@@ -454,6 +457,8 @@ KIMURA-SAN, indoors: Umber (#6A5848, warm brown) cardigan over a Sand (#ECDDC4)
 shirt, Ink 55 (#867B6F, dark grey) slacks, slippers.
 KIMURA-SAN, summer: short-sleeved Sand (#ECDDC4) shirt, Ink 55 slacks, a straw
 hat outdoors.
+KIMURA-SAN, spring outdoors (garden, street, car): light Umber (#6A5848, warm brown) zip jacket over a
+Sand (#ECDDC4) shirt, Ink 55 (#867B6F, dark grey) slacks, flat shoes, no lettering.
 KIMURA-SAN, winter outdoors: long Ink 55 (#867B6F, dark grey) coat, Ochre 55
 (#B09A6A, beige) scarf, flat cap.
 KIMURA-SAN, interview practice: Sand shirt with a Verdigris (#356160) tie,
