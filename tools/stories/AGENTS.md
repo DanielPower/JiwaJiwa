@@ -427,7 +427,10 @@ its own (ゴミがない, ことはない) is the word 無い; ありがとう�
 よかった (良い) and the なん of 何ページ or なんで are entries of their own,
 so each counts as a new word; and と opening a sentence (…と、思う) reads as "if", so
 keep it after the quote. な before a noun (きれいな部屋) and before ん / の
-(そうなんだ) is taught with だ / です, so it's fine anywhere. ただいま,
+(そうなんだ) has a lesson of its own, ～な (`na-adjective`, #2168), so like
+any topic it opens before the first chapter that uses it: on the main path,
+Summer to Snow 8 (きれいな曲だ。). A な there in an earlier chapter brings the
+lesson in with it, so reword where that chapter already has one. ただいま,
 おかえり(なさい), いってきます and いってらっしゃい read as words.
 
 Some everyday phrases are words of their own in the dictionary, and the

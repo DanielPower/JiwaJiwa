@@ -26,9 +26,9 @@
     ]
   },
   {
-    "id": "da", "title": "だ / です", "title_en": "Is", "points": ["desu", "na"],
-    "unmet": ["きれいな部屋", "きれい", "きれいだ", "高い", "多い", "高い。", "高いよ", "高いだ"],
-    "unmet_why": "Class examples: how a word like きれい and an い word like 高い take だ, shown before the stories bring them in.",
+    "id": "da", "title": "だ / です", "title_en": "Is", "points": ["desu"],
+    "unmet": ["高い", "高い。", "高いよ", "高いだ"],
+    "unmet_why": "Class examples: an い word like 高い doesn't take だ, shown before the stories bring them in.",
     "summary": "だ ends a sentence that says what something is, among friends: 日本だ, it's Japan. Politely, it's です.",
     "parts": [
       ["日本だ。", "It's Japan."],
@@ -37,8 +37,7 @@
     "more": [
       "Friends often drop だ, and a question usually leaves it off: 成田？, Narita?",
       "です is polite だ: strangers and staff say it.",
-      "Words like 高い that end in い are い words. A word like きれい takes な before a noun: きれいな部屋, a beautiful room. It ends in い too, but works like a noun: きれいだ.",
-      "だ never follows an い word (高い, 多い): say 高い。 or 高いよ, not 高いだ.",
+      "Words like 高い that end in い are い words, and だ never follows one: say 高い。 or 高いよ, not 高いだ.",
       "Past: 成田だった, it was Narita."
     ]
   },
@@ -328,6 +327,21 @@
     "more": [
       "In this chapter:",
       ["頑張ったから、今夜は、ビールだね！", "You did your best, so it's beer tonight!"]
+    ]
+  },
+  {
+    "id": "na-adjective", "own_lead": true, "title": "～な", "title_en": "Describing words before a noun", "points": ["na"],
+    "summary": "A word like きれい takes な before a noun: きれいな部屋, a beautiful room. At the end of a sentence it takes だ: 部屋はきれいだ.",
+    "parts": [
+      ["きれいな部屋だ。", "It's a beautiful room."],
+      "な goes between the word and the noun. An い word like 大きい goes straight before a noun, with no な.",
+      ["大きい部屋だ。", "It's a big room."]
+    ],
+    "more": [
+      "In this chapter:",
+      ["きれいな曲だ。", "It's a beautiful song."],
+      "きれい ends in い, but it isn't an い word: it takes な and だ, as 好き and 元気 do.",
+      "だ turns into な before ん and の too: 好きなの？, do you like it?"
     ]
   },
   {
