@@ -1,6 +1,8 @@
 {
   "title": "A video for Canada",
   "plot": "Alex asks how Sora and Kenta are doing, and hears that Yuki is going to sing.",
+  "description": "Still on the call, Alex asks Sora about a part-time job and Kenta about work.",
+  "image": "Spring, night, the share house's table room: Sora holds the phone now, screen turned away from us, answering; Kenta, worn out, rests his head on his arms on the low table; Yuki sits beside them. Key objects: the phone, the low table, the night window.",
   "split_from": "a-call-from-canada",
   "senses": {"緊張する": 4},
   "paragraphs": [

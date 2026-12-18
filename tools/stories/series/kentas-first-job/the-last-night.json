@@ -1,6 +1,8 @@
 {
   "title": "Not going home",
   "plot": "The night before the game comes out, the flying bug is back; Kenta stays to fix it with Tanaka-san, and she smiles.",
+  "description": "It's summer, the new game comes out tomorrow, and Kenta and Tanaka-san are still at work.",
+  "image": "Summer, night, Kenta's office, empty but for two lit desks. Signs blank, the whiteboards too. Kenta and Tanaka-san, at work, at their desks among the empty rows, screens turned away; the city lit up beyond the window. Key objects: the desks, the empty office, the city at night.",
   "senses": {"戻る": 2},
   "paragraphs": [
     [["夏だ。", "Summer."], ["新しいゲームが出る前の夜だ。", "The night before the new game comes out.", {"senses": {"出る": "to be published"}}]],

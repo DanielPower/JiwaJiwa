@@ -582,7 +582,7 @@ change, so the review sees what a beginner now meets each day:
 ## Descriptions and image briefs
 
 Every chapter gets two lines beside its `plot` (#2169; written for Arrival
-to The Share House so far, so the check doesn't require them yet). The
+to Kenta's First Job so far, so the check doesn't require them yet). The
 `plot` is the authors' summary, isn't shown and may give the ending away;
 these two are for the learner and mustn't.
 
@@ -596,7 +596,8 @@ these two are for the learner and mustn't.
 - `image`: the brief the chapter's thumbnail is drawn from, in the shape of
   the style guide's scene block: it opens with the season and time of day
   (the cast canon's season where the text gives none: Arrival to The Share
-  House is spring of year 1) and the setting as the guide's settings table
+  House is spring of year 1, Summer to Snow summer to winter, New Housemate
+  and Kenta's First Job spring of year 2 into summer) and the setting as the guide's settings table
   names it ("the share house's table room", "the ramen shop's counter"),
   then who's in it by name ("at work" where an outfit changes) doing what
   at a moment early in the chapter, not its end, and ends with `Key

@@ -1,6 +1,8 @@
 {
   "title": "The day before",
   "plot": "Summer, the day before the open mic: Yuki is too nervous to eat, and everyone says they're coming.",
+  "description": "It's summer, the open mic is tomorrow, and Yuki practices in her room from morning on.",
+  "image": "Summer, a hot day, the share house, Yuki's room upstairs: Yuki sits on the floor practicing with her bass, Sora at her open door. Key objects: the bass, the open door.",
   "senses": {"前": 2},
   "paragraphs": [
     [["夏になった。", "Summer came."], ["暑い。", "It's hot."]],
