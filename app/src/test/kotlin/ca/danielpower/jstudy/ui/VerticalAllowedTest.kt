@@ -68,6 +68,8 @@ class VerticalAllowedTest {
 
     @Test
     fun `vertical text waits until every kana you learn is clear, and then stays`() {
+        // Past the N5 stories, so only the kana hold it back (#2194; VerticalLockTest has that).
+        fixture.readFoundation(now)
         repo.setReaderStyle(repo.readerStyle().copy(vertical = true))
         // Both read already: nothing to learn.
         repo.setKanaKnown(KanaKnown.BOTH)
@@ -99,6 +101,7 @@ class VerticalAllowedTest {
 
     @Test
     fun `knowing hiragana, clearing the katakana is enough, whether or not the day was saved`() {
+        fixture.readFoundation(now)
         repo.setReaderStyle(repo.readerStyle().copy(vertical = true))
         repo.setKanaKnown(KanaKnown.HIRAGANA)
         // All clear with no day saved, as Settings changing what you know can leave it.
@@ -108,6 +111,7 @@ class VerticalAllowedTest {
 
     @Test
     fun `setup keeps a choice of vertical text only from someone who reads both`() {
+        fixture.readFoundation(now)
         for (kana in KanaKnown.entries) {
             repo.finishSetup(0, kana, vertical = true, reminderMinute = null, now = now)
             val both = kana == KanaKnown.BOTH
@@ -123,6 +127,7 @@ class VerticalAllowedTest {
     fun `the reader offers the Direction row and sets text vertically only once it's allowed, never on a warm-up`() {
         Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, repo)
         repo.finishSetup(0, KanaKnown.HIRAGANA, vertical = false, reminderMinute = null, now = now)
+        fixture.readFoundation(now)
         repo.setReaderStyle(repo.readerStyle().copy(vertical = true))
         val factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")

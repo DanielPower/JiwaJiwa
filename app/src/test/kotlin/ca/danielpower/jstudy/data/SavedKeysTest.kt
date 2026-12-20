@@ -41,6 +41,7 @@ class SavedKeysTest {
         "KANA_NOTES" to "kana_notes",
         "EARLIER_READS" to "earlier_reads",
         "VERTICAL_SEEN" to "vertical_seen",
+        "VERTICAL_OPEN" to "vertical_open",
         "TILDE_NOTE" to "tilde_note",
         "GRAMMAR_SEEN" to "grammar_seen",
         "GRAMMAR_DAYS" to "grammar_days",

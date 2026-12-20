@@ -10,7 +10,8 @@ import kotlin.math.roundToInt
  * starts a column, like closing punctuation (a note's marker). A paragraph
  * whose first run is [named] leaves its first column empty for its speaker's
  * name, a narrow one beside the quote, which starts in the next (#2146). A paragraph whose first run starts a
- * [scene] has a blank column before it, except at the head of a page (#2162).
+ * [scene] has a blank column before it, except at the head of a page (#2162). One whose first run is [staged] has its
+ * stage lines (#2194) in a column of their own before it all, before its name's too, as wide as they need.
  */
 class VerticalRun(
     val chars: List<String>,
@@ -20,6 +21,7 @@ class VerticalRun(
     val glued: Boolean = false,
     val named: Boolean = false,
     val scene: Boolean = false,
+    val staged: Boolean = false,
 )
 
 /**
@@ -38,10 +40,11 @@ object VerticalText {
      */
     fun storyRun(
         chars: List<String>, paragraphStart: Boolean, named: Boolean, quote: Boolean, glued: Boolean = false, scene: Boolean = false,
+        staged: Boolean = false,
     ): VerticalRun {
         val indent = if (named) 0 else 1
         val wrap = if (named || quote) indent + Speech.QUOTE_HANG.roundToInt() else 0
-        return VerticalRun(chars, paragraphStart, indent = indent, wrapIndent = wrap, glued = glued, named = named, scene = scene)
+        return VerticalRun(chars, paragraphStart, indent = indent, wrapIndent = wrap, glued = glued, named = named, scene = scene, staged = paragraphStart && staged)
     }
 
     /**
@@ -66,7 +69,8 @@ object VerticalText {
         runs.forEachIndexed { k, run ->
             if (run.paragraphStart) {
                 if (k > 0) col++
-                // A speaker's name has the paragraph's first column to itself.
+                // Stage lines have a column before the paragraph, and a speaker's name the paragraph's first one.
+                if (run.staged) col++
                 if (run.named) col++
                 // Paragraphs start one cell down, as in print, unless they say otherwise.
                 row = run.indent
@@ -148,14 +152,20 @@ object VerticalText {
 
     /**
      * Moves [place]'s columns on to pages [capacity] columns wide. A speaker's name column is [name] of a column wide,
-     * for the paragraph starting at that run, so a page holds more columns where it has names. A page is [capacity]
+     * for the paragraph starting at that run, so a page holds more columns where it has names; a [VerticalRun.staged]
+     * paragraph's stage lines take [stage] columns before it. A page is [capacity]
      * columns wide, part columns included. Pages break between
      * paragraphs: one that doesn't fit what's left of a page starts the next, leaving the rest of that page empty.
      * Only a paragraph longer than a page runs on, and it breaks where [Kinsoku.pageStarts] says. A new scene's
      * paragraph has a blank column before it where it's on the same page. Nor does a chapter
-     * end on a short tail of a column or two ([widowless]).
+     * end on a short tail of a column or two ([widowless]). Stage lines after the text, [after] columns wide, follow its
+     * last column on its page: where they don't fit there, that column moves on with them (its paragraph's name and
+     * stage lines too, when it's the paragraph's first), so no page holds them alone ([trail]).
      */
-    fun paginate(runs: List<VerticalRun>, spots: List<VerticalSpot>, capacity: Float, name: (Int) -> Float = { 1f }): List<VerticalSpot> {
+    fun paginate(
+        runs: List<VerticalRun>, spots: List<VerticalSpot>, capacity: Float, stage: (Int) -> Float = { 0f }, after: Float = 0f,
+        name: (Int) -> Float = { 1f },
+    ): List<VerticalSpot> {
         val moved = spots.toMutableList()
         val page = pageUnits(capacity)
         val perPage = page / UNIT
@@ -164,12 +174,13 @@ object VerticalText {
         while (k < runs.size) {
             var end = k + 1
             while (end < runs.size && !runs[end].paragraphStart) end++
-            // A speaker's name is an empty column before the quote's, which no page may end on.
-            val named = if (runs[k].named) 1 else 0
+            // A speaker's name is an empty column before the quote's, which no page may end on; stage lines a column before that.
+            val staged = if (runs[k].staged) 1 else 0
+            val named = staged + if (runs[k].named) 1 else 0
             val first = spots[k].col - named
             val texts = List(named) { "" } + (k until end).groupBy { spots[it].col - first }.toSortedMap().values
                 .map { ks -> ks.joinToString("") { runs[it].chars.joinToString("") } }
-            val widths = texts.indices.map { if (it < named) units(name(k)) else UNIT }
+            val widths = texts.indices.map { if (it < staged) units(stage(k)) else if (it < named) units(name(k)) else UNIT }
             var start = cursor
             if (start % page > 0) {
                 // A scene's blank column, which a paragraph at the head of a page goes without.
@@ -177,17 +188,43 @@ object VerticalText {
                 start = if (start % page + blank + widths.sum() > page) (start / page + 1) * page else start + blank
             }
             // A name's column is never parted from its quote's first, on a page too narrow for both.
-            val starts = if (widths.sum() <= page) listOf(0) else Kinsoku.pageStarts(texts, perPage).filter { named == 0 || it != 1 }
+            val starts = if (widths.sum() <= page) listOf(0) else Kinsoku.pageStarts(texts, perPage).filter { it == 0 || it > named }
             // Each column's new place, by its place in the paragraph.
             val places = texts.indices.map { j ->
                 val piece = starts.indexOfLast { it <= j }
                 start + piece * page + widths.subList(starts[piece], j).sum()
             }
             for (i in k until end) moved[i] = at(spots[i], places[spots[i].col - first], page)
+            // The closing stage lines' room: the last column goes on with them where they'd be left alone.
+            val trail = units(after)
+            val last = texts.lastIndex
+            if (end == runs.size && trail > 0 && places[last] % page + UNIT + trail > page) {
+                // A column too short to turn a page before (お願いしま / す。」) takes the one before along, as [widowless] does.
+                val short = texts[last].codePointCount(0, texts[last].length) < Kinsoku.MIN_PAGE_TAIL && last - 1 > named
+                val from = if (last == named) 0 else if (short) last - 1 else last
+                val wide = widths.subList(from, texts.size).sum()
+                if (wide + trail <= page) {
+                    val shift = (places[from] / page + 1) * page - places[from]
+                    for (i in k until end) if (spots[i].col - first >= from) moved[i] = at(spots[i], places[spots[i].col - first] + shift, page)
+                }
+            }
             cursor = places.last() + widths.last()
             k = end
         }
-        return widowless(runs, moved, capacity, name)
+        return widowless(runs, moved, capacity, stage, after, name)
+    }
+
+    /**
+     * Where the stage lines after the text go, [after] columns wide, as page and columns along it: after the text's last
+     * column on its page, which [paginate] leaves room for, else at the head of a page of their own (only where one page
+     * can't hold that column and them).
+     */
+    fun trail(spots: List<VerticalSpot>, capacity: Float, after: Float): Pair<Int, Float> {
+        val page = pageUnits(capacity)
+        val end = units(spots.maxOfOrNull { it.at } ?: return 0 to 0f) + UNIT
+        val start = end - UNIT
+        return if (start % page + UNIT + units(after) <= page) start / page to (start % page + UNIT) / UNIT.toFloat()
+        else start / page + 1 to 0f
     }
 
     /** Positions along the pages are counted in thousandths of a column, so they add up exactly. */
@@ -218,7 +255,10 @@ object VerticalText {
      * practice the page before gives. A speaker's name, [name] of a column wide, moves with its quote, as no break
      * comes after it.
      */
-    internal fun widowless(runs: List<VerticalRun>, spots: List<VerticalSpot>, capacity: Float, name: (Int) -> Float = { 1f }): List<VerticalSpot> {
+    internal fun widowless(
+        runs: List<VerticalRun>, spots: List<VerticalSpot>, capacity: Float, stage: (Int) -> Float = { 0f }, after: Float = 0f,
+        name: (Int) -> Float = { 1f },
+    ): List<VerticalSpot> {
         val pageUnits = pageUnits(capacity)
         val perPage = pageUnits / UNIT
         val page = units(spots.maxOfOrNull { it.at } ?: return spots) / pageUnits
@@ -228,18 +268,23 @@ object VerticalText {
         val chars = HashMap<Int, Int>()
         var paragraph = -1
         var width = UNIT
+        var staged = 0
         runs.forEachIndexed { k, run ->
             if (run.paragraphStart || k == 0) {
                 paragraph++
                 width = if (run.named) units(name(k)) else 0
+                staged = if (run.staged) units(stage(k)) else 0
             }
             val start = units(spots[k].at)
             chars.merge(start, run.chars.size, Int::plus)
             if (start < from) return@forEachIndexed
             val scene = run.paragraphStart && run.scene
-            if (run.paragraphStart && run.named) columns.getOrPut(start - width) { Column(start - width, width, paragraph, scene) }
-            columns.getOrPut(start) { Column(start, UNIT, paragraph, scene && !run.named) }.text.append(run.chars.joinToString(""))
+            if (run.paragraphStart && run.staged) columns.getOrPut(start - width - staged) { Column(start - width - staged, staged, paragraph, scene) }
+            if (run.paragraphStart && run.named) columns.getOrPut(start - width) { Column(start - width, width, paragraph, scene && !run.staged) }
+            columns.getOrPut(start) { Column(start, UNIT, paragraph, scene && !run.named && !run.staged) }.text.append(run.chars.joinToString(""))
         }
+        // The stage lines after the text, which go where its last column goes: a column with no text, as a name's is.
+        if (after > 0f) columns.lastKey().let { end -> columns[end + UNIT] = Column(end + UNIT, units(after), paragraph, false) }
         val longest = chars.values.max()
         fun tail(cols: List<Column>): Boolean {
             val text = cols.filter { it.text.isNotEmpty() }

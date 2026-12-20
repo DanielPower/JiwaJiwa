@@ -56,6 +56,8 @@ internal object SavedKeys {
     /** The kana notes shown, each with the chapter it's shown in. */
     const val KANA_NOTES = "kana_notes"
     const val VERTICAL_SEEN = "vertical_seen"
+    /** Set once vertical text has opened (#2194): past the N5 stories or at a level past N5. It stays, whatever comes after. */
+    const val VERTICAL_OPEN = "vertical_open"
     const val TILDE_NOTE = "tilde_note"
 
     // Grammar.

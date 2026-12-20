@@ -599,6 +599,83 @@ class StoryCheckRulesTest {
         assertEquals(listOf("art-type" to "trip"), cover.problems)
     }
 
+    @Test
+    fun `a stage line in the N5 foundation or a warm-up passes, and one in any other story is a problem`() {
+        val staged = """"paragraphs": [[["猫だ。", "A cat."], {"stage": "Yuki laughs."}, ["犬だ。", "A dog."]]]"""
+        val found = check(
+            Group.STAGE,
+            story("trip", """"kind": "foundation",""", "a" to staged),
+            story("warm", """"kind": "prologue", "prologue": true,""", "w" to staged),
+            story("core", """"kind": "core",""", "c" to staged),
+            story("lib", """"kind": "library", "from": "trip/a",""", "l" to staged),
+        )
+        assertEquals(listOf("stage-outside" to "core/c", "stage-outside" to "lib/l"), found.problems)
+    }
+
+    @Test
+    fun `a stage line with Japanese in it, over 80 characters or empty is a problem`() {
+        val long = "Alex walks past the station, the konbini and the park, then stops at the noodle bar."
+        assertTrue(long.length > StoryCheck.STAGE_CHARS)
+        val fits = "a".repeat(StoryCheck.STAGE_CHARS)
+        fun line(text: String) = """[["猫だ。", "A cat."], {"stage": "$text"}]"""
+        val found = check(
+            Group.STAGE,
+            story(
+                "trip", "",
+                "a" to """"paragraphs": [${line("Yuki points at the 切符 machine.")}]""",
+                "b" to """"paragraphs": [${line("Yuki says「はい」.")}]""",
+                "c" to """"paragraphs": [${line(long)}]""",
+                "d" to """"paragraphs": [${line(fits)}]""",
+                "e" to """"paragraphs": [${line(" ")}]""",
+            ),
+        )
+        assertEquals(listOf("stage-japanese" to "trip/a", "stage-japanese" to "trip/b", "stage-long" to "trip/c", "stage-blank" to "trip/e"), found.problems)
+    }
+
+    @Test
+    fun `more than three stage lines in a chapter is a problem`() {
+        fun stages(n: Int) = (1..n).joinToString(", ") { """{"stage": "Alex waits $it."}""" }
+        val found = check(
+            Group.STAGE,
+            story(
+                "trip", "",
+                "a" to """"paragraphs": [[${stages(StoryCheck.STAGE_LINES)}, ["猫だ。", "A cat."]]]""",
+                "b" to """"paragraphs": [[["猫だ。", "A cat."], ${stages(2)}], [${stages(2)}, ["犬だ。", "A dog."]]]""",
+            ),
+        )
+        assertEquals(listOf("stage-many" to "trip/b"), found.problems)
+    }
+
+    @Test
+    fun `a stage line saying what a line beside it in its paragraph says is a warning`() {
+        val found = check(
+            Group.STAGE,
+            story(
+                "trip", "",
+                // Repeated after: the line's English says it.
+                "a" to """"paragraphs": [[{"stage": "The train arrives."}, ["電車が来た。", "The train arrived."]]]""",
+                // Repeated before.
+                "b" to """"paragraphs": [[["アレックスは切符を買う。", "Alex buys a ticket from the machine."], {"stage": "Alex buys a ticket at the machine."}]]""",
+                // Adds something the lines don't say.
+                "c" to """"paragraphs": [[{"stage": "Yuki points at the ticket machine."}, ["あれ。", "That one."], ["切符だ。", "There's the ticket machine."]]]""",
+                // Next to it, but in another paragraph.
+                "d" to """"paragraphs": [[["電車が来た。", "The train arrived."]], [{"stage": "The train arrives."}]]""",
+            ),
+        )
+        assertEquals(emptyList(), found.problems)
+        assertEquals(listOf("stage-echo" to "trip/a", "stage-echo" to "trip/b"), found.warnings)
+    }
+
+    @Test
+    fun `a stage line between hidden names is narration between them`() {
+        fun lines(stage: Boolean) = """[["ユキ|「猫だ。」", "\"A cat.\""]], [["ケンタ|「犬だ。」", "\"A dog.\""]], """ +
+            (if (stage) """[{"stage": "Miho laughs."}], """ else "") + """[["ミホ|「魚だ。」", "\"A fish.\""]]"""
+        val cast = """"meets": [$yuki, {"name": "ケンタ", "about": "a housemate", "voice": "man"}, {"name": "ミホ", "about": "a housemate", "voice": "woman"}],"""
+        val hidden = """"speakerLabels": "hidden","""
+        assertEquals(listOf("speaker-hidden-run" to "trip/a"), check(Group.SPEAKER, story("trip", hidden, "a" to """$cast "paragraphs": [${lines(false)}]""")).warnings)
+        assertEquals(emptyList(), check(Group.SPEAKER, story("trip", hidden, "a" to """$cast "paragraphs": [${lines(true)}]""")).warnings)
+    }
+
     /** A check's problems and warnings as (rule, page) pairs, in the order it found them, and what the problems say. */
     private class Found(val problems: List<Pair<String, String?>>, val warnings: List<Pair<String, String?>>, val texts: List<String>)
 

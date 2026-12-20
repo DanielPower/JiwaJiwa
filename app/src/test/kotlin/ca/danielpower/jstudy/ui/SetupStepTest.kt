@@ -22,7 +22,9 @@ class SetupStepTest {
         // Hiragana only and Neither: the welcome and kana page is the whole of setup, so it has no number (#1862).
         assertEquals(listOf<String?>(null), labels(KanaKnown.HIRAGANA))
         assertEquals(listOf<String?>(null), labels(KanaKnown.NONE))
-        assertEquals(listOf(null, "Step 2 of 3", "Step 3 of 3"), labels(KanaKnown.BOTH, 5))
+        // Below N4 reading is across until the N5 stories are read, so there's no direction to pick (#2194).
+        assertEquals(listOf(null, "Step 2 of 2"), labels(KanaKnown.BOTH, 5))
+        assertEquals(listOf(null, "Step 2 of 3", "Step 3 of 3"), labels(KanaKnown.BOTH, 4))
         assertEquals(listOf(null, "Step 2 of 4", "Step 3 of 4", "Step 4 of 4"), labels(KanaKnown.BOTH, 3, setOf(3, 2, 1)))
     }
 
@@ -40,7 +42,7 @@ class SetupStepTest {
         assertEquals(SetupPage.KANA, setup.page)
         assertEquals(listOf(SetupPage.KANA), setup.copy(kana = KanaKnown.NONE).pages)
         assertEquals(listOf(SetupPage.KANA), setup.copy(kana = KanaKnown.HIRAGANA).pages)
-        assertEquals(listOf(SetupPage.KANA, SetupPage.LEVEL, SetupPage.DIRECTION), setup.copy(kana = KanaKnown.BOTH).pages)
+        assertEquals(listOf(SetupPage.KANA, SetupPage.LEVEL), setup.copy(kana = KanaKnown.BOTH).pages)
     }
 
     @Test
@@ -49,7 +51,8 @@ class SetupStepTest {
             levelCounts = emptyMap(), kana = KanaKnown.BOTH, readLevel = 5, reminderMinute = null,
             genres = listOf(Genre("food", "Food")), libraryLevels = setOf(3, 2, 1), page = SetupPage.LEVEL,
         )
-        assertEquals("Step 2 of 3", setup.stepLabel)
+        assertEquals("Step 2 of 2", setup.stepLabel)
+        assertEquals("Step 2 of 3", setup.copy(readLevel = 4).stepLabel)
         assertEquals("Step 2 of 4", setup.copy(readLevel = 3).stepLabel)
     }
 

@@ -120,6 +120,36 @@ class StorySourceTest {
     }
 
     @Test
+    fun `a stage line ends the paragraph before it and sits before the next, out of the text and its English`() {
+        val chapter = """{"title": "T", "plot": "P", "paragraphs": [
+            [{"stage": "Alex lands."}, ["来た。", "I'm here."], ["駅だ。", "The station."], {"stage": "Yuki points."}, ["あれ。", "That one."]],
+            [["行こう。", "Let's go."], {"stage": "They go."}]]}"""
+        val story = StoryPath.parse(StorySource.pathJson(root(listOf("a"), chapter = chapter))).chapters.single().second.story
+        assertEquals(listOf("来た。駅だ。", "あれ。", "行こう。"), story.body.split("\n\n"))
+        assertEquals(listOf("I'm here.", "The station.", "That one.", "Let's go."), story.translations)
+        assertEquals(listOf(StageLine(0, "Alex lands."), StageLine(1, "Yuki points."), StageLine(3, "They go.")), story.stages)
+        assertEquals(mapOf(0 to listOf("Alex lands."), 1 to listOf("Yuki points."), 3 to listOf("They go.")), stagesBefore(story.stages))
+    }
+
+    @Test
+    fun `a stage line is one English string and nothing else`() {
+        for (stage in listOf("""{"stage": "A.", "note": "B"}""", """{"stage": 5}""", """{"stages": "A."}""")) {
+            val chapter = """{"title": "T", "plot": "P", "paragraphs": [[["来た。", "I'm here."], $stage]]}"""
+            val error = assertFailsWith<IllegalArgumentException> { StorySource.pathJson(root(listOf("a"), chapter = chapter)) }
+            assertTrue("stage" in error.message.orEmpty(), error.message)
+        }
+    }
+
+    @Test
+    fun `stage lines come with the paragraphs beside them as written, for the check`() {
+        val chapter = """{"title": "T", "plot": "P", "paragraphs": [[["来た。", "I'm here."], {"stage": "Yuki waves."}, ["あれ。", "That one."]], [{"stage": "Alone."}]]}"""
+        assertEquals(
+            listOf(StorySource.Stage("trip/a", "Yuki waves.", "I'm here.", "That one."), StorySource.Stage("trip/a", "Alone.", null, null)),
+            StorySource.stages(root(listOf("a"), chapter = chapter)),
+        )
+    }
+
+    @Test
     fun `a chapter's description and image brief come through, the description in the app's index`() {
         val chapter = """{"title": "T", "plot": "P", "description": "Alex looks for the station.", "image": "A busy station.", "image_shared": "trip/z", "paragraphs": [[["来た。", "I'm here."]]]}"""
         val json = StorySource.pathJson(root(listOf("a"), chapter = chapter))

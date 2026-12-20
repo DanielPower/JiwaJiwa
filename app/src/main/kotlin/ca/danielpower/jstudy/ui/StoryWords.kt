@@ -47,6 +47,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -62,6 +65,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -77,6 +82,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.testTag
 import ca.danielpower.jstudy.core.Furigana
 import ca.danielpower.jstudy.core.wordParts
 import ca.danielpower.jstudy.core.Kanjis
@@ -87,6 +93,7 @@ import ca.danielpower.jstudy.core.RubyPiece
 import ca.danielpower.jstudy.core.RubyPlace
 import ca.danielpower.jstudy.core.RubySides
 import ca.danielpower.jstudy.core.WordKind
+import ca.danielpower.jstudy.core.VerticalReading
 import ca.danielpower.jstudy.core.box
 import ca.danielpower.jstudy.core.drawsRuby
 import ca.danielpower.jstudy.core.romajiPieces
@@ -732,12 +739,14 @@ private val SIZE_NAMES = listOf("Small", "Medium", "Large", "Largest")
 
 /** The reader's settings, laid out to fit the pane without scrolling. Changes apply as you tap. */
 @Composable
-internal fun ReaderMenu(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, direction: Boolean, directionNew: Boolean) {
+internal fun ReaderMenu(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, direction: Boolean, directionNew: Boolean, directionOpen: Boolean = true) {
     val scroll = if (largeText()) Modifier.scrollWithFade(rememberScrollState()) else Modifier
+    // The line under a Direction row that waits (#2194) needs the room the rows' gaps have, as the pane doesn't scroll.
+    val locked = direction && !directionOpen
     Column(
-        Modifier.fillMaxSize().then(scroll).padding(horizontal = 20.dp, vertical = 12.dp),
+        Modifier.fillMaxSize().then(scroll).padding(horizontal = 20.dp, vertical = if (locked && !largeText()) 4.dp else 12.dp),
         // Two rows (Size and Font) spread over the pane left a hole between them at normal text (#1836): they sit together, in its middle.
-        verticalArrangement = if (largeText()) Arrangement.spacedBy(8.dp) else Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+        verticalArrangement = if (largeText()) Arrangement.spacedBy(8.dp) else Arrangement.spacedBy(if (locked) 4.dp else 10.dp, Alignment.CenterVertically),
     ) {
         MenuRow("Size") {
             ReaderStyle.SIZES.forEachIndexed { i, size ->
@@ -760,16 +769,31 @@ internal fun ReaderMenu(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, dir
             }
         }
         // Vertical text waits until every kana you learn has been clear: romaji doesn't sit well beside a column.
-        if (direction) MenuRow("Direction", new = directionNew) {
-            MenuOption(!style.vertical, { onChange(style.copy(vertical = false)) }) {
-                Text("Horizontal", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        // Then, until the N5 stories are done, it's there but can't be picked, with why under it (#2194).
+        if (direction) Column {
+            MenuRow("Direction", new = directionNew && directionOpen) {
+                MenuOption(!style.vertical, { onChange(style.copy(vertical = false)) }) {
+                    Text("Horizontal", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                }
+                MenuOption(style.vertical, { onChange(style.copy(vertical = true)) }, enabled = directionOpen, waits = if (directionOpen) null else VerticalReading.LOCKED_SHORT) {
+                    Text("Vertical", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                }
             }
-            MenuOption(style.vertical, { onChange(style.copy(vertical = true)) }) {
-                Text("Vertical", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            if (!directionOpen) {
+                Text(
+                    // At large text the short line, which fits under the row on the pane's first screen.
+                    if (largeText()) VerticalReading.LOCKED_SHORT else VerticalReading.LOCKED_LINE,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = if (largeText()) 0.dp else 78.dp, top = 2.dp).testTag(VERTICAL_LOCKED),
+                )
             }
         }
     }
 }
+
+/** The line under the reader menu's Direction row while vertical text waits for the N5 stories (#2194), for tests. */
+internal const val VERTICAL_LOCKED = "vertical-locked"
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -795,15 +819,26 @@ internal fun MenuRow(label: String, new: Boolean = false, options: @Composable R
 
 /** One choice in a menu row: ink when chosen, an ink outline when not, like a chip. */
 @Composable
-internal fun RowScope.MenuOption(selected: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
-    val ink = MaterialTheme.colorScheme.onSurface
+internal fun RowScope.MenuOption(
+    selected: Boolean, onClick: () -> Unit, enabled: Boolean = true, waits: String? = null, content: @Composable () -> Unit,
+) {
+    // One that can't be picked yet is the app's "not yet" (#2194): muted ink, still readable, in a dashed outline, as a
+    // kana not started is on the chart; a screen reader says why ([waits]) on it.
+    val ink = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
     val size = if (largeText()) Modifier.heightIn(min = 38.dp).widthIn(min = 56.dp) else Modifier.weight(1f).height(38.dp)
     Box(
         size
             .clip(WashiShape)
             .background(if (selected) ink else Color.Transparent)
-            .border(1.dp, ink, WashiShape)
-            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
+            .then(
+                if (enabled) Modifier.border(1.dp, ink, WashiShape)
+                else Modifier.drawBehind {
+                    val dash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))
+                    drawOutline(WashiShape.createOutline(this.size, layoutDirection, this), ink, style = Stroke(1.dp.toPx(), pathEffect = dash))
+                },
+            )
+            .selectable(selected = selected, onClick = onClick, enabled = enabled, role = Role.RadioButton)
+            .then(if (waits != null) Modifier.semantics { stateDescription = waits } else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalContentColor provides if (selected) MaterialTheme.colorScheme.surface else ink) {

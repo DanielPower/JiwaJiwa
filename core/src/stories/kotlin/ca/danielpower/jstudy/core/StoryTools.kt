@@ -955,7 +955,9 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         // A note shows after the paragraph before it.
         val notes = story.notes.filter { it.before in from + 1..to }.map { it.text }
         val scenes = story.sceneStarts.filter { it in from + 1 until to }.mapTo(HashSet()) { it - from }
-        return ChapterTime.minutes(part, story.shownSpeakers().drop(from).take(to - from), notes, lessons, scenes)
+        // A stage line before the part's first paragraph goes with it; one before the next part's, with that.
+        val stages = story.stages.filter { it.before in from until to || (to == all.size && it.before >= to) }.map { it.copy(before = it.before - from) }
+        return ChapterTime.minutes(part, story.shownSpeakers().drop(from).take(to - from), notes, lessons, scenes, stages)
     }
 
     /** Where each topic is first met ([StoryCatalog.introductions]). */

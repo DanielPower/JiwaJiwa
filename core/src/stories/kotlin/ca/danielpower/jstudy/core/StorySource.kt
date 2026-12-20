@@ -133,6 +133,7 @@ object StorySource {
         require(c["plot"]?.jsonPrimitive?.content.orEmpty().isNotBlank()) { "$id: give it a one-line \"plot\"" }
         val paragraphs = ArrayList<List<Line>>()
         val scenes = ArrayList<Int>()
+        val stages = ArrayList<Pair<Int, String>>()
         val notes = buildJsonArray {
             for (block in c.getValue("paragraphs").jsonArray) {
                 if (block is JsonObject && "scene" in block) {
@@ -144,7 +145,7 @@ object StorySource {
                     require(paragraphs.isNotEmpty()) { "$id: a note goes after the paragraph it's about, not first" }
                     addJsonObject { put("before", paragraphs.size); put("text", block.text("note")) }
                 } else {
-                    paragraphs += lines(listOf(block.jsonArray.map { line(id, it) })) { it.jp }
+                    paragraph(id, block.jsonArray, paragraphs, stages)
                 }
             }
         }
@@ -158,6 +159,7 @@ object StorySource {
             putJsonArray("translations") { for (p in paragraphs) for (l in p) add(l.en) }
             if (notes.isNotEmpty()) put("notes", notes)
             if (scenes.isNotEmpty()) putJsonArray("scenes") { for (p in scenes) add(p) }
+            if (stages.isNotEmpty()) putJsonArray("stages") { for ((p, text) in stages) addJsonObject { put("before", p); put("text", text) } }
             c["readings"]?.let { put("readings", it) }
             c["senses"]?.let { put("senses", it) }
             c["entries"]?.let { put("entries", it) }
@@ -167,6 +169,43 @@ object StorySource {
             if (labels != SpeakerLabels.SHOWN) put("speakerLabels", labels.id)
         }
     }
+
+    /**
+     * The key of a stage line (#2194, #2195): a short English line inside a paragraph's list, `{"stage": "Yuki points
+     * at the ticket machine."}`, drawn on a line of its own. One constant, so the markup can change in one place.
+     */
+    const val STAGE = "stage"
+
+    /** [item]'s stage line, or null where it's a [Japanese, English] line. */
+    fun stageOf(page: String, item: JsonElement): String? {
+        if (item !is JsonObject) return null
+        require(item.keys == setOf(STAGE) && item.getValue(STAGE).let { it is JsonPrimitive && it.isString }) { "$page: a stage line is {\"$STAGE\": \"English…\"} and nothing else: $item" }
+        return item.text(STAGE)
+    }
+
+    /**
+     * A paragraph as written ([block]) added to [paragraphs] as the reader reads it ([lines]), each stage line in it
+     * ending the read paragraph before it and kept in [stages] with the read paragraph it's drawn before.
+     */
+    private fun paragraph(page: String, block: JsonArray, paragraphs: MutableList<List<Line>>, stages: MutableList<Pair<Int, String>>) {
+        var run = ArrayList<Line>()
+        fun flush() {
+            if (run.isNotEmpty()) paragraphs += lines(listOf(run)) { it.jp }
+            run = ArrayList()
+        }
+        for (item in block) {
+            val stage = stageOf(page, item)
+            if (stage == null) run += line(page, item) else {
+                flush()
+                stages += paragraphs.size to stage
+            }
+        }
+        flush()
+    }
+
+    /** A chapter's paragraphs as the reader reads them, stage lines left out. */
+    private fun readParagraphs(page: String, blocks: List<JsonArray>): List<List<Line>> =
+        ArrayList<List<Line>>().also { out -> for (b in blocks) paragraph(page, b, out, ArrayList()) }
 
     /** The `speakerLabels` a story.json or a chapter names, or null where it's left out. */
     private fun speakerLabels(id: String, o: JsonObject): SpeakerLabels? {
@@ -375,7 +414,7 @@ object StorySource {
         for (folder in File(dir, "series").listFiles { f -> f.isDirectory }.orEmpty()) {
             for (file in folder.listFiles { f -> f.name.endsWith(".json") && f.name != "story.json" }.orEmpty()) {
                 out["${folder.name}/${file.name.removeSuffix(".json")}"] = read(file).jsonObject.getValue("paragraphs").jsonArray
-                    .filterIsInstance<JsonArray>().flatMap { p -> p.map { line(file.path, it).jp } }
+                    .filterIsInstance<JsonArray>().flatMap { p -> p.filter { stageOf(file.path, it) == null }.map { line(file.path, it).jp } }
             }
         }
         for (t in read(File(dir, "grammar.json")).jsonArray) {
@@ -547,6 +586,28 @@ object StorySource {
         return Art(chapters, covers)
     }
 
+    /**
+     * A chapter's stage line as written ([STAGE], #2194): its [text], and the English of the [Japanese, English] lines
+     * next to it in its paragraph, [before] and [after] it, where it has them.
+     */
+    data class Stage(val chapter: String, val text: String, val before: String?, val after: String?)
+
+    /** Every chapter's stage lines, in reading order. */
+    fun stages(root: File): List<Stage> = buildList {
+        for (folder in File(dir(root), "series").listFiles { f -> f.isDirectory }.orEmpty().sortedBy { it.name }) {
+            for (file in folder.listFiles { f -> f.name.endsWith(".json") && f.name != "story.json" }.orEmpty().sortedBy { it.name }) {
+                val id = "${folder.name}/${file.name.removeSuffix(".json")}"
+                for (paragraph in read(file).jsonObject.getValue("paragraphs").jsonArray.filterIsInstance<JsonArray>()) {
+                    paragraph.forEachIndexed { k, item ->
+                        val text = stageOf(id, item) ?: return@forEachIndexed
+                        fun english(at: Int) = paragraph.getOrNull(at)?.takeIf { stageOf(id, it) == null }?.let { line(id, it).en }
+                        add(Stage(id, text, english(k - 1), english(k + 1)))
+                    }
+                }
+            }
+        }
+    }
+
     /** Every chapter's lines as written, notes aside. */
     fun writtenLines(root: File): List<Written> = buildList {
         for (folder in File(dir(root), "series").listFiles { f -> f.isDirectory }.orEmpty().sortedBy { it.name }) {
@@ -555,7 +616,7 @@ object StorySource {
                 for (paragraph in read(file).jsonObject.getValue("paragraphs").jsonArray.filterIsInstance<JsonArray>()) {
                     // A quote can run over several sentences, the middle ones with no bracket of their own.
                     var open = 0
-                    for (l in paragraph.map { line(id, it) }) {
+                    for (l in paragraph.filter { stageOf(id, it) == null }.map { line(id, it) }) {
                         val opens = l.jp.count { it in "「『" }
                         add(Written(id, l.jp, l.en, open > 0 || opens > 0, l.narration))
                         open = maxOf(0, open + opens - l.jp.count { it in "」』" })
@@ -581,7 +642,7 @@ object StorySource {
             for (file in folder.listFiles { f -> f.name.endsWith(".json") && f.name != "story.json" }.orEmpty().sortedBy { it.name }) {
                 val id = "${folder.name}/${file.name.removeSuffix(".json")}"
                 val blocks = read(file).jsonObject.getValue("paragraphs").jsonArray.filterIsInstance<JsonArray>()
-                lines(blocks.map { p -> p.map { line(id, it) } }) { it.jp }.forEachIndexed { paragraph, run ->
+                readParagraphs(id, blocks).forEachIndexed { paragraph, run ->
                     var at = 0
                     // The reader reads each paragraph trimmed, and a quote without its speaker.
                     val lead = run.joinToString("") { it.jp }.let { it.length - it.trimStart().length }

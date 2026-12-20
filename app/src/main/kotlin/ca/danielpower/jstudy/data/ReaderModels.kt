@@ -155,6 +155,10 @@ data class StoryReading(
     val unclearKana: Set<String> = emptySet(),
     /** Whether the reader offers vertical text: once every kana you learn has come clear ([Repository.verticalAllowed]). */
     val verticalAllowed: Boolean = true,
+    /** Whether vertical text is open to you once offered: after the N5 stories, or a level past N5 ([VerticalReading], #2194). */
+    val verticalOpen: Boolean = true,
+    /** Its stage lines (#2194), by the paragraph each is drawn before: the paragraph count for those after the last ([stagesBefore]). */
+    val stages: Map<Int, List<String>> = emptyMap(),
     /** What each name in the text is, for its word pane ([StoryCatalog.nameGloss]): 成田, Narita, Tokyo's main international airport. */
     val names: Map<String, String> = emptyMap(),
     /** Readings of your words you've met in stories, beyond their dictionary forms ([ReadingsMet]). */

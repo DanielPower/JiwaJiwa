@@ -155,6 +155,8 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
     // What's open in the library is noted first, so the stories the chapter's end opens are the ones called new (#904).
     fun beginStory(id: Long, anyway: Boolean = false) = repo.onePath {
         repo.libraryOpened(repo.storyPath(), now())
+        // Vertical text opens once the N5 stories are behind you, noted here for anyone already past them (#2194).
+        repo.noteVerticalOpen(repo.storyPath())
         startChapter(id, anyway)
     }
 
@@ -409,6 +411,8 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         val (steps, metBefore, firstWords) = repo.onePath {
             // The library stories this chapter opened are noted as opened now, for the library's "New" (#904).
             repo.libraryOpened(repo.storyPath(), at)
+            // The chapter that finishes the N5 stories opens vertical text (#2194), before it's read again below.
+            repo.noteVerticalOpen(repo.storyPath())
             reread = repo.readStory(story.id, before = state.then?.storyId)?.let { it to repo.chapterEntry(it.story) }
             val next = (reread?.second ?: state.chapter)?.let(::nextStep)
             // With no next chapter, something with nothing new to read.

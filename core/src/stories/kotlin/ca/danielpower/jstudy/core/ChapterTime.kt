@@ -58,6 +58,19 @@ object ChapterTime {
      */
     const val ENGLISH_WORDS_PER_MINUTE = 170.0
 
+    /** A stage line's reading time (#2194, Lesson Planner on #2195): a short line of English, glanced at. */
+    const val STAGE_SECONDS = 1.5
+
+    /**
+     * How tall a stage line is on a page [width] wide at text size [em]: its lines at [StageRoom.RATIO] of the size,
+     * each [StageRoom.LINE] of that, its characters estimated as [textWidth] does, wrapped at the page's width.
+     */
+    fun stageHeight(text: String, em: Float, width: Float = WIDTH): Float {
+        val size = em * StageRoom.RATIO
+        val lines = maxOf(1, kotlin.math.ceil(textWidth(text, size) / width).toInt())
+        return lines * size * StageRoom.LINE
+    }
+
     /** A foundation chapter over this many minutes at [SECONDS_PER_CHAR] is a warning: look for a scene break to split at. */
     const val LONG_MINUTES = 12.0
 
@@ -206,16 +219,21 @@ object ChapterTime {
      * How many characters each page of [paragraphs] shows, set horizontally at [em] with furigana, [speakers] each
      * paragraph's speaker as drawn ([PathStory.shownSpeakers]), as the reader sets it: its text, punctuation and quote marks, and
      * each speaker's name on the page where their line starts. Furigana isn't counted: it's a reading of a character
-     * already counted. A paragraph in [scenes] starts a new scene, after a blank line ([PathStory.sceneStarts]).
+     * already counted. A paragraph in [scenes] starts a new scene, after a blank line ([PathStory.sceneStarts]). The
+     * [stages] take room ([stageHeight]), but their English isn't counted: it isn't the Japanese the pace is for.
      */
-    fun pages(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float = DEFAULT_SIZE, scenes: Set<Int> = emptySet()): List<Int> {
+    fun pages(
+        paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float = DEFAULT_SIZE, scenes: Set<Int> = emptySet(),
+        stages: List<StageLine> = emptyList(),
+    ): List<Int> {
         if (paragraphs.isEmpty()) return emptyList()
         val wrapped = wrap(paragraphs, flows(paragraphs, em, ruby = true), speakers, em, ruby = true)
         val flows = wrapped.map { it.first.words }
         val lines = wrapped.map { it.second.lines }
         val named = HashSet<Int>()
         val names = nameHeights(paragraphs, wrapped, speakers, em)
-        return HorizontalText.pages(flows, lines, lineHeight(em), PARAGRAPH_GAP, PAGE_HEIGHT, scenes, names).map { page ->
+        val room = StageRoom.of(stages, lines, PARAGRAPH_GAP) { stageHeight(it, em) }
+        return HorizontalText.pages(flows, lines, lineHeight(em), PARAGRAPH_GAP, PAGE_HEIGHT, scenes, room, names).map { page ->
             page.sumOf { line ->
                 val name = speakers.getOrNull(line.paragraph)?.takeIf { named.add(line.paragraph) }
                 line.words.sumOf { flows[line.paragraph][it].text.length } + (name?.length ?: 0)
@@ -226,17 +244,18 @@ object ChapterTime {
     /** Minutes to read pages of [pages] characters at a beginner's pace. */
     fun minutes(pages: List<Int>): Double = pages.sumOf { it * SECONDS_PER_CHAR + SECONDS_PER_PAGE } / 60
 
-    /** Minutes for a beginner to read [paragraphs], [speakers] each one's speaker. */
-    fun minutes(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, scenes: Set<Int> = emptySet()): Double =
-        minutes(pages(paragraphs, speakers, scenes = scenes))
+    /** Minutes for a beginner to read [paragraphs], [speakers] each one's speaker, with its [stages], each [STAGE_SECONDS]. */
+    fun minutes(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, scenes: Set<Int> = emptySet(), stages: List<StageLine> = emptyList()): Double =
+        minutes(pages(paragraphs, speakers, scenes = scenes, stages = stages)) + stages.size * STAGE_SECONDS / 60
 
     /**
-     * Minutes for a beginner to read a chapter in one sitting: its pages, the [notes] it shows (each a tap on its 注
+     * Minutes for a beginner to read a chapter in one sitting: its pages and [stages], the [notes] it shows (each a tap on its 注
      * away), and [lessons], each lesson that opens before it ([lesson]).
      */
     fun minutes(
         paragraphs: List<List<ReadingWord>>, speakers: List<String?>, notes: List<String>, lessons: List<List<String>>, scenes: Set<Int> = emptySet(),
-    ): Double = minutes(paragraphs, speakers, scenes) + (notes + lessons.flatten()).sumOf(::seconds) / 60
+        stages: List<StageLine> = emptyList(),
+    ): Double = minutes(paragraphs, speakers, scenes, stages) + (notes + lessons.flatten()).sumOf(::seconds) / 60
 
     /** Whether [c] is Japanese as the reader counts it: kana, kanji, and Japanese punctuation and marks (～ 「 」 、). */
     fun japanese(c: Int) = c in 0x3000..0x30ff || c in 0x3400..0x4dbf || c in 0x4e00..0x9fff || c in 0xff00..0xffef

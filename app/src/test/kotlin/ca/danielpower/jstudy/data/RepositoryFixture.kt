@@ -87,6 +87,8 @@ class RepositoryFixture(
     private val alphaNote: String? = null,
     /** Alpha 1's `speakerLabels`, or none, which shows them. */
     private val speakerLabels: String? = null,
+    /** Alpha 1's stage lines (#2194), each before the paragraph it gives. */
+    private val alphaStages: List<Pair<Int, String>> = emptyList(),
     /** Story text files that can't be read, by file name. */
     private val unreadable: Set<String> = emptySet(),
     /** あ in the dictionary too ([AH]), and the entries learned as another ([LEARNED_AS]). */
@@ -118,6 +120,15 @@ class RepositoryFixture(
             store.pathRows().getValue(pathId)
         }
         return repo.story(row.id)!!
+    }
+
+    /**
+     * Every foundation chapter read, so the N5 stories are behind the learner ([pastFoundation]), and [noted] as the
+     * chapter that finishes them notes it ([Repository.noteVerticalOpen]).
+     */
+    fun readFoundation(now: Long, noted: Boolean = true) {
+        for (e in repo.storyPath().filter { it.series.kind == ca.danielpower.jstudy.core.StoryKind.FOUNDATION }) for (c in e.chapters) repo.markStoryRead(saved(c.chapter.story.id).id, now)
+        if (noted) repo.noteVerticalOpen(repo.storyPath())
     }
 
     fun entry(pathId: String): ChapterEntry = repo.storyPath().flatMap { it.chapters }.single { it.chapter.story.id == pathId }
@@ -227,6 +238,7 @@ class RepositoryFixture(
             .put("translations", JSONArray(List(lines(p.id)) { p.title }))
             .apply { if (p.id == "alpha/one" && alphaNote != null) put("notes", JSONArray(listOf(JSONObject().put("before", 1).put("text", alphaNote)))) }
             .apply { if (p.id == "alpha/one" && speakerLabels != null) put("speakerLabels", speakerLabels) }
+            .apply { if (p.id == "alpha/one" && alphaStages.isNotEmpty()) put("stages", JSONArray(alphaStages.map { (before, text) -> JSONObject().put("before", before).put("text", text) })) }
         fun series(id: String, title: String, pages: List<Page>, after: List<String>, prologue: Boolean = false) = JSONObject()
             .put("id", id).put("title", title).put("after", JSONArray(after)).put("prologue", prologue)
             .put("chapters", JSONArray(pages.map(::chapter)))
