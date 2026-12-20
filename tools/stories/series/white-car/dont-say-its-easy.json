@@ -6,6 +6,7 @@
   "split_from": "her-first-drive",
   "readings": {"角": "かど", "止める": "とめる"},
   "paragraphs": [
+    [["ユキは、木村さんの家で、お茶を飲んでいる。", "Yuki is having tea at Kimura-san's house."]],
     [["木村さん|「初めの日、妻は、木のすぐ前で、急に止めた。」", "\"On the first day, she stopped hard, right in front of a tree.\"", {"senses": {"すぐ": 4, "前": 1}}], ["木村さん|「僕は、『もっと早く止めれば、いいのに』って言った。」", "\"I said, 'You just need to stop sooner.'\""]],
     [["木村さん|「妻は、怒ったよ。」", "\"She was furious.\""], ["木村さん|「『簡単に言わないで！』って。」", "\"'Don't say it like it's easy!'\""]],
     [["ユキは、笑った。", "Yuki laughed."], ["ユキ|「奥さんの気持ち、わかります。」", "\"I know just how she felt.\""], ["ユキ|「私も、ケンタに、そう言いたいです。」", "\"I'd like to say that to Kenta.\""]],
