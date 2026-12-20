@@ -1079,7 +1079,8 @@ object HorizontalText {
         paragraphs.forEachIndexed { p, lines ->
             if (lines.isEmpty()) return@forEachIndexed
             val texts = { lines.map { r -> r.joinToString("") { words[p][it].text } } }
-            val held = { n: Int -> lines.take(n).map { TextLine(p, it) }.let { tall(it, lineHeight, nameHeight = nameHeight) + stages.on(it) } }
+            val part = { from: Int, to: Int -> lines.subList(from, to).map { TextLine(p, it) }.let { tall(it, lineHeight, nameHeight = nameHeight) + stages.on(it) } }
+            val held = { n: Int -> part(0, n) }
             val whole = held(lines.size)
             var starts = when {
                 whole <= pageHeight -> listOf(0)
@@ -1091,6 +1092,12 @@ object HorizontalText {
                     val head = (Kinsoku.headBreak(texts(), fit) ?: fit).coerceIn(1, lines.size - 1)
                     listOf(0, head) + if (lines.size - head <= perPage) emptyList() else Kinsoku.pageStarts(texts().drop(head), perPage).drop(1).map { it + head }
                 }
+            }
+            // Stage lines after the text go under its last line (#2195), so its last page holds fewer of its lines.
+            if (lines.size > 1 && part(starts.last(), lines.size) > pageHeight) {
+                val tail = (1 until lines.size).takeWhile { part(lines.size - it, lines.size) <= pageHeight }.size.coerceAtLeast(1)
+                val cut = lines.size - tail
+                starts = starts.filter { it < cut } + cut
             }
             if (page.isNotEmpty()) {
                 // The room above the paragraph on this page: a gap, and a scene's blank line.

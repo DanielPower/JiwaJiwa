@@ -35,6 +35,16 @@ class StageLinesTest {
     }
 
     @Test
+    fun `a last paragraph that fills a page with a stage line after it runs on, so no page overflows`() {
+        // The last paragraph's two lines fill a page 20 tall; the stage line under them doesn't fit there with both.
+        val stages = listOf(StageLine(3, "They go."))
+        val room = StageRoom.of(stages, lines) { 5f }
+        val split = pages(20f, stages)
+        assertEquals(listOf(TextLine(2, 1..1)), split.last())
+        assertTrue(split.all { page -> HorizontalText.tall(page, 10f) { 10f } + room.on(page) <= 20f })
+    }
+
+    @Test
     fun `stage lines after the last paragraph go under the text's last line and count on its page`() {
         val room = StageRoom.of(listOf(StageLine(3, "They go."), StageLine(0, "Alex lands.")), lines) { 5f }
         val page = lines.flatMapIndexed { p, ls -> ls.map { TextLine(p, it) } }
