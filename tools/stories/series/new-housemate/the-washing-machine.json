@@ -12,7 +12,7 @@
     [["ケンタさんも、洗濯機を見ている。", "Kenta's staring at the machine too."]],
     [["ソラ|「ケンタさんも、わからないんですか？」", "\"You don't know either?\""], ["ケンタ|「…いつも、ユキがやるから。」", "\"…Yuki always does it.\""]],
     [["ユキさんが来た。", "Yuki came in."], ["ユキ|「何してるの？」", "\"What are you two up to?\""], ["ソラ|「洗濯機の使い方が…」", "\"How to use the washing machine…\""]],
-    [["ユキ|「これ？ここと、ここだよ。」", "\"This? Here, and here.\""], ["ソラ|「ユキさん、すごい！」", "\"Yuki, you're amazing!\""]],
+    [["ユキ|「これ？ここと、ここだよ。」", "\"This? Here, and here.\""], {"stage": "Yuki presses two buttons."}, ["ソラ|「ユキさん、すごい！」", "\"Yuki, you're amazing!\""]],
     [["ユキ|「ケンタ、まだ使い方がわからないの？」", "\"Kenta, you still don't know how to use it?\""], ["ケンタ|「…わかるよ。今日は、眠いから。」", "\"…I do. I'm just sleepy today.\""]],
     [["ソラ|「ケンタさん…」", "\"Kenta…\""]]
   ]

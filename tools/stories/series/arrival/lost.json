@@ -8,7 +8,7 @@
     [["ここ、どこ？", "Where am I?"]],
     [["ユキ|『どこ？』", "\"Where are you?\""]],
     [["アレックス|『わからない。』", "\"No idea.\""]],
-    [["『下北沢』", "\"Shimokitazawa\""]],
+    [{"stage": "Alex spots a sign."}, ["『下北沢』", "\"Shimokitazawa\""]],
     {"note": "『』 marks words written on something: a sign like this one, a door, a book's title, or after a name, a text message. English would use quotation marks."},
     [["あ、あっちだ！", "Oh, it's that way!"]],
     [["電車、来た！", "And here's the train!"]]

@@ -6,7 +6,7 @@
   "paragraphs": [
     [["ユキ|『電車？』", "\"On the train?\""]],
     [["アレックス|『電車！』", "\"Yep, on the train!\""]],
-    [["あ、山だ！", "Oh, mountains!"]],
+    [{"stage": "Alex looks out the window."}, ["あ、山だ！", "Oh, mountains!"]],
     [["きれいだ…", "So pretty…"]]
   ]
 }

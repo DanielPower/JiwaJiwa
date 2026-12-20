@@ -1079,8 +1079,26 @@ object HorizontalText {
         paragraphs.forEachIndexed { p, lines ->
             if (lines.isEmpty()) return@forEachIndexed
             val texts = { lines.map { r -> r.joinToString("") { words[p][it].text } } }
-            val whole = lines.map { TextLine(p, it) }.let { tall(it, lineHeight, nameHeight = nameHeight) + stages.on(it) }
-            var starts = if (lines.size <= perPage || whole <= pageHeight) listOf(0) else Kinsoku.pageStarts(texts(), perPage)
+            val part = { from: Int, to: Int -> lines.subList(from, to).map { TextLine(p, it) }.let { tall(it, lineHeight, nameHeight = nameHeight) + stages.on(it) } }
+            val held = { n: Int -> part(0, n) }
+            val whole = held(lines.size)
+            var starts = when {
+                whole <= pageHeight -> listOf(0)
+                stages.above(p) == 0f -> if (lines.size <= perPage) listOf(0) else Kinsoku.pageStarts(texts(), perPage)
+                lines.size == 1 -> listOf(0)
+                else -> {
+                    // Its stage lines take room over its first page (#2195), so that page holds fewer of its lines.
+                    val fit = (1..lines.size).takeWhile { held(it) <= pageHeight }.size.coerceAtLeast(1)
+                    val head = (Kinsoku.headBreak(texts(), fit) ?: fit).coerceIn(1, lines.size - 1)
+                    listOf(0, head) + if (lines.size - head <= perPage) emptyList() else Kinsoku.pageStarts(texts().drop(head), perPage).drop(1).map { it + head }
+                }
+            }
+            // Stage lines after the text go under its last line (#2195), so its last page holds fewer of its lines.
+            if (lines.size > 1 && part(starts.last(), lines.size) > pageHeight) {
+                val tail = (1 until lines.size).takeWhile { part(lines.size - it, lines.size) <= pageHeight }.size.coerceAtLeast(1)
+                val cut = lines.size - tail
+                starts = starts.filter { it < cut } + cut
+            }
             if (page.isNotEmpty()) {
                 // The room above the paragraph on this page: a gap, and a scene's blank line.
                 val space = least + if (p in scenes) lineHeight else 0f

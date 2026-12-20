@@ -5,7 +5,7 @@
   "image": "Early spring, evening, the share house's table room: Alex and Yuki at the low table, both hungry, Alex with a hand on his stomach. Key objects: the low table, Alex's stomach, the evening window.",
   "senses": {"すく": 2},
   "paragraphs": [
-    [["ユキ|「アレックス、お腹、すいた？」", "\"Alex, are you hungry?\""], ["アレックス|「すいた！」", "\"Starving!\""]],
+    [{"stage": "Alex and Yuki sit at the low table."}, ["ユキ|「アレックス、お腹、すいた？」", "\"Alex, are you hungry?\""], ["アレックス|「すいた！」", "\"Starving!\""]],
     [["ユキ|「お腹、すいたね。」", "\"Me too.\""]],
     [["アレックス|「コンビニ？」", "\"The konbini?\""], ["ユキ|「コンビニ、いいね。」", "\"The konbini sounds good.\""], ["ユキ|「でも…」", "\"But…\""]]
   ]
