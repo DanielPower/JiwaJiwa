@@ -4,6 +4,7 @@
   "description": "Kenta is still sleepy, and he and Alex talk about games and what they like.",
   "image": "Spring, morning, the share house's table room: Kenta yawns at the low table while Alex talks to him, a game controller lying beside Kenta. Key objects: the game controller, the table, the morning light.",
   "paragraphs": [
+    [["まだ、朝だ。", "It's still morning."]],
     [["アレックス|「眠い？」", "\"Sleepy?\""], ["ケンタ|「うん。朝までゲームだった。」", "\"Yeah. I was gaming until morning.\""], ["アレックス|「朝まで！？」", "\"Until morning?!\""]],
     [["ケンタ|「アレックス、ゲーム好き？」", "\"Alex, do you like games?\""], ["アレックス|「好き！やりたい！」", "\"I do! I want to play!\""]],
     [["アレックス|「ユキは？」", "\"What about Yuki?\""], ["ケンタ|「ユキは朝が好き。」", "\"Yuki likes mornings.\""], ["ケンタ|「ゲームは、やらない。」", "\"She doesn't play games.\""]],

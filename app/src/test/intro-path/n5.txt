@@ -50,7 +50,7 @@ Day 3
 Day 4
   09:00
     Home: next Arrival 10 · Yuki (0 new words) · or review 2 due
-    Read Arrival 10 · Yuki (arrival/yuki): 0 new cards; furigana on 1 of 10
+    Read Arrival 10 · Yuki (arrival/yuki): 0 new cards; furigana on 1 of 11
     Home: next Arrival 11 · The room (0 new words)
     Read Arrival 11 · The room (arrival/the-room): 0 new cards; furigana on 0 of 6
     Home: next Arrival 12 · Wrong room (0 new words)
@@ -114,7 +114,7 @@ Day 8
     Home: Review 2 due (reviews first) · or keep reading The Share House: All night
     Reviews: 2 right, 1 wrong; done
     Home: next The Share House 2 · All night (2 new words)
-    Read The Share House 2 · All night (share-house/all-night): 2 new cards: ゲーム 今夜; furigana on 2 of 10
+    Read The Share House 2 · All night (share-house/all-night): 2 new cards: ゲーム 今夜; furigana on 2 of 11
     Home: Review 2 due (reviews first) · or keep reading The Share House: Coffee
     Reviews: 4 right, 1 wrong; done, 1 learning left for later
     Home: next The Share House 3 · Coffee (0 new words)
