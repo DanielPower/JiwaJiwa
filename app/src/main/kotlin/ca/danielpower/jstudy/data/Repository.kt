@@ -36,6 +36,7 @@ import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.NotReviewed
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.FoundationDone
+import ca.danielpower.jstudy.core.VerticalReading
 import ca.danielpower.jstudy.core.RenshuuImport
 import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.ChapterLength
@@ -916,18 +917,45 @@ class Repository internal constructor(
         return ReaderStyle(
             size = store.getValue(SavedKeys.STORY_TEXT_SIZE)?.toIntOrNull()?.takeIf { it in ReaderStyle.SIZES } ?: default.size,
             font = ReaderFont.entries.firstOrNull { it.name == store.getValue(SavedKeys.STORY_FONT) } ?: default.font,
-            vertical = store.getValue(SavedKeys.STORY_VERTICAL) == "1" && verticalAllowed(),
+            // A choice of vertical waits, kept, until it's offered and open (#2194).
+            vertical = store.getValue(SavedKeys.STORY_VERTICAL) == "1" && verticalAllowed() && verticalOpen(),
         )
     }
 
+    /**
+     * Saves the reader's settings. While vertical text waits ([verticalAllowed], [verticalOpen]) the menu can't
+     * choose it, so a saved choice of it stays, to come back once it opens.
+     */
     fun setReaderStyle(style: ReaderStyle) {
+        val kept = !style.vertical && store.getValue(SavedKeys.STORY_VERTICAL) == "1" && !(verticalAllowed() && verticalOpen())
         store.setValues(
             mapOf(
                 SavedKeys.STORY_TEXT_SIZE to style.size.toString(),
                 SavedKeys.STORY_FONT to style.font.name,
-                SavedKeys.STORY_VERTICAL to if (style.vertical) "1" else "0",
+                SavedKeys.STORY_VERTICAL to if (style.vertical || kept) "1" else "0",
             ),
         )
+    }
+
+    /**
+     * Whether vertical text is open, once the kana allow it (#2194): saved once the N5 stories are behind you
+     * ([noteVerticalOpen]) or the reading level is past N5, and open from then on, so a chapter the stories add to
+     * the foundation, or a lower level, never closes it again. A saved value, as it's read on every page turn.
+     */
+    fun verticalOpen(): Boolean {
+        if (store.getValue(SavedKeys.VERTICAL_OPEN) == "1") return true
+        if (!VerticalReading.opens(readLevel()) { false }) return false
+        store.setValues(mapOf(SavedKeys.VERTICAL_OPEN to "1"))
+        return true
+    }
+
+    /**
+     * Saves vertical text as open once [path] has the N5 stories behind you, the library's own checkpoint
+     * ([pastFoundation]): noted where a chapter opens or finishes, which work the path out anyway.
+     */
+    fun noteVerticalOpen(path: List<SeriesEntry>) {
+        if (store.getValue(SavedKeys.VERTICAL_OPEN) == "1") return
+        if (VerticalReading.opens(readLevel()) { pastFoundation(path) }) store.setValues(mapOf(SavedKeys.VERTICAL_OPEN to "1"))
     }
 
     fun speechSettings(): SpeechSettings {
@@ -1080,6 +1108,7 @@ class Repository internal constructor(
         assetText = ::assetText,
         kanaState = ::kanaState,
         verticalAllowed = ::verticalAllowed,
+        verticalOpen = { verticalOpen() },
         readerStyle = ::readerStyle,
         storySpelling = ::storySpelling,
     )
@@ -1354,7 +1383,11 @@ class Repository internal constructor(
     )
 
     fun readLevel(): Int = levelFill.readLevel()
-    fun setReadLevel(level: Int, now: Long) = levelFill.setReadLevel(level, now)
+    fun setReadLevel(level: Int, now: Long) {
+        levelFill.setReadLevel(level, now)
+        // A level past N5 opens vertical text for good, so lowering it later doesn't close it (#2194).
+        verticalOpen()
+    }
     fun catchUpLevelGrammar() = levelFill.catchUpLevelGrammar()
     fun catchUpReadLevel(now: Long) = levelFill.catchUpReadLevel(now)
 
@@ -1384,8 +1417,10 @@ class Repository internal constructor(
         store.writing {
             if (reminderMinute != null) saveReminder(Reminder(enabled = true, minuteOfDay = reminderMinute))
             setKanaKnown(kana)
-            setReaderStyle(readerStyle().copy(vertical = vertical && kana == KanaKnown.BOTH))
+            // Written as chosen: the level that opens it is saved just after (#2194).
+            store.setValues(mapOf(SavedKeys.STORY_VERTICAL to if (vertical && kana == KanaKnown.BOTH) "1" else "0"))
             levelFill.setReadLevelNow(readLevel, now)
+            verticalOpen()
             store.setValues(mapOf(SavedKeys.SETUP_DONE to "1"))
         }
     }
@@ -1490,7 +1525,7 @@ class Repository internal constructor(
         kanaStore.saveKana(result, now, millis)
     }
     fun verticalAllowed(kana: KanaState = kanaState()): Boolean = kanaStore.verticalAllowed(kana)
-    fun verticalNew(): Boolean = kanaStore.verticalNew()
+    fun verticalNew(): Boolean = kanaStore.verticalNew() && verticalOpen()
     fun markVerticalSeen() = kanaStore.markVerticalSeen()
     fun kanaClip(text: String): Recording? = kanaStore.kanaClip(text)
     fun kanaExamples(texts: Collection<String>): Map<String, KanaExample> = kanaStore.kanaExamples(texts)

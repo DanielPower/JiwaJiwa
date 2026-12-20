@@ -761,6 +761,18 @@ version 9 deleted the old kana cards):
   the reader's Direction row only shows once every kana is Clear (vertical text is off
   until then, and the gear marks it new once). Once they've all been Clear,
   it stays, whatever a later check does (`Repository.verticalAllowed`).
+  Reading is across until the N5 stories are done, too (#2194): the row
+  shows, but Vertical is greyed with "Vertical reading opens after the N5
+  stories" under it ("Opens after the N5 stories" at large text, and on the
+  option for TalkBack), drawn as the app's "not yet", a dashed outline in
+  muted ink, and isn't marked new (core `VerticalReading`,
+  `Repository.verticalOpen`, the foundation done as the library counts it,
+  `pastFoundation`, noted where a chapter opens or finishes). Once open it
+  stays open (the `vertical_open` value): a foundation chapter an update adds,
+  or a lower level, never closes it. A saved Vertical isn't erased: it's read
+  across until then and comes back after. A learner placed at N4 or harder in
+  setup or Settings has it at once, and setup's Direction page shows only for
+  them (a page whose other choice is greyed is only a tap, #1862).
 - Kana prologue (#184, 2026-12-03): a Neither learner starts with five
   warm-ups (`tools/stories/series/kana-prologue`, a `prologue` story),
   one per set: the vowels, then the か, さ, た and な rows. Opening one runs
@@ -912,7 +924,8 @@ Other features (all shipped):
   with what the pick does right under it and what each level means below
   that, #1185), the
   reading direction (horizontal or vertical, with furigana samples and a note
-  on 縦書き; sets the reader menu's Direction, Daniel 2026-10-19) and an
+  on 縦書き; sets the reader menu's Direction, Daniel 2026-10-19; only for a
+  level of N4 or harder, #2194) and an
   optional reminder time; all can change later. No page is only a tap
   (#1862): the welcome heads the Kana page and the reminder is at the foot
   of the last page, so Neither and Hiragana only are one page (their kana,
@@ -1411,6 +1424,18 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   where a page turns there, there's none. Pagination counts it, in the reader
   and core's page model alike (core `HorizontalText.sceneBreak`,
   `VerticalRun.scene`), so the last-page rule does too.
+- Stage lines (#2194, #2195): in the foundation and the kana warm-ups, a few
+  short English lines of what happens ("Yuki points at the ticket machine.",
+  `{"stage": …}` among a paragraph's sentences, at most 3 a chapter) help a
+  beginner follow a scene the Japanese can't carry yet. Each is on its own
+  line, small, italic and in the muted ink, in the app's English font, over
+  the paragraph it comes before (under the text, a paragraph's gap below it,
+  when it ends it, so it doesn't read as the last line's English); vertically
+  a narrow column turned sideways, a closing one taking the last column on
+  with it rather than having a page alone (`VerticalText.trail`). No taps, voice, hold or word actions;
+  TalkBack reads it as plain text. It's no word: not counted, read, credited
+  or recorded. Pages count it in the reader and core's page model alike
+  (`StageRoom`, `VerticalRun.staged`), and a chapter's time adds 1.5 s each.
 - A quote inside narration (「…」とケンタが言った。) is marked
   `ケンタ>「…」とケンタが言った。`: drawn as narration, never a name, its 「」
   read in Kenta's voice and the rest in the narrator's (`Narration.lines`).

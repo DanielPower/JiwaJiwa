@@ -50,6 +50,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         NAME("name-unglossed", "name-unused"),
         BARE("bare-speech", "bare-narration-needless"),
         SPEAKER("attributed-no-quote", "attributed-name", "speaker-hidden-run"),
+        STAGE("stage-outside", "stage-japanese", "stage-long", "stage-many", "stage-blank", "stage-echo"),
         ART("art-description", "art-image", "art-image-shared", "art-cover", "art-type"),
         CAST("cast-no-voice", "cast-voice-differs", "cast-unknown-voice", "cast-premise", "cast-continues"),
         WALK(
@@ -168,6 +169,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
     //   nameProblems        names.json
     //   bareSpeechProblems  lines with no speaker and no 「」 that the English gives as said or texted (#2104)
     //   speakerProblems     quotes attributed inside narration (Name>), and runs of lines whose hidden names leave who's who unclear
+    //   stageProblems       stage lines: N5 foundation and warm-ups only, English, short, few, not saying what a line beside them says
     //   castProblems        voices
     //   walkProblems        each story read in order: speakers, length, new words and grammar, leads, pace, gaps
     //   namedLeadProblems   the leads chapters name
@@ -195,6 +197,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         group(Group.NAME) { nameProblems() }
         group(Group.BARE) { bareSpeechProblems() }
         group(Group.SPEAKER) { speakerProblems() }
+        group(Group.STAGE) { stageProblems() }
         group(Group.ART) { artProblems() }
         // Anyone in a story's cast. Any other speaker is a description (店員, 男の人), fine anywhere.
         val cast = catalog.chapters.flatMap { it.second.meets.map { m -> m.name } }.toSet()
@@ -362,14 +365,41 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
             if (page.speakerLabels != SpeakerLabels.HIDDEN) continue
             val messages = Speech.messages(Speech.speakers(page.body), lines.map { it.text })
             val quote = lines.mapIndexed { p, l -> !l.inNarration && !messages[p] && l.text.startsWith('「') }
+            // A stage line between two lines is narration between them (#2194).
+            val staged = page.stages.mapTo(HashSet()) { it.before }
             var p = 0
             while (p < lines.size) {
                 var end = p
-                while (end < lines.size && quote[end]) end++
+                while (end < lines.size && quote[end] && (end == p || end !in staged)) end++
                 val run = lines.subList(p, end)
                 if (run.size >= HIDDEN_RUN && run.mapNotNull { it.speaker }.distinct().size >= HIDDEN_RUN)
                     warnings += Problem("speaker-hidden-run", page.id, "${run.size} lines from ${run.mapNotNull { it.speaker }.distinct().joinToString()} with their names hidden and no narration between, from ${run.first().text}: who's who may be lost")
-                p = end + 1
+                p = if (end > p && end < lines.size && quote[end]) end else end + 1
+            }
+        }
+    }
+
+    /**
+     * Stage lines (#2194, #2195): short English narration, for the N5 foundation and the kana warm-ups only
+     * ([STAGE_KINDS]), English, at most [STAGE_CHARS] characters each and [STAGE_LINES] a chapter. One that says what a
+     * line beside it in its paragraph says in its English is a warning ([StageEcho]).
+     */
+    private fun stageProblems() {
+        val kinds = catalog.chapters.associate { (s, c) -> c.story.id to s.kind }
+        for ((chapter, stages) in StorySource.stages(tools.root).groupBy { it.chapter }) {
+            val kind = kinds[chapter]
+            if (kind !in STAGE_KINDS) problem("stage-outside", chapter, "stage lines are for the N5 foundation and the kana warm-ups only, not a ${kind?.name?.lowercase() ?: "unlisted"} story: say it in Japanese")
+            if (stages.size > STAGE_LINES) problem("stage-many", chapter, "${stages.size} stage lines, at most $STAGE_LINES a chapter: say more of it in Japanese")
+            for (stage in stages) {
+                val text = stage.text
+                val length = text.codePointCount(0, text.length)
+                when {
+                    text.isBlank() -> problem("stage-blank", chapter, "a stage line is empty")
+                    text.codePoints().anyMatch(ChapterTime::japanese) -> problem("stage-japanese", chapter, "stage line \"$text\" has Japanese in it: stage lines are English only")
+                    length > STAGE_CHARS -> problem("stage-long", chapter, "stage line \"$text\" is $length characters, at most $STAGE_CHARS")
+                }
+                val echoed = listOfNotNull(stage.before, stage.after).firstOrNull { StageEcho.echoes(text, it) }
+                if (echoed != null) warnings += Problem("stage-echo", chapter, "stage line \"$text\" says what the line beside it says (\"$echoed\"): it may not be needed")
             }
         }
     }
@@ -1595,6 +1625,15 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         /** #513's rule 3: at most this many new topics per 100 new words over [PACE_CHAPTERS] chapters, past the first [PACE_FREE]. */
         private const val PACE_TOPICS = 10
         private val QUOTE = Regex("「[^」]*」")
+
+        /** The stories stage lines may be in (#2194): the N5 foundation and the kana warm-ups. */
+        val STAGE_KINDS = setOf(StoryKind.FOUNDATION, StoryKind.PROLOGUE)
+
+        /** The longest a stage line may be, in characters (code points). */
+        const val STAGE_CHARS = 80
+
+        /** The most stage lines a chapter may have, for now: Lesson Planner may change it (#2195). */
+        const val STAGE_LINES = 3
 
         /** Lines in a row, from this many speakers, past which hidden names leave who's who unclear. */
         private const val HIDDEN_RUN = 3

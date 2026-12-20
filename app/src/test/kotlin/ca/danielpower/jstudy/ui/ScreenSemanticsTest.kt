@@ -128,6 +128,7 @@ class ScreenSemanticsTest {
     private fun start(
         kana: KanaKnown = KanaKnown.BOTH,
         vertical: Boolean = false,
+        readLevel: Int = ReadLevel.NONE,
         extras: Boolean = false,
         shelf: Boolean = false,
         fontScale: Float = 1f,
@@ -136,7 +137,7 @@ class ScreenSemanticsTest {
         alphaLines: Int = 1,
     ) {
         launch(extras, shelf, fontScale, setContent, alphaNote, alphaLines)
-        vm.editSetup { it.copy(kana = kana, vertical = vertical) }
+        vm.editSetup { it.copy(kana = kana, readLevel = readLevel, vertical = vertical) }
         vm.finishSetup()
         await<Screen.Home>()
     }
@@ -234,6 +235,9 @@ class ScreenSemanticsTest {
     fun `each setup page names everything tappable, and its choices have a selected state`() {
         // The shelf's library stories open at N5, so setup asks what you like to read.
         launchToGenres()
+        // At N4, so setup asks the reading direction too (#2194).
+        vm.editSetup { it.copy(readLevel = 4) }
+        await<Screen.Setup> { SetupPage.DIRECTION in it.pages && SetupPage.GENRES in it.pages }
         val pages = (vm.screen.value as Screen.Setup).pages
         for (page in pages) {
             vm.editSetup { it.copy(page = page) }
@@ -263,7 +267,8 @@ class ScreenSemanticsTest {
     @Test
     fun `each setup page's title takes focus, so Next doesn't keep it on to Start`() {
         launch()
-        vm.editSetup { it.copy(kana = KanaKnown.BOTH) }
+        // At N4, so setup asks the reading direction too (#2194).
+        vm.editSetup { it.copy(kana = KanaKnown.BOTH, readLevel = 4) }
         compose.onNodeWithText("Welcome").assertIsFocused()
         val titles = mapOf(SetupPage.LEVEL to "Your level", SetupPage.DIRECTION to "Reading direction")
         for ((page, title) in titles) {
@@ -614,7 +619,8 @@ class ScreenSemanticsTest {
 
     @Test
     fun `the vertical reader names everything tappable, a word a stop`() {
-        start(vertical = true)
+        // Placed at N4, so vertical text is open before the N5 stories are read (#2194).
+        start(vertical = true, readLevel = 4)
         openAlphaOne()
         assertTrue((vm.screen.value as Screen.StoryReader).style.vertical)
         assertNoUnlabelledTaps("Vertical reader")

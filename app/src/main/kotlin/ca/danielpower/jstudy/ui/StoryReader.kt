@@ -70,6 +70,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -94,6 +95,8 @@ import ca.danielpower.jstudy.core.wordParts
 import ca.danielpower.jstudy.core.GrammarPoint
 import ca.danielpower.jstudy.core.HorizontalText
 import ca.danielpower.jstudy.core.TextLine
+import ca.danielpower.jstudy.core.StageLine
+import ca.danielpower.jstudy.core.StageRoom
 import ca.danielpower.jstudy.core.Narration
 import ca.danielpower.jstudy.core.RubyFit
 import ca.danielpower.jstudy.core.ReadingWord
@@ -590,7 +593,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
             val o = open
             when {
                 // A warm-up is always horizontal, for the English under each sentence.
-                menu -> ReaderMenu(style, vm::setReaderStyle, direction = reading.verticalAllowed && !reading.glossed, directionNew = directionNew)
+                menu -> ReaderMenu(style, vm::setReaderStyle, direction = reading.verticalAllowed && !reading.glossed, directionNew = directionNew, directionOpen = reading.verticalOpen)
                 audio -> AudioMenu(speech, noVoice, vm::setSpeechRate)
                 openNote != null -> NoteCard(openNote, reading, style.font.family)
                 // The stamp's page has nothing to look up, so the empty pane says nothing there; over the summary, it
@@ -929,7 +932,7 @@ internal fun HorizontalStory(
         val measures = remember(reading, density, family) { HashMap<Float, Measured>() }
         val sizes = remember(reading, density, family, width, body) { HashMap<Float, Lines>() }
         val linesAt = { s: Float ->
-            sizes.getOrPut(s) { lineUp(reading, measures.getOrPut(s) { measure(reading, s, family, measurer, density) }, family, measurer, density, body, width, margin) }
+            sizes.getOrPut(s) { lineUp(reading, measures.getOrPut(s) { measure(reading, s, family, measurer, density) }, family, measurer, density, body, width, gap, margin) }
         }
         val lines = remember(reading, density, size, family, width, body) { linesAt(size) }
         val laid = remember(lines, height, gap) {
@@ -987,11 +990,13 @@ internal fun HorizontalStory(
             Column(Modifier.fillMaxSize().padding(horizontal = PAGE_PADDING_H, vertical = padding)) {
                 val shownLines = pages.getOrNull(page).orEmpty()
                 // At large text a page's gaps may close up to fit another line (#1532).
-                val pageGap = with(density) { (if (blocks == null) HorizontalText.pageGap(shownLines, lineHeight, gap, height, reading.sceneStarts) { nameHeights[it] } else gap).toDp() }
+                val pageGap = with(density) { (if (blocks == null) HorizontalText.pageGap(shownLines, lineHeight, gap, height, reading.sceneStarts, laid.lines.stageRoom) { nameHeights[it] } else gap).toDp() }
                 shownLines.forEachIndexed { n, line ->
                     if (n > 0 && shownLines[n - 1].paragraph != line.paragraph) Spacer(Modifier.height(pageGap))
                     // A new scene's blank line, which a page never starts with (#2162).
                     if (n > 0 && HorizontalText.sceneBreak(shownLines[n - 1], line, reading.sceneStarts)) Spacer(Modifier.height(lineDp))
+                    // The paragraph's stage lines over its first line (#2194).
+                    if (StageRoom.opens(shownLines, n)) Stages(reading.stages[line.paragraph], laid.lines.stageHeights[line.paragraph], laid.lines.stageStyle)
                     val message = reading.messages.getOrElse(line.paragraph) { false }
                     // A speaker's name has a short row of its own above its line (#2146), so it draws a little into the
                     // line under it, whose top is room for furigana: where any shows under the name, the row takes that
@@ -1138,6 +1143,13 @@ internal fun HorizontalStory(
                             modifier = Modifier.padding(start = with(density) { start.toDp() }, bottom = GLOSS_GAP),
                         )
                     }
+                    // Stage lines after the text's last line.
+                    if (laid.lines.stageRoom.after(line) > 0f) {
+                        // A paragraph's gap above, as stage lines over a paragraph have, so they don't read as its English.
+                        Spacer(Modifier.height(pageGap))
+                        val end = reading.stages.keys.filter { it >= reading.paragraphs.size }
+                        for (p in end.sorted()) Stages(reading.stages[p], laid.lines.stageHeights[p], laid.lines.stageStyle)
+                    }
                 }
             }
         }
@@ -1175,6 +1187,11 @@ private class Lines(
     val glossStyle: TextStyle,
     /** Each sentence's English, by its paragraph and last word, with how tall it's drawn and where it starts. */
     val glosses: Map<Pair<Int, Int>, Triple<String, Float, Float>>,
+    /** How stage lines are drawn (#2194), and each one's height as drawn, by the paragraph it's before. */
+    val stageStyle: TextStyle,
+    val stageHeights: Map<Int, List<Float>>,
+    /** The room they take on a page, as pages are broken ([StageRoom]). */
+    val stageRoom: StageRoom,
 )
 
 /** The story's [lines] broken into pages: what [HorizontalStory] draws. */
@@ -1245,6 +1262,7 @@ private fun lineUp(
     density: Density,
     body: TextStyle,
     width: Float,
+    gap: Float,
     margin: Float,
 ): Lines {
     val size = measured.size
@@ -1329,9 +1347,17 @@ private fun lineUp(
             }
         }
     }
+    // Stage lines (#2194): English on lines of their own, wrapped at the page's width, each as tall as it's drawn.
+    val stageStyle = stageStyle(body, size)
+    val stageTall = HashMap<String, Float>()
+    val tallOf = { text: String ->
+        stageTall.getOrPut(text) { measurer.measure(text, stageStyle, constraints = Constraints(maxWidth = width.roundToInt().coerceAtLeast(1))).size.height.toFloat() }
+    }
+    val stageHeights = reading.stages.mapValues { (_, texts) -> texts.map(tallOf) }
+    val stageRoom = StageRoom.of(reading.stages.flatMap { (p, texts) -> texts.map { StageLine(p, it) } }, set.map { it.lines }, gap, tallOf)
     return Lines(
         size, rubySize, markerWidth, nameStyle, charWidth, lineHeight, boxes, afters, splits, partBoxes, flows, nameHeights, nameCorners, blocks, set,
-        glossStyle, glosses,
+        glossStyle, glosses, stageStyle, stageHeights, stageRoom,
     )
 }
 
@@ -1343,14 +1369,17 @@ private fun paginate(lines: Lines, gap: Float, height: Float, scenes: Set<Int>):
     val blocks = lines.blocks
     val glosses = lines.glosses
     val lineHeight = lines.lineHeight
-    val pages = if (blocks == null) HorizontalText.pages(flows, set.map { it.lines }, lineHeight, gap, height, scenes) { nameHeights[it] }
+    val stages = lines.stageRoom
+    val pages = if (blocks == null) HorizontalText.pages(flows, set.map { it.lines }, lineHeight, gap, height, scenes, stages) { nameHeights[it] }
     else {
         val english = blocks.mapIndexed { p, sentenceLines ->
             sentenceLines.sentences.map { block -> block.lastOrNull()?.let { glosses[p to it.last]?.second } ?: 0f }
         }
         // A name's row, a paragraph's first line, is shorter than a line of text.
         val short = { p: Int -> if (set[p].lines.firstOrNull()?.isEmpty() == true) lineHeight - nameHeights[p] else 0f }
-        HorizontalText.blockPages(blocks.map { b -> b.sentences.map { it.size } }, english, lineHeight, gap, height, scenes, short).map { page ->
+        // The stage lines over each paragraph, and those after the last under it, at the paragraph count.
+        val staged = lines.stageHeights.mapValues { (p, tall) -> tall.sum() + if (p >= set.size) gap else 0f }
+        HorizontalText.blockPages(blocks.map { b -> b.sentences.map { it.size } }, english, lineHeight, gap, height, scenes, staged, short).map { page ->
             page.flatMap { part -> blocks[part.paragraph].sentences[part.sentence].slice(part.lines).map { TextLine(part.paragraph, it) } }
         }
     }
@@ -1361,7 +1390,7 @@ private fun paginate(lines: Lines, gap: Float, height: Float, scenes: Set<Int>):
     // Each page's lines, the English under any that end a sentence and the gaps between paragraphs, within the page,
     // with a pixel spare for the line's rounding and the English's.
     val fits = blocks == null || pages.all { page ->
-        HorizontalText.tall(page, lineHeight, scenes) { nameHeights[it] } +
+        HorizontalText.tall(page, lineHeight, scenes) { nameHeights[it] } + stages.on(page) +
             page.sumOf { line -> (glosses[line.paragraph to line.words.last]?.second ?: 0f).toDouble() } +
             page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } * gap <= height - 2f
     }
@@ -1371,6 +1400,33 @@ private fun paginate(lines: Lines, gap: Float, height: Float, scenes: Set<Int>):
 
 /** A warm-up sentence's English at text size [size]. */
 private fun glossStyle(body: TextStyle, size: Float) = body.copy(fontSize = (size * GLOSS_RATIO).sp, lineHeight = (size * GLOSS_RATIO * GLOSS_LINE).sp)
+
+/** A stage line at text size [size] (#2194): the app's English, italic, a little over half the story's size. */
+internal fun stageStyle(body: TextStyle, size: Float) =
+    body.copy(fontSize = (size * StageRoom.RATIO).sp, lineHeight = (size * StageRoom.RATIO * StageRoom.LINE).sp, fontStyle = FontStyle.Italic)
+
+/** Stage lines [texts], each as tall as pages were broken for ([heights]). */
+@Composable
+private fun Stages(texts: List<String>?, heights: List<Float>?, style: TextStyle) {
+    if (texts.isNullOrEmpty()) return
+    val density = LocalDensity.current
+    texts.forEachIndexed { k, text ->
+        val tall = heights?.getOrNull(k)
+        StageText(text, style, Modifier.fillMaxWidth().then(if (tall == null) Modifier else Modifier.height(with(density) { tall.toDp() })))
+    }
+}
+
+/** A stage line, for tests. */
+internal const val STAGE_LINE = "stage-line"
+
+/**
+ * A stage line drawn [tall] as pages were broken for it (#2194): quiet English, read as plain text by a screen reader,
+ * with no taps of its own.
+ */
+@Composable
+internal fun StageText(text: String, style: TextStyle, modifier: Modifier = Modifier) {
+    Text(text, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier.testTag(STAGE_LINE))
+}
 
 private fun pageOfLine(pages: List<List<TextLine>>, p: Int, words: IntRange) =
     pages.indexOfFirst { page -> page.any { it.paragraph == p && it.words == words } }

@@ -752,7 +752,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     fun finishSetup() = launchIo {
         val setup = _screen.value as? Screen.Setup ?: return@launchIo
         _screen.value = Screen.Loading
-        repo.finishSetup(setup.startLevel, setup.kana ?: KanaKnown.NONE, setup.vertical, setup.reminderMinute, now())
+        repo.finishSetup(setup.startLevel, setup.kana ?: KanaKnown.NONE, setup.vertical && SetupPage.DIRECTION in setup.pages, setup.reminderMinute, now())
         // Asked once: nothing ticked is skipped, as "Anything is fine" at the library's door, which then doesn't ask again.
         if (setup.asksGenres) repo.setLikedGenres(setup.liked)
         DailyReminder.schedule(getApplication(), repo.reminder())

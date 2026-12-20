@@ -43,6 +43,7 @@ import ca.danielpower.jstudy.core.SeriesEntry
 import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.StoryTotals
 import ca.danielpower.jstudy.core.FoundationDone
+import ca.danielpower.jstudy.core.VerticalReading
 import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.Summary
 import ca.danielpower.jstudy.data.Word
@@ -257,7 +258,8 @@ sealed interface Screen {
         /**
          * The pages this setup shows. Your level and the reading direction
          * only for someone who reads both kana: anyone still learning kana
-         * starts from the first story, and vertical text waits until they're done.
+         * starts from the first story, and vertical text waits until they're done;
+         * the direction only for a level past N5, as vertical text waits for the N5 stories too.
          * What you like to read only when your level opens the library already;
          * anyone else is asked at its door (#684). The welcome is on the first page and the daily
          * reminder on the last, so neither is a tap of its own (#1862).
@@ -265,7 +267,8 @@ sealed interface Screen {
         val pages: List<SetupPage> get() = SetupPage.entries.filter {
             when (it) {
                 SetupPage.LEVEL -> asksLevel(kana)
-                SetupPage.DIRECTION -> kana == KanaKnown.BOTH
+                // Vertical text opens after the N5 stories, so only a level past N5 has it to choose (#2194).
+                SetupPage.DIRECTION -> kana == KanaKnown.BOTH && VerticalReading.opens(startLevel) { false }
                 SetupPage.GENRES -> asksGenres
                 else -> true
             }

@@ -25,6 +25,7 @@ import ca.danielpower.jstudy.core.Recordings
 import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.core.SpeakerLabels
+import ca.danielpower.jstudy.core.stagesBefore
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StepNeeds
 import ca.danielpower.jstudy.core.StoryCatalog
@@ -55,6 +56,7 @@ internal class ChapterReader(
     private val assetText: (String) -> String,
     private val kanaState: () -> KanaState,
     private val verticalAllowed: (KanaState) -> Boolean,
+    private val verticalOpen: () -> Boolean = { true },
     private val readerStyle: () -> ReaderStyle,
     /** How the stories first write each word ([Repository.storySpelling]), which a card heads it with before it's met. */
     private val storySpelling: (Long) -> String? = { null },
@@ -127,6 +129,9 @@ internal class ChapterReader(
             unreadKana = if (warmUp) KanaCourse.units.map { it.text }.toSet() else kana.unread,
             unclearKana = kana.unclear,
             verticalAllowed = verticalAllowed(kana),
+            // Worked out only where the row shows: the path isn't needed before then.
+            verticalOpen = !verticalAllowed(kana) || verticalOpen(),
+            stages = if (lead == null) chapterOf(story)?.stages?.let(::stagesBefore).orEmpty() else emptyMap(),
             names = (paragraphs + extra).flatten().filter { it.kind == WordKind.NAME }.map { it.surface }.distinct()
                 .mapNotNull { name -> catalog.nameGloss(name)?.let { name to it } }.toMap(),
             metReadings = store.metReadings(ids),

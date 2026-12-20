@@ -29,13 +29,14 @@ class LastPageTest {
                 val lineHeight = ChapterTime.lineHeight(em, rubyEm)
                 val gap = ChapterTime.PARAGRAPH_GAP
                 val names = ChapterTime.nameHeights(paragraphs, wrapped, speakers, em, rubyEm)
-                val pages = HorizontalText.pages(flows, lines, lineHeight, gap, height, story.sceneStarts, names)
+                val stages = StageRoom.of(story.stages, lines, gap) { ChapterTime.stageHeight(it, em) }
+                val pages = HorizontalText.pages(flows, lines, lineHeight, gap, height, story.sceneStarts, stages, names)
                 val where = "${story.id} at 26 × $scale"
                 fun show(page: List<TextLine>) = page.filter { !it.words.isEmpty() }.joinToString(" / ") { line -> line.words.joinToString("") { flows[line.paragraph][it].text } }
                 pages.forEachIndexed { k, page ->
                     val gaps = page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph }
-                    val tall = HorizontalText.tall(page, lineHeight, story.sceneStarts, names) +
-                        gaps * HorizontalText.pageGap(page, lineHeight, gap, height, story.sceneStarts, names)
+                    val tall = HorizontalText.tall(page, lineHeight, story.sceneStarts, names) + stages.on(page) +
+                        gaps * HorizontalText.pageGap(page, lineHeight, gap, height, story.sceneStarts, stages, names)
                     if (tall > height + 0.01f && page.size > 1) problems += "$where: page ${k + 1} is ${tall.toInt()} dp, past ${height.toInt()}: ${show(page)}"
                 }
                 val perPage = (height / lineHeight).toInt()

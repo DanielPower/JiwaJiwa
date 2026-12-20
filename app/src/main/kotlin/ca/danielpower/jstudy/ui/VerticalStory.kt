@@ -27,6 +27,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -65,6 +67,25 @@ private class Piece(val chars: List<String>, val ruby: List<String>?, val p: Int
 
 /** The room between a speaker's name column and the line before it, past the space columns have, in the text's cells. */
 private const val NAME_SPACE = 0.15f
+
+/**
+ * Stage lines [texts] (#2194) turned to run down the page, as English does in vertical print: each wrapped at [length],
+ * the first on the right. A screen reader reads them as plain text.
+ */
+@Composable
+private fun SidewaysStages(texts: List<String>, style: TextStyle, length: Int, modifier: Modifier = Modifier) {
+    Column(
+        modifier.layout { measurable, _ ->
+            val placeable = measurable.measure(Constraints(maxWidth = length))
+            // Turned a quarter clockwise about its centre: as wide as it was tall, and the other way.
+            layout(placeable.height, placeable.width) {
+                placeable.placeWithLayer((placeable.height - placeable.width) / 2, (placeable.width - placeable.height) / 2) { rotationZ = 90f }
+            }
+        },
+    ) {
+        for (text in texts) StageText(text, style)
+    }
+}
 
 /** Vertical forms of punctuation, brackets and the long vowel mark. */
 private val Vertical = TextStyle(fontFeatureSettings = "vert")
@@ -156,6 +177,8 @@ fun VerticalStory(
 ) {
     val pieces = remember(reading) { pieces(reading) }
     val labelHeight = pageLabelHeight()
+    val measurer = rememberTextMeasurer()
+    val body = MaterialTheme.typography.bodyMedium
     BoxWithConstraints(modifier) {
         val density = LocalDensity.current
         val rubySize = size * RUBY_RATIO
@@ -182,17 +205,36 @@ fun VerticalStory(
         // The share of a cell the page has below the spare cell, its bottom padding too: a closing mark hangs there
         // only where it takes the mark's ink (#1847).
         val foot = (height + pad) / cell - (rows + 1)
-        val spots = remember(pieces, rows, capacity, nameWidths, foot) {
+        // Stage lines (#2194) run down the page sideways, as English does in vertical print, wrapped at a column's
+        // length: each paragraph's in a column of their own before it, as wide as their lines.
+        val stageStyle = stageStyle(body, size)
+        val stageLength = (rows * cell).roundToInt().coerceAtLeast(1)
+        val stageWidths = remember(reading, stageStyle, stageLength, measurer) {
+            reading.stages.mapValues { (_, texts) ->
+                texts.map { measurer.measure(it, stageStyle, constraints = Constraints(maxWidth = stageLength)).size.height.toFloat() }
+            }
+        }
+        // Stage lines after the text's last column, in columns: they stay on its page ([VerticalText.trail]).
+        val ending = remember(stageWidths) { stageWidths.filterKeys { it >= reading.paragraphs.size }.values.flatten() }
+        val after = if (ending.isEmpty()) 0f else (ending.sum() + gap) / (colWidth + gap)
+        val spots = remember(pieces, rows, capacity, nameWidths, foot, stageWidths, after) {
             val runs = pieces.map { piece ->
                 val named = reading.shownSpeakers.getOrNull(piece.p) != null
                 val quote = Speech.opensQuote(reading.paragraphs[piece.p])
-                VerticalText.storyRun(piece.chars, piece.paragraphStart, named, quote, glued = piece.note, scene = piece.p in reading.sceneStarts)
+                VerticalText.storyRun(
+                    piece.chars, piece.paragraphStart, named, quote, glued = piece.note, scene = piece.p in reading.sceneStarts,
+                    staged = piece.p in reading.stages,
+                )
             }
-            VerticalText.paginate(runs, VerticalText.place(runs, rows, foot), capacity) { k -> nameWidths[pieces[k].p] / (colWidth + gap) }
+            VerticalText.paginate(
+                runs, VerticalText.place(runs, rows, foot), capacity,
+                stage = { k -> (stageWidths[pieces[k].p].orEmpty().sum() + gap) / (colWidth + gap) }, after = after,
+            ) { k -> nameWidths[pieces[k].p] / (colWidth + gap) }
         }
+        val trail = remember(spots, after) { if (after > 0f) VerticalText.trail(spots, capacity, after) else null }
         // The pieces on each page, by index.
-        val pages = remember(spots) {
-            val count = (spots.maxOfOrNull { it.page } ?: 0) + 1
+        val pages = remember(spots, trail) {
+            val count = maxOf((spots.maxOfOrNull { it.page } ?: 0) + 1, (trail?.first ?: 0) + 1)
             List(count) { page -> spots.indices.filter { spots[it].page == page } }
         }
         // Every page's columns sit where a full page's would, so they don't shift as you turn pages: a page of
@@ -237,6 +279,9 @@ fun VerticalStory(
             // between columns from the left: it's given the reading order
             // instead, each speaker's name just before their line.
             val order = { n: Int -> Modifier.semantics { traversalIndex = 2f * n + 1 } }
+            // Paragraphs whose stage lines are on this page, by the piece each starts with; and those after the text.
+            val staged = onPage.filter { pieces[it].paragraphStart && pieces[it].p in reading.stages }
+            val trailing = if (trail?.first == page) reading.stages.filterKeys { it >= reading.paragraphs.size }.toSortedMap().values.flatten() else emptyList()
             // A text message's columns on this page, each with the rows its pieces take, for the tint behind them (#2117).
             val tints = remember(onPage, spots) {
                 onPage.filter { reading.messages.getOrElse(pieces[it].p) { false } }
@@ -327,6 +372,11 @@ fun VerticalStory(
                     }
                     val tint = messageTint()
                     tints.forEach { Box(Modifier.background(tint, RoundedCornerShape(MESSAGE_TINT_CORNER))) }
+                    // Just before the paragraph's name and first word, for a screen reader.
+                    staged.forEach { k ->
+                        SidewaysStages(reading.stages.getValue(pieces[k].p), stageStyle, stageLength, Modifier.semantics { traversalIndex = 2f * onPage.indexOf(k) - 0.5f })
+                    }
+                    if (trailing.isNotEmpty()) SidewaysStages(trailing, stageStyle, stageLength, Modifier.semantics { traversalIndex = 2f * onPage.size + 1 })
                 },
             ) { measurables, constraints ->
                 fun left(spot: VerticalSpot): Float {
@@ -345,9 +395,10 @@ fun VerticalStory(
                 val nameables = measurables.drop(onPage.size).take(names.size).map { it.measure(Constraints()) }
                 // A message's tint reaches a little past its column's ends and over its furigana's side, as in the mockup.
                 val outset = MESSAGE_TINT_VERTICAL.toPx()
-                val tintables = measurables.drop(onPage.size + names.size).zip(tints).map { (m, t) ->
+                val tintables = measurables.drop(onPage.size + names.size).take(tints.size).zip(tints).map { (m, t) ->
                     m.measure(Constraints.fixed((colWidth + outset / 2).roundToInt(), (top(t.third) - top(t.second) + 2 * outset).roundToInt()))
                 }
+                val stageables = measurables.drop(onPage.size + names.size + tints.size).map { it.measure(Constraints()) }
                 layout(constraints.maxWidth, constraints.maxHeight) {
                     // Behind the words.
                     tintables.forEachIndexed { n, placeable ->
@@ -361,6 +412,17 @@ fun VerticalStory(
                     // Each name at the top of its own column, against the right of its line's first one.
                     nameables.forEachIndexed { n, placeable ->
                         placeable.place((left(spots[names[n]]) + colWidth).roundToInt(), 0)
+                    }
+                    // Stage lines at the top of their own columns, right of the paragraph's name or first column.
+                    stageables.forEachIndexed { n, placeable ->
+                        val edge = if (n < staged.size) {
+                            val k = staged[n]
+                            val name = if (reading.shownSpeakers.getOrNull(pieces[k].p) != null) nameWidths[pieces[k].p] else 0f
+                            left(spots[k]) + colWidth + name + gap + stageWidths[pieces[k].p].orEmpty().sum()
+                        } else {
+                            right - (trail?.second ?: 0f) * (colWidth + gap)
+                        }
+                        placeable.place((edge - placeable.width).roundToInt(), 0)
                     }
                 }
             }

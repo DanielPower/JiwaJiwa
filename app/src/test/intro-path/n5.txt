@@ -1,4 +1,4 @@
-Setup (n5): kana → level → direction
+Setup (n5): kana → level
 Day 1
   09:00
     Home: start Arrival 1 · I'm here (1 new word)

@@ -535,6 +535,66 @@ data class RubySides(
 data class TextLine(val paragraph: Int, val words: IntRange)
 
 /**
+ * The room stage lines take on a page (#2194): [above] each paragraph that has them, over its first line (its name's
+ * row where it has one), and [after] the text's [end], its last line. A paragraph's stage lines stay with its first
+ * line, so no page ends on one; at the head of a page they're drawn there.
+ */
+class StageRoom(private val above: Map<Int, Float> = emptyMap(), private val after: Float = 0f, private val end: TextLine? = null) {
+    /** How much room stage lines take among [lines], a page or part of one. */
+    fun on(lines: List<TextLine>): Float {
+        if (above.isEmpty() && after == 0f) return 0f
+        var room = 0f
+        lines.indices.forEach { k -> if (opens(lines, k)) room += above[lines[k].paragraph] ?: 0f }
+        if (end != null && lines.lastOrNull() == end) room += after
+        return room
+    }
+
+    /** The room over paragraph [p]'s first line. */
+    fun above(p: Int): Float = above[p] ?: 0f
+
+    /** The room after the text's last line, [end]. */
+    fun after(line: TextLine): Float = if (line == end) after else 0f
+
+    companion object {
+        val NONE = StageRoom()
+
+        /** A stage line's size, of the story text's: a little over half, as a warm-up's English is. */
+        const val RATIO = 0.6f
+
+        /** Its lines' height, in its own size. */
+        const val LINE = 1.4f
+
+        /**
+         * The room [stages] take beside [paragraphs]' lines, each stage line [tall] (its wrapped lines): over the
+         * paragraph each is drawn before, and those after the last paragraph under the text's last line, a paragraph's
+         * [gap] below it, so they read as what happens next, not as its English.
+         */
+        fun of(stages: List<StageLine>, paragraphs: List<List<IntRange>>, gap: Float = 0f, tall: (String) -> Float): StageRoom {
+            if (stages.isEmpty()) return NONE
+            val last = paragraphs.indexOfLast { it.isNotEmpty() }
+            val above = HashMap<Int, Float>()
+            var after = 0f
+            for (stage in stages) {
+                if (stage.before > last) after += tall(stage.text) else above.merge(stage.before, tall(stage.text), Float::plus)
+            }
+            return StageRoom(above, if (after > 0f) after + gap else 0f, if (last < 0) null else TextLine(last, paragraphs[last].last()))
+        }
+
+        /**
+         * Whether [lines]' line [k] is its paragraph's first: a name's row (a line of no words), or one starting at the
+         * paragraph's first word that no name's row is over.
+         */
+        fun opens(lines: List<TextLine>, k: Int): Boolean {
+            val line = lines[k]
+            if (line.words.isEmpty()) return true
+            if (line.words.first != 0) return false
+            val before = lines.getOrNull(k - 1)
+            return before == null || before.paragraph != line.paragraph || !before.words.isEmpty()
+        }
+    }
+}
+
+/**
  * A paragraph's lines, by word index, as [HorizontalText.spoken] breaks it.
  * With its speaker's name [above] the quote, [lines] starts with an empty
  * line, the name's own, so pages count it, and the quote is still set as
@@ -852,12 +912,15 @@ object HorizontalText {
      * lines, its English with its last line; at large text a page may hold
      * only a line or two, and a sentence given a page of its own ran off it,
      * its English with it (#1572). Each page lists its parts of sentences. A named paragraph's first line is its
-     * name's row, [short] less than [lineHeight].
+     * name's row, [short] less than [lineHeight]. [stages] is the room stage lines take (#2194), over a paragraph's
+     * first sentence by its index, and under the last sentence at the paragraph count.
      */
     fun blockPages(
         lines: List<List<Int>>, english: List<List<Float>>, lineHeight: Float, gap: Float, pageHeight: Float, scenes: Set<Int> = emptySet(),
-        short: (Int) -> Float = { 0f },
+        stages: Map<Int, Float> = emptyMap(), short: (Int) -> Float = { 0f },
     ): List<List<SentencePart>> {
+        // Stage lines (#2194) over a paragraph's first sentence, and those after the text under its last.
+        val lastP = lines.indexOfLast { it.isNotEmpty() }
         val pages = ArrayList<List<SentencePart>>()
         var page = ArrayList<SentencePart>()
         var y = 0f
@@ -868,9 +931,11 @@ object HorizontalText {
         }
         lines.forEachIndexed { p, sentences ->
             sentences.forEachIndexed { s, count ->
-                val under = english[p][s]
+                val trail = if (p == lastP && s == sentences.lastIndex) stages[lines.size] ?: 0f else 0f
+                val under = english[p][s] + trail
                 val cut = if (s == 0) short(p) else 0f
-                val whole = count * lineHeight + under - cut
+                val over = if (s == 0) stages[p] ?: 0f else 0f
+                val whole = count * lineHeight + under - cut + over
                 val space = if (page.isEmpty() || s > 0) 0f else gap + if (p in scenes) lineHeight else 0f
                 if (page.isNotEmpty() && y + space + whole > pageHeight) turn() else y += space
                 if (y + whole <= pageHeight || count <= 1) {
@@ -880,7 +945,7 @@ object HorizontalText {
                 }
                 var from = 0
                 for (i in 0 until count) {
-                    val tall = lineHeight + (if (i == count - 1) under else 0f) - if (i == 0) cut else 0f
+                    val tall = lineHeight + (if (i == count - 1) under else 0f) + (if (i == 0) over - cut else 0f)
                     // A speaker's name ([cut] short of a line) stays with the line under it.
                     if (i > from && !(cut > 0f && i == 1) && y + tall > pageHeight) {
                         page += SentencePart(p, s, from until i)
@@ -926,11 +991,11 @@ object HorizontalText {
      */
     fun pageGap(
         page: List<TextLine>, lineHeight: Float, gap: Float, pageHeight: Float, scenes: Set<Int> = emptySet(),
-        nameHeight: (Int) -> Float = { lineHeight },
+        stages: StageRoom = StageRoom.NONE, nameHeight: (Int) -> Float = { lineHeight },
     ): Float {
         val gaps = page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph }
         if (gaps == 0) return gap
-        return ((pageHeight - tall(page, lineHeight, scenes, nameHeight)) / gaps).coerceIn(0f, gap)
+        return ((pageHeight - tall(page, lineHeight, scenes, nameHeight) - stages.on(page)) / gaps).coerceIn(0f, gap)
     }
 
     /**
@@ -996,7 +1061,7 @@ object HorizontalText {
      */
     fun pages(
         words: List<List<FlowWord>>, paragraphs: List<List<IntRange>>, lineHeight: Float, gap: Float, pageHeight: Float,
-        scenes: Set<Int> = emptySet(), nameHeight: (Int) -> Float = { lineHeight },
+        scenes: Set<Int> = emptySet(), stages: StageRoom = StageRoom.NONE, nameHeight: (Int) -> Float = { lineHeight },
     ): List<List<TextLine>> {
         val perPage = (pageHeight / lineHeight).toInt().coerceAtLeast(1)
         val large = perPage <= LARGE_TEXT_LINES
@@ -1005,7 +1070,7 @@ object HorizontalText {
         val pages = ArrayList<List<TextLine>>()
         var page = ArrayList<TextLine>()
         var gaps = 0
-        val y = { tall(page, lineHeight, scenes, nameHeight) + gaps * least }
+        val y = { tall(page, lineHeight, scenes, nameHeight) + stages.on(page) + gaps * least }
         fun turn() {
             pages += page
             page = ArrayList()
@@ -1014,7 +1079,7 @@ object HorizontalText {
         paragraphs.forEachIndexed { p, lines ->
             if (lines.isEmpty()) return@forEachIndexed
             val texts = { lines.map { r -> r.joinToString("") { words[p][it].text } } }
-            val whole = tall(lines.map { TextLine(p, it) }, lineHeight, nameHeight = nameHeight)
+            val whole = lines.map { TextLine(p, it) }.let { tall(it, lineHeight, nameHeight = nameHeight) + stages.on(it) }
             var starts = if (lines.size <= perPage || whole <= pageHeight) listOf(0) else Kinsoku.pageStarts(texts(), perPage)
             if (page.isNotEmpty()) {
                 // The room above the paragraph on this page: a gap, and a scene's blank line.
@@ -1025,7 +1090,7 @@ object HorizontalText {
                     // What's left of the page takes the paragraph's first lines when enough fit (large text, #955),
                     // else it starts the next page.
                     val left = pageHeight - y() - space
-                    val room = lines.indices.takeWhile { n -> tall(lines.take(n + 1).map { TextLine(p, it) }, lineHeight, nameHeight = nameHeight) <= left }.size
+                    val room = lines.indices.takeWhile { n -> lines.take(n + 1).map { TextLine(p, it) }.let { tall(it, lineHeight, nameHeight = nameHeight) + stages.on(it) } <= left }.size
                     val head = if (large && room >= Kinsoku.MIN_HEAD) Kinsoku.headBreak(texts(), room) else null
                     if (head != null) {
                         gaps++
@@ -1045,7 +1110,7 @@ object HorizontalText {
             }
         }
         if (page.isNotEmpty()) pages += page
-        return widowless(pages, words, lineHeight, gap, least, pageHeight, perPage, scenes, nameHeight)
+        return widowless(pages, words, lineHeight, gap, least, pageHeight, perPage, scenes, stages, nameHeight)
     }
 
     /**
@@ -1056,14 +1121,14 @@ object HorizontalText {
      */
     private fun widowless(
         pages: List<List<TextLine>>, words: List<List<FlowWord>>, lineHeight: Float, gap: Float, least: Float, pageHeight: Float, perPage: Int,
-        scenes: Set<Int>, nameHeight: (Int) -> Float,
+        scenes: Set<Int>, stages: StageRoom, nameHeight: (Int) -> Float,
     ): List<List<TextLine>> {
         if (pages.size < 2) return pages
         val longest = pages.flatten().maxOf { width(it, words) }
         val before = pages[pages.size - 2]
         val last = pages.last()
         fun fits(page: List<TextLine>, between: Float) =
-            tall(page, lineHeight, scenes, nameHeight) + page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } * between <= pageHeight
+            tall(page, lineHeight, scenes, nameHeight) + stages.on(page) + page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph } * between <= pageHeight
         val take = Widows.breakAt(
             before, last,
             text = { line -> line.words.joinToString("") { words[line.paragraph][it].text } },

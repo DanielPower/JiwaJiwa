@@ -26,6 +26,16 @@ import java.time.Instant
 data class LessonNote(val before: Int, val text: String, val more: Boolean = false)
 
 /**
+ * A stage line (#2194): a short line of English narration in an N5 foundation story ("Yuki points at the ticket
+ * machine."), drawn on a line of its own before paragraph [before], or after the last where [before] is the paragraph
+ * count. It isn't Japanese to read: no words, no voice, no translation, nothing counted.
+ */
+data class StageLine(val before: Int, val text: String)
+
+/** [stages] by the paragraph each is drawn before, in order. */
+fun stagesBefore(stages: List<StageLine>): Map<Int, List<String>> = stages.groupBy({ it.before }, { it.text })
+
+/**
  * Japanese that comes with the app: a chapter of a story, or a grammar
  * topic's page. Its [title] is English (or, for a grammar topic, the
  * pattern) and isn't read; only the [body] counts.
@@ -44,6 +54,8 @@ data class PathStory(
     val teaches: List<String> = emptyList(),
     /** English between the paragraphs: a grammar topic's explanations, or a chapter's culture notes. */
     val notes: List<LessonNote> = emptyList(),
+    /** Its stage lines, in order (#2194). */
+    val stages: List<StageLine> = emptyList(),
     /** A grammar topic's page, rather than a chapter. */
     val lesson: Boolean = false,
     /** Words the reader gets wrong in it, as written, with their reading ([Reader.words]). */
@@ -680,7 +692,7 @@ object StoryPath {
     }
 
     /** A chapter's fields that only reading it needs: kept out of the app's index, in its story's text file ([split]). */
-    private val TEXT = listOf("body", "translations", "notes", "readings", "senses", "entries", "plot", "image")
+    private val TEXT = listOf("body", "translations", "notes", "stages", "readings", "senses", "entries", "plot", "image")
 
     /** [story] with the text in [o], a chapter as path.json or a text file has it; what [o] leaves out stays as it was. */
     private fun text(story: PathStory, o: JsonObject): PathStory {
@@ -689,6 +701,7 @@ object StoryPath {
             body = body ?: story.body,
             translations = if ("translations" in o) o.texts("translations") else story.translations,
             notes = if ("notes" in o) o.notes() else story.notes,
+            stages = if ("stages" in o) o["stages"]!!.jsonArray.map { StageLine(it.jsonObject.getValue("before").jsonPrimitive.int, it.jsonObject.text("text")) } else story.stages,
             readings = o["readings"]?.jsonObject?.mapValues { it.value.jsonPrimitive.content } ?: story.readings,
             // A sense pin is a number; a gloss pin, text.
             senses = o["senses"]?.jsonObject?.filterValues { !it.jsonPrimitive.isString }?.mapValues { it.value.jsonPrimitive.int } ?: story.senses,
