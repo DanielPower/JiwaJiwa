@@ -25,6 +25,16 @@ class StageLinesTest {
     }
 
     @Test
+    fun `a paragraph that fits a page alone but not with its stage line runs on, so no page overflows`() {
+        // Two lines fill a page 20 tall; with a stage line over them the first page holds only the first (#2195).
+        val stages = listOf(StageLine(0, "Alex lands."))
+        val room = StageRoom.of(stages, lines) { 5f }
+        val split = pages(20f, stages)
+        assertEquals(listOf(TextLine(0, 0..0)), split.first())
+        assertTrue(split.all { page -> HorizontalText.tall(page, 10f) { 10f } + room.on(page) <= 20f })
+    }
+
+    @Test
     fun `stage lines after the last paragraph go under the text's last line and count on its page`() {
         val room = StageRoom.of(listOf(StageLine(3, "They go."), StageLine(0, "Alex lands.")), lines) { 5f }
         val page = lines.flatMapIndexed { p, ls -> ls.map { TextLine(p, it) } }

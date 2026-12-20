@@ -6,9 +6,9 @@
   "paragraphs": [
     [["店員|「食券、お願いします！」", "\"Tickets, please!\""]],
     [["食券を出した。", "We handed them over.", {"senses": {"出す": "to turn in"}}]],
-    [["アレックス|「ここ、いい？」", "\"Is here okay?\"", {"senses": {"いい": "OK"}}], ["ユキ|「うん、いいよ。」", "\"Sure.\"", {"senses": {"いい": "OK"}}]],
+    [{"stage": "Alex spots two seats at the counter."}, ["アレックス|「ここ、いい？」", "\"Is here okay?\"", {"senses": {"いい": "OK"}}], ["ユキ|「うん、いいよ。」", "\"Sure.\"", {"senses": {"いい": "OK"}}]],
     [["アレックス|「ラーメン、まだ？」", "\"Is the ramen ready yet?\""], ["ユキ|「まだだよ。」", "\"Not yet.\""]],
-    [["アレックス|「…まだ？」", "\"…How about now?\""], ["ユキ|「まだ。」", "\"Not yet.\""]],
+    [{"stage": "A few minutes pass."}, ["アレックス|「…まだ？」", "\"…How about now?\""], ["ユキ|「まだ。」", "\"Not yet.\""]],
     [["アレックス|「来ないね…」", "\"It's not coming…\""], ["ユキ|「来るよ。」", "\"It'll come.\""]]
   ]
 }

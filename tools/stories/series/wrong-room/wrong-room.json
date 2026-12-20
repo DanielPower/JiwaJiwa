@@ -5,8 +5,8 @@
   "image": "Early spring, afternoon, the share house's upstairs corridor, with three plain doors side by side: Alex stands in it, unsure which is his. The doors' small name plates are blank. Key objects: the doors, the corridor.",
   "paragraphs": [
     [["部屋は…どこ？", "Which room was mine again…?"]],
-    [["ここ？", "This one?"], ["あ、部屋、きれい！", "Oh, the room's so tidy!", {"senses": {"きれい": 2}}]],
-    [["ユキ|「アレックス？」", "\"Alex?\""]],
+    [["ここ？", "This one?"], {"stage": "Alex peeks inside."}, ["あ、部屋、きれい！", "Oh, the room's so tidy!", {"senses": {"きれい": 2}}]],
+    [{"stage": "Yuki comes up behind him."}, ["ユキ|「アレックス？」", "\"Alex?\""]],
     [["アレックス|「あ…ここ、ユキの部屋？」", "\"Oh… is this your room?\""], ["ユキ|「うん。」", "\"Yep.\""]],
     [["アレックス|「わからない…ドアが多い！」", "\"I can't tell… there are so many doors!\""], ["ユキ|「多くないよ。」", "\"There really aren't.\""]],
     [["ユキ|「アレックスのドアは、あっち。」", "\"Yours is that one.\""]],

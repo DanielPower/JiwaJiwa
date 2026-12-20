@@ -9,6 +9,6 @@
     [["祭りの店を見た。", "We looked around the stalls."], ["アレックス|「ユキ、あれは？」", "\"Yuki, what's that one?\""], ["ユキ|「あれは、ゲームの店だよ。」", "\"That's a game stall.\""], ["ケンタ|「ゲーム！？」", "\"Games?!\""]],
     [["ケンタ|「…あれは、ビール？」", "\"…And is that beer?\""], ["ユキ|「ケンタ！」", "\"Kenta!\""], ["ケンタ|「あそこで、待ってて！」", "\"Wait for me over there!\""]],
     {"note": "待ってて is 待っていて, 待ってる in its て form: friends ask with it as with 待って. It means \"be waiting (for me)\"."},
-    [["ユキ|「祭りは、いいね。」", "\"Festivals are great.\""]]
+    [{"stage": "Kenta hurries off into the crowd."}, ["ユキ|「祭りは、いいね。」", "\"Festivals are great.\""]]
   ]
 }

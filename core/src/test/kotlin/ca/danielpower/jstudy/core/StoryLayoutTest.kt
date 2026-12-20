@@ -302,7 +302,7 @@ class StoryLayoutTest {
                     }
                 }
             }
-            verticalEnd(runs, spots, capacity, name)?.let { return "$it, ${phone.toInt()} dp wide" }
+            verticalEnd(runs, spots, capacity, name, stage)?.let { return "$it, ${phone.toInt()} dp wide" }
         }
         return null
     }
@@ -350,7 +350,7 @@ class StoryLayoutTest {
      * (お願いしま / す。」, #1769). Where every split leaves one page or the other too short, the tail stays, as in
      * [VerticalText.paginate].
      */
-    private fun verticalEnd(runs: List<VerticalRun>, spots: List<VerticalSpot>, capacity: Float, name: (Int) -> Float): String? {
+    private fun verticalEnd(runs: List<VerticalRun>, spots: List<VerticalSpot>, capacity: Float, name: (Int) -> Float, stage: (Int) -> Float = { 0f }): String? {
         val pageUnits = (capacity * 1000).toInt()
         val perPage = pageUnits / 1000
         val pages = spots.maxOf { it.page } + 1
@@ -366,11 +366,17 @@ class StoryLayoutTest {
         runs.forEachIndexed { k, run ->
             if (run.paragraphStart || k == 0) p++
             val at = (spots[k].at * 1000).roundToInt()
-            if (run.paragraphStart && run.scene) scenes += if (run.named) at - (name(k) * 1000).roundToInt() else at
-            if (run.paragraphStart && run.named) {
-                val width = (name(k) * 1000).roundToInt()
-                paragraph[at - width] = p
-                widths[at - width] = width
+            val named = if (run.paragraphStart && run.named) (name(k) * 1000).roundToInt() else 0
+            // Stage lines (#2194) take their room before the name's column, as paginate places them.
+            val staged = if (run.paragraphStart && run.staged) (stage(k) * 1000).roundToInt() else 0
+            if (run.paragraphStart && run.scene) scenes += at - named - staged
+            if (named > 0) {
+                paragraph[at - named] = p
+                widths[at - named] = named
+            }
+            if (staged > 0) {
+                paragraph[at - named - staged] = p
+                widths[at - named - staged] = staged
             }
             paragraph[at] = p
             widths[at] = 1000
