@@ -46,7 +46,9 @@ class Clips(context: Context, private val base: String = BuildConfig.AUDIO_URL.t
 
     private fun load(clip: Recording): Deferred<File?> = synchronized(loading) {
         local(clip)?.let { return CompletableDeferred(it) }
-        if (clip.file in missing) return CompletableDeferred(null)
+        // Named: CompletableDeferred(null) is the one with no parent job, never completed, so a line
+        // not recorded waited out StoryVoice.WAIT every time before the phone read it (#2193).
+        if (clip.file in missing) return CompletableDeferred<File?>(value = null)
         loading[clip.file]?.let { return it }
         // Once done it's on the phone, or failed and can be tried again, say once back online.
         scope.async { slots.withPermit { download(clip) } }
