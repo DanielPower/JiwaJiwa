@@ -739,7 +739,7 @@ private val SIZE_NAMES = listOf("Small", "Medium", "Large", "Largest")
 
 /** The reader's settings, laid out to fit the pane without scrolling. Changes apply as you tap. */
 @Composable
-internal fun ReaderMenu(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, direction: Boolean, directionNew: Boolean, directionOpen: Boolean = true) {
+internal fun ReaderMenu(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, direction: Boolean, directionNew: Boolean, directionOpen: Boolean = true, directionKana: Boolean = false) {
     val scroll = if (largeText()) Modifier.scrollWithFade(rememberScrollState()) else Modifier
     // The line under a Direction row that waits (#2194) needs the room the rows' gaps have, as the pane doesn't scroll.
     val locked = direction && !directionOpen
@@ -768,21 +768,22 @@ internal fun ReaderMenu(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, dir
                 }
             }
         }
-        // Vertical text waits until every kana you learn has been clear: romaji doesn't sit well beside a column.
-        // Then, until the N5 stories are done, it's there but can't be picked, with why under it (#2194).
+        // The row is always there (#2200). Vertical can't be picked until the N5 stories are done (#2194), or, past
+        // them, until every kana you learn has been clear (romaji doesn't sit well beside a column), with why under it.
         if (direction) Column {
             MenuRow("Direction", new = directionNew && directionOpen) {
                 MenuOption(!style.vertical, { onChange(style.copy(vertical = false)) }) {
                     Text("Horizontal", style = MaterialTheme.typography.labelLarge, maxLines = 1)
                 }
-                MenuOption(style.vertical, { onChange(style.copy(vertical = true)) }, enabled = directionOpen, waits = if (directionOpen) null else VerticalReading.LOCKED_SHORT) {
+                MenuOption(style.vertical, { onChange(style.copy(vertical = true)) }, enabled = directionOpen, waits = if (directionOpen) null else if (directionKana) VerticalReading.KANA_SHORT else VerticalReading.LOCKED_SHORT) {
                     Text("Vertical", style = MaterialTheme.typography.labelLarge, maxLines = 1)
                 }
             }
             if (!directionOpen) {
                 Text(
                     // At large text the short line, which fits under the row on the pane's first screen.
-                    if (largeText()) VerticalReading.LOCKED_SHORT else VerticalReading.LOCKED_LINE,
+                    if (directionKana) (if (largeText()) VerticalReading.KANA_SHORT else VerticalReading.KANA_LINE)
+                    else if (largeText()) VerticalReading.LOCKED_SHORT else VerticalReading.LOCKED_LINE,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = if (largeText()) 0.dp else 78.dp, top = 2.dp).testTag(VERTICAL_LOCKED),

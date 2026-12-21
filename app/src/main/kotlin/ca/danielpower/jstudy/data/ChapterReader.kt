@@ -129,8 +129,8 @@ internal class ChapterReader(
             unreadKana = if (warmUp) KanaCourse.units.map { it.text }.toSet() else kana.unread,
             unclearKana = kana.unclear,
             verticalAllowed = verticalAllowed(kana),
-            // Worked out only where the row shows: the path isn't needed before then.
-            verticalOpen = !verticalAllowed(kana) || verticalOpen(),
+            // The row shows to every learner, locked with its reason (#2200), so this is always worked out.
+            verticalOpen = verticalOpen(),
             stages = if (lead == null) chapterOf(story)?.stages?.let(::stagesBefore).orEmpty() else emptyMap(),
             names = (paragraphs + extra).flatten().filter { it.kind == WordKind.NAME }.map { it.surface }.distinct()
                 .mapNotNull { name -> catalog.nameGloss(name)?.let { name to it } }.toMap(),

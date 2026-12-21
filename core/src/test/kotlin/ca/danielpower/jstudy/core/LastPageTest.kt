@@ -29,7 +29,7 @@ class LastPageTest {
                 val lineHeight = ChapterTime.lineHeight(em, rubyEm)
                 val gap = ChapterTime.PARAGRAPH_GAP
                 val names = ChapterTime.nameHeights(paragraphs, wrapped, speakers, em, rubyEm)
-                val stages = StageRoom.of(story.stages, lines, gap) { ChapterTime.stageHeight(it, em) }
+                val stages = ChapterTime.stageRoom(story.stages, lines, speakers, em)
                 val pages = HorizontalText.pages(flows, lines, lineHeight, gap, height, story.sceneStarts, stages, names)
                 val where = "${story.id} at 26 × $scale"
                 fun show(page: List<TextLine>) = page.filter { !it.words.isEmpty() }.joinToString(" / ") { line -> line.words.joinToString("") { flows[line.paragraph][it].text } }
