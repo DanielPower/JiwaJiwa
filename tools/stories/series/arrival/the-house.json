@@ -6,6 +6,7 @@
   "paragraphs": [
     [["駅は、あっち。", "The station's that way."], ["コンビニは、ここ。", "The konbini's here."], ["わからない。", "I can't tell which one it is."]],
     [["わかった！", "Got it!"], ["ここだ。", "This is it."], ["大きいな。", "It's big, huh."], ["きれいだ。", "It's nice."]],
+    {"note": "A line in 「」 with no name is someone Alex hears before he knows who they are."},
     [{"stage": "The front door opens."}, ["「アレックス？」", "\"Alex?\""]],
     [["アレックス|「うん、アレックスだよ！」", "\"Yeah, I'm Alex!\""]]
   ]
