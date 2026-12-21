@@ -10,6 +10,6 @@
     {"note": "A small っ doubles the sound after it: あっち is said acchi, with a short pause before the ch."},
     [{"stage": "The man points left."}, ["アレックス|「すみません、下北沢は？」", "\"Excuse me, which way is Shimokitazawa?\""]],
     [["女の人|「あっち。」", "\"That way.\""]],
-    [{"stage": "The woman points right."}, ["…？", "…?"]]
+    [{"stage": "The woman points right."}, ["アレックス|「…？」", "\"…?\""]]
   ]
 }

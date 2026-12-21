@@ -5,12 +5,12 @@
   "image": "Spring, midday, the ramen shop's counter, busy, signs blank: Alex, at work, hurries along the counter taking meal tickets from customers and serving bowls, the manager behind the counter. Key objects: the meal tickets, the bowls, the crowded counter.",
   "senses": {"ちょっと": 1},
   "paragraphs": [
-    [["アレックス|「いらっしゃいませ！」", "\"Welcome!\""]],
+    [{"stage": "The shop is filling up."}, ["アレックス|「いらっしゃいませ！」", "\"Welcome!\""]],
     [["お客さん|「すみません！」", "\"Excuse me!\""], ["アレックス|「はい！」", "\"Coming!\""]],
     [["アレックス|「ちょっと待ってください！」", "\"Just a moment, please!\""]],
     [["お客さん|「すみません、ラーメン、ください！」", "\"Excuse me, a ramen, please!\""], ["アレックス|「はい、ちょっと待ってください！」", "\"Yes, just a moment!\""], ["アレックス|「食券を出してください。」", "\"Your meal ticket, please.\"", {"senses": {"出す": "to turn in"}}], ["アレックス|「ビールも、飲みますか？」", "\"Would you like a beer too?\""]],
     [["お客さん|「ラーメンとビール、お願いします！」", "\"Ramen and a beer, please!\""], ["アレックス|「はい！」", "\"Coming!\""]],
-    [["ラーメン、ラーメン、ラーメン。", "Ramen, ramen, ramen."]],
+    [{"stage": "More customers come to the counter."}, ["ラーメン、ラーメン、ラーメン。", "Ramen, ramen, ramen."]],
     [["店長|「アレックス、これ、出して！」", "\"Alex, serve this one!\"", {"senses": {"出す": "to serve (food)"}}], ["アレックス|「はい！」", "\"Yes!\""]],
     [["朝から、人が多い！", "Busy since the morning!"], ["お腹がすいた…", "I'm starving…"]],
     [["店長と、ラーメンを食べた。", "I had ramen with the manager."]]
