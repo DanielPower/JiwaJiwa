@@ -593,7 +593,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
             val o = open
             when {
                 // A warm-up is always horizontal, for the English under each sentence.
-                menu -> ReaderMenu(style, vm::setReaderStyle, direction = reading.verticalAllowed && !reading.glossed, directionNew = directionNew, directionOpen = reading.verticalOpen)
+                menu -> ReaderMenu(style, vm::setReaderStyle, direction = !reading.glossed, directionNew = directionNew, directionOpen = reading.verticalOpen && reading.verticalAllowed, directionKana = reading.verticalOpen && !reading.verticalAllowed)
                 audio -> AudioMenu(speech, noVoice, vm::setSpeechRate)
                 openNote != null -> NoteCard(openNote, reading, style.font.family)
                 // The stamp's page has nothing to look up, so the empty pane says nothing there; over the summary, it
@@ -1353,8 +1353,10 @@ private fun lineUp(
     val tallOf = { text: String ->
         stageTall.getOrPut(text) { measurer.measure(text, stageStyle, constraints = Constraints(maxWidth = width.roundToInt().coerceAtLeast(1))).size.height.toFloat() }
     }
-    val stageHeights = reading.stages.mapValues { (_, texts) -> texts.map(tallOf) }
-    val stageRoom = StageRoom.of(reading.stages.flatMap { (p, texts) -> texts.map { StageLine(p, it) } }, set.map { it.lines }, gap, tallOf)
+    // A stage line over a speaker's name row leaves room under it for the name's reading (#2200), in its last line's height.
+    val stageClear = { p: Int -> if (named.getOrElse(p) { false }) StageRoom.nameClear(nameEm) else 0f }
+    val stageHeights = reading.stages.mapValues { (p, texts) -> texts.map(tallOf).toMutableList().also { if (p < set.size && it.isNotEmpty()) it[it.lastIndex] += stageClear(p) } }
+    val stageRoom = StageRoom.of(reading.stages.flatMap { (p, texts) -> texts.map { StageLine(p, it) } }, set.map { it.lines }, gap, stageClear, tallOf)
     return Lines(
         size, rubySize, markerWidth, nameStyle, charWidth, lineHeight, boxes, afters, splits, partBoxes, flows, nameHeights, nameCorners, blocks, set,
         glossStyle, glosses, stageStyle, stageHeights, stageRoom,

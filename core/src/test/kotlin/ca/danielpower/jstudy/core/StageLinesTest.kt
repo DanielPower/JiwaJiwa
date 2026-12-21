@@ -150,4 +150,16 @@ class StageLinesTest {
         assertFalse(StageEcho.echoes("It rains.", "It's raining."))
         assertEquals(setOf("train", "arriv"), StageEcho.words("The train is arriving!"))
     }
+
+    @Test
+    fun `a stage line over a name's row leaves room under it, which pages count, and none over a paragraph with no name`() {
+        val room = StageRoom.of(listOf(StageLine(1, "Yuki waves."), StageLine(2, "They go.")), lines, clear = { p -> if (p == 1) 3f else 0f }) { 5f }
+        assertEquals(8f, room.above(1))
+        assertEquals(5f, room.above(2))
+        // The room is in the page's total, so a paragraph that no longer fits moves on.
+        val page = lines.flatMapIndexed { p, ls -> ls.map { TextLine(p, it) } }
+        assertEquals(13f, room.on(page))
+        // More than the name's row reaches up past its box, which is what a text message's name draws into.
+        assertTrue(StageRoom.nameClear(10f) > 10f * (Speech.NAME_LINE - Speech.NAME_ROW))
+    }
 }

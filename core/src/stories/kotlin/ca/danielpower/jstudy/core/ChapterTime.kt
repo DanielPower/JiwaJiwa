@@ -202,6 +202,13 @@ object ChapterTime {
         return { p -> heights.getOrElse(p) { 0f } }
     }
 
+    /**
+     * The room [stages] take beside [lines], as the reader gives it: each [stageHeight] tall at [em] on a page [width] wide,
+     * and room under a paragraph's last one where a speaker's name row follows ([StageRoom.nameClear], #2200).
+     */
+    fun stageRoom(stages: List<StageLine>, lines: List<List<IntRange>>, speakers: List<String?>, em: Float, width: Float = WIDTH): StageRoom =
+        StageRoom.of(stages, lines, PARAGRAPH_GAP, { p -> if (speakers.getOrNull(p) != null) StageRoom.nameClear(em * NAME_RATIO) else 0f }) { stageHeight(it, em, width) }
+
     /** The height of a line of text with its furigana: RUBY_LINE and TEXT_LINE, the furigana [rubyEm] as in [boxes]. */
     fun lineHeight(em: Float, rubyEm: Float = em * RUBY_RATIO) = rubyEm * 1.2f + em * 1.5f
 
@@ -232,7 +239,7 @@ object ChapterTime {
         val lines = wrapped.map { it.second.lines }
         val named = HashSet<Int>()
         val names = nameHeights(paragraphs, wrapped, speakers, em)
-        val room = StageRoom.of(stages, lines, PARAGRAPH_GAP) { stageHeight(it, em) }
+        val room = stageRoom(stages, lines, speakers, em)
         return HorizontalText.pages(flows, lines, lineHeight(em), PARAGRAPH_GAP, PAGE_HEIGHT, scenes, room, names).map { page ->
             page.sumOf { line ->
                 val name = speakers.getOrNull(line.paragraph)?.takeIf { named.add(line.paragraph) }

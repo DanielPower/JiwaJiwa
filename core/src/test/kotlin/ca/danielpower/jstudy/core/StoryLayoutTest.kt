@@ -181,7 +181,7 @@ class StoryLayoutTest {
         val lineHeight = ChapterTime.lineHeight(em, rubyEm)
         val names = ChapterTime.nameHeights(paragraphs, wrapped, speakers, em, rubyEm, ruby, unread)
         // Stage lines (#2194) take their room as the reader gives it.
-        val room = StageRoom.of(stages, lines, paragraphGap) { ChapterTime.stageHeight(it, em) }
+        val room = ChapterTime.stageRoom(stages, lines, speakers, em)
         val pages = HorizontalText.pages(flows, lines, lineHeight, paragraphGap, height, scenes, room, names)
         pages.indexOfFirst { it.last().words.isEmpty() }.takeIf { it >= 0 }?.let { return "page ${it + 1} ends on a speaker's name" }
         // A last page of one line, or two shorter than a line, turned a page for almost nothing (#1758), where the page

@@ -153,7 +153,7 @@ data class StoryReading(
     val unreadKana: Set<String> = emptySet(),
     /** Kana that aren't clear yet, whose words' panes show their romaji. */
     val unclearKana: Set<String> = emptySet(),
-    /** Whether the reader offers vertical text: once every kana you learn has come clear ([Repository.verticalAllowed]). */
+    /** Whether vertical text can be picked yet, as far as the kana go: once every kana you learn has come clear ([Repository.verticalAllowed]). */
     val verticalAllowed: Boolean = true,
     /** Whether vertical text is open to you once offered: after the N5 stories, or a level past N5 ([VerticalReading], #2194). */
     val verticalOpen: Boolean = true,

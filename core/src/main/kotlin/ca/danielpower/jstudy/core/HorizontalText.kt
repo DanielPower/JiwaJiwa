@@ -565,11 +565,22 @@ class StageRoom(private val above: Map<Int, Float> = emptyMap(), private val aft
         const val LINE = 1.4f
 
         /**
+         * The room under a stage line over a speaker's name row, for a name [nameEm] tall (#2200): the name's reading
+         * sits at the top of its row, and a text message's row draws up past it by [Speech.NAME_LINE] less
+         * [Speech.NAME_ROW], so neither touches the stage line's descenders.
+         */
+        fun nameClear(nameEm: Float): Float = nameEm * (Speech.NAME_LINE - Speech.NAME_ROW + NAME_AIR)
+
+        /** A little air over a name's reading, in ems of the name, beyond what its row reaches. */
+        const val NAME_AIR = 0.2f
+
+        /**
          * The room [stages] take beside [paragraphs]' lines, each stage line [tall] (its wrapped lines): over the
          * paragraph each is drawn before, and those after the last paragraph under the text's last line, a paragraph's
-         * [gap] below it, so they read as what happens next, not as its English.
+         * [gap] below it, so they read as what happens next, not as its English. [clear] is the room paragraph p's
+         * stage lines leave under them, [nameClear], for a paragraph that opens with a speaker's name (#2200).
          */
-        fun of(stages: List<StageLine>, paragraphs: List<List<IntRange>>, gap: Float = 0f, tall: (String) -> Float): StageRoom {
+        fun of(stages: List<StageLine>, paragraphs: List<List<IntRange>>, gap: Float = 0f, clear: (Int) -> Float = { 0f }, tall: (String) -> Float): StageRoom {
             if (stages.isEmpty()) return NONE
             val last = paragraphs.indexOfLast { it.isNotEmpty() }
             val above = HashMap<Int, Float>()
@@ -577,6 +588,8 @@ class StageRoom(private val above: Map<Int, Float> = emptyMap(), private val aft
             for (stage in stages) {
                 if (stage.before > last) after += tall(stage.text) else above.merge(stage.before, tall(stage.text), Float::plus)
             }
+            // Clearance under the last of a paragraph's stage lines, over its name's row (#2200).
+            for (p in above.keys.toList()) above.merge(p, clear(p), Float::plus)
             return StageRoom(above, if (after > 0f) after + gap else 0f, if (last < 0) null else TextLine(last, paragraphs[last].last()))
         }
 

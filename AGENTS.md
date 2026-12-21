@@ -758,11 +758,10 @@ version 9 deleted the old kana cards):
   katakana, about 5 to 8 a day, with ユキ, and its katakana lesson doesn't
   say "Again". Unless Both, setup skips the Level page
   (they start from the first story, no JLPT level) and the Direction page;
-  the reader's Direction row only shows once every kana is Clear (vertical text is off
-  until then, and the gear marks it new once). Once they've all been Clear,
+  the reader's Direction row always shows (#2200), but Vertical can't be picked until every kana is Clear (and, below, the N5 stories are done), with a line under it saying which, and the gear marks it new once it opens. Once they've all been Clear,
   it stays, whatever a later check does (`Repository.verticalAllowed`).
   Reading is across until the N5 stories are done, too (#2194): the row
-  shows, but Vertical is greyed with "Vertical reading opens after the N5
+  shows to every learner, kana done or not (#2200), but Vertical is greyed with "Vertical reading opens after the N5
   stories" under it ("Opens after the N5 stories" at large text, and on the
   option for TalkBack), drawn as the app's "not yet", a dashed outline in
   muted ink, and isn't marked new (core `VerticalReading`,
@@ -1432,7 +1431,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   the paragraph it comes before (under the text, a paragraph's gap below it,
   when it ends it, so it doesn't read as the last line's English); vertically
   a narrow column turned sideways, a closing one taking the last column on
-  with it rather than having a page alone (`VerticalText.trail`). No taps, voice, hold or word actions;
+  with it rather than having a page alone (`VerticalText.trail`). Across, the last stage line over a
+  speaker's name row leaves room under it (`StageRoom.nameClear`, #2200; core's page model and the reader share it,
+  `ChapterTime.stageRoom`), so the name's romaji or furigana, or a text message's name, which draws up, never touches
+  it. No taps, voice, hold or word actions;
   TalkBack reads it as plain text. It's no word: not counted, read, credited
   or recorded. Pages count it in the reader and core's page model alike
   (`StageRoom`, `VerticalRun.staged`), and a chapter's time adds 1.5 s each.

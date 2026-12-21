@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.VerticalReading
 import ca.danielpower.jstudy.core.KanaProgress
 import ca.danielpower.jstudy.core.KanaResult
 import ca.danielpower.jstudy.core.KanaStage
@@ -171,12 +172,12 @@ class VerticalAllowedTest {
             return second.top >= first.bottom
         }
 
-        // Katakana still to learn: the saved choice waits, with no row to change it.
+        // Katakana still to learn: the saved choice waits; the row shows, Vertical unpickable with why (#2200).
         open("alpha/one").let { assertTrue(!it.reading.verticalAllowed && !it.style.vertical && !it.verticalNew) }
         assertTrue("set vertically", !runsDown())
         menu()
         assertTrue(shows("Font"))
-        assertTrue("a Direction row", !shows("Direction") && !shows("Vertical"))
+        assertTrue("a locked Direction row", shows("Direction") && shows("Vertical") && !shows("New") && shows(VerticalReading.KANA_LINE))
 
         // The last katakana comes clear: the saved choice holds, and the row says it's new, this once.
         val last = repo.kanaState().toLearn.last()

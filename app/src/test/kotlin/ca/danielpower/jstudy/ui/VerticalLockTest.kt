@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -98,30 +100,36 @@ class VerticalLockTest {
         }
     }
 
-    @Test
-    fun `the reader's settings show the Direction row with Vertical unpickable and why, until the N5 stories are read`() {
-        Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, repo)
-        repo.finishSetup(0, KanaKnown.BOTH, vertical = true, reminderMinute = null, now = now)
-        val factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                AppViewModel(ApplicationProvider.getApplicationContext<Application>(), SavedStateHandle()) as T
-        }
-        val vm = ViewModelProvider(viewModels, factory)[AppViewModel::class.java]
-        compose.setContent {
-            WithDefaultFonts {
-                JStudyTheme(ThemeMode.LIGHT) {
-                    val screen by vm.screen.collectOnMain()
-                    App(vm, screen)
-                    SideEffect { composed = screen }
+    /** The app on [vm], for a learner set up with [level] and [kana], with the helpers a test drives it by. */
+    private inner class Driver(level: Int, kana: KanaKnown) {
+        val vm: AppViewModel
+
+        init {
+            Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, repo)
+            repo.finishSetup(level, kana, vertical = true, reminderMinute = null, now = now)
+            val factory = object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    AppViewModel(ApplicationProvider.getApplicationContext<Application>(), SavedStateHandle()) as T
+            }
+            vm = ViewModelProvider(viewModels, factory)[AppViewModel::class.java]
+            compose.setContent {
+                WithDefaultFonts {
+                    JStudyTheme(ThemeMode.LIGHT) {
+                        val screen by vm.screen.collectOnMain()
+                        App(vm, screen)
+                        SideEffect { composed = screen }
+                    }
                 }
             }
+            await { it is Screen.Home }
         }
+
         fun await(what: (Screen) -> Boolean) {
             compose.waitUntil(5_000) { vm.screen.value.let { what(it) && composed === it } }
             compose.waitForIdle()
         }
-        await { it is Screen.Home }
+
         fun open(chapter: String): Screen.StoryReader {
             vm.goHome()
             await { it is Screen.Home }
@@ -129,26 +137,74 @@ class VerticalLockTest {
             await { it is Screen.StoryReader }
             return vm.screen.value as Screen.StoryReader
         }
+
         fun menu() {
             compose.onNodeWithContentDescription("Reader settings").performClick()
             compose.waitForIdle()
         }
-        fun locked() = compose.onAllNodesWithTag(VERTICAL_LOCKED).fetchSemanticsNodes().isNotEmpty()
 
-        open("alpha/one").let { assertTrue(it.reading.verticalAllowed && !it.reading.verticalOpen && !it.style.vertical) }
-        menu()
+        fun locked() = compose.onAllNodesWithTag(VERTICAL_LOCKED).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    /** What a screen reader says of the Vertical option: that it's off, and why. */
+    private fun verticalState() = compose.onNodeWithText("Vertical").fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+
+    @Test
+    fun `the reader's settings show the Direction row with Vertical unpickable and why, until the N5 stories are read`() {
+        val app = Driver(0, KanaKnown.BOTH)
+        app.open("alpha/one").let { assertTrue(it.reading.verticalAllowed && !it.reading.verticalOpen && !it.style.vertical) }
+        app.menu()
         assertTrue(compose.onAllNodesWithText("Direction").fetchSemanticsNodes().isNotEmpty())
         compose.onNodeWithText(VerticalReading.LOCKED_LINE).assertExists()
-        assertTrue(locked())
+        assertTrue(app.locked())
         compose.onNodeWithText("Vertical").assertIsNotEnabled()
+        // A screen reader hears that it's off and why, besides the line under it.
+        assertEquals(VerticalReading.LOCKED_SHORT, verticalState())
         // Horizontal is chosen and can still be tapped.
         val horizontal = compose.onNodeWithText("Horizontal").fetchSemanticsNode()
         assertTrue(horizontal.config.contains(SemanticsProperties.Text))
+        compose.onNodeWithText("Horizontal").assertIsEnabled()
 
         // Not noted here: opening a chapter notes it.
         fixture.readFoundation(now, noted = false)
-        open("alpha/one").let { assertTrue(it.reading.verticalOpen && it.style.vertical) }
-        menu()
-        assertFalse("still says why", locked())
+        app.open("alpha/one").let { assertTrue(it.reading.verticalOpen && it.style.vertical) }
+        app.menu()
+        assertFalse("still says why", app.locked())
+        compose.onNodeWithText("Vertical").assertIsEnabled()
+        assertEquals(null, verticalState())
+    }
+
+    @Test
+    fun `a learner who still has kana to learn sees the row too, locked with the N5 reason`() {
+        // Neither: every kana to learn, none clear, so the row used to be missing with no word why (#2200).
+        val app = Driver(0, KanaKnown.NONE)
+        app.open("alpha/one").let { assertFalse(it.reading.verticalAllowed || it.reading.verticalOpen) }
+        app.menu()
+        assertTrue(compose.onAllNodesWithText("Direction").fetchSemanticsNodes().isNotEmpty())
+        compose.onNodeWithText(VerticalReading.LOCKED_LINE).assertExists()
+        compose.onNodeWithText("Vertical").assertIsNotEnabled()
+        assertEquals(VerticalReading.LOCKED_SHORT, verticalState())
+    }
+
+    @Test
+    fun `a learner past the N5 stories whose kana aren't clear is told the kana are what it waits on`() {
+        val app = Driver(0, KanaKnown.NONE)
+        fixture.readFoundation(now, noted = false)
+        app.open("alpha/one").let { assertTrue(it.reading.verticalOpen && !it.reading.verticalAllowed) }
+        app.menu()
+        compose.onNodeWithText(VerticalReading.KANA_LINE).assertExists()
+        compose.onNodeWithText("Vertical").assertIsNotEnabled()
+        assertEquals(VerticalReading.KANA_SHORT, verticalState())
+    }
+
+    @Test
+    fun `a learner placed past N5 has Vertical open in the reader's settings`() {
+        val app = Driver(4, KanaKnown.BOTH)
+        app.open("alpha/one").let { assertTrue(it.reading.verticalOpen && it.reading.verticalAllowed) }
+        app.menu()
+        assertTrue(compose.onAllNodesWithText("Direction").fetchSemanticsNodes().isNotEmpty())
+        assertFalse(app.locked())
+        compose.onNodeWithText("Vertical").assertIsEnabled()
+        assertEquals(null, verticalState())
     }
 }
